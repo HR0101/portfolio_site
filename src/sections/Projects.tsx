@@ -9,6 +9,7 @@ import { DotPillLink } from '../components/animations/DotPillLink';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { HoverShuffle } from '../components/HoverShuffle';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { FEATURES } from '../config/features';
 import { siteConfig } from '../config/site';
 import { buildRepositoryUrl, OTHER_APPS, OTHER_APPS_PATH, PLATFORM_LABELS, SWIFT_APPS, WALL_APPS, type AppPlatform, type SwiftApp } from '../data/apps';
@@ -603,20 +604,22 @@ export function Projects() {
     <section ref={section} id="projects" data-testid="projects-section" data-scroll-actor className={styles.section}>
       <div ref={track} data-app-track className={styles.track} style={{ '--stops': STOPS } as CSSProperties}>
         <div ref={stage} className={styles.stage}>
-          <div className={styles.heading}>
-            <SectionHeading
-              label="02. Apps"
-              title="つくったアプリ"
-              count={SWIFT_APPS.length}
-              size="display"
-              description={`Swift / SwiftUI で個人開発した iPhone・Mac アプリです．全${SWIFT_APPS.length}プロダクトのうち，アイコンのある主な${TOTAL}本を大きく，残り${OTHER_APPS.length}本は下に一覧で紹介します．`}
-            />
-          </div>
+          <SurfaceCard padding="md" className={styles.headerCard}>
+            <div className={styles.heading}>
+              <SectionHeading
+                label="02. Apps"
+                title="つくったアプリ"
+                count={SWIFT_APPS.length}
+                size="display"
+                description={`Swift / SwiftUI で個人開発した iPhone・Mac アプリです．全${SWIFT_APPS.length}プロダクトのうち，アイコンのある主な${TOTAL}本を大きく，残り${OTHER_APPS.length}本は下に一覧で紹介します．`}
+              />
+            </div>
 
-          <div className={styles.browseTools}>
-            {canPin && <BrowseModeSwitch mode={mode} onChange={changeMode} />}
-            <CapabilityIndex mode={effectiveMode} activeId={capability?.id ?? null} onChange={setCapability} onSelectApp={selectCapabilityApp} />
-          </div>
+            <div className={styles.browseTools}>
+              {canPin && <BrowseModeSwitch mode={mode} onChange={changeMode} />}
+              <CapabilityIndex mode={effectiveMode} activeId={capability?.id ?? null} onChange={setCapability} onSelectApp={selectCapabilityApp} />
+            </div>
+          </SurfaceCard>
 
           <div ref={field} className={styles.field}>
             {/* 山の席の枠（まだ誰も居ない席が，うっすら見える．固定表示のときだけ） */}
@@ -633,7 +636,11 @@ export function Projects() {
           </div>
 
           {/* 固定表示でないとき（普通のカード一覧）は，一覧の下から別ページへ誘う．固定表示のときは，下のフッターに出す */}
-          <p className={FEATURES.cornerMarks ? `${styles.moreBlock} ${styles.moreBlockPill}` : styles.moreBlock}>
+          <SurfaceCard
+            padding="sm"
+            radius="bar"
+            className={FEATURES.cornerMarks ? `${styles.moreBlock} ${styles.moreBlockPill}` : styles.moreBlock}
+          >
             {FEATURES.cornerMarks ? (
               <DotPillLink href={OTHER_APPS_PATH} icon={<ArrowUpRight size={15} aria-hidden="true" />}>
                 <span className={styles.pillPhrase}>ほかにも{OTHER_APPS.length}本つくっています．</span><span className={styles.pillPhrase}>その他のアプリを見る</span>
@@ -643,12 +650,12 @@ export function Projects() {
                 ほかにも{OTHER_APPS.length}本つくっています．その他のアプリを見る <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             )}
-          </p>
+          </SurfaceCard>
 
           <p className="sr-only" role="status" aria-live="polite">
             {effectiveMode === 'list' || overview ? `${TOTAL}本のアプリの一覧` : `${active + 1} / ${TOTAL}：${WALL_APPS[active].name}`}
           </p>
-          <footer className={styles.footer}>
+          <SurfaceCard as="footer" padding="none" radius="bar" className={styles.footer}>
             <span className={styles.scrollHint}><ArrowDown size={13} aria-hidden="true" /> スクロールで 1 本ずつ大きくなります</span>
             <span className={styles.counter} aria-hidden="true">
               <span hidden={!overview}>ALL {TOTAL}</span>
@@ -665,32 +672,34 @@ export function Projects() {
               )}
               <a href="#works" className={styles.next}>Web サービスへ <ArrowDown size={14} aria-hidden="true" /></a>
             </span>
-          </footer>
+          </SurfaceCard>
         </div>
       </div>
 
       {/* アイコンの素材がないアプリも，トップで名前と 1 行の説明だけを並べて見せる（詳しくは別ページ・GitHub へ） */}
       <div className={styles.others} data-testid="other-apps-list">
-        <h3 className={styles.othersTitle}>そのほかの {OTHER_APPS.length} 本</h3>
-        <ul className={styles.othersList}>
-          {OTHER_APPS.map(app => {
-            const repository = app.repositories[0];
-            const isPublic = repository && PUBLIC_REPOSITORY_NAMES.includes(repository.name);
-            return (
-              <li key={app.name} className={styles.othersItem}>
-                <span className={styles.othersName}>{app.name}</span>
-                <span className={styles.othersMeta}>{PLATFORM_LABELS[app.platform]} · {app.year}</span>
-                <span className={styles.othersTagline}>{app.tagline}</span>
-                {isPublic && (
-                  <a href={buildRepositoryUrl(siteConfig.githubUsername, repository.name)} target="_blank" rel="noopener noreferrer" className={styles.othersLink} aria-label={`${app.name}のソースコードを GitHub で開く`}>
-                    <GitHubIcon className={styles.othersIcon} /> GitHub
-                  </a>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <Link href={OTHER_APPS_PATH} className={styles.othersMore}>画面と詳しい説明を見る <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        <SurfaceCard padding="md" className={styles.othersCard}>
+          <h3 className={styles.othersTitle}>そのほかの {OTHER_APPS.length} 本</h3>
+          <ul className={styles.othersList}>
+            {OTHER_APPS.map(app => {
+              const repository = app.repositories[0];
+              const isPublic = repository && PUBLIC_REPOSITORY_NAMES.includes(repository.name);
+              return (
+                <li key={app.name} className={styles.othersItem}>
+                  <span className={styles.othersName}>{app.name}</span>
+                  <span className={styles.othersMeta}>{PLATFORM_LABELS[app.platform]} · {app.year}</span>
+                  <span className={styles.othersTagline}>{app.tagline}</span>
+                  {isPublic && (
+                    <a href={buildRepositoryUrl(siteConfig.githubUsername, repository.name)} target="_blank" rel="noopener noreferrer" className={styles.othersLink} aria-label={`${app.name}のソースコードを GitHub で開く`}>
+                      <GitHubIcon className={styles.othersIcon} /> GitHub
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <Link href={OTHER_APPS_PATH} className={styles.othersMore}>画面と詳しい説明を見る <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        </SurfaceCard>
       </div>
     </section>
   );

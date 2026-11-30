@@ -1,6 +1,7 @@
 .section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-surface: var(--site-surface-raised); --skill-line: var(--site-line); color: var(--skill-ink); }
-.sectionLabel { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; color: var(--skill-muted); font-size: 10px; letter-spacing: .12em; }
-.sectionLabel span:last-child { letter-spacing: .02em; }
+.headingCard { margin-bottom: 20px; }
+.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; color: var(--skill-muted); font-size: 10px; letter-spacing: .12em; }
+.section .sectionLabel span:last-child { letter-spacing: .02em; }
 .grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 24px; }
 .nativeSlot { grid-row: span 2; }
 .webSlot { grid-column: span 2; }

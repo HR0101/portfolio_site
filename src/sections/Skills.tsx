@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Code2, Cpu, Globe2, Terminal } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { RollingNumber } from '../components/RollingNumber';
 import { useTilt } from '../hooks/useTilt';
 import { SWIFT_APPS } from '../data/apps';
@@ -89,12 +90,17 @@ export function Skills() {
   return (
     <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 bg-mist/55 dark:bg-night-soft/40 ${styles.section}`}>
       <div className="max-w-6xl mx-auto px-6">
-        <SectionHeading
-          label="04. Skills"
-          title="使っている技術"
-          description="作品で使った言語とフレームワークです．カードから，その技術でつくった作品へ進めます．"
-        />
-        <div className={styles.sectionLabel}><span>MY DEVELOPMENT TOOLKIT</span><span>技術と、それでつくったもの</span></div>
+        <SurfaceCard padding="lg" className={styles.headingCard}>
+          <SectionHeading
+            label="04. Skills"
+            title="使っている技術"
+            description="作品で使った言語とフレームワークです．カードから，その技術でつくった作品へ進めます．"
+          />
+        </SurfaceCard>
+        <SurfaceCard padding="sm" radius="bar" className={styles.sectionLabel}>
+          <span>MY DEVELOPMENT TOOLKIT</span>
+          <span>技術と、それでつくったもの</span>
+        </SurfaceCard>
         <div className={styles.grid}>
           <Reveal className={styles.nativeSlot} cardDirection="left">
             <SkillCard className={styles.native}>

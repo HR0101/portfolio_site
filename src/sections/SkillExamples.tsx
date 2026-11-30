@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Code2, Cpu, Layers3, Terminal } from 'lucide-react';
 import { ArrowSwap } from '../components/ArrowSwap';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { SKILL_EXAMPLES, SKILL_TOOL_GROUPS } from '../data/skillExamples';
 import { getSkillIndicatorTransform } from '../lib/skillsMotion';
 import { SkillTetraField } from './SkillTetraField';
@@ -60,7 +61,7 @@ export function SkillExamples() {
   };
 
   return (
-    <div className={styles.root}>
+    <SurfaceCard padding="lg" className={styles.root}>
       <div className={styles.heading}>
         <h3 id={headingId}>技術と、使った場面</h3>
         <p>技術名を選ぶと、作品の使用例が切り替わります。</p>
@@ -132,6 +133,6 @@ export function SkillExamples() {
           })}
         </div>
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ExternalLink, Mail, Send } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { TetraGlyph } from '../components/world/TetraGlyph';
 import { CopyEmailButton } from '../components/CopyEmailButton';
@@ -176,27 +177,29 @@ export function Contact() {
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
       <SectionAsciiPrism variant="contact" />
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
-        <div data-ascii-calm>
+        <SurfaceCard padding="lg" className="mb-10" data-ascii-calm>
           <SectionHeading
             label="06. Contact"
             title="お問い合わせ"
             description="お仕事のご相談・ご質問など，お気軽にご連絡ください．入力内容を反映したメールをお使いのメールソフトで開きます．"
           />
-        </div>
+        </SurfaceCard>
 
         {FEATURES.contactIntro && (
-        <div className={introStyles.intro} data-testid="contact-entry" data-ascii-calm>
-          <h3>相談できること</h3>
-          <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
-          <p>Python による作業の自動化，C / Arduino を使った電子工作．</p>
-          <p>ゲームづくりのアイデアや，掲載作品についてのご質問．</p>
-          <p className={introStyles.methods}>連絡はメール・GitHub・フォームから．フォームは入力内容を反映してメールソフトを開きます．</p>
-        </div>
+        <SurfaceCard padding="lg" className="mb-10" data-ascii-calm>
+          <div className={introStyles.intro} data-testid="contact-entry">
+            <h3>相談できること</h3>
+            <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
+            <p>Python による作業の自動化，C / Arduino を使った電子工作．</p>
+            <p>ゲームづくりのアイデアや，掲載作品についてのご質問．</p>
+            <p className={introStyles.methods}>連絡はメール・GitHub・フォームから．フォームは入力内容を反映してメールソフトを開きます．</p>
+          </div>
+        </SurfaceCard>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* 左カラム：直接の連絡先リンク（大きな画面ではフォームを読み進める間も横に留まる） */}
-          <div className="contact-links space-y-6 lg:sticky lg:top-28 self-start" data-ascii-calm>
+          <SurfaceCard padding="lg" className="contact-links space-y-6 lg:sticky lg:top-28 self-start" data-ascii-calm>
             <AvailabilityBadge availability={profile.availability} />
             <p className="text-subtle dark:text-night-subtle leading-relaxed">
               フォームからのお問い合わせのほか，メールや GitHub から
@@ -262,7 +265,7 @@ export function Contact() {
                 </a>
               ))}
             </div>
-          </div>
+          </SurfaceCard>
 
           {/* 右カラム：問い合わせフォーム */}
           <Reveal delayMs={150} variant="right">

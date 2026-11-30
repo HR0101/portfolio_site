@@ -204,9 +204,13 @@
   display:grid;
   gap:28px 5%;
   align-items:end;
-  margin-bottom:clamp(28px, 5vw, 64px);
-  padding-block:24px;
-  border-block:1px solid var(--site-ink);
+  margin-bottom:clamp(24px, 4vw, 36px);
+}
+.actionCard {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin-top:24px;
 }
 .logOpening :global(.portfolio-section-heading) { margin:0; }
 .logOpening :global(.reveal-line) { display:none; }

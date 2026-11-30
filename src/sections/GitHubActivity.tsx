@@ -14,6 +14,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { clamp, subscribeToScroll } from '../lib/scrollObserver';
 import { contributionCellDelay } from '../lib/worksGithubMotion';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { siteConfig } from '../config/site';
 import {
   LANGUAGE_DOT_COUNT,
@@ -226,7 +227,7 @@ export function GitHubActivity() {
       className="tinted scroll-mt-24 py-24 md:py-32 bg-mist/55 dark:bg-night-soft/40"
     >
       <div className="max-w-6xl mx-auto px-6">
-        <div className={devLogStyles.logOpening}>
+        <SurfaceCard padding="lg" className={devLogStyles.logOpening}>
           <SectionHeading
             label="05. GitHub"
             title="GitHub"
@@ -239,7 +240,7 @@ export function GitHubActivity() {
             basis={codeLanguages ? 'bytes' : 'repos'}
             asOf={codeLanguages ? languagesAt : undefined}
           />
-        </div>
+        </SurfaceCard>
 
         {/* API 接続状態の通知バナー */}
         <div className={devLogStyles.noticeSlot} data-open={noticeVisible}>
@@ -261,12 +262,13 @@ export function GitHubActivity() {
         </div>
 
         {/* Contribution Graph（草） */}
-        <div ref={contributionRef} className={`${devLogStyles.contributions} mt-14`} data-graph-visible={contributionVisible && !isLoading} data-loading={isLoading}>
-          <h3 className="flex items-center gap-2 font-semibold mb-4">
-            <Activity className="w-4 h-4 text-ink dark:text-night-ink" />
-            Contributions
-          </h3>
-          <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
+        <div ref={contributionRef} className={`${devLogStyles.contributions} mt-8`} data-graph-visible={contributionVisible && !isLoading} data-loading={isLoading}>
+          <SurfaceCard padding="lg">
+            <h3 className="flex items-center gap-2 font-semibold mb-4">
+              <Activity className="w-4 h-4 text-ink dark:text-night-ink" />
+              Contributions
+            </h3>
+            <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
           {calendar ? (
             <div ref={contributionTileRef} className={`${devLogStyles.graphTile} tile relative p-5`}>
               <ContributionTooltip containerRef={contributionTileRef} />
@@ -363,7 +365,8 @@ export function GitHubActivity() {
               </div>
             </div>
           )}
-          </div>
+            </div>
+          </SurfaceCard>
         </div>
 
         {/* 手動の制作記録は API の取得状態にかかわらず表示する． */}
@@ -394,16 +397,16 @@ export function GitHubActivity() {
         )}
 
         {/* GitHub のプロフィールへ（リポジトリの一覧と活動は GitHub で見てもらう．トップでは草と言語の割合だけにまとめる） */}
-        <div className="mt-8">
+        <SurfaceCard padding="sm" radius="bar" className={devLogStyles.actionCard}>
           <a
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="press-effect inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full font-semibold border border-soft dark:border-night-border text-ink dark:text-night-ink"
+            className="press-effect inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full font-semibold bg-[var(--site-surface-soft)] border border-soft dark:border-night-border text-ink dark:text-night-ink"
           >
             GitHub で{repos.length > 0 && apiStatus === 'success' ? `${repos.length}の公開リポジトリ` : 'リポジトリ'}を見る <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>
-        </div>
+        </SurfaceCard>
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Globe } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { Reveal } from '../components/Reveal';
 import { SpotlightCard } from '../components/SpotlightCard';
 import { ScrambleText } from '../components/ScrambleText';
@@ -94,13 +95,15 @@ export function Works() {
     <section id="works" data-testid="works-section" className="scroll-mt-24 pt-24 md:pt-32 pb-16">
       <div className="max-w-6xl mx-auto px-6">
         <div className={styles.routeOpening}>
-          <SectionHeading
-            label="03. Web Service"
-            title="Web サービス"
-            count={ALL_WORKS.length}
-            size="display"
-            description="Swift 以外でも，必要なものは Web でつくります．集合場所を決める Web サービスを紹介します．ブラウザで遊べるゲームは，別のページにまとめました．"
-          />
+          <SurfaceCard padding="lg" className={styles.headingCard}>
+            <SectionHeading
+              label="03. Web Service"
+              title="Web サービス"
+              count={ALL_WORKS.length}
+              size="display"
+              description="Swift 以外でも，必要なものは Web でつくります．集合場所を決める Web サービスを紹介します．ブラウザで遊べるゲームは，別のページにまとめました．"
+            />
+          </SurfaceCard>
         </div>
 
         {/* Web サービス（EkiHub）：固定例の説明図と，起き上がる実画面 */}
@@ -159,21 +162,23 @@ export function Works() {
         </SpotlightCard>
 
         {/* ゲームは別のページ（/games）へ．デザインはそのまま移してある */}
-        <Reveal className={FEATURES.cornerMarks ? 'mt-6 flex justify-center' : 'mt-6'}>
-          {FEATURES.cornerMarks ? (
-            <DotPillLink href={GAMES_PATH} icon={<ArrowUpRight size={15} aria-hidden="true" />}>
-              {`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`}
-            </DotPillLink>
-          ) : (
-            <Link
-              href={GAMES_PATH}
-              className={`${styles.gameLink} press-effect arrow-swap-host flex min-h-14 items-center justify-center gap-2 rounded-3xl border border-dashed border-soft dark:border-night-border px-5 py-3.5 text-center text-sm font-semibold text-ink dark:text-night-ink`}
-              data-roll-host
-            >
-              <RollTitle text={`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`} />
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-          )}
+        <Reveal className="mt-6">
+          <SurfaceCard padding="sm" radius="bar" className={styles.gameCard}>
+            {FEATURES.cornerMarks ? (
+              <DotPillLink href={GAMES_PATH} icon={<ArrowUpRight size={15} aria-hidden="true" />}>
+                {`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`}
+              </DotPillLink>
+            ) : (
+              <Link
+                href={GAMES_PATH}
+                className={`${styles.gameLink} press-effect arrow-swap-host flex min-h-14 items-center justify-center gap-2 rounded-3xl border border-dashed border-soft dark:border-night-border px-5 py-3.5 text-center text-sm font-semibold text-ink dark:text-night-ink`}
+                data-roll-host
+              >
+                <RollTitle text={`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`} />
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            )}
+          </SurfaceCard>
         </Reveal>
       </div>
     </section>
