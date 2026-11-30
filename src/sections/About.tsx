@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { SWIFT_APPS } from '../data/apps';
 import { GAME_WORKS, WEB_WORKS } from '../data/works';
 import { useCanvasLoop, type CanvasFrame } from '../hooks/useCanvasLoop';
@@ -108,8 +109,26 @@ const CHAPTER_ZOOM = [1, 1.08, 1.17, 1] as const;
 const BRAIN_BUILD_TIMEOUT_MS = 1500;
 // 空間への広がりがこの割合より小さいあいだは，面の向きで決めた色で描く（それより散ったら散らばり用の色）
 const SURFACE_COLOR_UNTIL = 0.5;
-// 黒い舞台に白、琥珀、コーラル、水色のワイヤーを映す。
-const look = {
+
+interface AboutBrainLook {
+  ink: string;
+  brainGold: string;
+  brainCoral: string;
+  brainBlue: string;
+  accents: readonly string[];
+  frontAlpha: number;
+  backAlpha: number;
+  looseAlpha: number;
+  nearAlpha: number;
+  dimAlpha: number;
+  auraAlpha: number;
+  bloomAlpha: number;
+  bloomComposite: GlobalCompositeOperation;
+  dustAlpha: number;
+}
+
+// ダークの濡れアスファルト水溜まりの上で映える，従来の鮮やかな発光ワイヤー配色
+const DARK_LOOK: AboutBrainLook = {
   ink: '#f4f4ff',
   brainGold: '#ffca51',
   brainCoral: '#f68583',
@@ -121,12 +140,42 @@ const look = {
   nearAlpha: 0.62,
   dimAlpha: 0.29,
   auraAlpha: 0.045,
-  // 縁の光（にじみ）の濃さ
   bloomAlpha: 0.42,
+  bloomComposite: 'lighter',
   dustAlpha: 0.26,
 };
-// 粒の色は，参考サイトの画面の色を数えた 8 色（白・金・紫・ティール・橙・マゼンタ・珊瑚・青）．漂う三角錐も同じ色から選ぶ
-const palette = BRAIN_SWATCHES;
+
+// ライトの白い濡れ舗装水溜まりの上でくっきり映える濃色ワイヤー配色（墨＋深い金・紫・ティール・藍）
+const LIGHT_LOOK: AboutBrainLook = {
+  ink: '#171719',
+  brainGold: '#9e6200',
+  brainCoral: '#b83c3c',
+  brainBlue: '#1657b8',
+  accents: getWorldLook('light').accents,
+  frontAlpha: 0.90,
+  backAlpha: 0.16,
+  looseAlpha: 0.72,
+  nearAlpha: 0.60,
+  dimAlpha: 0.30,
+  auraAlpha: 0.06,
+  bloomAlpha: 0.22,
+  bloomComposite: 'source-over',
+  dustAlpha: 0.28,
+};
+
+// ダーク：従来の 8 色（白・金・紫・ティール・橙・マゼンタ・珊瑚・青）
+const DARK_PALETTE = BRAIN_SWATCHES;
+// ライト：白水面上で輪郭と立体感が鮮明に出る対応 8 色（墨・深い金・深い紫・深いティール・焦茶・深い紅紫・珊瑚茶・深い青）
+const LIGHT_PALETTE: readonly string[] = [
+  '#181a24',
+  '#9e6200',
+  '#5b2ec4',
+  '#08765d',
+  '#b04c18',
+  '#8a2568',
+  '#b83c3c',
+  '#1657b8',
+];
 // 縁の光（にじみ）を描く，縮めた下書きの大きさ（描画面に対する割合）と，その線の太さ（px．縮める前の大きさ）．
 // 縮めて描いてから引き伸ばすので，線がぼけて光のにじみになる（参考サイトの縁の光）
 const BLOOM_SCALE = 0.25;
@@ -195,13 +244,15 @@ const chapterStyle = (accent: string) => ({ '--about-accent': accent }) as CSSPr
 
 
 // 普通の表示（カード）に置く，動かない脳の図形（立体と同じ三角錐・配色・色の決め方で描く）
-function StillFigure({ figure, kind }: { figure: AboutFigure; kind: AboutFigureKind }) {
+function StillFigure({ figure, kind, isDark }: { figure: AboutFigure; kind: AboutFigureKind; isDark: boolean }) {
   const brainTraits = useMemo(() => createBrainTraits(figure.points.length / 3), [figure]);
   const visibility = useMemo(() => createBrainVisibility(figure), [figure]);
   const draw = useCallback((context: CanvasRenderingContext2D, frame: CanvasFrame) => {
+    const activeLook = isDark ? DARK_LOOK : LIGHT_LOOK;
+    const activePalette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
     const half = Math.min(frame.width, frame.height) * STILL_FIGURE_HALF;
-    const fronts: number[][] = palette.map(() => []);
-    const dims: number[][] = palette.map(() => []);
+    const fronts: number[][] = activePalette.map(() => []);
+    const dims: number[][] = activePalette.map(() => []);
     const view = FIGURE_VIEWS[kind];
     const occluded = visibility(view.x, view.y);
     const shape = PARTICLE_SHAPES.tetra;
@@ -223,10 +274,10 @@ function StillFigure({ figure, kind }: { figure: AboutFigure; kind: AboutFigureK
       const swatch = lit ? getBrainHighlightSwatch(brainTraits.picks[index]) : getBrainSwatch(band, brainTraits.picks[index]);
       pushPolyhedron(target[swatch], corners, shape.edges, frame.width / 2 + point.x * half, frame.height / 2 + point.y * half, -size);
     }
-    dims.forEach((segments, slot) => strokeSegments(context, segments, palette[slot], look.dimAlpha, 0.57));
-    fronts.forEach((segments, slot) => strokeSegments(context, segments, palette[slot], look.frontAlpha, 0.71));
+    dims.forEach((segments, slot) => strokeSegments(context, segments, activePalette[slot], activeLook.dimAlpha, 0.57));
+    fronts.forEach((segments, slot) => strokeSegments(context, segments, activePalette[slot], activeLook.frontAlpha, 0.71));
     context.globalAlpha = 1;
-  }, [figure, kind, brainTraits, visibility]);
+  }, [figure, kind, isDark, brainTraits, visibility]);
   // 時間で動かさない（テーマが変わったときも即座に描き直す）
   const { canvasRef, redraw } = useCanvasLoop({ draw, paused: true });
   useEffect(() => { redraw(); }, [draw, redraw]);
@@ -236,6 +287,8 @@ function StillFigure({ figure, kind }: { figure: AboutFigure; kind: AboutFigureK
 export function About() {
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+  const isDarkRef = useRef(false);
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const copies = useRef<(HTMLElement | null)[]>([]);
@@ -305,7 +358,8 @@ export function About() {
     const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[STAGE_COUNT - 1] : CHAPTER_FIGURE_X[0]);
     planet.setOpacity(1 - Math.min(1, fadeShare));
     planet.setDetail(0);
-    planet.setTone(0);
+    // ライト時は白い水溜まりの上で黒い点の惑星（tone=1）を保ち，ダーク時だけ暗い球（tone=0）にする
+    planet.setTone(isDarkRef.current ? 0 : 1);
     planet.setHeroVisibility(0);
     planet.setAutoRotate(true);
     planet.setFrame(spot);
@@ -416,7 +470,19 @@ export function About() {
     const timer = window.setTimeout(build, 0);
     return () => window.clearTimeout(timer);
   }, [pinned, brainFigure]);
-  // テーマ切替時にも惑星の色合いを更新する
+  // テーマ切替（html.dark）へ即座に追従し，脳の配色と惑星トーンを更新する
+  useEffect(() => {
+    const syncTheme = () => {
+      const nextDark = document.documentElement.classList.contains('dark');
+      isDarkRef.current = nextDark;
+      setIsDark(nextDark);
+      placePlanet();
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [placePlanet]);
 
   // PlanetCarrier へ，惑星の着地点（右半分の脳の位置）と，自己紹介の固定表示が始まる・終わるスクロール位置・出口枠（最終章の左位置）を伝える．
   // 小画面・動きを減らす設定（固定表示でないとき）は伝えない．その場合，惑星はアプリ紹介と一緒に画面から出ていく
@@ -452,10 +518,10 @@ export function About() {
   }, []);
   // 描くたびに使い回す入れ物（色 × 濃さの段階ごとの線分，輪郭のにじみ用線分，遠景・近景の浮遊三角，点の座標，三角錐の頂点）
   const scratch = useRef({
-    segments: Array.from({ length: palette.length * LEVEL_WIDTHS.length }, () => [] as number[]),
-    glowSegments: Array.from({ length: palette.length }, () => [] as number[]),
-    dust: Array.from({ length: palette.length }, () => [] as number[]),
-    dustNear: Array.from({ length: palette.length }, () => [] as number[]),
+    segments: Array.from({ length: DARK_PALETTE.length * LEVEL_WIDTHS.length }, () => [] as number[]),
+    glowSegments: Array.from({ length: DARK_PALETTE.length }, () => [] as number[]),
+    dust: Array.from({ length: DARK_PALETTE.length }, () => [] as number[]),
+    dustNear: Array.from({ length: DARK_PALETTE.length }, () => [] as number[]),
     // 縁の光を描く，縮めた下書きの canvas（はじめて描くときに作る）
     bloom: null as HTMLCanvasElement | null,
     corners: [] as number[],
@@ -470,8 +536,14 @@ export function About() {
   }, []);
   const planetProjected = useRef<ProjectedPlanetPoint[]>([]);
 
-  // 縁の光（参考サイトの縁のにじみ）：縮めた下書きの canvas に光る粒の線を引き，引き伸ばして加算で重ねる（引き伸ばしで線がぼける）
-  const drawBloom = useCallback((context: CanvasRenderingContext2D, frame: CanvasFrame, glowSegments: number[][]) => {
+  // 縁の光（参考サイトの縁のにじみ）：縮めた下書きの canvas に光る粒の線を引き，引き伸ばして重ねる
+  const drawBloom = useCallback((
+    context: CanvasRenderingContext2D,
+    frame: CanvasFrame,
+    glowSegments: number[][],
+    activeLook: AboutBrainLook,
+    activePalette: readonly string[],
+  ) => {
     if (glowSegments.every((list) => list.length === 0)) return;
     const store = scratch.current;
     if (!store.bloom) store.bloom = document.createElement('canvas');
@@ -484,10 +556,10 @@ export function About() {
     bloomContext.clearRect(0, 0, width, height);
     bloomContext.setTransform(BLOOM_SCALE, 0, 0, BLOOM_SCALE, 0, 0);
     bloomContext.lineJoin = 'round';
-    glowSegments.forEach((list, color) => strokeSegments(bloomContext, list, palette[color], 1, BLOOM_LINE_WIDTH));
+    glowSegments.forEach((list, color) => strokeSegments(bloomContext, list, activePalette[color], 1, BLOOM_LINE_WIDTH));
     context.save();
-    context.globalCompositeOperation = 'lighter';
-    context.globalAlpha = look.bloomAlpha;
+    context.globalCompositeOperation = activeLook.bloomComposite;
+    context.globalAlpha = activeLook.bloomAlpha;
     context.imageSmoothingEnabled = true;
     context.drawImage(layer, 0, 0, frame.width, frame.height);
     context.restore();
@@ -496,11 +568,13 @@ export function About() {
   // 図形を描く：いまの進みから「元の図形 → 広大な 3D 拡散空間 → 星雲状に先の図形」の途中の位置を単一カメラ空間で求め，遠近投影して置く．
   // 粒は回り続ける線の三角錐で，章の切り替え時は上半分を残したまま下側から山なりに崩れ広がり，次の立体へ星雲のように集まる
   const draw = useCallback((context: CanvasRenderingContext2D, frame: CanvasFrame) => {
+    const activeLook = isDarkRef.current ? DARK_LOOK : LIGHT_LOOK;
+    const activePalette = isDarkRef.current ? DARK_PALETTE : LIGHT_PALETTE;
     const { emerge, state } = getAnchoredAboutPhase(progressRef.current, anchorsRef.current);
     const figureX = getFigureCenterX(state);
     const useTo = state.mix >= 0.5;
     const activeChapter = useTo ? state.to : state.from;
-    const levelAlphas = [look.frontAlpha, look.backAlpha, look.looseAlpha, look.dimAlpha, look.nearAlpha];
+    const levelAlphas = [activeLook.frontAlpha, activeLook.backAlpha, activeLook.looseAlpha, activeLook.dimAlpha, activeLook.nearAlpha];
     const { segments, glowSegments, dust: dustSegments, dustNear, corners, dots } = scratch.current;
     dots.length = 0;
     // 粒が現れる元：いまの惑星の点の位置（惑星の絵と同じ向きで作り，入口・出口の立体側の座標へ置く）
@@ -558,25 +632,25 @@ export function About() {
     // 図形の後ろの淡い光（脳は下側の琥珀色と前頭側のコーラルをうっすら重ね，他章も主色＋副色金の 2 層オーラを敷く）
     if (activeChapter === 0) {
       const goldAura = context.createRadialGradient(centerX + half * 0.04, centerY + half * 0.14, 0, centerX + half * 0.04, centerY + half * 0.14, half * AURA_RADIUS);
-      goldAura.addColorStop(0, withAlpha(look.brainGold, look.auraAlpha));
-      goldAura.addColorStop(1, withAlpha(look.brainGold, 0));
+      goldAura.addColorStop(0, withAlpha(activeLook.brainGold, activeLook.auraAlpha));
+      goldAura.addColorStop(1, withAlpha(activeLook.brainGold, 0));
       context.fillStyle = goldAura;
       context.fillRect(0, 0, frame.width, frame.height);
       const coralAura = context.createRadialGradient(centerX - half * 0.25, centerY - half * 0.08, 0, centerX - half * 0.25, centerY - half * 0.08, half * AURA_RADIUS * 0.85);
-      coralAura.addColorStop(0, withAlpha(look.brainCoral, look.auraAlpha * 0.65));
-      coralAura.addColorStop(1, withAlpha(look.brainCoral, 0));
+      coralAura.addColorStop(0, withAlpha(activeLook.brainCoral, activeLook.auraAlpha * 0.65));
+      coralAura.addColorStop(1, withAlpha(activeLook.brainCoral, 0));
       context.fillStyle = coralAura;
       context.fillRect(0, 0, frame.width, frame.height);
     } else {
-      const primaryColor = look.brainGold;
+      const primaryColor = activeLook.brainGold;
       const aura = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, half * AURA_RADIUS);
-      aura.addColorStop(0, withAlpha(primaryColor, look.auraAlpha));
+      aura.addColorStop(0, withAlpha(primaryColor, activeLook.auraAlpha));
       aura.addColorStop(1, withAlpha(primaryColor, 0));
       context.fillStyle = aura;
       context.fillRect(0, 0, frame.width, frame.height);
       const warmAura = context.createRadialGradient(centerX - half * 0.22, centerY - half * 0.14, 0, centerX - half * 0.22, centerY - half * 0.14, half * AURA_RADIUS * 0.82);
-      warmAura.addColorStop(0, withAlpha(look.brainGold, look.auraAlpha * 0.58));
-      warmAura.addColorStop(1, withAlpha(look.brainGold, 0));
+      warmAura.addColorStop(0, withAlpha(activeLook.brainGold, activeLook.auraAlpha * 0.58));
+      warmAura.addColorStop(1, withAlpha(activeLook.brainGold, 0));
       context.fillStyle = warmAura;
       context.fillRect(0, 0, frame.width, frame.height);
     }
@@ -604,8 +678,8 @@ export function About() {
         const target = mote.depth > DUST_NEAR_DEPTH ? dustNear[mote.color] : dustSegments[mote.color];
         pushPolyhedron(target, corners, dustShape.edges, mx, my, size);
       }
-      dustSegments.forEach((list, color) => strokeSegments(context, list, palette[color], look.dustAlpha * 0.9 * dustVisibility, 1.1));
-      dustNear.forEach((list, color) => strokeSegments(context, list, palette[color], look.dustAlpha * 1.15 * dustVisibility, 2.0));
+      dustSegments.forEach((list, color) => strokeSegments(context, list, activePalette[color], activeLook.dustAlpha * 0.9 * dustVisibility, 1.1));
+      dustNear.forEach((list, color) => strokeSegments(context, list, activePalette[color], activeLook.dustAlpha * 1.15 * dustVisibility, 2.0));
     }
     // 入口・出口の境界外（emerge = 0）では DotPlanet 本体が不透明度 1 で単独表示されるため，二重描画しない
     // 脳がまだ作られていないあいだも，粒は描かない
@@ -807,13 +881,13 @@ export function About() {
         pushPolyhedron(glowSegments[color], corners, shapeDef.edges, x, y, -size);
       }
     }
-    drawBloom(context, frame, glowSegments);
+    drawBloom(context, frame, glowSegments, activeLook, activePalette);
     segments.forEach((list, slot) => {
       const stageIndex = slot % LEVEL_WIDTHS.length;
-      strokeSegments(context, list, palette[Math.floor(slot / LEVEL_WIDTHS.length)], levelAlphas[stageIndex], LEVEL_WIDTHS[stageIndex] * Math.max(1, Math.min(2, half / 315)));
+      strokeSegments(context, list, activePalette[Math.floor(slot / LEVEL_WIDTHS.length)], levelAlphas[stageIndex], LEVEL_WIDTHS[stageIndex] * Math.max(1, Math.min(2, half / 315)));
     });
     // 惑星の点のままの粒（丸い点）
-    context.fillStyle = look.ink;
+    context.fillStyle = activeLook.ink;
     for (let index = 0; index < dots.length; index += 4) {
       context.globalAlpha = dots[index + 3];
       context.beginPath();
@@ -823,7 +897,7 @@ export function About() {
     context.globalAlpha = 1;
   }, [brainFigure, visibility, traits, brainTraits, dust, planetSource, getPlanetSpotForX, drawBloom]);
   const { canvasRef, redraw } = useCanvasLoop({ draw, paused: !pinned });
-  useEffect(() => { redraw(); }, [draw, redraw]);
+  useEffect(() => { redraw(); }, [draw, redraw, isDark]);
 
   // カーソルの位置を覚える（背景固定表示のときだけ．画面全体で追従し，視点オービット・背景三角の視差・点の回避を連動させる）
   useEffect(() => {
@@ -858,6 +932,8 @@ export function About() {
     };
   }, [pinned, canvasRef]);
 
+  const currentLook = isDark ? DARK_LOOK : LIGHT_LOOK;
+
   return <section id="about" data-testid="about-section" data-scroll-actor className={styles.section}>
     <div ref={track} className={styles.track}>
       {/* 背景の点図形舞台（PC ではセクション全高の stage 内で sticky に背後に留まり，抜け際に下の節へ被らない）*/}
@@ -866,18 +942,20 @@ export function About() {
           <canvas ref={canvasRef} className={styles.figure} aria-hidden="true" />
         </div>
       </div>
-      {/* 見出しと 4 つの章（PC では背景 canvas の上を左→右→左→右と交互に縦スクロールする）*/}
+      {/* 見出しと 4 つの章（文字ブロックは SurfaceCard で包み，3D の脳だけが水溜まりの上へ直接浮かぶ）*/}
       <div className={styles.flow}>
         <div className={styles.intro}>
-          <SectionHeading label="01. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
+          <SurfaceCard padding="lg" className={styles.introCard}>
+            <SectionHeading label="01. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
+          </SurfaceCard>
         </div>
         {/* 4 つの紹介を 1 か所にまとめる（PC では脳の反対側に 2 列で並べ，脳は 1 つの姿のまま） */}
         <div className={styles.chapters}>
-          <article ref={node => { copies.current[0] = node; }} className={`${styles.chapter} ${styles.summary}`} data-align="left" data-active="true" style={chapterStyle(look.accents[0])}>
-            {pinned ? null : <StillFigure figure={stillFigure} kind="learn" />}
-            <div className={styles.copy}>
+          <article ref={node => { copies.current[0] = node; }} className={`${styles.chapter} ${styles.summary}`} data-align="left" data-active="true" style={chapterStyle(currentLook.accents[0])}>
+            {pinned ? null : <StillFigure figure={stillFigure} kind="learn" isDark={isDark} />}
+            <SurfaceCard padding="lg" className={styles.copy}>
               <ul className={styles.points}>
-                {ABOUT_CHAPTERS.map((chapter, index) => <li key={chapter.kind} className={styles.point} style={chapterStyle(look.accents[index])}>
+                {ABOUT_CHAPTERS.map((chapter, index) => <li key={chapter.kind} className={styles.point} style={chapterStyle(currentLook.accents[index])}>
                   <p className={styles.meta}><span className={styles.label}>{chapter.label}</span></p>
                   <h3 className={styles.title}>{chapter.title}</h3>
                   <p className={styles.description}>{chapter.description}</p>
@@ -888,15 +966,17 @@ export function About() {
                 <span className={styles.ctaFill} aria-hidden="true" />
                 <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
               </a> : null}
-            </div>
+            </SurfaceCard>
           </article>
         </div>
-        <div className={styles.footer} style={chapterStyle(look.accents[active])}>
+        <div className={styles.footer} style={chapterStyle(currentLook.accents[active])}>
           {/* 普通の表示のときの，次の章への丸いボタン */}
-          <a href="#projects" className={`${styles.cta} press-effect`}>
-            <span className={styles.ctaFill} aria-hidden="true" />
-            <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
-          </a>
+          <SurfaceCard padding="sm" radius="bar" className={styles.footerCard}>
+            <a href="#projects" className={`${styles.cta} press-effect`}>
+              <span className={styles.ctaFill} aria-hidden="true" />
+              <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
+            </a>
+          </SurfaceCard>
         </div>
       </div>
     </div>

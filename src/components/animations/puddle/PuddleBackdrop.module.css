@@ -1,8 +1,18 @@
-/* 水溜まり背景の配置．常に背面（z-index: 0）に置き，クリック・スクロールはすべて下の要素へ通す． */
+/* 水溜まり背景の配置．クリック・スクロールはすべて下の要素へ通す． */
 .host {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ページ共通の連続水溜まり舞台（Hero 直下の波紋展開 〜 Contact まで 1 本の WebGL2 で描く） */
+.hostPage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
   pointer-events: none;
   user-select: none;

@@ -20,6 +20,8 @@ export interface DotPlanetHandle {
   setOpacity: (opacity: number) => void;
   // いま描いている向き（planetPoints の projectPlanetPoints に渡す進み具合と自転の角度）．別の描画が同じ向きの点を作るために使う
   getView: () => { progress: number; rotation: number };
+  // 画面上の現在の描画枠（ビューポート基準 px）．水溜まり展開波紋の着水点を惑星の中心へ合わせるために使う
+  getFrame: () => PlanetFrame;
 }
 
 export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(function DotPlanet({ className }, ref) {
@@ -67,6 +69,9 @@ export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(fun
     },
     getView() {
       return { progress: phase.current.progress, rotation: phase.current.rotation };
+    },
+    getFrame() {
+      return { ...currentFrame.current };
     },
     setTone(value) {
       canvas.current?.style.setProperty('--planet-tone', Math.min(1, Math.max(0, value)).toFixed(3));

@@ -159,6 +159,19 @@ uniform float uSpecularRoughness;
 uniform float uNormalScale;
 uniform float uWorldReflAlpha;
 
+// Hero 惑星からの波紋リング展開マスク（uRevealRadius >= 3.5 で全画面表示・計算省略）
+uniform float uRevealRadius;
+uniform vec2 uRevealOrigin;
+uniform float uImpactFlash;
+
+// スクロール連動の東京裏路地ムード（About 暖色提灯 → Apps/Works 青白 → Skills ティール → Contact 玄関灯）
+uniform vec3 uMoodWarm;
+uniform vec3 uMoodCool;
+uniform vec3 uMoodAccent;
+uniform float uWireStrength;
+uniform float uLanternGlow;
+uniform float uNeonGlow;
+
 const float PACK_H_RANGE = 1.6;
 const float PI = 3.14159265;
 // 水の屈折率（空気 1.0 / 水 1.333）と垂直入射時のフレネル基準値 F0
@@ -284,9 +297,9 @@ float stippledPlanetMask(vec2 skyP, vec2 center, float radius) {
 
 // ダーク：夜の濡れたアスファルト（骨材・湿り気・微細粒・水膜の厚みむら）
 void evalWetAsphalt(vec2 worldP, out vec3 albedo, out float microBump, out float waterFilm) {
-  // 広域の路面うねりと水溜まりの浅深
-  float poolField = fbm2(worldP * 0.42 + vec2(4.2, -2.7));
-  waterFilm = smoothstep(0.22, 0.72, poolField);
+  // 広域の路面うねりと水溜まりの浅深（深い水溜まりと湿った粗面のメリハリを一段リアルにする）
+  float poolField = fbm2(worldP * 0.44 + vec2(4.2, -2.7));
+  waterFilm = smoothstep(0.28, 0.70, poolField);
 
   // 中粒の舗装骨材
   float coarse = fbm2(worldP * 6.5);
@@ -306,19 +319,19 @@ void evalWetAsphalt(vec2 worldP, out vec3 albedo, out float microBump, out float
 
   // 濡れたアスファルトは水膜が厚いほど暗く締まる
   vec3 dryish = mix(uSubstrateBase, uSubstrateAlt, coarse * 0.75 + fineGrain * 0.25);
-  dryish += uGroutOrGrain * (chip * 0.34);
-  albedo = dryish * mix(1.0, 0.62, waterFilm);
+  dryish += uGroutOrGrain * (chip * 0.36);
+  albedo = dryish * mix(1.0, 0.58, waterFilm);
   albedo *= (1.0 - crackLine * 0.38);
 
   // 水が薄い箇所ほど骨材の微細凹凸が水面にうっすら現れる
-  microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.35) * mix(1.0, 0.22, waterFilm);
+  microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.38) * mix(1.0, 0.16, waterFilm);
 }
 
 // ライト：雨上がりの濡れた白い舗装（ダークの濡れたアスファルトと同じ粒子・水膜の浅深構造を白基調で表現）
 void evalWetWhitePavement(vec2 worldP, out vec3 albedo, out float microBump, out float waterFilm) {
   // 広域の路面うねりと水溜まりの浅深（深い所ほど鏡面になり，浅い所ほど白い細粒が透ける）
-  float poolField = fbm2(worldP * 0.42 + vec2(4.2, -2.7));
-  waterFilm = smoothstep(0.22, 0.72, poolField);
+  float poolField = fbm2(worldP * 0.44 + vec2(4.2, -2.7));
+  waterFilm = smoothstep(0.28, 0.70, poolField);
 
   // 中粒の白舗装テクスチャ
   float coarse = fbm2(worldP * 6.5);
@@ -338,14 +351,23 @@ void evalWetWhitePavement(vec2 worldP, out vec3 albedo, out float microBump, out
   // （白面で筋がキズのように見えないよう，ひび割れ線は入れず粒子と水膜の浅深だけで質感を出す）
   vec3 dryish = mix(uSubstrateBase, uSubstrateAlt, coarse * 0.72 + fineGrain * 0.28);
   vec3 chipColor = chipBright > 0.46 ? vec3(0.996) : uGroutOrGrain;
-  dryish = mix(dryish, chipColor, chip * 0.28);
-  albedo = dryish * mix(vec3(1.0), vec3(0.865, 0.882, 0.912), waterFilm);
+  dryish = mix(dryish, chipColor, chip * 0.30);
+  albedo = dryish * mix(vec3(1.0), vec3(0.855, 0.874, 0.908), waterFilm);
 
   // 水が薄い箇所ほど白い細骨材の凹凸が法線にうっすら現れ，水溜まりの境界がリアルに浮かび上がる
-  microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.35) * mix(1.0, 0.22, waterFilm);
+  microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.38) * mix(1.0, 0.16, waterFilm);
 }
 
-// ===== 空・遠くの光・世界観の映り込み =====
+// ===== 空・東京の裏路地ムード（にじみ光・細い電線）・世界観の映り込み =====
+
+// 頭上を横切る 2 本のごく細いカテナリー曲線電線（波で R が揺れると水面の電線もリアルに歪む）
+float evalOverheadWires(vec2 skyP) {
+  float sag1 = -1.36 + 0.095 * (skyP.x + 0.08) * (skyP.x + 0.08) + 0.045 * skyP.x;
+  float sag2 = -1.64 + 0.115 * (skyP.x - 0.10) * (skyP.x - 0.10) - 0.032 * skyP.x;
+  float w1 = 1.0 - smoothstep(0.0045, 0.015, abs(skyP.y - sag1));
+  float w2 = 1.0 - smoothstep(0.0040, 0.013, abs(skyP.y - sag2));
+  return clamp(w1 * 0.85 + w2 * 0.65, 0.0, 1.0);
+}
 
 vec3 sampleSkyReflection(vec3 R, float timeSec) {
   float elev = clamp(R.y, 0.0, 1.0);
@@ -358,12 +380,12 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
   vec2 skyP = R.xz / max(0.24, elev + 0.20);
   float drift = uReduced > 0.5 ? 0.0 : timeSec * 0.018;
 
-  // 遠くの光柱の共通配置（ダーク・ライトとも同じ 5 箇所に縦長にじみを映す）
+  // 遠くの光柱の共通配置（ダーク・ライトとも同じ 5 箇所に縦長にじみを映し，スクロールで路地ムードへ溶け替える）
   vec2 lightPos[5];
   lightPos[0] = vec2(-0.42, -1.48);
   lightPos[1] = vec2( 0.44, -1.56);
   lightPos[2] = vec2(-0.26, -1.86);
-  lightPos[3] = vec2( 0.32, -1.24);
+  lightPos[3] = vec2( 0.34, -1.26);
   lightPos[4] = vec2( 0.12, -1.92);
 
   float lightSize[5];
@@ -373,17 +395,20 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
   lightSize[3] = 0.18;
   lightSize[4] = 0.24;
 
+  // 頭上の細い電線の影（空の明るい帯を横切り，路地裏の奥行きを添える）
+  float wires = evalOverheadWires(skyP) * uWireStrength;
+
   if (uThemeDark > 0.5) {
     // 夜の薄い雲の揺らぎ
     float nightCloud = fbm2(skyP * 0.65 + vec2(drift, -drift * 0.4));
     sky += uSkyHorizon * (nightCloud - 0.45) * 0.26 * (1.0 - elev * 0.52);
 
     vec3 lightCol[5];
-    lightCol[0] = uDistantWarm;
-    lightCol[1] = uDistantCool;
-    lightCol[2] = uWorldAccents[2];
-    lightCol[3] = uDistantWarm * 0.85 + uWorldAccents[0] * 0.25;
-    lightCol[4] = uWorldAccents[1];
+    lightCol[0] = mix(uDistantWarm, uMoodWarm, 0.72);
+    lightCol[1] = mix(uDistantCool, uMoodCool, 0.74);
+    lightCol[2] = mix(uWorldAccents[2], uMoodAccent, 0.68);
+    lightCol[3] = mix(uDistantWarm, uMoodWarm, 0.85);
+    lightCol[4] = mix(uWorldAccents[1], uMoodCool, 0.55);
 
     for (int i = 0; i < 5; i++) {
       vec2 d = skyP - lightPos[i];
@@ -393,8 +418,26 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
       float s2 = lightSize[i] * lightSize[i];
       float core = exp(-dist2 / (s2 * 0.36));
       float halo = exp(-dist2 / (s2 * 3.4));
-      sky += lightCol[i] * (core * 0.46 + halo * 0.18);
+      sky += lightCol[i] * (core * 0.46 + halo * 0.19);
     }
+
+    // About / Contact でほのかに灯る赤提灯・格子窓のにじみ（控えめに溶け込む）
+    if (uLanternGlow > 0.02) {
+      vec2 lanternD = skyP - vec2(0.36, -1.32);
+      float lanternOrb = exp(-dot(lanternD, lanternD) / 0.011);
+      float lanternHalo = exp(-dot(vec2(lanternD.x * 1.2, lanternD.y * 0.62), vec2(lanternD.x * 1.2, lanternD.y * 0.62)) / 0.095);
+      sky += uMoodWarm * (lanternOrb * 0.34 + lanternHalo * 0.15) * uLanternGlow;
+    }
+    // Skills / GitHub で静かに光る単色ティールの横長ネオンにじみ
+    if (uNeonGlow > 0.02) {
+      vec2 neonD = skyP - vec2(0.38, -1.58);
+      vec2 neonBox = vec2(neonD.x * 2.2, neonD.y * 0.55);
+      float neonStrip = exp(-dot(neonBox, neonBox) / 0.042);
+      sky += uMoodWarm * neonStrip * 0.28 * uNeonGlow;
+    }
+
+    // 頭上の細い電線が空の光をわずかに横切る
+    sky *= (1.0 - wires * 0.52);
 
     // 世界観の映り込み：点描の惑星と線の三角錐が暗い水面にうっすら映り，波で揺れる
     float planet = stippledPlanetMask(skyP, vec2(-0.34, -1.52), 0.32);
@@ -413,13 +456,13 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
     sky = mix(sky, vec3(0.995), smoothstep(0.42, 0.78, dayCloud) * 0.48);
     sky -= vec3(0.06, 0.05, 0.03) * smoothstep(0.46, 0.18, dayCloud) * (1.0 - elev * 0.35);
 
-    // ダークと同じ 5 箇所の縦長にじみ光（白の上で濁らず澄んで映える透明なパステル光柱）
+    // ダークと同じ 5 箇所の縦長にじみ光（白の上で濁らず澄んで映える透明なパステル光柱＋路地ムード補間）
     vec3 lightTint[5];
-    lightTint[0] = mix(uDistantWarm, vec3(1.0, 0.86, 0.64), 0.32);
-    lightTint[1] = mix(uDistantCool, vec3(0.62, 0.82, 1.0), 0.25);
-    lightTint[2] = mix(pow(max(uWorldAccents[2], vec3(0.01)), vec3(0.55)), vec3(0.46, 0.86, 0.78), 0.45);
-    lightTint[3] = mix(uDistantWarm, vec3(1.0, 0.88, 0.62), 0.40);
-    lightTint[4] = mix(pow(max(uWorldAccents[1], vec3(0.01)), vec3(0.58)), vec3(0.72, 0.62, 0.96), 0.35);
+    lightTint[0] = mix(uDistantWarm, uMoodWarm, 0.72);
+    lightTint[1] = mix(uDistantCool, uMoodCool, 0.74);
+    lightTint[2] = mix(pow(max(uWorldAccents[2], vec3(0.01)), vec3(0.55)), uMoodAccent, 0.68);
+    lightTint[3] = mix(uDistantWarm, uMoodWarm, 0.82);
+    lightTint[4] = mix(pow(max(uWorldAccents[1], vec3(0.01)), vec3(0.58)), uMoodCool, 0.56);
 
     for (int i = 0; i < 5; i++) {
       vec2 d = skyP - lightPos[i];
@@ -430,9 +473,25 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
       float core = exp(-dist2 / (s2 * 0.36));
       float halo = exp(-dist2 / (s2 * 3.4));
       // 白い水面では色のにじみをブレンドで入れ，光の芯だけ明るく抜く
-      sky = mix(sky, lightTint[i], clamp(halo * 0.26 + core * 0.22, 0.0, 0.48));
+      sky = mix(sky, lightTint[i], clamp(halo * 0.25 + core * 0.22, 0.0, 0.46));
       sky = mix(sky, vec3(1.0), core * 0.28);
     }
+
+    // 昼の雨上がり：暖色スポット・単色ティールの澄んだパステル残響
+    if (uLanternGlow > 0.02) {
+      vec2 lanternD = skyP - vec2(0.36, -1.32);
+      float lanternHalo = exp(-dot(vec2(lanternD.x * 1.2, lanternD.y * 0.62), vec2(lanternD.x * 1.2, lanternD.y * 0.62)) / 0.095);
+      sky = mix(sky, uMoodWarm, clamp(lanternHalo * 0.18 * uLanternGlow, 0.0, 0.26));
+    }
+    if (uNeonGlow > 0.02) {
+      vec2 neonD = skyP - vec2(0.38, -1.58);
+      vec2 neonBox = vec2(neonD.x * 2.2, neonD.y * 0.55);
+      float neonStrip = exp(-dot(neonBox, neonBox) / 0.042);
+      sky = mix(sky, uMoodWarm, clamp(neonStrip * 0.20 * uNeonGlow, 0.0, 0.28));
+    }
+
+    // 白い空の映り込みを横切る，ごく淡いスレート色の電線シルエット
+    sky = mix(sky, vec3(0.56, 0.61, 0.69), wires * 0.32);
 
     // 世界観の映り込み：ダークと同じ配置の点描の惑星と 3 つの線の三角錐が白い水面にうっすら映る
     float planet = stippledPlanetMask(skyP, vec2(-0.34, -1.52), 0.32);
@@ -479,6 +538,49 @@ vec3 evalSpecularGlints(vec3 N, vec3 V, float roughness) {
 }
 
 void main() {
+  float aspect = uViewportSize.x / max(1.0, uViewportSize.y);
+
+  // ===== Hero 惑星 → 波打ち際リング展開マスク（全画面表示時は計算を省いて最速化）=====
+  float revealAlpha = 1.0;
+  float ringCrest = 0.0;
+  float flashGlow = 0.0;
+  vec2 shorelineSlope = vec2(0.0);
+
+  if (uRevealRadius < 3.5) {
+    vec2 delta = (vUv - uRevealOrigin) * vec2(aspect, 1.0);
+    float dist = length(delta);
+
+    // 着水点（惑星中心）に一瞬だけ立つ光の雫フラッシュ
+    if (uImpactFlash > 0.005) {
+      float core = exp(-(dist * dist) / 0.0012);
+      float halo = exp(-(dist * dist) / 0.012);
+      flashGlow = (core * 1.15 + halo * 0.42) * uImpactFlash;
+    }
+
+    if (uRevealRadius <= 0.001 && flashGlow <= 0.002) {
+      fragColor = vec4(0.0);
+      return;
+    }
+
+    // 展開リングの縁に微細な水のゆらぎを足し，機械的な正円ではなく有機的な「波打ち際」にする
+    float wobble = (fbm2(delta * 5.2 + vec2(uTimeSec * 0.42, -uTimeSec * 0.31)) - 0.5) * 0.026 * smoothstep(0.0, 0.14, uRevealRadius);
+    float signedDist = dist - (uRevealRadius + wobble);
+    revealAlpha = 1.0 - smoothstep(-0.032, 0.022, signedDist);
+
+    if (revealAlpha <= 0.002 && flashGlow <= 0.002) {
+      fragColor = vec4(0.0);
+      return;
+    }
+
+    // 波打ち際リングに沿って法線を押し上げ，空の光を鋭く拾う物理波面を作る
+    float ringBand = exp(-(signedDist * signedDist) / 0.00085) * smoothstep(0.0, 0.06, uRevealRadius);
+    float trailRing = exp(-((signedDist + 0.055) * (signedDist + 0.055)) / 0.0011) * 0.55 * smoothstep(0.04, 0.16, uRevealRadius);
+    ringCrest = ringBand + trailRing;
+    vec2 radialDir = dist > 1e-4 ? (delta / dist) : vec2(0.0, 1.0);
+    float waveProfile = -sin(clamp(signedDist * 38.0, -PI, PI)) * ringBand + sin(clamp((signedDist + 0.055) * 32.0, -PI, PI)) * trailRing * 0.6;
+    shorelineSlope = radialDir * waveProfile * 0.28;
+  }
+
   vec2 texel = 1.0 / uSimSize;
 
   // Sobel 3x3 で高さ場の勾配と曲率を求め，1/4 解像度でも滑らかな波面法線を得る
@@ -512,15 +614,14 @@ void main() {
     cos(worldP.y * 2.6 - worldP.x * 1.5 - breezePhase * 0.85) * breezeAmp +
     sin(worldP.y * 5.4 + worldP.x * 3.5 + breezePhase * 0.95) * (breezeAmp * 0.50);
 
-  // 底面の仮評価から微細な表面うねりを得る（まず一次法線）
+  // 底面の仮評価から微細な表面うねりを得る（波打ち際リングの勾配も合算）
   vec3 rawNormal = normalize(vec3(
-    -(dhdx * uNormalScale + breezeX),
+    -(dhdx * uNormalScale + breezeX + shorelineSlope.x),
     1.0,
-    -(dhdy * uNormalScale + breezeZ)
+    -(dhdy * uNormalScale + breezeZ + shorelineSlope.y)
   ));
 
   // 斜め見下ろし視点（画面上ほど浅い角度＝映り込みが強く，下ほど底がよく透ける）
-  float aspect = uViewportSize.x / max(1.0, uViewportSize.y);
   float viewX = -(vUv.x - 0.5) * 0.36 * clamp(aspect, 0.55, 1.75);
   float viewY = mix(0.58, 0.24, vUv.y);
   float viewZ = mix(0.76, 0.94, vUv.y);
@@ -612,10 +713,30 @@ void main() {
     color += mix(uSpecularColor, dropTint, 0.35) * dropFlash * (uThemeDark > 0.5 ? 0.38 : 0.20);
   }
 
+  // 波打ち際リングの照り返し＆着水点（惑星中心）の光の滴フラッシュ
+  if (ringCrest > 0.005) {
+    vec3 rimTint = uThemeDark > 0.5
+      ? mix(uSpecularColor, uWorldAccents[3], 0.36)
+      : mix(vec3(1.0), uSkyZenith, 0.32);
+    if (uThemeDark > 0.5) {
+      color += rimTint * ringCrest * 0.42;
+    } else {
+      // ライトの白水面では波打ち際に淡いスレート影と白い光の縁を重ねて存在感を刻む
+      color = mix(color, uGroutOrGrain * 0.72, clamp(ringCrest * 0.24, 0.0, 0.32));
+      color = mix(color, vec3(1.0), clamp(ringCrest * 0.52, 0.0, 0.65));
+    }
+  }
+  if (flashGlow > 0.005) {
+    vec3 flashTint = mix(uSpecularColor, uWorldAccents[3], 0.28);
+    color += flashTint * flashGlow * (uThemeDark > 0.5 ? 0.92 : 0.48);
+  }
+
   // 穏やかなトーンマッピング（白飛びを防ぎ，写真らしい階調を保つ）
   color = color / (1.0 + max(vec3(0.0), color - 0.92) * 0.45);
   color = clamp(color, 0.0, 1.0);
 
-  fragColor = vec4(color, 1.0);
+  // Premultiplied alpha 出力（展開リングの外側は完全透過にして Hero の空の弧をそのまま見せる）
+  float finalAlpha = clamp(max(revealAlpha, flashGlow * 0.85), 0.0, 1.0);
+  fragColor = vec4(color * finalAlpha, finalAlpha);
 }
 `;

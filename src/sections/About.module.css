@@ -1,33 +1,33 @@
-/* 自己紹介：黒い面の上で，全 4 章で同じ「脳」の外殻を形成しつつ，章ごとに視点と倍率を切り替える．
-   広い画面（固定表示）では，全画面の舞台を固定し，スクロールで 4 つの章を 1 つずつ見せる．
-   図形の計算は lib/aboutFigures.ts，描画と値の書き込みは About.tsx（--r・--side・番号と目盛りの transform）．
-   それ以外（小さい画面・動きを減らす設定）は，動かない図形つきのカード 4 枚を並べた普通の表示になる． */
+/* 自己紹介：連続する水溜まり背景の上で，3D ワイヤーフレームの「脳」を直接浮かべ，
+   文字ブロック（見出し・4 項目の紹介）は共通カード部品 SurfaceCard で包んでライト／ダークとも視認性を保つ．
+   広い画面（固定表示）では，全画面の透明な舞台を固定し，脳を右側に，紹介カード 1 枚を左側に置く．
+   それ以外（小さい画面・動きを減らす設定）は，動かない脳つきのカード表示になる． */
 
-.section { background:var(--site-surface); color:var(--site-ink); scroll-margin-top:64px; }
+.section { background:transparent; color:var(--site-ink); scroll-margin-top:64px; }
 .intro { max-width:1200px; margin:auto; padding:80px max(24px, 4vw) 40px; }
+.introCard { max-width:min(36rem, 100%); }
 .intro :global(.portfolio-section-heading) { margin-bottom:0; }
 .intro :global(.portfolio-section-heading h2) { margin-top:12px; font-size:clamp(28px, 3vw, 40px); }
 /* 説明は左の狭い幅に収める（右半分へ飛んでくる大きな惑星と重ならないように） */
 .intro :global(.portfolio-section-description) { max-width:420px; margin-top:14px; font-size:13px; line-height:1.85; }
 .chunk { color:var(--site-ink); }
 
-/* テーマ色（--site-surface / --site-ink 等）に合わせた配色と，動きの曲線．
-   文字の大きさの差・色の変化の曲線・丸いボタンの塗り替わり・文字の波は，dala.craftedbygc.com の解析を参考にした（色・書体・文言は自前） */
+/* テーマトークン（ライト・ダークとも水溜まり上の SurfaceCard に追従） */
 .section {
-  --site-surface:#080709;
-  --site-ink:#f7f3ef;
-  --site-muted:#b7afb9;
-  --about-bg:var(--site-surface);
-  --about-card:#100e11;
+  --about-bg:var(--site-surface-raised);
+  --about-card:var(--site-surface-raised);
   --about-ink:var(--site-ink);
-  --about-muted:#c9c2c9;
-  --about-faint:#aaa1aa;
-  --about-line:#393339;
-  --about-on-accent:#100c10;
+  --about-muted:var(--site-muted);
+  --about-faint:var(--site-muted);
+  --about-line:var(--site-line);
+  --about-on-accent:#ffffff;
   --about-ease:cubic-bezier(.5, 1, .89, 1);
   --about-dur:500ms;
   --about-ease-quick:cubic-bezier(.25, 1, .5, 1);
   --about-dur-quick:300ms;
+}
+:global(.dark) .section {
+  --about-on-accent:#100c10;
 }
 
 /* ===== 文章の部品（普通の表示と固定表示で共通）===== */
@@ -65,13 +65,16 @@
   background:var(--about-card);
   -webkit-font-smoothing:antialiased;
 }
-.stillFigure { display:block; width:100%; height:240px; background:radial-gradient(ellipse at center, #171214, #080709 72%); }
-.copy { padding:0 32px 32px; }
+.stillFigure { display:block; width:100%; height:240px; background:radial-gradient(ellipse at center, #eef2f8, #f7f8fb 72%); }
+:global(.dark) .stillFigure { background:radial-gradient(ellipse at center, #171214, #080709 72%); }
+/* モバイル・非固定表示では外側の .chapter がカード面を持つため，内側 .copy の二重枠を外す */
+.copy { padding:0 32px 32px; border:0; border-radius:0; background:transparent; }
 /* 4 つの紹介を 1 枚にまとめる（普通の表示では 1 列，固定表示では脳の反対側に 2 列） */
 .summary { grid-column:1 / -1; }
 .points { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px 32px; margin:0 0 24px; padding:24px 0 0; list-style:none; }
 .point { min-width:0; }
-.footer { display:flex; align-items:center; max-width:1200px; margin:24px auto 0; padding-inline:max(24px, 4vw); }
+.footer { display:flex; align-items:center; justify-content:flex-end; max-width:1200px; margin:24px auto 0; padding-inline:max(24px, 4vw); }
+.footerCard { display:inline-flex; align-items:center; }
 
 /* ===== 背景固定表示＋交互縦スクロール（PC） ===== */
 @media(min-width:1000px) and (min-height:760px) and (prefers-reduced-motion:no-preference) {
@@ -79,18 +82,19 @@
   [data-pin] .stage { display:block; position:absolute; inset:0; z-index:0; pointer-events:none; }
   [data-pin] .backdrop {
     display:block; position:sticky; top:0; width:100%; height:100svh;
-    overflow:hidden; background:var(--about-bg); -webkit-font-smoothing:antialiased;
+    overflow:hidden; background:transparent; -webkit-font-smoothing:antialiased;
   }
-  /* テーマ背景色の canvas：線の三角錐でできた立体を章の反対側に大きく描き，見出し〜全章を通して背後に置く */
-  [data-pin] .figure { display:block; position:absolute; inset:0; width:100%; height:100%; background:var(--about-bg); }
+  /* 透明 canvas：線の三角錐でできた脳だけが連続水溜まりの上へ直接浮かぶ */
+  [data-pin] .figure { display:block; position:absolute; inset:0; width:100%; height:100%; background:transparent; }
   [data-pin] .flow { position:relative; z-index:2; padding-bottom:0; }
   [data-pin] .intro {
     display:flex; align-items:center; max-width:none; min-height:74svh;
     padding:clamp(108px, 15svh, 152px) var(--pad-x) 6svh;
   }
-  [data-pin] .intro :global(.portfolio-section-heading) { max-width:min(34rem, 42%); }
+  [data-pin] .introCard { width:min(36rem, 44%); }
+  [data-pin] .intro :global(.portfolio-section-heading) { max-width:none; }
 
-  /* 章の文章：見出しに続いて，左→右→左→右と交互に縦スクロールで流れる（--r は現れ具合 0〜1） */
+  /* 章の文章：見出しに続いて，脳の反対側（左）へ SurfaceCard として置く（--r は現れ具合 0〜1） */
   [data-pin] .chapters { display:block; max-width:none; padding:0 0 36svh; }
   [data-pin] .chapter {
     --r:1; --side:1;
@@ -100,14 +104,23 @@
   }
   [data-pin] .chapter[data-align=right] { justify-content:flex-end; }
   [data-pin] .summary { min-height:100svh; padding-block:10svh; }
-  [data-pin] .points { gap:clamp(24px, 4svh, 44px) clamp(24px, 3vw, 48px); padding-top:0; margin-bottom:clamp(20px, 4svh, 40px); }
-  [data-pin] .summary .copy { width:min(46rem, 52%); }
+  [data-pin] .points { gap:clamp(24px, 3.6svh, 36px) clamp(24px, 2.8vw, 40px); padding-top:0; margin-bottom:clamp(20px, 3.6svh, 32px); }
+  [data-pin] .summary .copy {
+    width:min(46rem, 52%);
+    padding:32px;
+    border:1px solid var(--site-line);
+    border-radius:var(--site-radius-card);
+    background:var(--site-surface-raised);
+  }
   [data-pin] .summary .title { margin-bottom:10px; font-size:clamp(1.5rem, 2.1vw, 2.2rem); line-height:1.25; letter-spacing:-.03em; opacity:clamp(0, calc((var(--r) - .2) * 1.35), 1); }
   [data-pin] .summary .description { max-width:none; margin-bottom:0; font-size:clamp(.9rem, 1vw, 1.02rem); line-height:1.85; }
   [data-pin] .summary .meta { margin-bottom:10px; font-size:12px; }
   [data-pin] .copy {
-    width:min(33rem, 40%); padding:0;
-    text-shadow:0 0 24px color-mix(in srgb, var(--about-bg) 85%, transparent);
+    width:min(36rem, 44%); padding:32px;
+    border:1px solid var(--site-line);
+    border-radius:var(--site-radius-card);
+    background:var(--site-surface-raised);
+    text-shadow:none;
   }
   [data-pin] .meta, [data-pin] .description, [data-pin] .cta {
     opacity:clamp(0, calc((var(--r) - .2) * 1.35), 1);

@@ -36,7 +36,9 @@
 .portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.045em; line-height: 1.2; font-weight: 400; }
 .portfolio-section-description { margin-top: 24px; max-width: 700px; font-size: 17px; line-height: 1.9; color: var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
-.post-about-prism-band { position:relative; isolation:isolate; background:var(--site-surface); }
+/* 連続水溜まり背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
+.puddle-content-flow { position:relative; z-index:2; }
+.post-about-prism-band { position:relative; isolation:isolate; background:transparent; }
 .post-about-prism-stage { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:clip; }
 .post-about-prism-sticky { position:sticky; top:0; height:100svh; overflow:hidden; }
 .post-about-prism-content { position:relative; z-index:1; }
@@ -103,8 +105,8 @@
 .dark .works-browser-bar { background:#252831; border-color:var(--site-line); }
 .dark .works-browser-bar p { color:var(--site-muted); }
 .works-game-panel { border-radius:var(--site-radius-card); box-shadow:var(--site-shadow-card); }
-#contact { background: var(--color-mist); }
-.dark #contact { background: #101012; }
+#contact { background: transparent; }
+.dark #contact { background: transparent; }
 #contact form { padding: 32px; border-radius: var(--site-radius-card); background: var(--site-surface-raised); border: 1px solid var(--site-line); box-shadow: var(--site-shadow-card); }
 #contact .tile { background: white; }
 .dark #contact .tile { background: var(--color-night-soft); }

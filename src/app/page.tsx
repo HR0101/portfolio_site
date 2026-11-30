@@ -82,28 +82,27 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildStructuredData()) }}
       />
       <Hero />
+      {/* Hero 直下の波紋リング展開から Contact まで，1 本の連続した WebGL2 水溜まり背景を描く */}
+      <PuddleBackdrop variant="page" />
       {/* 点描の惑星（ページ全体で 1 つ）を，ヒーローから自己紹介の脳まで運ぶ */}
       <PlanetCarrier />
-      <About />
-      <Profile />
-      {/* 自己紹介のあと，点描の惑星をページの最後まで残す（画面には何も出さない） */}
-      <PlanetTail />
-      <div className="post-about-prism-band">
-        <div className="post-about-prism-stage" aria-hidden="true">
-          <div className="post-about-prism-sticky">
-            <PuddleBackdrop variant="band" />
+      <div className="puddle-content-flow">
+        <About />
+        <Profile />
+        {/* 自己紹介のあと，点描の惑星をページの最後まで残す（画面には何も出さない） */}
+        <PlanetTail />
+        <div className="post-about-prism-band">
+          <div className="post-about-prism-content">
+            <Projects />
+            <Works />
+            {FEATURES.lab && <LabTeaser />}
+            <Skills />
+            <GitHubActivity />
+            {FEATURES.notes && <NotesTeaser />}
           </div>
         </div>
-        <div className="post-about-prism-content">
-          <Projects />
-          <Works />
-          {FEATURES.lab && <LabTeaser />}
-          <Skills />
-          <GitHubActivity />
-          {FEATURES.notes && <NotesTeaser />}
-        </div>
+        <Contact />
       </div>
-      <Contact />
     </>
   );
 }

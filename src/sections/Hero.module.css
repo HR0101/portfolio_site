@@ -38,7 +38,7 @@
 /* ヒーローの直後に置く，空の続き．円の中心は，ヒーローの上端の中央（＝帯の上端から --stage-h だけ上）．
    高さは，円の縁が次の面の色になるまで（黒い円の半径 + 縁の厚み 590px - ヒーローの高さ）に少し足した分 */
 .skyBridge {
-  --sky-end:#f5f5f7;
+  --sky-end:#fff;
   position:relative; z-index:0; pointer-events:none;
   height:max(480px,calc(var(--sky-r0) + 620px - var(--stage-h)));
   background:radial-gradient(circle at 50% calc(-1 * var(--stage-h)), var(--sky-stops));
@@ -126,7 +126,7 @@
   --sky-zenith:#000; --sky-indigo:#07062a; --sky-violet:#120f5c; --sky-blue:#16277a;
   --sky-blue-light:#1a3a8a; --sky-light:#14295c; --sky-pale:#0c1738; --sky-haze:#091128; --sky-limb:#0a0f1e; --sky-end:#000;
 }
-:global(.dark) .skyBridge { --sky-end:#0a0b0e; }
+:global(.dark) .skyBridge { --sky-end:#000; }
 :global(.dark) .blue { background:radial-gradient(ellipse 40% 36% at 74% 52%,#24334e8c,transparent 100%); }
 :global(.dark) .peach { background:none; }
 :global(.dark) .core { border-color:#a9bee925; background:linear-gradient(135deg,#839acf28,#a9bee908); box-shadow:inset 0 1px 25px #a9bee910,18px 35px 60px #0003; }

@@ -59,6 +59,21 @@ export const PUDDLE_POINTER_STRENGTH = 0.68;
 // スクロール視差の係数（ページスクロール px あたりの底面移動比率）
 export const PUDDLE_SCROLL_PARALLAX = 0.32;
 
+// ===== Hero 惑星 → 波紋リング展開（方向 2）の定数 =====
+// Hero の下端が画面のこの位置（画面高に対する割合）まで上った瞬間に着水展開を開始し，About 到着直前で全画面へ広げ切る
+export const PUDDLE_REVEAL_START_VIEWPORT_SHARE = 0.42;
+export const PUDDLE_REVEAL_END_VIEWPORT_SHARE = 0.08;
+// 着水トリガーのしきい値（下向き通過で 1 発の大きな GPU 波紋を注入，上へ戻すと再武装）
+export const PUDDLE_IMPACT_THRESHOLD = 0.03;
+export const PUDDLE_IMPACT_RESET_THRESHOLD = 0.008;
+export const PUDDLE_IMPACT_DROP_RADIUS_PX = 28;
+export const PUDDLE_IMPACT_DROP_STRENGTH = 1.05;
+export const PUDDLE_IMPACT_FLASH_DURATION_MS = 650;
+// 惑星座標から展開原点を決めるときの画面端からの安全余白
+export const PUDDLE_REVEAL_ORIGIN_MARGIN = 0.1;
+// 波紋リング展開完了後の「全画面モード」を示す半径（シェーダー側でマスク計算を省く）
+export const PUDDLE_FULL_REVEAL_RADIUS = 4.0;
+
 // テーマごとの世界の色（src/lib/world/palette.ts の WORLD_LOOKS と同じ 4 色を 0〜1 RGB で保持）
 // 0: 学ぶ・1: アプリ・2: 組込み・3: 信頼
 export const PUDDLE_WORLD_ACCENTS: Record<
@@ -135,6 +150,117 @@ export interface PuddleThemePalette {
   worldReflectionAlpha: number;
   worldAccents: readonly [RgbTuple, RgbTuple, RgbTuple, RgbTuple];
 }
+
+// スクロール区間ごとの「東京の裏路地」水面反射ムード（100% プロシージャル WebGL2・ライト／ダーク両対応）
+export interface PuddleAlleyMood {
+  // 主光源（赤提灯・街灯・ティールネオン・玄関灯）のにじみ色
+  warmLight: RgbTuple;
+  // 補助光源（格子窓・自販機・月光・暖色入口）のにじみ色
+  coolLight: RgbTuple;
+  // 第 3 の色調アクセント
+  accentLight: RgbTuple;
+  // 頭上を横切るごく細い電線シルエットの強さ（0〜1）
+  wireStrength: number;
+  // 暖かな提灯・玄関灯のにじみ強度（About・Contact で強め）
+  lanternGlow: number;
+  // 静かな単色ティールネオン反射の強度（Skills・GitHub で強め）
+  neonGlow: number;
+}
+
+export interface PuddleSectionAnchors {
+  aboutTop: number;
+  projectsTop: number;
+  skillsTop: number;
+  contactTop: number;
+}
+
+export interface PuddleOriginUv {
+  u: number;
+  v: number;
+}
+
+// 4 区間（0: About/Profile 暖色提灯 → 1: Apps/Works 青白自販機・街灯 → 2: Skills/GitHub 単色ティール → 3: Contact 暖色玄関灯）
+export const PUDDLE_ALLEY_MOODS: Record<
+  PuddleThemeName,
+  readonly [PuddleAlleyMood, PuddleAlleyMood, PuddleAlleyMood, PuddleAlleyMood]
+> = {
+  dark: [
+    // About / Profile：ほのかな赤提灯と格子窓の暖色光＋細い電線
+    {
+      warmLight: [1.0, 0.36, 0.17],
+      coolLight: [1.0, 0.72, 0.36],
+      accentLight: [0.42, 0.66, 0.98],
+      wireStrength: 0.34,
+      lanternGlow: 0.92,
+      neonGlow: 0.08,
+    },
+    // Apps / Works：青白い自販機と丸型街灯のクリアブルー
+    {
+      warmLight: [0.88, 0.94, 1.0],
+      coolLight: [0.36, 0.72, 1.0],
+      accentLight: [0.56, 0.50, 0.98],
+      wireStrength: 0.28,
+      lanternGlow: 0.16,
+      neonGlow: 0.22,
+    },
+    // Skills / GitHub：静かな単色ティール（組込みの世界色）のネオン反射＋澄んだ夜空
+    {
+      warmLight: [0.14, 0.88, 0.72],
+      coolLight: [0.44, 0.74, 0.98],
+      accentLight: [0.94, 0.68, 0.34],
+      wireStrength: 0.30,
+      lanternGlow: 0.14,
+      neonGlow: 0.92,
+    },
+    // Contact：暖かな玄関灯と琥珀のにじみで穏やかに締める
+    {
+      warmLight: [1.0, 0.64, 0.28],
+      coolLight: [1.0, 0.80, 0.48],
+      accentLight: [0.45, 0.70, 0.96],
+      wireStrength: 0.24,
+      lanternGlow: 0.86,
+      neonGlow: 0.10,
+    },
+  ],
+  light: [
+    // About / Profile：雨上がりの朝の柔らかな陽射しと淡い暖色ハイライト＋細い電線
+    {
+      warmLight: [1.0, 0.64, 0.42],
+      coolLight: [1.0, 0.86, 0.60],
+      accentLight: [0.50, 0.76, 1.0],
+      wireStrength: 0.26,
+      lanternGlow: 0.70,
+      neonGlow: 0.06,
+    },
+    // Apps / Works：澄んだ青空と白青いガラス反射のクリアブルー
+    {
+      warmLight: [0.76, 0.89, 1.0],
+      coolLight: [0.44, 0.76, 1.0],
+      accentLight: [0.68, 0.62, 0.96],
+      wireStrength: 0.22,
+      lanternGlow: 0.12,
+      neonGlow: 0.18,
+    },
+    // Skills / GitHub：爽やかなミネラルティールと澄んだ空の帯
+    {
+      warmLight: [0.24, 0.78, 0.68],
+      coolLight: [0.52, 0.78, 1.0],
+      accentLight: [0.96, 0.82, 0.56],
+      wireStrength: 0.24,
+      lanternGlow: 0.10,
+      neonGlow: 0.74,
+    },
+    // Contact：午後の暖かな金色の陽だまりと澄んだ空
+    {
+      warmLight: [1.0, 0.76, 0.44],
+      coolLight: [1.0, 0.88, 0.66],
+      accentLight: [0.54, 0.78, 0.98],
+      wireStrength: 0.20,
+      lanternGlow: 0.72,
+      neonGlow: 0.08,
+    },
+  ],
+};
 
 // ライト（雨上がりの濡れた白い舗装）とダーク（夜の濡れたアスファルト）の配色
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
@@ -414,4 +540,157 @@ export function shouldRenderPuddleFrame(
   const safeFps = Number.isFinite(maxFps) && maxFps > 0 ? maxFps : PUDDLE_DESKTOP_MAX_FPS;
   const minIntervalMs = 1000 / safeFps;
   return nowMs - lastRenderMs >= minIntervalMs - 1;
+}
+
+// ===== Hero 惑星 → 波紋リング展開＆路地ムード補間の純粋関数 =====
+
+function smoothstep01(t: number): number {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+}
+
+function lerpNumber(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function lerpRgb(a: RgbTuple, b: RgbTuple, t: number): RgbTuple {
+  return [lerpNumber(a[0], b[0], t), lerpNumber(a[1], b[1], t), lerpNumber(a[2], b[2], t)];
+}
+
+// Hero の下端〜About の上端の間で，波紋展開の進み具合（0 = Hero 表示中・完全透過，1 = 全画面水溜まり）を算出する
+export function getPuddleRevealProgress(
+  scrollY: number,
+  heroBottomPx: number,
+  aboutTopPx: number,
+  viewportHeight: number,
+): number {
+  if (
+    !Number.isFinite(scrollY) ||
+    !Number.isFinite(heroBottomPx) ||
+    !Number.isFinite(aboutTopPx) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportHeight <= 0
+  ) {
+    return 1;
+  }
+  const startY = Math.max(0, heroBottomPx - viewportHeight * PUDDLE_REVEAL_START_VIEWPORT_SHARE);
+  const rawEndY = aboutTopPx - viewportHeight * PUDDLE_REVEAL_END_VIEWPORT_SHARE;
+  const endY = Math.max(startY + Math.max(120, viewportHeight * 0.25), rawEndY);
+  return clamp((scrollY - startY) / (endY - startY), 0, 1);
+}
+
+// 画面上の惑星の枠（px）から，WebGL 正規化座標（u: 左→右, v: 下→上）での着水原点を得る
+export function getPuddleOriginFromFrame(
+  frame: { left: number; top: number; size: number } | null,
+  viewportWidth: number,
+  viewportHeight: number,
+): PuddleOriginUv {
+  if (
+    !frame ||
+    !Number.isFinite(frame.left) ||
+    !Number.isFinite(frame.top) ||
+    !Number.isFinite(frame.size) ||
+    frame.size <= 0 ||
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0
+  ) {
+    return { u: 0.72, v: 0.52 };
+  }
+  const cx = frame.left + frame.size * 0.5;
+  const cy = frame.top + frame.size * 0.5;
+  const margin = PUDDLE_REVEAL_ORIGIN_MARGIN;
+  return {
+    u: clamp(cx / viewportWidth, margin, 1 - margin),
+    v: clamp(1 - cy / viewportHeight, margin, 1 - margin),
+  };
+}
+
+// 展開進捗（0〜1）から，原点を中心に画面の最も遠い隅まで覆い切るアスペクト補正済み半径を返す
+export function getPuddleRevealRadiusNorm(
+  progress: number,
+  originU: number,
+  originV: number,
+  aspect: number,
+): number {
+  const safeProgress = clamp(progress, 0, 1);
+  if (safeProgress <= 0) return 0;
+  if (safeProgress >= 1) return PUDDLE_FULL_REVEAL_RADIUS;
+
+  const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 16 / 9;
+  const safeU = clamp(originU, 0, 1);
+  const safeV = clamp(originV, 0, 1);
+  const dx = Math.max(safeU, 1 - safeU) * safeAspect;
+  const dy = Math.max(safeV, 1 - safeV);
+  const maxCornerDist = Math.hypot(dx, dy) * 1.12;
+  // 着水直後は軽快に広がり，画面四隅へ向けて柔らかく収まるイージング
+  const eased = 1 - Math.pow(1 - safeProgress, 2.25);
+  return eased * maxCornerDist;
+}
+
+// Hero の惑星から落ちる「最初の一滴」の波紋データを作る
+export function createImpactDrop(u: number, v: number, accentIndex: number = 3): PuddleDrop {
+  const safeU = clamp(u, PUDDLE_DROP_EDGE_MARGIN, 1 - PUDDLE_DROP_EDGE_MARGIN);
+  const safeV = clamp(v, PUDDLE_DROP_EDGE_MARGIN, 1 - PUDDLE_DROP_EDGE_MARGIN);
+  const safeAccent = Math.abs(Math.floor(Number.isFinite(accentIndex) ? accentIndex : 3)) % 4;
+  return {
+    u: safeU,
+    v: safeV,
+    radiusPx: PUDDLE_IMPACT_DROP_RADIUS_PX,
+    strength: PUDDLE_IMPACT_DROP_STRENGTH,
+    accentIndex: safeAccent,
+  };
+}
+
+// スクロール位置に応じて，4 つの路地ムード（About → Apps/Works → Skills/GitHub → Contact）を滑らかに補間する
+export function getAlleyMoodAtScroll(
+  scrollY: number,
+  anchors: PuddleSectionAnchors,
+  isDark: boolean,
+): PuddleAlleyMood {
+  const moods = isDark ? PUDDLE_ALLEY_MOODS.dark : PUDDLE_ALLEY_MOODS.light;
+  const safeScroll = Number.isFinite(scrollY) ? scrollY : 0;
+  const stops = [
+    Number.isFinite(anchors.aboutTop) ? anchors.aboutTop : 0,
+    Number.isFinite(anchors.projectsTop) ? anchors.projectsTop : 2400,
+    Number.isFinite(anchors.skillsTop) ? anchors.skillsTop : 5600,
+    Number.isFinite(anchors.contactTop) ? anchors.contactTop : 8400,
+  ] as const;
+
+  if (safeScroll <= stops[0]) return moods[0];
+  if (safeScroll >= stops[3]) return moods[3];
+
+  for (let i = 0; i < 3; i += 1) {
+    const fromY = stops[i];
+    const toY = stops[i + 1];
+    if (safeScroll <= toY) {
+      const span = Math.max(1, toY - fromY);
+      const t = smoothstep01((safeScroll - fromY) / span);
+      const a = moods[i];
+      const b = moods[i + 1];
+      return {
+        warmLight: lerpRgb(a.warmLight, b.warmLight, t),
+        coolLight: lerpRgb(a.coolLight, b.coolLight, t),
+        accentLight: lerpRgb(a.accentLight, b.accentLight, t),
+        wireStrength: lerpNumber(a.wireStrength, b.wireStrength, t),
+        lanternGlow: lerpNumber(a.lanternGlow, b.lanternGlow, t),
+        neonGlow: lerpNumber(a.neonGlow, b.neonGlow, t),
+      };
+    }
+  }
+  return moods[3];
+}
+
+// フッターが画面下から入ってきた分だけ固定水溜まりを下端から正確にクリップする px 量を返す
+export function getFooterBottomClipPx(footerTopPx: number | null, viewportHeight: number): number {
+  if (
+    footerTopPx === null ||
+    !Number.isFinite(footerTopPx) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportHeight <= 0
+  ) {
+    return 0;
+  }
+  return Math.max(0, Math.min(viewportHeight, Math.ceil(viewportHeight - footerTopPx)));
 }

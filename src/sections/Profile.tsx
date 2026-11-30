@@ -7,6 +7,7 @@ import { staggerDelay } from '../lib/choreography';
 import { Reveal } from '../components/Reveal';
 import { ScrollTimeline } from '../components/ScrollTimeline';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { siteConfig } from '../config/site';
 import { PROFILE_FACTS, buildProfileSpecs, normalizeProfileFacts } from '../data/profile';
 import { RecentMusic } from './RecentMusic';
@@ -31,7 +32,7 @@ export function Profile() {
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
         <div className={styles.layout}>
           <div className={styles.identityColumn}>
-            <div className="lg:sticky lg:top-28">
+            <SurfaceCard padding="lg" className="lg:sticky lg:top-28">
               <SectionHeading
                 label="01. Profile"
                 title="プロフィール"
@@ -60,64 +61,70 @@ export function Profile() {
                 <p className={styles.role}>{siteConfig.role}</p>
                 <AvailabilityBadge availability={profile.availability} />
               </div>
-            </div>
+            </SurfaceCard>
           </div>
 
           <div className={styles.content}>
-            <div ref={specsEntrance.ref} data-entered={specsEntrance.isInView}>
-              <dl className={styles.specs} data-testid="profile-specs">
-                {specs.map(({ label, value, href }, index) => (
-                  <div key={label} className={styles.row} style={{ '--profile-delay': `${staggerDelay(index, { stepMs: ROW_STEP_MS })}ms` } as CSSProperties}>
-                    <dt>{label}</dt>
-                    <dd>{href ? <a className={`${styles.textLink} press-effect`} href={href}>{value}</a> : value}</dd>
+            <SurfaceCard padding="lg">
+              <div ref={specsEntrance.ref} data-entered={specsEntrance.isInView}>
+                <dl className={styles.specs} data-testid="profile-specs">
+                  {specs.map(({ label, value, href }, index) => (
+                    <div key={label} className={styles.row} style={{ '--profile-delay': `${staggerDelay(index, { stepMs: ROW_STEP_MS })}ms` } as CSSProperties}>
+                      <dt>{label}</dt>
+                      <dd>{href ? <a className={`${styles.textLink} press-effect`} href={href}>{value}</a> : value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {Boolean(profile.credentials?.length) && (
+                  <div className={styles.additional}>
+                    <h4>資格・受賞歴</h4>
+                    <ul>{profile.credentials?.map((credential) => <li key={credential}>{credential}</li>)}</ul>
                   </div>
-                ))}
-              </dl>
-              {Boolean(profile.credentials?.length) && (
-                <div className={styles.additional}>
-                  <h4>資格・受賞歴</h4>
-                  <ul>{profile.credentials?.map((credential) => <li key={credential}>{credential}</li>)}</ul>
-                </div>
-              )}
-              {Boolean(profile.socialLinks?.length) && (
-                <div className={styles.additional}>
-                  <h4>外部リンク</h4>
-                  <ul className={styles.socialLinks}>
-                    {profile.socialLinks?.map((link) => (
-                      <li key={link.url}>
-                        <a className={`${styles.textLink} press-effect`} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+                )}
+                {Boolean(profile.socialLinks?.length) && (
+                  <div className={styles.additional}>
+                    <h4>外部リンク</h4>
+                    <ul className={styles.socialLinks}>
+                      {profile.socialLinks?.map((link) => (
+                        <li key={link.url}>
+                          <a className={`${styles.textLink} press-effect`} href={link.url} target="_blank" rel="noopener noreferrer">{link.name} ↗</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </SurfaceCard>
 
             <RecentMusic />
 
             {profile.origin && (
               <Reveal variant="up">
-                <div className={styles.narrative} data-testid="profile-origin">
-                  <h3>原点</h3>
-                  <p>{profile.origin}</p>
-                </div>
+                <SurfaceCard padding="lg">
+                  <div className={styles.narrative} data-testid="profile-origin">
+                    <h3>原点</h3>
+                    <p>{profile.origin}</p>
+                  </div>
+                </SurfaceCard>
               </Reveal>
             )}
 
-            <div className={styles.timeline}>
+            <SurfaceCard padding="lg" className={styles.timeline}>
               <Reveal variant="up">
                 <h3>開発の軌跡</h3>
                 <p className={styles.timelineDescription}>スクロールに合わせて，これまでにつくってきたアプリの流れをたどれます．</p>
               </Reveal>
               <ScrollTimeline />
-            </div>
+            </SurfaceCard>
 
             {profile.nextStep && (
               <Reveal variant="up">
-                <div className={styles.narrative} data-testid="profile-next-step">
-                  <h3>これから</h3>
-                  <p>{profile.nextStep}</p>
-                </div>
+                <SurfaceCard padding="lg">
+                  <div className={styles.narrative} data-testid="profile-next-step">
+                    <h3>これから</h3>
+                    <p>{profile.nextStep}</p>
+                  </div>
+                </SurfaceCard>
               </Reveal>
             )}
           </div>
@@ -125,7 +132,9 @@ export function Profile() {
 
         <Reveal variant="up">
           <div className={styles.closing}>
-            <a className={`${styles.textLink} press-effect`} href="#contact"><span>ご相談・ご質問は <span className={styles.closingArrow}>→</span> お問い合わせへ</span></a>
+            <SurfaceCard padding="sm" radius="bar" className="inline-flex">
+              <a className={`${styles.textLink} press-effect`} href="#contact"><span>ご相談・ご質問は <span className={styles.closingArrow}>→</span> お問い合わせへ</span></a>
+            </SurfaceCard>
           </div>
         </Reveal>
       </div>

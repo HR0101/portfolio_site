@@ -13,7 +13,6 @@ import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { PROFILE_FACTS, normalizeProfileFacts } from '../data/profile';
 import { AvailabilityBadge } from '../components/AvailabilityBadge';
-import { PuddleBackdrop } from '../components/animations/puddle/PuddleBackdrop';
 import introStyles from './ContactIntro.module.css';
 import './ContactMotion.css';
 
@@ -175,7 +174,6 @@ export function Contact() {
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
-      <PuddleBackdrop variant="contact" />
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
         <SurfaceCard padding="lg" className="mb-10">
           <SectionHeading

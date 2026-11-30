@@ -3,7 +3,9 @@
 // WebGL2 非対応端末向けには，静止した 1 枚を描く Canvas 2D フォールバック（drawPuddleFallback2D）を提供する．
 
 import {
+  PUDDLE_ALLEY_MOODS,
   PUDDLE_FIXED_STEP_SEC,
+  PUDDLE_FULL_REVEAL_RADIUS,
   PUDDLE_HEIGHT_DAMPING_PER_SEC,
   PUDDLE_SPONGE_EDGE_RATIO,
   PUDDLE_VELOCITY_DAMPING_PER_SEC,
@@ -12,6 +14,7 @@ import {
   evaluateRippleHeight,
   getPuddleTheme,
   getRippleDecayFactor,
+  type PuddleAlleyMood,
   type PuddleDrop,
   type PuddleThemePalette,
 } from '../../../lib/animations/puddle';
@@ -67,6 +70,23 @@ interface RenderUniforms {
   specularRoughness: WebGLUniformLocation | null;
   normalScale: WebGLUniformLocation | null;
   worldReflAlpha: WebGLUniformLocation | null;
+  revealRadius: WebGLUniformLocation | null;
+  revealOrigin: WebGLUniformLocation | null;
+  impactFlash: WebGLUniformLocation | null;
+  moodWarm: WebGLUniformLocation | null;
+  moodCool: WebGLUniformLocation | null;
+  moodAccent: WebGLUniformLocation | null;
+  wireStrength: WebGLUniformLocation | null;
+  lanternGlow: WebGLUniformLocation | null;
+  neonGlow: WebGLUniformLocation | null;
+}
+
+export interface PuddleRenderExtras {
+  revealRadius?: number;
+  revealOriginU?: number;
+  revealOriginV?: number;
+  impactFlash?: number;
+  mood?: PuddleAlleyMood;
 }
 
 function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
@@ -236,6 +256,15 @@ export class PuddleWebGLEngine {
       specularRoughness: gl.getUniformLocation(renderProgram, 'uSpecularRoughness'),
       normalScale: gl.getUniformLocation(renderProgram, 'uNormalScale'),
       worldReflAlpha: gl.getUniformLocation(renderProgram, 'uWorldReflAlpha'),
+      revealRadius: gl.getUniformLocation(renderProgram, 'uRevealRadius'),
+      revealOrigin: gl.getUniformLocation(renderProgram, 'uRevealOrigin'),
+      impactFlash: gl.getUniformLocation(renderProgram, 'uImpactFlash'),
+      moodWarm: gl.getUniformLocation(renderProgram, 'uMoodWarm'),
+      moodCool: gl.getUniformLocation(renderProgram, 'uMoodCool'),
+      moodAccent: gl.getUniformLocation(renderProgram, 'uMoodAccent'),
+      wireStrength: gl.getUniformLocation(renderProgram, 'uWireStrength'),
+      lanternGlow: gl.getUniformLocation(renderProgram, 'uLanternGlow'),
+      neonGlow: gl.getUniformLocation(renderProgram, 'uNeonGlow'),
     };
 
     gl.disable(gl.DEPTH_TEST);
@@ -246,7 +275,8 @@ export class PuddleWebGLEngine {
   // WebGL2 コンテキストを初期化する．非対応またはシェーダー失敗時は null を返す
   static create(canvas: HTMLCanvasElement): PuddleWebGLEngine | null {
     const gl = canvas.getContext('webgl2', {
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: true,
       antialias: false,
       depth: false,
       stencil: false,
@@ -385,13 +415,29 @@ export class PuddleWebGLEngine {
     }
   }
 
-  render(theme: PuddleThemePalette, timeSec: number, scrollY: number, reduced: boolean): void {
+  render(
+    theme: PuddleThemePalette,
+    timeSec: number,
+    scrollY: number,
+    reduced: boolean,
+    extras?: PuddleRenderExtras,
+  ): void {
     if (!this.targets) return;
     const { gl, renderUniforms } = this;
     const readTarget = this.targets[this.readIndex];
 
+    const revealRadius = extras?.revealRadius ?? PUDDLE_FULL_REVEAL_RADIUS;
+    const revealOriginU = extras?.revealOriginU ?? 0.5;
+    const revealOriginV = extras?.revealOriginV ?? 0.5;
+    const impactFlash = extras?.impactFlash ?? 0;
+    const mood = extras?.mood ?? (theme.name === 'dark' ? PUDDLE_ALLEY_MOODS.dark[0] : PUDDLE_ALLEY_MOODS.light[0]);
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    if (revealRadius < 3.5) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
     gl.useProgram(this.renderProgram);
     gl.bindVertexArray(this.vao);
 
@@ -430,6 +476,15 @@ export class PuddleWebGLEngine {
     gl.uniform1f(renderUniforms.timeSec, timeSec);
     gl.uniform1f(renderUniforms.scrollY, scrollY);
     gl.uniform1f(renderUniforms.reduced, reduced ? 1 : 0);
+    gl.uniform1f(renderUniforms.revealRadius, revealRadius);
+    gl.uniform2f(renderUniforms.revealOrigin, revealOriginU, revealOriginV);
+    gl.uniform1f(renderUniforms.impactFlash, impactFlash);
+    gl.uniform3fv(renderUniforms.moodWarm, mood.warmLight);
+    gl.uniform3fv(renderUniforms.moodCool, mood.coolLight);
+    gl.uniform3fv(renderUniforms.moodAccent, mood.accentLight);
+    gl.uniform1f(renderUniforms.wireStrength, mood.wireStrength);
+    gl.uniform1f(renderUniforms.lanternGlow, mood.lanternGlow);
+    gl.uniform1f(renderUniforms.neonGlow, mood.neonGlow);
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

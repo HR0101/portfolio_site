@@ -21,19 +21,28 @@ const {
   PUDDLE_DROP_MAX_MS,
   PUDDLE_DROP_MIN_MS,
   PUDDLE_FIXED_STEP_SEC,
+  PUDDLE_FULL_REVEAL_RADIUS,
+  PUDDLE_IMPACT_DROP_RADIUS_PX,
+  PUDDLE_IMPACT_DROP_STRENGTH,
   PUDDLE_MAX_DELTA_MS,
   PUDDLE_SIM_MAX_DIM,
   PUDDLE_SIM_MIN_DIM,
   PUDDLE_THEMES,
+  createImpactDrop,
   createPointerDrop,
   createRaindrop,
   createStaticPuddleDrops,
   evaluateRippleEnvelope,
   evaluateRippleHeight,
+  getAlleyMoodAtScroll,
+  getFooterBottomClipPx,
   getNextRaindropIntervalMs,
   getPuddleCanvasSize,
   getPuddleDeltaMs,
+  getPuddleOriginFromFrame,
   getPuddleProfile,
+  getPuddleRevealProgress,
+  getPuddleRevealRadiusNorm,
   getPuddleSimSize,
   getPuddleTheme,
   getRippleDecayFactor,
@@ -181,4 +190,68 @@ test('解像度・軽量モード・クリック波紋・時間ステップの�
   assert.equal(getPuddleDeltaMs(99999, 1000), PUDDLE_MAX_DELTA_MS);
   assert.equal(shouldRenderPuddleFrame(1008, 1000, PUDDLE_DESKTOP_MAX_FPS), false);
   assert.equal(shouldRenderPuddleFrame(1017, 1000, PUDDLE_DESKTOP_MAX_FPS), true);
+});
+
+test('Hero 惑星からの波紋リング展開・着水原点・フッタークリップが決定論的かつ単調に動作する', () => {
+  // Hero 最上部では 0，skyBridge を進むにつれて単調増加し，About 到着前で 1 に達する
+  const pHero = getPuddleRevealProgress(0, 1440, 2000, 900);
+  const pMid = getPuddleRevealProgress(1480, 1440, 2000, 900);
+  const pAbout = getPuddleRevealProgress(2000, 1440, 2000, 900);
+  assert.equal(pHero, 0);
+  assert.ok(pMid > 0 && pMid < 1);
+  assert.equal(pAbout, 1);
+  assert.equal(getPuddleRevealProgress(1480, 1440, 2000, 900), pMid);
+
+  // 惑星の描画枠から WebGL 座標へ安全に変換される（v は下→上）
+  const origin = getPuddleOriginFromFrame({ left: 700, top: 200, size: 400 }, 1440, 900);
+  assert.ok(Math.abs(origin.u - 900 / 1440) < 1e-6);
+  assert.ok(Math.abs(origin.v - (1 - 400 / 900)) < 1e-6);
+  const fallbackOrigin = getPuddleOriginFromFrame(null, 1440, 900);
+  assert.ok(fallbackOrigin.u > 0 && fallbackOrigin.u < 1 && fallbackOrigin.v > 0 && fallbackOrigin.v < 1);
+
+  // 展開半径は 0 → 単調増加 → 完了時は PUDDLE_FULL_REVEAL_RADIUS
+  const r0 = getPuddleRevealRadiusNorm(0, origin.u, origin.v, 1440 / 900);
+  const rHalf = getPuddleRevealRadiusNorm(0.5, origin.u, origin.v, 1440 / 900);
+  const rFull = getPuddleRevealRadiusNorm(1, origin.u, origin.v, 1440 / 900);
+  assert.equal(r0, 0);
+  assert.ok(rHalf > 0 && rHalf < PUDDLE_FULL_REVEAL_RADIUS);
+  assert.equal(rFull, PUDDLE_FULL_REVEAL_RADIUS);
+
+  // 着水の一滴は安全な座標範囲に収まる
+  const impact = createImpactDrop(origin.u, origin.v, 3);
+  assert.equal(impact.radiusPx, PUDDLE_IMPACT_DROP_RADIUS_PX);
+  assert.equal(impact.strength, PUDDLE_IMPACT_DROP_STRENGTH);
+
+  // フッターが画面下から入った分だけクリップ量が増え，画面外なら 0
+  assert.equal(getFooterBottomClipPx(1000, 900), 0);
+  assert.equal(getFooterBottomClipPx(650, 900), 250);
+  assert.equal(getFooterBottomClipPx(-50, 900), 900);
+  assert.equal(getFooterBottomClipPx(null, 900), 0);
+});
+
+test('スクロール連動の路地ムード補間は 4 区間で滑らかに変化し，ライト・ダークとも有効な値を保つ', () => {
+  const anchors = { aboutTop: 2000, projectsTop: 4600, skillsTop: 8200, contactTop: 11200 };
+  for (const isDark of [false, true]) {
+    const mAbout = getAlleyMoodAtScroll(2000, anchors, isDark);
+    const mMid = getAlleyMoodAtScroll(3300, anchors, isDark);
+    const mWorks = getAlleyMoodAtScroll(4600, anchors, isDark);
+    const mSkills = getAlleyMoodAtScroll(8200, anchors, isDark);
+    const mContact = getAlleyMoodAtScroll(11200, anchors, isDark);
+
+    // 同じ入力なら同じ結果
+    assert.deepEqual(mMid, getAlleyMoodAtScroll(3300, anchors, isDark));
+    // About / Contact は提灯のにじみが強く，Skills は単色ティールネオンが強い
+    assert.ok(mAbout.lanternGlow > mWorks.lanternGlow);
+    assert.ok(mSkills.neonGlow > mAbout.neonGlow);
+    assert.ok(mContact.lanternGlow > mSkills.lanternGlow);
+    // 中間点は両端の間に収まる
+    assert.ok(mMid.lanternGlow <= mAbout.lanternGlow && mMid.lanternGlow >= mWorks.lanternGlow);
+    for (const mood of [mAbout, mMid, mWorks, mSkills, mContact]) {
+      for (const rgb of [mood.warmLight, mood.coolLight, mood.accentLight]) {
+        assert.equal(rgb.length, 3);
+        for (const ch of rgb) assert.ok(Number.isFinite(ch) && ch >= 0 && ch <= 1);
+      }
+      assert.ok(mood.wireStrength >= 0 && mood.wireStrength <= 1);
+    }
+  }
 });
