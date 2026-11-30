@@ -56,7 +56,7 @@ export function StatementBand({ text, className = '', testId = 'statement-band' 
     };
   }, [words]);
 
-  return <div ref={ref} aria-hidden="true" data-ascii-calm data-testid={testId} className={`${styles.band} ${className}`} style={{ '--statement-units': units } as CSSProperties}>
+  return <div ref={ref} aria-hidden="true" data-testid={testId} className={`${styles.band} ${className}`} style={{ '--statement-units': units } as CSSProperties}>
     <p className={styles.text}>{words.map((word, index) => <span key={`${word}-${index}`} data-word="" className={styles.word}>{word}</span>)}</p>
   </div>;
 }

@@ -10,7 +10,7 @@ import { Contact } from '../sections/Contact';
 import { Profile } from '../sections/Profile';
 import { NotesTeaser } from '../sections/NotesTeaser';
 import { LabTeaser } from '../sections/LabTeaser';
-import { SectionAsciiPrism } from '../components/animations/ascii/SectionAsciiPrism';
+import { PuddleBackdrop } from '../components/animations/puddle/PuddleBackdrop';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { buildRepositoryUrl, PLATFORM_LABELS, SWIFT_APPS } from '../data/apps';
@@ -88,10 +88,10 @@ export default function HomePage() {
       <Profile />
       {/* 自己紹介のあと，点描の惑星をページの最後まで残す（画面には何も出さない） */}
       <PlanetTail />
-      <div className="post-about-prism-band" data-ascii-scope="post-about">
+      <div className="post-about-prism-band">
         <div className="post-about-prism-stage" aria-hidden="true">
           <div className="post-about-prism-sticky">
-            <SectionAsciiPrism variant="band" calmScopeSelector='[data-ascii-scope="post-about"]' />
+            <PuddleBackdrop variant="band" />
           </div>
         </div>
         <div className="post-about-prism-content">

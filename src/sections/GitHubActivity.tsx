@@ -224,7 +224,7 @@ export function GitHubActivity() {
     <section
       id="github"
       data-testid="github-section"
-      className="tinted scroll-mt-24 py-24 md:py-32 bg-mist/55 dark:bg-night-soft/40"
+      className="tinted scroll-mt-24 py-24 md:py-32"
     >
       <div className="max-w-6xl mx-auto px-6">
         <SurfaceCard padding="lg" className={devLogStyles.logOpening}>

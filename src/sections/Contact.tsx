@@ -13,7 +13,7 @@ import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { PROFILE_FACTS, normalizeProfileFacts } from '../data/profile';
 import { AvailabilityBadge } from '../components/AvailabilityBadge';
-import { SectionAsciiPrism } from '../components/animations/ascii/SectionAsciiPrism';
+import { PuddleBackdrop } from '../components/animations/puddle/PuddleBackdrop';
 import introStyles from './ContactIntro.module.css';
 import './ContactMotion.css';
 
@@ -175,9 +175,9 @@ export function Contact() {
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
-      <SectionAsciiPrism variant="contact" />
+      <PuddleBackdrop variant="contact" />
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
-        <SurfaceCard padding="lg" className="mb-10" data-ascii-calm>
+        <SurfaceCard padding="lg" className="mb-10">
           <SectionHeading
             label="06. Contact"
             title="お問い合わせ"
@@ -186,7 +186,7 @@ export function Contact() {
         </SurfaceCard>
 
         {FEATURES.contactIntro && (
-        <SurfaceCard padding="lg" className="mb-10" data-ascii-calm>
+        <SurfaceCard padding="lg" className="mb-10">
           <div className={introStyles.intro} data-testid="contact-entry">
             <h3>相談できること</h3>
             <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
@@ -199,7 +199,7 @@ export function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* 左カラム：直接の連絡先リンク（大きな画面ではフォームを読み進める間も横に留まる） */}
-          <SurfaceCard padding="lg" className="contact-links space-y-6 lg:sticky lg:top-28 self-start" data-ascii-calm>
+          <SurfaceCard padding="lg" className="contact-links space-y-6 lg:sticky lg:top-28 self-start">
             <AvailabilityBadge availability={profile.availability} />
             <p className="text-subtle dark:text-night-subtle leading-relaxed">
               フォームからのお問い合わせのほか，メールや GitHub から
@@ -269,7 +269,7 @@ export function Contact() {
 
           {/* 右カラム：問い合わせフォーム */}
           <Reveal delayMs={150} variant="right">
-            <form onSubmit={handleSubmit} className={`contact-form space-y-5 ${introStyles.letter}`} data-ascii-calm noValidate>
+            <form onSubmit={handleSubmit} className={`contact-form space-y-5 ${introStyles.letter}`} noValidate>
               <div className={introStyles.addressee}>
                 <span>To</span><span>{siteConfig.displayName}</span>
                 <i aria-hidden="true"><TetraGlyph /></i>

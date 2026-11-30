@@ -32,8 +32,6 @@ interface RevealProps {
   // カードが画面の外から入るとき，来た側へ伸びる光の筋を出すか（既定は出す）．
   // 隣のカードの上を横切ってしまう配置（中央の列など）では false にする
   tow?: boolean;
-  // 背景の ASCII 文字マトリックスを減衰させる保護ゾーンにするか
-  calm?: boolean;
 }
 
 export function Reveal({
@@ -45,7 +43,6 @@ export function Reveal({
   layoutKey,
   cardDirection,
   tow = true,
-  calm = false,
 }: RevealProps) {
   const { ref, isInView } = useInView<HTMLDivElement>(0.15, Boolean(cardDirection));
   const delay = `${revealDelay(delayMs, Boolean(cardDirection))}ms`;
@@ -56,7 +53,6 @@ export function Reveal({
       data-layout-key={layoutKey}
       data-card-reveal={cardDirection}
       data-card-tow={cardDirection && !tow ? 'off' : undefined}
-      data-ascii-calm={calm ? '' : undefined}
       className={`reveal ${VARIANT_CLASS_NAMES[variant]} ${
         isInView ? 'reveal-visible' : ''
       } ${className}`}

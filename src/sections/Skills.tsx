@@ -88,7 +88,7 @@ export function Skills() {
     document.getElementById(`skill-lab-tab-${id}`)?.focus({ preventScroll: true });
   };
   return (
-    <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 bg-mist/55 dark:bg-night-soft/40 ${styles.section}`}>
+    <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 ${styles.section}`}>
       <div className="max-w-6xl mx-auto px-6">
         <SurfaceCard padding="lg" className={styles.headingCard}>
           <SectionHeading

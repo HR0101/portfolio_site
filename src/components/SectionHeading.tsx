@@ -92,7 +92,7 @@ export function SectionHeading({ figure, label, title, description, descriptionC
   );
 
   return (
-    <Reveal className={rootClassName} style={motionStyle} calm>
+    <Reveal className={rootClassName} style={motionStyle}>
       <RevealLine />
       {figure && <ChapterFigure kind={figure} className={styles.figure} />}
       <p className="portfolio-eyebrow">
