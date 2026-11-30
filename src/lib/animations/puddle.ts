@@ -275,11 +275,11 @@ export const PUDDLE_ALLEY_MOODS: Record<
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    // 砂粒ノイズのない清潔で滑らかなオフホワイト〜パール白の石床
-    substrateBase: [0.955, 0.962, 0.974],
-    substrateAlt: [0.992, 0.995, 0.999],
-    // 濡れ縁（メニスカス）と湿り帯に使う澄んだクールスレート
-    groutOrGrain: [0.745, 0.805, 0.885],
+    // 白カード（#ffffff）から一段落ち着いた建築用ライムストーン敷石の基本色と明るい石調
+    substrateBase: [0.858, 0.874, 0.896],
+    substrateAlt: [0.936, 0.940, 0.948],
+    // 凹んだ石目地・濡れ縁（メニスカス）に使う澄んだ建築モルタルグレー
+    groutOrGrain: [0.645, 0.690, 0.748],
     // 水溜まりへ鏡のように映り込む雨上がりの澄んだ晴天ブルーと明るい水平線
     skyZenith: [0.145, 0.455, 0.875],
     skyHorizon: [0.875, 0.946, 0.996],
@@ -287,9 +287,9 @@ export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
     // 4 区間の陽光・大気色温度シフトに使う暖光・冷光
     distantWarmLight: [1.0, 0.78, 0.52],
     distantCoolLight: [0.24, 0.64, 1.0],
-    fresnelMin: 0.34,
-    fresnelMax: 0.95,
-    refractionDepth: 0.12,
+    fresnelMin: 0.24,
+    fresnelMax: 0.93,
+    refractionDepth: 0.14,
     specularRoughness: 0.015,
     normalScale: 2.85,
     worldReflectionAlpha: 0.24,

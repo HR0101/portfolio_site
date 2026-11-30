@@ -709,7 +709,29 @@ export function drawPuddleFallback2D(
     context.fillStyle = baseGrad;
     context.fillRect(0, 0, cssWidth, cssHeight);
 
-    // 滑らかな白石の上に澄んだ青空を映す有機的な水溜まりプールを描く
+    // 馬踏み敷きの大判ライムストーン目地（260×130px 相当）を 2D フォールバックにも控えめに添える
+    const slabW = 260;
+    const slabH = 130;
+    context.save();
+    context.strokeStyle = rgbToCss(theme.groutOrGrain, 0.35);
+    context.lineWidth = 1.5;
+    for (let row = 0; row * slabH <= cssHeight + slabH; row += 1) {
+      const y = row * slabH;
+      context.beginPath();
+      context.moveTo(0, y);
+      context.lineTo(cssWidth, y);
+      context.stroke();
+      const offsetX = row % 2 === 0 ? 0 : slabW * 0.5;
+      for (let x = offsetX; x <= cssWidth + slabW; x += slabW) {
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x, y + slabH);
+        context.stroke();
+      }
+    }
+    context.restore();
+
+    // 敷石の上に澄んだ青空と立体雲を映す有機的な水溜まりプールを描く
     const pools = [
       { x: cssWidth * 0.24, y: cssHeight * 0.36, rx: cssWidth * 0.34, ry: cssHeight * 0.28 },
       { x: cssWidth * 0.76, y: cssHeight * 0.58, rx: cssWidth * 0.38, ry: cssHeight * 0.32 },
