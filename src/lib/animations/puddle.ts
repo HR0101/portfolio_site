@@ -275,24 +275,24 @@ export const PUDDLE_ALLEY_MOODS: Record<
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    // 白カード（#ffffff）から一段落ち着いたラフ仕上げ一枚白大理石の基本色と明るい方解石クラウド
-    substrateBase: [0.855, 0.868, 0.888],
-    substrateAlt: [0.946, 0.948, 0.954],
-    // 天然大理石の石脈（ベイン）と濡れ縁（メニスカス）に使う澄んだスレート鉱物色
-    groutOrGrain: [0.545, 0.590, 0.655],
-    // 水溜まりへ鏡のように映り込む雨上がりの澄んだ晴天ブルーと明るい水平線
-    skyZenith: [0.145, 0.455, 0.875],
-    skyHorizon: [0.875, 0.946, 0.996],
+    // 白カードと喧嘩せず一歩奥へ引く，穏やかなハイキー調のラフ仕上げ一枚白大理石
+    substrateBase: [0.908, 0.918, 0.932],
+    substrateAlt: [0.964, 0.968, 0.974],
+    // 控えめで上品なスレート鉱物色の石脈・濡れ縁トーン
+    groutOrGrain: [0.715, 0.752, 0.802],
+    // 彩度を抑えた澄んだ雨上がりの薄晴天ブルーと明るい水平線（UI の青ボタンや 3D 脳を邪魔しない明度帯）
+    skyZenith: [0.365, 0.600, 0.895],
+    skyHorizon: [0.918, 0.960, 0.996],
     specularColor: [1.0, 1.0, 1.0],
     // 4 区間の陽光・大気色温度シフトに使う暖光・冷光
-    distantWarmLight: [1.0, 0.78, 0.52],
-    distantCoolLight: [0.24, 0.64, 1.0],
-    fresnelMin: 0.24,
-    fresnelMax: 0.93,
-    refractionDepth: 0.14,
-    specularRoughness: 0.015,
-    normalScale: 2.85,
-    worldReflectionAlpha: 0.24,
+    distantWarmLight: [1.0, 0.82, 0.62],
+    distantCoolLight: [0.42, 0.72, 0.98],
+    fresnelMin: 0.22,
+    fresnelMax: 0.86,
+    refractionDepth: 0.13,
+    specularRoughness: 0.018,
+    normalScale: 2.65,
+    worldReflectionAlpha: 0.18,
     worldAccents: PUDDLE_WORLD_ACCENTS.light,
   },
   dark: {

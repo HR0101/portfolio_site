@@ -397,18 +397,18 @@ void main() {
   sunCol = mix(sunCol, vec3(1.13, 0.99, 0.86), lateAfternoon * 0.52);
 
   vec3 zenithCol = uSkyZenith;
-  zenithCol = mix(zenithCol, vec3(0.11, 0.49, 0.85), mineralAir * 0.28);
-  zenithCol = mix(zenithCol, vec3(0.16, 0.43, 0.84), lateAfternoon * 0.22);
+  zenithCol = mix(zenithCol, vec3(0.32, 0.63, 0.88), mineralAir * 0.24);
+  zenithCol = mix(zenithCol, vec3(0.39, 0.58, 0.86), lateAfternoon * 0.20);
 
   vec3 horizonCol = uSkyHorizon;
-  horizonCol = mix(horizonCol, vec3(0.84, 0.96, 0.985), mineralAir * 0.28);
-  horizonCol = mix(horizonCol, vec3(0.97, 0.945, 0.90), lateAfternoon * 0.32);
+  horizonCol = mix(horizonCol, vec3(0.89, 0.97, 0.988), mineralAir * 0.24);
+  horizonCol = mix(horizonCol, vec3(0.975, 0.955, 0.925), lateAfternoon * 0.28);
 
-  // 雨上がりの澄み切った青空ドーム（深いコバルト天頂 → 鮮やかなアズール中空 → 明るい水平霞）
-  float horizonBand = pow(1.0 - elev, 2.55);
-  float midLift = pow(1.0 - elev, 1.28);
-  vec3 midAzure = mix(zenithCol, vec3(0.36, 0.68, 0.97), 0.64);
-  vec3 sky = mix(zenithCol, midAzure, midLift * 0.78);
+  // 雨上がりの澄んだ軽やかな青空ドーム（UI と競合しない上品なパウダーアズール帯）
+  float horizonBand = pow(1.0 - elev, 2.35);
+  float midLift = pow(1.0 - elev, 1.25);
+  vec3 midAzure = mix(zenithCol, vec3(0.56, 0.78, 0.97), 0.60);
+  vec3 sky = mix(zenithCol, midAzure, midLift * 0.76);
   sky = mix(sky, horizonCol, horizonBand);
 
   // 太陽側の柔らかな天空の抜け感（眩しすぎず，空の奥行きを広げる）
@@ -440,11 +440,11 @@ void main() {
     float phaseMain = clamp(mix(hgPhase(cosSun, 0.40), hgPhase(cosSun, -0.18), 0.42) * 4.1, 0.86, 1.58);
     float silverFactor = smoothstep(0.15, 0.92, max(cosRim, cosSun));
 
-    // 晴天の積雲の環境光（濁った灰色を一切使わず，澄んだ空色とペリウィンクル青で立体的な陰影を刻む）
-    vec3 ambTop = vec3(0.84, 0.92, 1.00);
-    vec3 ambBot = mix(vec3(0.45, 0.61, 0.84), vec3(0.58, 0.72, 0.90), 0.32);
-    ambBot = mix(ambBot, vec3(0.51, 0.60, 0.83), lateAfternoon * 0.36);
-    ambBot = mix(ambBot, vec3(0.43, 0.67, 0.85), mineralAir * 0.30);
+    // 晴天の積雲の環境光（ハイキーな背景に溶け込む澄んだ明るいペリウィンクル青で柔らかな立体影を刻む）
+    vec3 ambTop = vec3(0.90, 0.95, 1.00);
+    vec3 ambBot = mix(vec3(0.64, 0.76, 0.91), vec3(0.74, 0.83, 0.94), 0.36);
+    ambBot = mix(ambBot, vec3(0.68, 0.74, 0.90), lateAfternoon * 0.32);
+    ambBot = mix(ambBot, vec3(0.62, 0.80, 0.92), mineralAir * 0.28);
 
     float transmittance = 1.0;
     vec3 cloudAccum = vec3(0.0);
@@ -809,26 +809,26 @@ void evalRoughMarbleSurface(
   float fineGrain = valueNoise(p * 42.0);
   float microCrystal = smoothstep(0.82, 0.98, valueNoise(p * 88.0 + vec2(-8.2, 5.1)));
 
-  // ベースの方解石白〜淡石グレー
-  float baseMix = clamp(0.28 + calciteCloud * 0.58 + (medGrain - 0.5) * 0.16 + (fineGrain - 0.5) * 0.08, 0.0, 1.0);
+  // ベースの方解石白〜淡石グレー（背景として静かに収まる穏やかなトーン）
+  float baseMix = clamp(0.30 + calciteCloud * 0.56 + (medGrain - 0.5) * 0.10 + (fineGrain - 0.5) * 0.05, 0.0, 1.0);
   vec3 baseCol = mix(uSubstrateBase, uSubstrateAlt, baseMix);
   // 石脈の周りに広がる天然大理石特有の柔らかな鉱物ハロー
-  vec3 haloCol = mix(uSubstrateBase * 0.91, uGroutOrGrain, 0.34);
-  baseCol = mix(baseCol, haloCol, clamp(mineralWash * 0.28 + primaryHalo * 0.34, 0.0, 0.58));
+  vec3 haloCol = mix(uSubstrateBase * 0.95, uGroutOrGrain, 0.24);
+  baseCol = mix(baseCol, haloCol, clamp(mineralWash * 0.20 + primaryHalo * 0.22, 0.0, 0.40));
 
-  // 主石脈（澄んだスレート灰青）＋脈芯にほんのり宿る天然の温かなトープ鉱物色
-  vec3 veinCol = mix(uGroutOrGrain * 0.92, vec3(0.42, 0.48, 0.57), 0.42);
-  vec3 veinWarmCore = vec3(0.55, 0.51, 0.46);
-  vec3 mixedVein = mix(veinCol, veinWarmCore, primaryCore * 0.42);
+  // 主石脈（控えめなスレート灰青）＋脈芯にほんのり宿る天然の温かなトープ鉱物色
+  vec3 veinCol = mix(uGroutOrGrain, vec3(0.66, 0.71, 0.78), 0.35);
+  vec3 veinWarmCore = vec3(0.73, 0.70, 0.67);
+  vec3 mixedVein = mix(veinCol, veinWarmCore, primaryCore * 0.38);
 
-  float totalVein = clamp(primaryVein * 0.84 + branchVein * 0.50, 0.0, 1.0);
-  marbleAlbedo = mix(baseCol, mixedVein, totalVein * 0.78);
-  marbleAlbedo = mix(marbleAlbedo, veinCol * 0.72, primaryCore * 0.44);
+  float totalVein = clamp(primaryVein * 0.72 + branchVein * 0.38, 0.0, 1.0);
+  marbleAlbedo = mix(baseCol, mixedVein, totalVein * 0.48);
+  marbleAlbedo = mix(marbleAlbedo, veinCol * 0.88, primaryCore * 0.24);
   // ごく繊細な方解石結晶のきらめき
-  marbleAlbedo = mix(marbleAlbedo, vec3(1.0), microCrystal * 0.10);
+  marbleAlbedo = mix(marbleAlbedo, vec3(1.0), microCrystal * 0.06);
 
-  veinGroove = clamp(primaryVein * 0.78 + branchVein * 0.45, 0.0, 1.0);
-  stoneTooth = (medGrain - 0.5) * 0.55 + (fineGrain - 0.5) * 0.45;
+  veinGroove = clamp(primaryVein * 0.72 + branchVein * 0.40, 0.0, 1.0);
+  stoneTooth = (medGrain - 0.5) * 0.50 + (fineGrain - 0.5) * 0.50;
 }
 
 // 広域の水溜まり盆地フィールド（乾いたラフ一枚大理石 48〜55% : 水溜まり 45〜52% のバランス）
@@ -886,41 +886,38 @@ void evalLightWhiteStonePuddle(
   evalRoughMarbleSurface(worldP, marbleAlbedo, veinGroove, stoneTooth);
   veinWickMask = veinGroove;
 
-  // ===== 繊細でリアルな 3D ラフ石肌バンプ（実物のブラッシュド／本磨き粗面大理石の振幅）=====
-  // 過度な ε 除算をやめ，滑らかな中域起伏＋細かな石肌ザラつきを自然な法線傾き（±0.28 以内）で合成する
-  float dMed = 0.014;
-  float hC = sampleRoughMarbleRelief(worldP) - veinGroove * 0.04;
-  float hX = sampleRoughMarbleRelief(worldP + vec2(dMed, 0.0)) - veinGroove * 0.04;
-  float hY = sampleRoughMarbleRelief(worldP + vec2(0.0, dMed)) - veinGroove * 0.04;
+  // ===== 穏やかで上品な 3D ラフ石肌バンプ（前面 UI を邪魔しない控えめな手触り）=====
+  float dMed = 0.015;
+  float hC = sampleRoughMarbleRelief(worldP) - veinGroove * 0.025;
+  float hX = sampleRoughMarbleRelief(worldP + vec2(dMed, 0.0)) - veinGroove * 0.025;
+  float hY = sampleRoughMarbleRelief(worldP + vec2(0.0, dMed)) - veinGroove * 0.025;
 
-  // 繊細な石肌の微細ザラつき（46〜84 周期の微粒起伏をほどよく太陽光に拾わせる）
   float dMicro = 0.0045;
   float mC = valueNoise(worldP * 54.0);
   float mX = valueNoise((worldP + vec2(dMicro, 0.0)) * 54.0);
   float mY = valueNoise((worldP + vec2(0.0, dMicro)) * 54.0);
 
-  vec2 slopeMed = vec2(hX - hC, hY - hC) * 2.25;
-  vec2 slopeMicro = vec2(mX - mC, mY - mC) * 1.15;
-  vec2 totalSlope = clamp(slopeMed + slopeMicro, vec2(-0.34), vec2(0.34));
+  vec2 slopeMed = vec2(hX - hC, hY - hC) * 0.95;
+  vec2 slopeMicro = vec2(mX - mC, mY - mC) * 0.48;
+  vec2 totalSlope = clamp(slopeMed + slopeMicro, vec2(-0.15), vec2(0.15));
   vec3 stoneN = normalize(vec3(-totalSlope.x, 1.0, -totalSlope.y));
 
-  // 右上 3/4 からの直射日光＋澄んだ青空の環境光（大理石の石脈を潰さず，上品なザラつき手触りだけ立体化する）
-  vec3 sunL = normalize(vec3(0.48, 0.68, -0.55));
+  // 右上 3/4 からの柔らかな太陽光＋明るい環境光（ザワつきを抑え，繊細な石肌と石脈を静かに見せる）
+  vec3 sunL = normalize(vec3(0.48, 0.72, -0.50));
   float ndotl = dot(stoneN, sunL);
   float diffuse = clamp(ndotl, 0.0, 1.0);
-  float microShadow = clamp(-dot(totalSlope, sunL.xz) * 0.85, 0.0, 1.0);
-  float mineralSheen = pow(clamp(dot(stoneN, normalize(sunL + vec3(0.0, 0.82, 0.57))), 0.0, 1.0), 28.0);
+  float microShadow = clamp(-dot(totalSlope, sunL.xz) * 0.70, 0.0, 1.0);
+  float mineralSheen = pow(clamp(dot(stoneN, normalize(sunL + vec3(0.0, 0.82, 0.57))), 0.0, 1.0), 32.0);
 
-  dryStoneLit = marbleAlbedo * (0.83 + 0.24 * diffuse);
-  dryStoneLit = mix(dryStoneLit, dryStoneLit * vec3(0.90, 0.93, 0.97), microShadow * 0.36);
-  // ラフ大理石の微細な結晶面が光を拾う控えめな石の光沢
-  dryStoneLit += vec3(1.0, 0.995, 0.985) * mineralSheen * 0.08;
+  dryStoneLit = marbleAlbedo * (0.90 + 0.13 * diffuse);
+  dryStoneLit = mix(dryStoneLit, dryStoneLit * vec3(0.94, 0.96, 0.985), microShadow * 0.22);
+  dryStoneLit += vec3(1.0, 0.995, 0.99) * mineralSheen * 0.04;
 
-  // 多孔質なラフ大理石の湿り帯：石肌と石脈に沿って不均一に水を吸い，一段しっとり暗く艶めく
-  float porousOffset = stoneTooth * 0.022 + veinGroove * 0.024;
-  dampCollar = smoothstep(threshold - 0.072, threshold - 0.003, poolField + porousOffset) * (1.0 - puddleMask * 0.86);
+  // 多孔質なラフ大理石の湿り帯：控えめながら自然に一段しっとり暗く艶めく
+  float porousOffset = stoneTooth * 0.020 + veinGroove * 0.020;
+  dampCollar = smoothstep(threshold - 0.068, threshold - 0.003, poolField + porousOffset) * (1.0 - puddleMask * 0.86);
 
-  vec3 dampTint = mix(vec3(0.79, 0.84, 0.90), vec3(0.68, 0.75, 0.84), veinGroove);
+  vec3 dampTint = mix(vec3(0.88, 0.91, 0.945), vec3(0.80, 0.85, 0.91), veinGroove);
   dryStoneLit = mix(dryStoneLit, dryStoneLit * dampTint, dampCollar);
 }
 
@@ -1021,8 +1018,8 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
     // 細い電線シルエットと世界観の映り込み（点描惑星・線の三角錐）だけネイティブ高解像度で重ねる．
     sky = sampleLightSkyDome(R);
 
-    // 澄んだ青空と白雲を鋭く横切る 2 本の細い電線シルエット（波で歪むと本物の水面らしさが一気に際立つ）
-    sky = mix(sky, vec3(0.11, 0.18, 0.30), wires * 0.64);
+    // 澄んだ青空と白雲をそっと横切る 2 本の細い電線シルエット（主張しすぎない控えめな奥行き）
+    sky = mix(sky, vec3(0.28, 0.38, 0.52), wires * 0.38);
 
     // 世界観の映り込み：点描の惑星と 3 つの線の三角錐が青空鏡面にうっすら映る
     float planet = stippledPlanetMask(skyP, vec2(-0.34, -1.52), 0.32);
@@ -1254,26 +1251,26 @@ void main() {
       float subTooth;
       evalRoughMarbleSurface(subP, subAlbedo, subVeinGroove, subTooth);
 
-      // 水底のラフ大理石は水に浸かってしっとり深く沈み，浅瀬〜波紋で石脈がリアルに曲がって見える
-      subFloor = subAlbedo * (0.94 + subTooth * 0.14);
-      subFloor *= mix(vec3(0.74, 0.80, 0.88), vec3(0.55, 0.68, 0.84), deepWater);
+      // 水底のラフ大理石はほどよく澄んで沈み，浅瀬〜波紋で石脈が穏やかに曲がって見える
+      subFloor = subAlbedo * (0.96 + subTooth * 0.07);
+      subFloor *= mix(vec3(0.84, 0.88, 0.94), vec3(0.74, 0.83, 0.93), deepWater);
     }
 
     // コースティクス（波の峰の太陽光集光）＋波の谷の澄んだ水色の屈折陰影（濁った灰色は使わない）
-    float caustic = pow(clamp(convergence * 7.2, 0.0, 1.0), 1.32) * waterWaveMask;
-    float troughDepth = pow(clamp(-convergence * 5.8, 0.0, 1.0), 1.25) * waterWaveMask;
-    subFloor = mix(subFloor, subFloor * vec3(0.84, 0.92, 1.0), troughDepth * 0.42);
-    subFloor += vec3(1.0, 0.99, 0.95) * caustic * 0.48;
+    float caustic = pow(clamp(convergence * 7.0, 0.0, 1.0), 1.35) * waterWaveMask;
+    float troughDepth = pow(clamp(-convergence * 5.4, 0.0, 1.0), 1.28) * waterWaveMask;
+    subFloor = mix(subFloor, subFloor * vec3(0.89, 0.94, 1.0), troughDepth * 0.32);
+    subFloor += vec3(1.0, 0.99, 0.96) * caustic * 0.36;
 
-    // 物理に忠実な浅深フレネル：浅瀬〜中深部で大理石の石脈が波紋に合わせてくっきり屈折して透け，
-    // 深い中心部ほど 3D ボリューム立体雲と澄んだ青空をクリアな鏡面で映す
+    // 物理に忠実な浅深フレネル：浅瀬〜中深部で大理石の石脈が波紋に合わせて穏やかに屈折して透け，
+    // 深い中心部ほど 3D ボリューム立体雲と澄んだ青空を静かに映す
     float NdotV = clamp(dot(N, V), 0.0, 1.0);
     float schlick = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - NdotV, 5.0);
-    float mirrorBase = mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.6, 0.0, 1.0));
+    float mirrorBase = mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.4, 0.0, 1.0));
     float fresnel = clamp(
-      mix(mirrorBase * 0.56, mix(0.70, 0.93, mirrorBase), smoothstep(0.0, 0.92, deepWater)),
-      0.20,
-      0.93
+      mix(mirrorBase * 0.54, mix(0.64, 0.86, mirrorBase), smoothstep(0.0, 0.92, deepWater)),
+      0.18,
+      0.86
     );
 
     // 鏡面反射：波紋の急斜面ではわずかな RGB 色収差（プリズム分光）を軽量な Sky FBO 参照で加える
@@ -1282,7 +1279,7 @@ void main() {
     vec3 reflection = sampleSkyReflection(R, uTimeSec);
     if (slopeEnergy > 0.06 && waterWaveMask > 0.1) {
       vec3 dispAxis = normalize(vec3(N.x, 0.0, N.z) + vec3(1e-4, 0.0, 0.0));
-      float dispAmt = 0.030 * slopeEnergy * waterWaveMask;
+      float dispAmt = 0.026 * slopeEnergy * waterWaveMask;
       vec3 Rr = normalize(R + dispAxis * dispAmt);
       vec3 Rb = normalize(R - dispAxis * dispAmt);
       Rr.y = max(0.02, Rr.y);
@@ -1290,38 +1287,41 @@ void main() {
       vec3 refR = sampleLightSkyDome(Rr);
       vec3 refB = sampleLightSkyDome(Rb);
       reflection = vec3(
-        mix(reflection.r, refR.r, 0.56),
+        mix(reflection.r, refR.r, 0.48),
         reflection.g,
-        mix(reflection.b, refB.b, 0.56)
+        mix(reflection.b, refB.b, 0.48)
       );
     }
 
     vec3 waterSurface = mix(subFloor, reflection, fresnel);
-    // 水溜まり中央でも波紋の集光コースティクスが澄んで輝くよう控えめに加算
-    waterSurface += vec3(1.0, 0.99, 0.95) * caustic * 0.24 * (1.0 - fresnel * 0.45);
+    // 水溜まり中央でも波紋の集光コースティクスが繊細に輝くよう控えめに加算
+    waterSurface += vec3(1.0, 0.99, 0.96) * caustic * 0.18 * (1.0 - fresnel * 0.45);
 
-    // 鋭い太陽光の GGX 照り返し（水溜まり内部の波の肩だけにピンと光る）
+    // 太陽光の GGX 照り返し（水溜まり内部の波の肩だけに上品に光る）
     vec3 glints = evalSpecularGlints(N, V, uSpecularRoughness);
-    waterSurface += glints * (0.28 + 1.45 * slopeEnergy) * waterWaveMask;
+    waterSurface += glints * (0.20 + 1.05 * slopeEnergy) * waterWaveMask;
 
-    // 乾いたラフ仕上げ一枚白大理石と鏡面水溜まりをシャープに合成
+    // 乾いたラフ仕上げ一枚白大理石と鏡面水溜まりを合成
     color = mix(dryStone, waterSurface, puddleMask);
 
-    // 湿り帯（ラフ石肌の濡れ縁＆石脈沿いの湿り）のしっとりしたサテン艶
+    // 湿り帯（ラフ石肌の濡れ縁＆石脈沿いの湿り）の控えめなサテン艶
     if (dampCollar > 0.01) {
       vec3 dampRefl = sampleLightSkyDome(reflect(-V, vec3(0.0, 1.0, 0.0)));
-      color = mix(color, dampRefl, dampCollar * mix(0.18, 0.25, veinWickMask));
+      color = mix(color, dampRefl, dampCollar * mix(0.12, 0.18, veinWickMask));
     }
 
-    // 水溜まりのメニスカス濡れ縁：太陽側が細く白く光り，反対側に鮮明な接触影が落ちる
+    // 水溜まりのメニスカス濡れ縁：繊細で主張しすぎないガラス状の縁取り
     if (meniscusRing > 0.02) {
       vec2 sunDir2D = normalize(vec2(0.58, -0.81));
       float sunFacing = dot(gradDir, sunDir2D);
       float rimHighlight = clamp(sunFacing, 0.0, 1.0) * meniscusRing;
-      float rimContact = clamp(-sunFacing * 0.80 + 0.38, 0.0, 1.0) * meniscusRing;
-      color = mix(color, vec3(0.50, 0.60, 0.74), rimContact * 0.42);
-      color = mix(color, vec3(1.0), rimHighlight * 0.62);
+      float rimContact = clamp(-sunFacing * 0.75 + 0.35, 0.0, 1.0) * meniscusRing;
+      color = mix(color, vec3(0.68, 0.76, 0.87), rimContact * 0.24);
+      color = mix(color, vec3(1.0), rimHighlight * 0.42);
     }
+
+    // 陽光の大気ベール：質感と波紋のキレを保ったまま背景全体を一歩奥へ引き，白カードと 3D 脳を主役にする
+    color = mix(color, vec3(0.955, 0.968, 0.986), 0.20);
 
     // 雨粒（惑星の点）が水溜まりへ落ちた瞬間の澄んだ着水ハイライト（水溜まり内部のみ）
     if (uUseFloat > 0.5 && cState.z > 0.02 && waterWaveMask > 0.1) {
