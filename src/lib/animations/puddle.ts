@@ -275,11 +275,11 @@ export const PUDDLE_ALLEY_MOODS: Record<
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    // 白カード（#ffffff）から一段落ち着いた建築用ライムストーン敷石の基本色と明るい石調
-    substrateBase: [0.858, 0.874, 0.896],
-    substrateAlt: [0.936, 0.940, 0.948],
-    // 凹んだ石目地・濡れ縁（メニスカス）に使う澄んだ建築モルタルグレー
-    groutOrGrain: [0.645, 0.690, 0.748],
+    // 白カード（#ffffff）から一段落ち着いたラフ仕上げ一枚白大理石の基本色と明るい方解石クラウド
+    substrateBase: [0.855, 0.868, 0.888],
+    substrateAlt: [0.946, 0.948, 0.954],
+    // 天然大理石の石脈（ベイン）と濡れ縁（メニスカス）に使う澄んだスレート鉱物色
+    groutOrGrain: [0.545, 0.590, 0.655],
     // 水溜まりへ鏡のように映り込む雨上がりの澄んだ晴天ブルーと明るい水平線
     skyZenith: [0.145, 0.455, 0.875],
     skyHorizon: [0.875, 0.946, 0.996],

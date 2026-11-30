@@ -753,100 +753,85 @@ void evalWetAsphalt(vec2 worldP, out vec3 albedo, out float microBump, out float
   microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.38) * mix(1.0, 0.16, waterFilm);
 }
 
-// ライト：馬踏み（千鳥）敷きの大判建築用ライムストーン敷石（2:1・幅約 260px 相当）と
-// 3D 面取り法線ライティング・凹み目地・毛細管滲み・多孔質石材の濡れ暗化・くっきりしたメニスカス境界．
-const vec2 LIMESTONE_SLAB_SIZE = vec2(1.444, 0.722); // 260×130 CSS px（1.0 = 180px）
+// ライト：継ぎ目（タイル目地）の一切ない「ラフ仕上げの一枚白大理石」と鏡面水溜まり（地面 48〜55% : 水溜まり 45〜52%）．
+// 多重ドメインワープのリッジ石脈（カラカッタ／ビアンコカララ調）＋3D 法線バンプによるリアルなザラつき石肌・
+// 鉱物脈に沿う自然な吸湿滲み・多孔質濡れ暗化・水底石脈のスネル屈折を 100% プロシージャルで描く．
 
-// 敷石 1 枚ごとのジオメトリ（目地・面取り法線・個体差・天然石目）を評価する（乾いた石・水底屈折で共通使用）
-void evalLimestoneSurface(
-  vec2 p,
-  out vec3 stoneColor,
-  out vec2 bevelNormalXZ,
-  out float jointMask,
-  out float slabHeight,
-  out float stoneRelief
-) {
-  vec2 st = p / LIMESTONE_SLAB_SIZE;
-  float row = floor(st.y);
-  // 馬踏み（千鳥）敷き：奇数段を半枚ずらす
-  float stagger = mod(row, 2.0) * 0.5;
-  vec2 tileCoord = vec2(st.x + stagger, st.y);
-  vec2 tileId = floor(tileCoord);
-  vec2 local = fract(tileCoord);
-
-  // 石板ごとの決定論的な個体差（採石ロットの色調差・石目の座標シード・数 mm の施工高さ差）
-  vec2 idRand = hash22(tileId * 1.37 + vec2(5.1, 13.7));
-  float toneRand = hash12(tileId * 2.13 + vec2(19.4, -7.2));
-  slabHeight = (idRand.x - 0.5) * 0.044;
-
-  // 等方ワールド座標（1.0 = 180px）で辺からの距離を求め，縦横の目地幅を厳密にそろえる
-  vec2 distWorld = min(local, 1.0 - local) * LIMESTONE_SLAB_SIZE;
-  // 天然石のわずかな切断エッジの揺らぎ（±0.3px 相当．本物の石の角の繊細な有機感）
-  float edgeMicro = (valueNoise(p * 24.0) - 0.5) * 0.0028;
-  vec2 dEdge = distWorld + edgeMicro;
-
-  // 精密カットされた建築石の細い凹み目地（全幅約 2.2px）と鋭い 3D 面取り（幅約 3.5px）
-  float jointHalf = 0.0055;
-  float bevelOuter = 0.0205;
-  float gx = 1.0 - smoothstep(jointHalf, jointHalf + 0.0042, dEdge.x);
-  float gy = 1.0 - smoothstep(jointHalf, jointHalf + 0.0042, dEdge.y);
-  jointMask = max(gx, gy);
-
-  // 鋭い面取り斜面の強さ（太く膨らんだタイルではなく，建築用切石のシャープな角を立てる）
-  float bx = smoothstep(jointHalf, jointHalf + 0.0045, dEdge.x) * (1.0 - smoothstep(jointHalf + 0.0045, bevelOuter, dEdge.x));
-  float by = smoothstep(jointHalf, jointHalf + 0.0045, dEdge.y) * (1.0 - smoothstep(jointHalf + 0.0045, bevelOuter, dEdge.y));
-  float signX = local.x < 0.5 ? -1.0 : 1.0;
-  float signY = local.y < 0.5 ? -1.0 : 1.0;
-  bevelNormalXZ = vec2(signX * bx, signY * by);
-
-  // 目地を跨ぐと石目が切り替わるよう石板固有のシードでライムストーンの堆積模様を生成
-  vec2 slabSeed = idRand * 37.0 + vec2(toneRand * 19.0, -idRand.y * 23.0);
-  float angle = (idRand.y - 0.5) * 0.45;
-  float ca = cos(angle);
-  float sa = sin(angle);
-  vec2 lp = mat2(ca, -sa, sa, ca) * (p + slabSeed);
-
-  // ライムストーン特有の穏やかな層状ベイン・鉱物クラウド・本磨き石の繊細な結晶テクスチャ
-  float warp = fbm2(lp * 1.55) - 0.5;
-  float strata = fbm2(vec2(lp.x * 0.78 + warp * 0.60, lp.y * 2.35 - warp * 0.38));
-  float mineralCloud = fbm2(lp * 3.40 + vec2(-6.3, 4.1));
-  // 本磨きライムストーンの繊細な石肌（紙やすり粒ではなく，低コントラストの自然な鉱物粒子と小孔）
-  float fineMineral = valueNoise(lp * 28.0);
-  float microFleck = valueNoise(lp * 62.0 + vec2(8.1, -3.4));
-  float finePore = smoothstep(0.77, 0.94, valueNoise(lp * 38.0 + vec2(3.7, -8.2)));
-
-  // 石板ごとの自然な色味差（わずかに暖かい象牙ライムストーン〜澄んだクールパールストーン）
-  vec3 warmTint = vec3(1.018, 1.005, 0.982);
-  vec3 coolTint = vec3(0.976, 0.994, 1.018);
-  vec3 slabTint = mix(coolTint, warmTint, toneRand);
-  float baseMix = clamp(
-    0.24 + toneRand * 0.48 + (strata - 0.5) * 0.54 + (mineralCloud - 0.5) * 0.30 + (fineMineral - 0.5) * 0.14,
-    0.0,
-    1.0
-  );
-  vec3 stoneAlbedo = mix(uSubstrateBase, uSubstrateAlt, baseMix) * slabTint;
-
-  // 堆積ベインの陰影・繊細な鉱物結晶・天然小孔で「本物の石」の密度感を出す
-  float veinRibbon = smoothstep(0.54, 0.80, strata);
-  stoneAlbedo = mix(stoneAlbedo, stoneAlbedo * vec3(0.915, 0.930, 0.952), veinRibbon * 0.46);
-  stoneAlbedo *= (1.0 + (microFleck - 0.5) * 0.028 - finePore * 0.048);
-
-  // 鋭い面取りの角（アリス）にほのかな明るいエッジハイライトを添える
-  float bevelHighlightEdge = clamp(bx + by, 0.0, 1.0);
-  stoneAlbedo = mix(stoneAlbedo, min(vec3(1.0), stoneAlbedo * 1.04), bevelHighlightEdge * 0.48);
-
-  // 精密な凹み目地溝の色（石より一段締まった建築モルタル＋細い溝際の接触影）
-  float groutGrain = valueNoise(p * 44.0);
-  vec3 groutCol = mix(uGroutOrGrain * 0.82, uGroutOrGrain * 1.02, groutGrain);
-  float edgeAo = 1.0 - smoothstep(jointHalf, jointHalf + 0.010, min(dEdge.x, dEdge.y));
-  stoneAlbedo *= (1.0 - edgeAo * 0.09);
-  stoneColor = mix(stoneAlbedo, groutCol, jointMask);
-
-  // バンプライティング用の穏やかな石表面起伏（湿り帯の不均一な多孔質滲みにも使う）
-  stoneRelief = ((mineralCloud - 0.5) * 0.55 + (fineMineral - 0.5) * 0.30 - finePore * 0.25) * (1.0 - jointMask);
+// 3D バンプ用のラフ石肌ハイト（乾いた大理石の繊細な天然ザラつきと穏やかな割肌うねり．紙やすり／スポンジ化を防ぐ実測振幅）
+float sampleRoughMarbleRelief(vec2 p) {
+  float broad = fbm2(p * 2.4 + vec2(-3.2, 4.7));
+  float grain = valueNoise(p * 26.0 + vec2(5.4, -2.1));
+  float micro = valueNoise(p * 68.0 + vec2(11.4, -6.2));
+  return broad * 0.50 + grain * 0.30 + micro * 0.20;
 }
 
-// 広域の水溜まり盆地フィールド（乾いた敷石 48〜55% : 水溜まり 45〜52% のバランス）
+// 一枚白大理石の模様（主石脈・枝脈・方解石クラウド・鉱物色味）を評価する（乾いた石・水底屈折で共通使用）
+void evalRoughMarbleSurface(
+  vec2 p,
+  out vec3 marbleAlbedo,
+  out float veinGroove,
+  out float stoneTooth
+) {
+  // 大理石の斜め地層方向へ座標を回転させ，広大な 1 枚岩の自然な流れを作る
+  mat2 veinRot = mat2(0.84, -0.54, 0.54, 0.84);
+  vec2 mp = veinRot * p;
+
+  // 2 段階ドメインワープ：直線的にならず本物の変成岩のようにうねり分岐する石脈軌道
+  vec2 warpA = vec2(
+    fbm2(mp * 0.42 + vec2(2.7, -4.1)),
+    fbm2(mp * 0.42 + vec2(-5.3, 1.9))
+  ) - 0.5;
+  vec2 warpB = vec2(
+    fbm2(mp * 1.18 + warpA * 1.35 + vec2(7.1, 3.3)),
+    fbm2(mp * 1.18 + warpA * 1.35 + vec2(-2.9, -6.4))
+  ) - 0.5;
+  vec2 flow = mp + warpA * 1.70 + warpB * 0.56;
+
+  // 主石脈（雄大に走るカラカッタ／ビアンコカララ調の主要ベインと淡い外周ハロー）
+  float primaryField = fbm2(vec2(flow.x * 0.48, flow.y * 1.38));
+  float primaryRidge = 1.0 - abs(primaryField * 2.0 - 1.0);
+  float primaryHalo = pow(clamp(primaryRidge, 0.0, 1.0), 2.4);
+  float primaryVein = pow(clamp(primaryRidge, 0.0, 1.0), 5.8);
+  float primaryCore = pow(clamp(primaryRidge, 0.0, 1.0), 14.0);
+
+  // 枝脈（主石脈から自然に枝分かれする繊細な鉱物クラック脈）
+  vec2 fineFlow = mp * 1.24 + warpA * 1.30 + warpB * 0.92 + vec2(9.4, -3.7);
+  float branchField = fbm2(vec2(fineFlow.x * 0.96, fineFlow.y * 2.30));
+  float branchRidge = 1.0 - abs(branchField * 2.0 - 1.0);
+  float branchVein = pow(clamp(branchRidge, 0.0, 1.0), 8.8);
+
+  // 広域の方解石クラウド（澄んだ乳白域と，ほんのり落ち着いた淡石グレー域の奥行き）
+  float calciteCloud = fbm2(mp * 0.64 + warpA * 0.85 + vec2(-3.6, 5.2));
+  float mineralWash = smoothstep(0.30, 0.74, fbm2(flow * 1.08 + vec2(4.2, -7.8)));
+
+  // ラフ研磨された石肌の微細な鉱物粒子トーン（控えめで上品な石の密度感）
+  float medGrain = fbm2(p * 11.0 + vec2(1.3, -4.8));
+  float fineGrain = valueNoise(p * 42.0);
+  float microCrystal = smoothstep(0.82, 0.98, valueNoise(p * 88.0 + vec2(-8.2, 5.1)));
+
+  // ベースの方解石白〜淡石グレー
+  float baseMix = clamp(0.28 + calciteCloud * 0.58 + (medGrain - 0.5) * 0.16 + (fineGrain - 0.5) * 0.08, 0.0, 1.0);
+  vec3 baseCol = mix(uSubstrateBase, uSubstrateAlt, baseMix);
+  // 石脈の周りに広がる天然大理石特有の柔らかな鉱物ハロー
+  vec3 haloCol = mix(uSubstrateBase * 0.91, uGroutOrGrain, 0.34);
+  baseCol = mix(baseCol, haloCol, clamp(mineralWash * 0.28 + primaryHalo * 0.34, 0.0, 0.58));
+
+  // 主石脈（澄んだスレート灰青）＋脈芯にほんのり宿る天然の温かなトープ鉱物色
+  vec3 veinCol = mix(uGroutOrGrain * 0.92, vec3(0.42, 0.48, 0.57), 0.42);
+  vec3 veinWarmCore = vec3(0.55, 0.51, 0.46);
+  vec3 mixedVein = mix(veinCol, veinWarmCore, primaryCore * 0.42);
+
+  float totalVein = clamp(primaryVein * 0.84 + branchVein * 0.50, 0.0, 1.0);
+  marbleAlbedo = mix(baseCol, mixedVein, totalVein * 0.78);
+  marbleAlbedo = mix(marbleAlbedo, veinCol * 0.72, primaryCore * 0.44);
+  // ごく繊細な方解石結晶のきらめき
+  marbleAlbedo = mix(marbleAlbedo, vec3(1.0), microCrystal * 0.10);
+
+  veinGroove = clamp(primaryVein * 0.78 + branchVein * 0.45, 0.0, 1.0);
+  stoneTooth = (medGrain - 0.5) * 0.55 + (fineGrain - 0.5) * 0.45;
+}
+
+// 広域の水溜まり盆地フィールド（乾いたラフ一枚大理石 48〜55% : 水溜まり 45〜52% のバランス）
 float sampleLightPoolBasin(vec2 worldP) {
   vec2 warp = vec2(
     fbm2(worldP * 0.44 + vec2(3.7, -1.9)),
@@ -865,67 +850,77 @@ void evalLightWhiteStonePuddle(
   out float dampCollar,
   out vec2 meniscusGrad,
   out float meniscusRing,
-  out float dryJointMask
+  out float veinWickMask
 ) {
-  vec3 stoneAlbedo;
-  vec2 bevelNormalXZ;
-  float jointMask;
-  float slabHeight;
-  float stoneRelief;
-  evalLimestoneSurface(worldP, stoneAlbedo, bevelNormalXZ, jointMask, slabHeight, stoneRelief);
-  dryJointMask = jointMask;
-
-  // 太陽光方向（右上 3/4 の高角度）からの 3D バンプライティングで鋭い面取りと石肌起伏をくっきり立体化
-  float reliefEps = 0.014;
-  float rX = fbm2((worldP + vec2(reliefEps, 0.0)) * 4.2) - fbm2(worldP * 4.2);
-  float rY = fbm2((worldP + vec2(0.0, reliefEps)) * 4.2) - fbm2(worldP * 4.2);
-  vec2 surfaceSlope = bevelNormalXZ * 0.85 + vec2(rX, rY) * (1.0 - jointMask) * 2.15;
-  vec3 stoneN = normalize(vec3(surfaceSlope.x, 1.0, surfaceSlope.y));
-
-  // 右上からの直射日光＋澄んだ青空の環境光（太陽側の面取り縁が細く白く光り，反対側の目地溝に影が落ちる）
-  vec3 sunL = normalize(vec3(0.48, 0.68, -0.55));
-  float ndotl = dot(stoneN, sunL);
-  float diffuse = clamp(ndotl, 0.0, 1.0);
-  float lighting = 0.78 + 0.32 * diffuse;
-  // 太陽に正対する精密面取りの細い白キャッチライト
-  float bevelCatch = pow(clamp(ndotl, 0.0, 1.0), 3.0) * clamp(length(bevelNormalXZ), 0.0, 1.0);
-  // 影側の面取りに落ちるシャープな青みの建築影
-  float bevelShadow = clamp(-dot(bevelNormalXZ, sunL.xz), 0.0, 1.0);
-
-  dryStoneLit = stoneAlbedo * lighting;
-  dryStoneLit = mix(dryStoneLit, dryStoneLit * vec3(0.84, 0.88, 0.94), bevelShadow * 0.36);
-  dryStoneLit += vec3(1.0, 0.995, 0.985) * bevelCatch * 0.26;
-  // 細い目地溝を引き締めて石板 1 枚 1 枚の輪郭を鮮明にする
-  dryStoneLit *= (1.0 - jointMask * 0.14);
-
-  // 水溜まり盆地＋石板ごとの数 mm の高さ段差（わずかに低い石板へ自然に水が寄る）
+  // まず水溜まりの滑らかな盆地境界を先に評価（高周波ノイズで海岸線が毛羽立つのを防ぎ，水溜まり内部のバンプ計算も省く）
   float basinVal = sampleLightPoolBasin(worldP);
   float eps = 0.022;
   float bx = sampleLightPoolBasin(worldP + vec2(eps, 0.0));
   float by = sampleLightPoolBasin(worldP + vec2(0.0, eps));
   meniscusGrad = vec2(bx - basinVal, by - basinVal) / eps;
 
-  // 石板の高さ差で水溜まり輪郭をわずかにガイドしつつ，凹んだ目地へ毛細管現象で水が先行滲みする
-  float poolField = basinVal - slabHeight * 0.38;
-  float capillaryField = poolField + jointMask * 0.068;
+  // 広域の滑らかな石盤うねりだけ海岸線へ反映（液体の張力で滑らかにつながったリアルな水際にする）
+  float broadUndulation = fbm2(worldP * 2.1 + vec2(-3.2, 4.7));
+  float poolField = basinVal + (0.5 - broadUndulation) * 0.024;
 
-  // 乾いた敷石 48〜55% : 水溜まり 45〜52% の王道バランス
-  float threshold = 0.452;
+  // 乾いたラフ一枚大理石 48〜55% : 水溜まり 45〜52% の王道バランス
+  float threshold = 0.454;
   puddleMask = smoothstep(threshold - 0.010, threshold + 0.011, poolField);
   deepWater = smoothstep(threshold + 0.004, threshold + 0.145, poolField);
 
-  // 多孔質ライムストーンの湿り帯：石目の微細密度（stoneRelief）で滲み幅をわずかに揺らし本物の吸湿表現にする
-  float porousOffset = stoneRelief * 0.032;
-  float rimDamp = smoothstep(threshold - 0.072, threshold - 0.003, poolField + porousOffset) * (1.0 - puddleMask * 0.86);
-  float jointWick = smoothstep(threshold - 0.062, threshold + 0.005, capillaryField) * jointMask * (1.0 - puddleMask);
-  dampCollar = clamp(max(rimDamp, jointWick * 0.95), 0.0, 1.0);
-
-  // 表面張力の細いメニスカス線（水溜まり外周をシャープに縁取る）
-  float edgeDelta = (poolField - (threshold - 0.002)) / 0.0080;
+  // 表面張力の細いメニスカス線（滑らかな水際を鮮明に縁取る）
+  float edgeDelta = (poolField - (threshold - 0.002)) / 0.0082;
   meniscusRing = exp(-(edgeDelta * edgeDelta));
 
-  // 多孔質ライムストーンが水を吸って一段しっとり暗く締まるリアルな濡れ暗化
-  vec3 dampTint = mix(vec3(0.79, 0.84, 0.90), vec3(0.60, 0.68, 0.79), jointMask);
+  // 水溜まりの完全に内側のピクセルは乾いた石肌の計算をスキップして 60fps を盤石にする
+  if (puddleMask >= 0.995) {
+    dryStoneLit = uSubstrateBase;
+    dampCollar = 0.0;
+    veinWickMask = 0.0;
+    return;
+  }
+
+  vec3 marbleAlbedo;
+  float veinGroove;
+  float stoneTooth;
+  evalRoughMarbleSurface(worldP, marbleAlbedo, veinGroove, stoneTooth);
+  veinWickMask = veinGroove;
+
+  // ===== 繊細でリアルな 3D ラフ石肌バンプ（実物のブラッシュド／本磨き粗面大理石の振幅）=====
+  // 過度な ε 除算をやめ，滑らかな中域起伏＋細かな石肌ザラつきを自然な法線傾き（±0.28 以内）で合成する
+  float dMed = 0.014;
+  float hC = sampleRoughMarbleRelief(worldP) - veinGroove * 0.04;
+  float hX = sampleRoughMarbleRelief(worldP + vec2(dMed, 0.0)) - veinGroove * 0.04;
+  float hY = sampleRoughMarbleRelief(worldP + vec2(0.0, dMed)) - veinGroove * 0.04;
+
+  // 繊細な石肌の微細ザラつき（46〜84 周期の微粒起伏をほどよく太陽光に拾わせる）
+  float dMicro = 0.0045;
+  float mC = valueNoise(worldP * 54.0);
+  float mX = valueNoise((worldP + vec2(dMicro, 0.0)) * 54.0);
+  float mY = valueNoise((worldP + vec2(0.0, dMicro)) * 54.0);
+
+  vec2 slopeMed = vec2(hX - hC, hY - hC) * 2.25;
+  vec2 slopeMicro = vec2(mX - mC, mY - mC) * 1.15;
+  vec2 totalSlope = clamp(slopeMed + slopeMicro, vec2(-0.34), vec2(0.34));
+  vec3 stoneN = normalize(vec3(-totalSlope.x, 1.0, -totalSlope.y));
+
+  // 右上 3/4 からの直射日光＋澄んだ青空の環境光（大理石の石脈を潰さず，上品なザラつき手触りだけ立体化する）
+  vec3 sunL = normalize(vec3(0.48, 0.68, -0.55));
+  float ndotl = dot(stoneN, sunL);
+  float diffuse = clamp(ndotl, 0.0, 1.0);
+  float microShadow = clamp(-dot(totalSlope, sunL.xz) * 0.85, 0.0, 1.0);
+  float mineralSheen = pow(clamp(dot(stoneN, normalize(sunL + vec3(0.0, 0.82, 0.57))), 0.0, 1.0), 28.0);
+
+  dryStoneLit = marbleAlbedo * (0.83 + 0.24 * diffuse);
+  dryStoneLit = mix(dryStoneLit, dryStoneLit * vec3(0.90, 0.93, 0.97), microShadow * 0.36);
+  // ラフ大理石の微細な結晶面が光を拾う控えめな石の光沢
+  dryStoneLit += vec3(1.0, 0.995, 0.985) * mineralSheen * 0.08;
+
+  // 多孔質なラフ大理石の湿り帯：石肌と石脈に沿って不均一に水を吸い，一段しっとり暗く艶めく
+  float porousOffset = stoneTooth * 0.022 + veinGroove * 0.024;
+  dampCollar = smoothstep(threshold - 0.072, threshold - 0.003, poolField + porousOffset) * (1.0 - puddleMask * 0.86);
+
+  vec3 dampTint = mix(vec3(0.79, 0.84, 0.90), vec3(0.68, 0.75, 0.84), veinGroove);
   dryStoneLit = mix(dryStoneLit, dryStoneLit * dampTint, dampCollar);
 }
 
@@ -1216,16 +1211,16 @@ void main() {
       color += rimTint * ringCrest * 0.42;
     }
   } else {
-    // ===== ライトモード：馬踏み大判ライムストーン敷石 × 澄んだ青空と立体雲を映す鏡面水溜まり =====
-    // 3D 面取り法線ライティング・凹み目地・毛細管滲み・多孔質濡れ暗化・くっきりメニスカス・
-    // 水底敷石のスネル屈折＆コースティクス・微細プリズム色収差で「本物の石畳と透明な水」を描く．
+    // ===== ライトモード：ラフ仕上げの一枚白大理石 × 澄んだ青空と立体雲を映す鏡面水溜まり =====
+    // タイル目地の一切ない連続した天然白大理石（有機的な主石脈＆枝脈・3D 法線バンプによるリアルなザラつき石肌・
+    // 多孔質濡れ暗化・くっきりメニスカス）と，波紋で石脈が屈折する鏡面水溜まりを合成する．
     vec3 dryStone;
     float puddleMask;
     float deepWater;
     float dampCollar;
     vec2 meniscusGrad;
     float meniscusRing;
-    float dryJointMask;
+    float veinWickMask;
     evalLightWhiteStonePuddle(
       worldP,
       dryStone,
@@ -1234,10 +1229,10 @@ void main() {
       dampCollar,
       meniscusGrad,
       meniscusRing,
-      dryJointMask
+      veinWickMask
     );
 
-    // 乾いた石床には波紋を出さず，水溜まり内部だけで水面法線を動かす
+    // 乾いた大理石には波紋を出さず，水溜まり内部だけで水面法線を動かす
     float waterWaveMask = smoothstep(0.02, 0.30, puddleMask);
     // メニスカス縁では表面張力で水面がわずかに持ち上がるため，縁法線もブレンドする
     vec2 gradDir = length(meniscusGrad) > 1e-4 ? normalize(meniscusGrad) : vec2(0.0, 1.0);
@@ -1249,26 +1244,19 @@ void main() {
       -(dhdy * uNormalScale * waterWaveMask + breezeZ * waterWaveMask + shorelineSlope.y) + meniscusSlope.y
     ));
 
-    // 水溜まり内部のみ：水底のライムストーン敷石と目地をスネル屈折で歪ませて透かし，太陽光コースティクスを落とす
+    // 水溜まり内部のみ：水底の一枚大理石と石脈をスネル屈折で歪ませて透かし，太陽光コースティクスを落とす
     vec3 subFloor = dryStone;
     if (puddleMask > 0.01) {
       vec3 Twater = refract(-V, N, AIR_TO_WATER_IOR);
       vec2 subP = worldP + Twater.xz * (uRefractionDepth / max(0.26, -Twater.y));
       vec3 subAlbedo;
-      vec2 subBevelXZ;
-      float subJoint;
-      float subSlabH;
-      float subRelief;
-      evalLimestoneSurface(subP, subAlbedo, subBevelXZ, subJoint, subSlabH, subRelief);
+      float subVeinGroove;
+      float subTooth;
+      evalRoughMarbleSurface(subP, subAlbedo, subVeinGroove, subTooth);
 
-      // 水底の石板にも面取りの光影と濡れ暗化を入れ，浅瀬〜波紋では目地がくっきり屈折し深部では自然に溶ける
-      vec3 sunL = normalize(vec3(0.48, 0.68, -0.55));
-      vec3 subN = normalize(vec3(subBevelXZ.x * 0.72, 1.0, subBevelXZ.y * 0.72));
-      float subDiff = 0.80 + 0.28 * clamp(dot(subN, sunL), 0.0, 1.0);
-      float depthJointWeight = mix(0.20, 0.09, deepWater);
-      subFloor = subAlbedo * subDiff * (1.0 - subJoint * depthJointWeight);
-      // 水に沈んだライムストーンは浅瀬でしっとり暗く，深い中心ほど澄んだ青水色で吸収される
-      subFloor *= mix(vec3(0.75, 0.81, 0.89), vec3(0.56, 0.69, 0.84), deepWater);
+      // 水底のラフ大理石は水に浸かってしっとり深く沈み，浅瀬〜波紋で石脈がリアルに曲がって見える
+      subFloor = subAlbedo * (0.94 + subTooth * 0.14);
+      subFloor *= mix(vec3(0.74, 0.80, 0.88), vec3(0.55, 0.68, 0.84), deepWater);
     }
 
     // コースティクス（波の峰の太陽光集光）＋波の谷の澄んだ水色の屈折陰影（濁った灰色は使わない）
@@ -1277,13 +1265,13 @@ void main() {
     subFloor = mix(subFloor, subFloor * vec3(0.84, 0.92, 1.0), troughDepth * 0.42);
     subFloor += vec3(1.0, 0.99, 0.95) * caustic * 0.48;
 
-    // 物理に忠実な浅深フレネル：浅瀬〜中深部で敷石と目地が波紋に合わせてくっきり透け，
+    // 物理に忠実な浅深フレネル：浅瀬〜中深部で大理石の石脈が波紋に合わせてくっきり屈折して透け，
     // 深い中心部ほど 3D ボリューム立体雲と澄んだ青空をクリアな鏡面で映す
     float NdotV = clamp(dot(N, V), 0.0, 1.0);
     float schlick = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - NdotV, 5.0);
     float mirrorBase = mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.6, 0.0, 1.0));
     float fresnel = clamp(
-      mix(mirrorBase * 0.58, mix(0.68, 0.93, mirrorBase), smoothstep(0.0, 0.92, deepWater)),
+      mix(mirrorBase * 0.56, mix(0.70, 0.93, mirrorBase), smoothstep(0.0, 0.92, deepWater)),
       0.20,
       0.93
     );
@@ -1316,13 +1304,13 @@ void main() {
     vec3 glints = evalSpecularGlints(N, V, uSpecularRoughness);
     waterSurface += glints * (0.28 + 1.45 * slopeEnergy) * waterWaveMask;
 
-    // 乾いた立体的ライムストーン敷石と鏡面水溜まりをシャープに合成
+    // 乾いたラフ仕上げ一枚白大理石と鏡面水溜まりをシャープに合成
     color = mix(dryStone, waterSurface, puddleMask);
 
-    // 湿り帯（多孔質石の濡れ縁＆毛細管で湿った目地）のしっとりしたサテン艶
+    // 湿り帯（ラフ石肌の濡れ縁＆石脈沿いの湿り）のしっとりしたサテン艶
     if (dampCollar > 0.01) {
       vec3 dampRefl = sampleLightSkyDome(reflect(-V, vec3(0.0, 1.0, 0.0)));
-      color = mix(color, dampRefl, dampCollar * mix(0.18, 0.26, dryJointMask));
+      color = mix(color, dampRefl, dampCollar * mix(0.18, 0.25, veinWickMask));
     }
 
     // 水溜まりのメニスカス濡れ縁：太陽側が細く白く光り，反対側に鮮明な接触影が落ちる

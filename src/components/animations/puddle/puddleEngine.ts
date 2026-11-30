@@ -709,29 +709,28 @@ export function drawPuddleFallback2D(
     context.fillStyle = baseGrad;
     context.fillRect(0, 0, cssWidth, cssHeight);
 
-    // 馬踏み敷きの大判ライムストーン目地（260×130px 相当）を 2D フォールバックにも控えめに添える
-    const slabW = 260;
-    const slabH = 130;
+    // タイル目地のない一枚白大理石の斜め石脈を 2D フォールバックにも控えめに添える
     context.save();
-    context.strokeStyle = rgbToCss(theme.groutOrGrain, 0.35);
-    context.lineWidth = 1.5;
-    for (let row = 0; row * slabH <= cssHeight + slabH; row += 1) {
-      const y = row * slabH;
+    context.strokeStyle = rgbToCss(theme.groutOrGrain, 0.24);
+    context.lineCap = 'round';
+    for (let i = 0; i < 4; i += 1) {
+      const startY = cssHeight * (0.14 + i * 0.24);
+      context.lineWidth = i % 2 === 0 ? 2.4 : 1.2;
       context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(cssWidth, y);
+      context.moveTo(-40, startY);
+      context.bezierCurveTo(
+        cssWidth * 0.28,
+        startY - 36 + i * 14,
+        cssWidth * 0.66,
+        startY + 42 - i * 10,
+        cssWidth + 40,
+        startY - 18,
+      );
       context.stroke();
-      const offsetX = row % 2 === 0 ? 0 : slabW * 0.5;
-      for (let x = offsetX; x <= cssWidth + slabW; x += slabW) {
-        context.beginPath();
-        context.moveTo(x, y);
-        context.lineTo(x, y + slabH);
-        context.stroke();
-      }
     }
     context.restore();
 
-    // 敷石の上に澄んだ青空と立体雲を映す有機的な水溜まりプールを描く
+    // 大理石の上に澄んだ青空と立体雲を映す有機的な水溜まりプールを描く
     const pools = [
       { x: cssWidth * 0.24, y: cssHeight * 0.36, rx: cssWidth * 0.34, ry: cssHeight * 0.28 },
       { x: cssWidth * 0.76, y: cssHeight * 0.58, rx: cssWidth * 0.38, ry: cssHeight * 0.32 },
