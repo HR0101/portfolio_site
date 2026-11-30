@@ -15,6 +15,15 @@ export const PUDDLE_MAX_SUBSTEPS = 2;
 // 画面の大きさと入力方式による負荷切り替えの境目（px）
 export const PUDDLE_COMPACT_BREAKPOINT_PX = 768;
 
+// ライトモード専用の立体雲・空ドーム FBO の解像度と更新間隔（60fps 水面反射と両立）
+export const PUDDLE_SKY_DESKTOP_WIDTH = 768;
+export const PUDDLE_SKY_DESKTOP_HEIGHT = 448;
+export const PUDDLE_SKY_COMPACT_WIDTH = 448;
+export const PUDDLE_SKY_COMPACT_HEIGHT = 256;
+export const PUDDLE_SKY_DESKTOP_MIN_INTERVAL_SEC = 1 / 20;
+export const PUDDLE_SKY_COMPACT_MIN_INTERVAL_SEC = 1 / 12;
+export const PUDDLE_SKY_SCROLL_FORCE_PX = 24;
+
 // デスクトップ（通常）と小画面・タッチ（軽量）の解像度・DPR・fps 上限
 export const PUDDLE_DESKTOP_SIM_DIVISOR = 4;
 export const PUDDLE_COMPACT_SIM_DIVISOR = 6;
@@ -270,20 +279,20 @@ export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
     substrateBase: [0.955, 0.962, 0.974],
     substrateAlt: [0.992, 0.995, 0.999],
     // 濡れ縁（メニスカス）と湿り帯に使う澄んだクールスレート
-    groutOrGrain: [0.760, 0.815, 0.890],
-    // 水溜まりへ鏡のように映り込む雨上がりの深い晴天ブルーと明るい水平線
-    skyZenith: [0.165, 0.435, 0.845],
-    skyHorizon: [0.895, 0.952, 0.996],
+    groutOrGrain: [0.745, 0.805, 0.885],
+    // 水溜まりへ鏡のように映り込む雨上がりの澄んだ晴天ブルーと明るい水平線
+    skyZenith: [0.145, 0.455, 0.875],
+    skyHorizon: [0.875, 0.946, 0.996],
     specularColor: [1.0, 1.0, 1.0],
-    // 水面に澄んでにじむ暖光・冷光
-    distantWarmLight: [1.0, 0.72, 0.36],
+    // 4 区間の陽光・大気色温度シフトに使う暖光・冷光
+    distantWarmLight: [1.0, 0.78, 0.52],
     distantCoolLight: [0.24, 0.64, 1.0],
-    fresnelMin: 0.24,
-    fresnelMax: 0.92,
+    fresnelMin: 0.34,
+    fresnelMax: 0.95,
     refractionDepth: 0.12,
-    specularRoughness: 0.016,
+    specularRoughness: 0.015,
     normalScale: 2.85,
-    worldReflectionAlpha: 0.28,
+    worldReflectionAlpha: 0.24,
     worldAccents: PUDDLE_WORLD_ACCENTS.light,
   },
   dark: {

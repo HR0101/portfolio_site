@@ -4,9 +4,17 @@
 
 import {
   PUDDLE_ALLEY_MOODS,
+  PUDDLE_COMPACT_BREAKPOINT_PX,
   PUDDLE_FIXED_STEP_SEC,
   PUDDLE_FULL_REVEAL_RADIUS,
   PUDDLE_HEIGHT_DAMPING_PER_SEC,
+  PUDDLE_SKY_COMPACT_HEIGHT,
+  PUDDLE_SKY_COMPACT_MIN_INTERVAL_SEC,
+  PUDDLE_SKY_COMPACT_WIDTH,
+  PUDDLE_SKY_DESKTOP_HEIGHT,
+  PUDDLE_SKY_DESKTOP_MIN_INTERVAL_SEC,
+  PUDDLE_SKY_DESKTOP_WIDTH,
+  PUDDLE_SKY_SCROLL_FORCE_PX,
   PUDDLE_SPONGE_EDGE_RATIO,
   PUDDLE_VELOCITY_DAMPING_PER_SEC,
   PUDDLE_WAVE_SPEED_SQ,
@@ -19,6 +27,7 @@ import {
   type PuddleThemePalette,
 } from '../../../lib/animations/puddle';
 import {
+  PUDDLE_LIGHT_SKY_FRAGMENT_SHADER,
   PUDDLE_RENDER_FRAGMENT_SHADER,
   PUDDLE_SIM_FRAGMENT_SHADER,
   PUDDLE_VERTEX_SHADER,
@@ -46,8 +55,19 @@ interface SimUniforms {
   dropAccents: WebGLUniformLocation | null;
 }
 
+interface SkyUniforms {
+  timeSec: WebGLUniformLocation | null;
+  scrollY: WebGLUniformLocation | null;
+  reduced: WebGLUniformLocation | null;
+  skyZenith: WebGLUniformLocation | null;
+  skyHorizon: WebGLUniformLocation | null;
+  lanternGlow: WebGLUniformLocation | null;
+  neonGlow: WebGLUniformLocation | null;
+}
+
 interface RenderUniforms {
   stateTex: WebGLUniformLocation | null;
+  skyTex: WebGLUniformLocation | null;
   simSize: WebGLUniformLocation | null;
   viewportSize: WebGLUniformLocation | null;
   useFloat: WebGLUniformLocation | null;
@@ -180,17 +200,62 @@ function createTarget(
   return { texture, framebuffer };
 }
 
+// ライトモード専用の立体雲・空ドーム FBO（RGBA8＋線形補間．どの WebGL2 環境でも拡張不要で安定動作）
+function createSkyTarget(
+  gl: WebGL2RenderingContext,
+  width: number,
+  height: number,
+): SimTarget | null {
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  if (!texture || !framebuffer) {
+    if (texture) gl.deleteTexture(texture);
+    if (framebuffer) gl.deleteFramebuffer(framebuffer);
+    return null;
+  }
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+
+  if (status !== gl.FRAMEBUFFER_COMPLETE) {
+    gl.deleteFramebuffer(framebuffer);
+    gl.deleteTexture(texture);
+    return null;
+  }
+  return { texture, framebuffer };
+}
+
 export class PuddleWebGLEngine {
   private readonly gl: WebGL2RenderingContext;
   private readonly vao: WebGLVertexArrayObject;
   private readonly simProgram: WebGLProgram;
+  private readonly skyProgram: WebGLProgram;
   private readonly renderProgram: WebGLProgram;
   private readonly simUniforms: SimUniforms;
+  private readonly skyUniforms: SkyUniforms;
   private readonly renderUniforms: RenderUniforms;
   private useFloat: boolean;
   private readonly linearFilter: boolean;
 
   private targets: [SimTarget, SimTarget] | null = null;
+  private skyTarget: SimTarget | null = null;
+  private skyWidth = 0;
+  private skyHeight = 0;
+  private skyDirty = true;
+  private lastSkyTimeSec = -1;
+  private lastSkyScrollY = -1;
+  private lastSkyReduced = false;
+  private lastSkyLantern = -1;
+  private lastSkyNeon = -1;
   private readIndex = 0;
   private simWidth = 0;
   private simHeight = 0;
@@ -207,6 +272,7 @@ export class PuddleWebGLEngine {
     gl: WebGL2RenderingContext,
     vao: WebGLVertexArrayObject,
     simProgram: WebGLProgram,
+    skyProgram: WebGLProgram,
     renderProgram: WebGLProgram,
     useFloat: boolean,
     linearFilter: boolean,
@@ -214,6 +280,7 @@ export class PuddleWebGLEngine {
     this.gl = gl;
     this.vao = vao;
     this.simProgram = simProgram;
+    this.skyProgram = skyProgram;
     this.renderProgram = renderProgram;
     this.useFloat = useFloat;
     this.linearFilter = linearFilter;
@@ -232,8 +299,19 @@ export class PuddleWebGLEngine {
       dropAccents: gl.getUniformLocation(simProgram, 'uDropAccents'),
     };
 
+    this.skyUniforms = {
+      timeSec: gl.getUniformLocation(skyProgram, 'uTimeSec'),
+      scrollY: gl.getUniformLocation(skyProgram, 'uScrollY'),
+      reduced: gl.getUniformLocation(skyProgram, 'uReduced'),
+      skyZenith: gl.getUniformLocation(skyProgram, 'uSkyZenith'),
+      skyHorizon: gl.getUniformLocation(skyProgram, 'uSkyHorizon'),
+      lanternGlow: gl.getUniformLocation(skyProgram, 'uLanternGlow'),
+      neonGlow: gl.getUniformLocation(skyProgram, 'uNeonGlow'),
+    };
+
     this.renderUniforms = {
       stateTex: gl.getUniformLocation(renderProgram, 'uStateTex'),
+      skyTex: gl.getUniformLocation(renderProgram, 'uSkyTex'),
       simSize: gl.getUniformLocation(renderProgram, 'uSimSize'),
       viewportSize: gl.getUniformLocation(renderProgram, 'uViewportSize'),
       useFloat: gl.getUniformLocation(renderProgram, 'uUseFloat'),
@@ -289,9 +367,11 @@ export class PuddleWebGLEngine {
     if (!vao) return null;
 
     const simProgram = linkProgram(gl, PUDDLE_VERTEX_SHADER, PUDDLE_SIM_FRAGMENT_SHADER);
+    const skyProgram = linkProgram(gl, PUDDLE_VERTEX_SHADER, PUDDLE_LIGHT_SKY_FRAGMENT_SHADER);
     const renderProgram = linkProgram(gl, PUDDLE_VERTEX_SHADER, PUDDLE_RENDER_FRAGMENT_SHADER);
-    if (!simProgram || !renderProgram) {
+    if (!simProgram || !skyProgram || !renderProgram) {
       if (simProgram) gl.deleteProgram(simProgram);
+      if (skyProgram) gl.deleteProgram(skyProgram);
       if (renderProgram) gl.deleteProgram(renderProgram);
       gl.deleteVertexArray(vao);
       return null;
@@ -304,7 +384,76 @@ export class PuddleWebGLEngine {
     // WebGL2 では HALF_FLOAT の線形補間は標準対応だが，念のため確認する
     const linearFilter = hasFloatFbo ? true : Boolean(gl.getExtension('OES_texture_float_linear') || true);
 
-    return new PuddleWebGLEngine(gl, vao, simProgram, renderProgram, hasFloatFbo, linearFilter);
+    return new PuddleWebGLEngine(gl, vao, simProgram, skyProgram, renderProgram, hasFloatFbo, linearFilter);
+  }
+
+  private ensureSkyTarget(): void {
+    const compact = this.viewportWidth < PUDDLE_COMPACT_BREAKPOINT_PX;
+    const nextWidth = compact ? PUDDLE_SKY_COMPACT_WIDTH : PUDDLE_SKY_DESKTOP_WIDTH;
+    const nextHeight = compact ? PUDDLE_SKY_COMPACT_HEIGHT : PUDDLE_SKY_DESKTOP_HEIGHT;
+    if (this.skyTarget && this.skyWidth === nextWidth && this.skyHeight === nextHeight) {
+      return;
+    }
+    if (this.skyTarget) {
+      this.deleteTarget(this.skyTarget);
+      this.skyTarget = null;
+    }
+    this.skyTarget = createSkyTarget(this.gl, nextWidth, nextHeight);
+    if (this.skyTarget) {
+      this.skyWidth = nextWidth;
+      this.skyHeight = nextHeight;
+      this.skyDirty = true;
+    }
+  }
+
+  private updateLightSkyDome(
+    theme: PuddleThemePalette,
+    timeSec: number,
+    scrollY: number,
+    reduced: boolean,
+    mood: PuddleAlleyMood,
+  ): void {
+    this.ensureSkyTarget();
+    if (!this.skyTarget) return;
+
+    const compact = this.viewportWidth < PUDDLE_COMPACT_BREAKPOINT_PX;
+    const minInterval = compact ? PUDDLE_SKY_COMPACT_MIN_INTERVAL_SEC : PUDDLE_SKY_DESKTOP_MIN_INTERVAL_SEC;
+    const elapsedSinceSky = this.lastSkyTimeSec < 0 ? Number.POSITIVE_INFINITY : Math.abs(timeSec - this.lastSkyTimeSec);
+    const scrollDelta = this.lastSkyScrollY < 0 ? Number.POSITIVE_INFINITY : Math.abs(scrollY - this.lastSkyScrollY);
+    const moodChanged =
+      Math.abs(mood.lanternGlow - this.lastSkyLantern) > 0.015 ||
+      Math.abs(mood.neonGlow - this.lastSkyNeon) > 0.015;
+    const needsRefresh =
+      this.skyDirty ||
+      reduced !== this.lastSkyReduced ||
+      moodChanged ||
+      scrollDelta >= PUDDLE_SKY_SCROLL_FORCE_PX ||
+      (!reduced && elapsedSinceSky >= minInterval);
+
+    if (!needsRefresh) return;
+
+    const { gl, skyUniforms } = this;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyTarget.framebuffer);
+    gl.viewport(0, 0, this.skyWidth, this.skyHeight);
+    gl.useProgram(this.skyProgram);
+    gl.bindVertexArray(this.vao);
+
+    gl.uniform1f(skyUniforms.timeSec, timeSec);
+    gl.uniform1f(skyUniforms.scrollY, scrollY);
+    gl.uniform1f(skyUniforms.reduced, reduced ? 1 : 0);
+    gl.uniform3fv(skyUniforms.skyZenith, theme.skyZenith);
+    gl.uniform3fv(skyUniforms.skyHorizon, theme.skyHorizon);
+    gl.uniform1f(skyUniforms.lanternGlow, mood.lanternGlow);
+    gl.uniform1f(skyUniforms.neonGlow, mood.neonGlow);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    this.skyDirty = false;
+    this.lastSkyTimeSec = timeSec;
+    this.lastSkyScrollY = scrollY;
+    this.lastSkyReduced = reduced;
+    this.lastSkyLantern = mood.lanternGlow;
+    this.lastSkyNeon = mood.neonGlow;
   }
 
   resize(
@@ -323,6 +472,8 @@ export class PuddleWebGLEngine {
       gl.canvas.width = canvasWidth;
       gl.canvas.height = canvasHeight;
     }
+
+    this.ensureSkyTarget();
 
     if (this.targets && this.simWidth === simWidth && this.simHeight === simHeight) {
       return false;
@@ -432,6 +583,14 @@ export class PuddleWebGLEngine {
     const impactFlash = extras?.impactFlash ?? 0;
     const mood = extras?.mood ?? (theme.name === 'dark' ? PUDDLE_ALLEY_MOODS.dark[0] : PUDDLE_ALLEY_MOODS.light[0]);
 
+    // ライトモード時のみ前段パスで物理ベースの立体雲＆青空ドームをオフスクリーン FBO へ更新する（ダークは無改変・負荷ゼロ）
+    if (theme.name === 'light') {
+      if (this.appliedTheme !== theme) {
+        this.skyDirty = true;
+      }
+      this.updateLightSkyDome(theme, timeSec, scrollY, reduced, mood);
+    }
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     if (revealRadius < 3.5) {
@@ -470,6 +629,9 @@ export class PuddleWebGLEngine {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, readTarget.texture);
     gl.uniform1i(renderUniforms.stateTex, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.skyTarget ? this.skyTarget.texture : readTarget.texture);
+    gl.uniform1i(renderUniforms.skyTex, 1);
     gl.uniform2f(renderUniforms.simSize, this.simWidth, this.simHeight);
     gl.uniform2f(renderUniforms.viewportSize, this.viewportWidth, this.viewportHeight);
     gl.uniform1f(renderUniforms.useFloat, this.useFloat ? 1 : 0);
@@ -503,7 +665,12 @@ export class PuddleWebGLEngine {
 
   dispose(): void {
     this.destroyTargets();
+    if (this.skyTarget) {
+      this.deleteTarget(this.skyTarget);
+      this.skyTarget = null;
+    }
     this.gl.deleteProgram(this.simProgram);
+    this.gl.deleteProgram(this.skyProgram);
     this.gl.deleteProgram(this.renderProgram);
     this.gl.deleteVertexArray(this.vao);
   }
@@ -552,11 +719,34 @@ export function drawPuddleFallback2D(
       context.beginPath();
       context.ellipse(pool.x, pool.y, pool.rx, pool.ry, -0.18, 0, Math.PI * 2);
       const poolGrad = context.createLinearGradient(pool.x, pool.y - pool.ry, pool.x, pool.y + pool.ry);
-      poolGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 0.92));
-      poolGrad.addColorStop(0.55, rgbToCss(theme.skyZenith, 0.55));
-      poolGrad.addColorStop(1, rgbToCss(theme.skyHorizon, 0.84));
+      poolGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 0.94));
+      poolGrad.addColorStop(0.55, rgbToCss(theme.skyZenith, 0.72));
+      poolGrad.addColorStop(1, rgbToCss(theme.skyHorizon, 0.86));
       context.fillStyle = poolGrad;
       context.fill();
+      // 水溜まりの内側にだけ立体積雲の柔らかな映り込みを重ねる
+      context.clip();
+      const cloudPuffs = [
+        { dx: -0.22, dy: -0.06, r: 0.34, shadow: true },
+        { dx: -0.14, dy: -0.14, r: 0.28, shadow: false },
+        { dx: 0.16, dy: 0.08, r: 0.32, shadow: true },
+        { dx: 0.22, dy: 0.01, r: 0.25, shadow: false },
+      ];
+      for (const puff of cloudPuffs) {
+        const px = pool.x + puff.dx * pool.rx;
+        const py = pool.y + puff.dy * pool.ry;
+        const pr = puff.r * Math.min(pool.rx, pool.ry);
+        const puffGrad = context.createRadialGradient(px, py - pr * 0.25, pr * 0.1, px, py, pr);
+        if (puff.shadow) {
+          puffGrad.addColorStop(0, 'rgb(168 192 224 / 0.45)');
+          puffGrad.addColorStop(1, 'rgb(168 192 224 / 0)');
+        } else {
+          puffGrad.addColorStop(0, 'rgb(255 255 255 / 0.85)');
+          puffGrad.addColorStop(1, 'rgb(255 255 255 / 0)');
+        }
+        context.fillStyle = puffGrad;
+        context.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+      }
       context.strokeStyle = rgbToCss(theme.groutOrGrain, 0.45);
       context.lineWidth = 1.5;
       context.stroke();
