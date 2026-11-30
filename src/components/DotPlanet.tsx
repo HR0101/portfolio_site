@@ -35,12 +35,14 @@ export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(fun
   const appPoints = useRef<ProjectedPlanetPoint[]>([]);
   const currentFrame = useRef<PlanetFrame>({ left: 0, top: 0, size: 520 });
   const phase = useRef({ progress: 0, rotation: 0 });
+  const heroVisibility = useRef(1);
   const interacting = useRef({ hover: false, focus: false });
   const syncRotation = useCallback(() => {
     renderer.current?.setAutoRotate(autoRotate.current && !interacting.current.hover && !interacting.current.focus);
   }, []);
   const positionApps = useCallback((value: number, rotation: number) => {
     phase.current.progress = value; phase.current.rotation = rotation;
+    if (heroVisibility.current <= .01) return;
     const points = projectPlanetPoints(APP_POINTS, value, 520, 520, appPoints.current, rotation);
     points.forEach((point, index) => {
       const link = appLinks.current[index];
@@ -59,7 +61,9 @@ export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(fun
       if (atmosphere.current) atmosphere.current.style.opacity = String(value);
     },
     setOpacity(value) {
-      if (canvas.current) canvas.current.style.opacity = String(Math.min(1, Math.max(0, value)));
+      const clamped = Math.min(1, Math.max(0, value));
+      if (canvas.current) canvas.current.style.opacity = String(clamped);
+      renderer.current?.setOpaque(clamped > .005);
     },
     getView() {
       return { progress: phase.current.progress, rotation: phase.current.rotation };
@@ -72,11 +76,14 @@ export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(fun
       renderer.current?.setAutoRotate(enabled && !interacting.current.hover && !interacting.current.focus);
     },
     setHeroVisibility(value) {
+      const prevVisible = heroVisibility.current > .01;
+      heroVisibility.current = value;
       const element = appHost.current;
       if (!element) return;
       element.style.opacity = String(value);
       element.inert = value <= .01;
       element.setAttribute('aria-hidden', String(value <= .01));
+      if (!prevVisible && value > .01) positionApps(phase.current.progress, phase.current.rotation);
     },
     setFrame(frame) {
       const element = canvas.current;
@@ -135,10 +142,11 @@ export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(fun
         </radialGradient>
         <mask id={`${atmosphereId}-halo`}><rect width="520" height="520" fill={`url(#${atmosphereId}-mask)`} /></mask>
         <linearGradient id={`${atmosphereId}-color`} x1="15%" y1="0%" x2="65%" y2="100%">
-          <stop offset="0%" stopColor="#ffb76b" />
-          <stop offset="30%" stopColor="#e5a2a0" />
-          <stop offset="55%" stopColor="#7e8bdf" />
-          <stop offset="100%" stopColor="#215bff" />
+          {/* 大気の色は，世界の色（学ぶ → アプリ → 信頼．lib/world/palette.ts）の順に移る */}
+          <stop offset="0%" stopColor="#ffb829" />
+          <stop offset="35%" stopColor="#c08bff" />
+          <stop offset="65%" stopColor="#6db2ff" />
+          <stop offset="100%" stopColor="#1466d6" />
         </linearGradient>
         <radialGradient id={`${atmosphereId}-body`} cx="38%" cy="30%" r="75%">
           <stop offset="0%" stopColor="var(--planet-body-center)" />

@@ -22,6 +22,7 @@ import { GitHubIcon } from '../../../components/icons/GitHubIcon';
 import { siteConfig } from '../../../config/site';
 import { buildRepositoryUrl } from '../../../data/apps';
 import { PipelineSteps } from './pipeline-steps';
+import { HubConvergence } from '../../../sections/HubConvergence';
 import { ScreenTour } from './screen-tour';
 import styles from './product.module.css';
 
@@ -199,6 +200,10 @@ export default function EkiHubPage() {
           </h2>
         </Reveal>
         <PipelineSteps />
+        {/* 3 つの駅から集合駅へ向かう説明用の路線図（もとはトップの Works にあった） */}
+        <div className={styles.routeExhibit}>
+          <HubConvergence />
+        </div>
       </section>
 
       <section className={styles.themes}>

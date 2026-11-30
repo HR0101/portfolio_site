@@ -4,17 +4,31 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { ArrowDown } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { SWIFT_APPS } from '../data/apps';
+import { GAME_WORKS, WEB_WORKS } from '../data/works';
 import { useCanvasLoop, type CanvasFrame } from '../hooks/useCanvasLoop';
-import { useTheme, type Theme } from '../hooks/useTheme';
 import {
-  BRAIN_VIEW_X,
-  BRAIN_VIEW_Y,
+  ABOUT_FIGURE_CENTER_Y,
+  BRAIN_LIGHT_GROW,
+  BRAIN_REGION_GROOVE,
+  BRAIN_REGION_INNER,
+  BRAIN_REGION_MEDIAL,
+  BRAIN_REGION_STEM,
+  BRAIN_SWATCHES,
+  BRAIN_TETRA_SIZE,
   CAMERA_DISTANCE,
   CHAPTER_FIGURE_X,
-  createAboutFigure,
+  createBrainTraits,
+  createBrainVisibility,
   createPointTraits,
   createRandom,
+  FIGURE_VIEWS,
   getAnchoredAboutPhase,
+  getAboutFigureHalf,
+  getBrainBand,
+  getBrainHighlight,
+  getBrainHighlightSwatch,
+  getBrainParticleScale,
+  getBrainSwatch,
   getCameraParallax,
   getCrumbleCloudPoint,
   getCrumbleDelay,
@@ -24,48 +38,51 @@ import {
   getPointMix,
   getReformDelay,
   getScrollReveal,
+  isBrainParticleShown,
+  PARTICLE_SHAPES,
+  projectParticleShape,
   projectPoint,
-  projectTetra,
   rotatePoint,
   SPHERE_RADIUS,
-  TETRA_EDGES,
   type AboutFigure,
   type AboutFigureKind,
 } from '../lib/aboutFigures';
 import { getShowcaseScrollState } from '../lib/showcaseStory';
+import { getWorldLook, withAlpha } from '../lib/world/palette';
+import { pushPolyhedron, strokeSegments } from '../lib/world/tetraStroke';
 import { createPlanetPoints, projectPlanetPoints, type ProjectedPlanetPoint } from '../lib/planetPoints';
 import { getSharedPlanet, setAboutPlanetProvider } from '../lib/sharedPlanet';
 import { subscribeToScroll } from '../lib/scrollObserver';
+import { createBrainParticles } from '../lib/aboutBrain';
 import styles from './About.module.css';
 
 interface AboutChapter {
   kind: AboutFigureKind;
   label: string;
   title: string;
-  // 題名を折り返してよい区切り（つなげると title になる．語の途中では折り返さない）
-  titleParts: string[];
   description: string;
 }
 
 const ABOUT_CHAPTERS: AboutChapter[] = [
   {
-    kind: 'learn', label: 'LEARNING', title: '情報系の学生', titleParts: ['情報系の', '学生'],
+    kind: 'learn', label: 'LEARNING', title: '情報系の学生',
     description: '大学で情報工学を学びながら，授業の枠を超えて日々新しい技術を吸収しています．',
   },
   {
-    kind: 'apps', label: 'APP DEVELOPMENT', title: 'iOS / macOSアプリ開発', titleParts: ['iOS / macOS', 'アプリ開発'],
+    kind: 'apps', label: 'APP DEVELOPMENT', title: 'iOS / macOSアプリ開発',
     description: `2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに${SWIFT_APPS.length}本のプロダクトを制作．企画から設計・実装・公開まで一貫して1人で手がけ，すべてのソースコードを GitHub に公開しています．`,
   },
   {
-    kind: 'hardware', label: 'HARDWARE', title: '組込み・電子工作', titleParts: ['組込み・', '電子工作'],
+    kind: 'hardware', label: 'HARDWARE', title: '組込み・電子工作',
     description: 'C / Arduino を使ったハードウェア寄りの開発も好きで，ソフトとハードの両面から物事を考えます．',
   },
   {
-    kind: 'trust', label: 'GUIDING PRINCIPLE', title: '「Trust」を軸に', titleParts: ['「Trust」を', '軸に'],
-    description: '「信頼されるソフトウェア」を目標に，使う人の体験を最優先した設計と丁寧な実装を心がけています．',
+    kind: 'trust', label: 'WEB & GAMES', title: 'Web とゲーム',
+    description: `アプリのほかに，集合場所を決める Web サービス${WEB_WORKS.length}本と，ブラウザで遊べるゲーム${GAME_WORKS.length}本もつくっています．`,
   },
 ];
-const CHAPTER_COUNT = ABOUT_CHAPTERS.length;
+// 固定表示の舞台の数（4 つの紹介を 1 か所にまとめたので，脳は 1 つの姿のまま）
+const STAGE_COUNT = 1;
 
 // 点描の惑星の絵の中で，球の半径が枠の一辺に占める割合（lib/planetPoints.ts の projectPlanetPoints と同じ値）
 const PLANET_RADIUS_SHARE = 0.43;
@@ -77,116 +94,77 @@ const PLANET_BOOST_MAX = 1.5;
 const PIN_QUERY = '(min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)';
 
 // ===== 図形の描き方 =====
-// 図形は，小さな線の正四面体（三角錐）の集まりで描く．考え方は dala.craftedbygc.com の解析（線の三角錐の群れが形を変える）を参考にした．
-// 色・形・文言は自前のもの（docs の解析結果を写していない）．
-// 背景固定表示の図形：各章の水平中心位置（CHAPTER_FIGURE_X）と垂直中心・半分の大きさ（高さ・幅に対する割合の小さいほう）
-const FIGURE_CENTER_Y = 0.5;
-const FIGURE_HALF_BY_HEIGHT = 0.39;
-const FIGURE_HALF_BY_WIDTH = 0.24;
-// カード（普通の表示）の図形：枠に対する半分の大きさと，点の半径（px）の最小・最大
-const STILL_FIGURE_HALF = 0.36;
-const STILL_RADIUS_MIN = 0.5;
-const STILL_RADIUS_MAX = 1;
-// カードの図形を見る向き（左右へ回す角度．ラジアン．脳は BRAIN_VIEW_X / Y を共有）
-const STILL_TILT = 0.5;
-// テーマごとの図形配色（ライトの白背景では墨色基調＋濃い宝石色，ダークの黒背景では白基調＋発色のよい光色）
-interface AboutLook {
-  ink: string;
-  brainGold: string;
-  brainPurple: string;
-  brainTeal: string;
-  accents: readonly [string, string, string, string];
-  frontAlpha: number;
-  backAlpha: number;
-  looseAlpha: number;
-  nearAlpha: number;
-  dimAlpha: number;
-  auraAlpha: number;
-  rimGlowAlpha: number;
-  dustAlpha: number;
-}
-
-const ABOUT_LOOKS: Record<Theme, AboutLook> = {
-  light: {
-    ink: '#16161a',
-    brainGold: '#d67e00',
-    brainPurple: '#632ae0',
-    brainTeal: '#08876a',
-    accents: ['#a85d00', '#6938d8', '#0b8468', '#1466d6'],
-    frontAlpha: 0.95,
-    backAlpha: 0.16,
-    looseAlpha: 0.72,
-    nearAlpha: 0.52,
-    dimAlpha: 0.4,
-    auraAlpha: 0.08,
-    rimGlowAlpha: 0.15,
-    dustAlpha: 0.26,
-  },
-  dark: {
-    ink: '#f7f4ee',
-    brainGold: '#ffd02b',
-    brainPurple: '#965eff',
-    brainTeal: '#24d4ac',
-    accents: ['#ffb829', '#9b6bff', '#24d4ac', '#6db2ff'],
-    frontAlpha: 0.95,
-    backAlpha: 0.13,
-    looseAlpha: 0.84,
-    nearAlpha: 0.66,
-    dimAlpha: 0.34,
-    auraAlpha: 0.11,
-    rimGlowAlpha: 0.17,
-    dustAlpha: 0.36,
-  },
+// 図形は，小さな 3D ワイヤーフレーム粒子（各章とも正四面体）の集まりで「脳」を描く．
+// 考え方は dala.craftedbygc.com の解析（線の粒の群れが形を変える）を参考にした．色・形・文言は自前のもの．
+// カード（普通の表示）の図形：枠に対する半分の大きさと，静止カード用の粒子サイズ（px）の最小・幅
+const STILL_FIGURE_HALF = 0.49;
+const STILL_POLY_SIZE = 1.55;
+// 普通の表示（カード）の小さな図形に使う脳の粒の数（固定表示の脳は粒が多いが，カードではこの数で足りる）
+const STILL_POINT_BUDGET = 3200;
+// 固定表示の脳の粒の数（参考サイトの画面の粒の間隔＝前後の長さの約 2% に合わせた数）
+const BRAIN_POINT_COUNT = 16000;
+const CHAPTER_ZOOM = [1, 1.08, 1.17, 1] as const;
+// 固定表示の脳を，空き時間が来なくても作り始めるまでの上限（ミリ秒）
+const BRAIN_BUILD_TIMEOUT_MS = 1500;
+// 空間への広がりがこの割合より小さいあいだは，面の向きで決めた色で描く（それより散ったら散らばり用の色）
+const SURFACE_COLOR_UNTIL = 0.5;
+// 黒い舞台に白、琥珀、コーラル、水色のワイヤーを映す。
+const look = {
+  ink: '#f4f4ff',
+  brainGold: '#ffca51',
+  brainCoral: '#f68583',
+  brainBlue: '#62c8f2',
+  accents: getWorldLook('dark').accents,
+  frontAlpha: 0.93,
+  backAlpha: 0.12,
+  looseAlpha: 0.78,
+  nearAlpha: 0.62,
+  dimAlpha: 0.29,
+  auraAlpha: 0.045,
+  // 縁の光（にじみ）の濃さ
+  bloomAlpha: 0.42,
+  dustAlpha: 0.26,
 };
-// 章の色でない粒の色の分け方：点ごとの性質（0〜1）がこの値までは白，その先は，ほかの章の色を順に使う
-const INK_SHARE = 0.66;
-// 三角錐の大きさ（中心から頂点まで．px）．点ごとの性質で最小〜最大にばらつく
-const TETRA_SIZE_MIN = 3.4;
-const TETRA_SIZE_MAX = 6.9;
-// 向こう側の隠れ面の判定：脳は裏側の壁や反対半球の縁が手前に透けて筋にならないよう浅めの閾値で奥へ沈める
-const BRAIN_BACK_LIMIT = 0.16;
-// 縁の粒：面の向きが視線に対して横を向いている（輪郭にあたる）粒．法線の奥行き成分の大きさがこの値より小さければ縁とみなす
-const RIM_LIMIT = 0.58;
-const RIM_SIZE_SCALE = 1.04;
-// 手前の面の粒：正面を向くほど大きく，縁へ向かって小さくなる（縁に近い粒の大きさの割合）
-const FRONT_SIZE_MIN = 0.78;
-// 向こう側を向いた面の粒は，小さく淡く描く（立体の裏が透けて見える）
-const BACK_SIZE_SCALE = 0.64;
-// 三角錐が回る速さ（ラジアン / ミリ秒）．点ごとの性質で 0.4〜1 倍
+// 粒の色は，参考サイトの画面の色を数えた 8 色（白・金・紫・ティール・橙・マゼンタ・珊瑚・青）．漂う三角錐も同じ色から選ぶ
+const palette = BRAIN_SWATCHES;
+// 縁の光（にじみ）を描く，縮めた下書きの大きさ（描画面に対する割合）と，その線の太さ（px．縮める前の大きさ）．
+// 縮めて描いてから引き伸ばすので，線がぼけて光のにじみになる（参考サイトの縁の光）
+const BLOOM_SCALE = 0.25;
+const BLOOM_LINE_WIDTH = 2.6;
+// 粒子が回る速さ（ラジアン / ミリ秒）．点ごとの性質で 0.4〜1 倍
 const TETRA_SPIN_SPEED = 0.0012;
-// 三角錐の基準の向き（上向きの三角に見える角度．ラジアン）と，そこからの揺れ幅
-const TETRA_BASE_SPIN = 0.785;
-const TETRA_BASE_PITCH = -0.62;
-const TETRA_WOBBLE = 0.45;
+// 粒子の基準姿勢からの揺れ幅（ラジアン）
+const TETRA_WOBBLE = 0.16;
 // 濃さと線の太さの段階：0 は手前の面と縁，1 は向こう側の面，2 は空間の中景，3 は脳幹や極遠景・極近景，4 は手前を通る大きな近景三角錐
 const LEVEL_FRONT = 0;
 const LEVEL_BACK = 1;
 const LEVEL_LOOSE = 2;
 const LEVEL_DIM = 3;
 const LEVEL_NEAR = 4;
-const LEVEL_WIDTHS = [1.14, 0.94, 1.32, 0.95, 2.25] as const;
+const LEVEL_WIDTHS = [0.5, 0.42, 1.1, 0.57, 1.8] as const;
 const NEAR_CULL_Z = CAMERA_DISTANCE - 0.45;
 const NEAR_GHOST_Z = CAMERA_DISTANCE - 0.72;
 const MAX_TETRA_SIZE = 54;
-const RIM_GLOW_WIDTH = 2.8;
 // 3D 空間へ崩れ出たとみなす重みの下限
 const LOOSE_FROM = 0.22;
 // 止まっているときの，粒のわずかな漂い（図形の半分の大きさに対する割合）と速さ（ラジアン / ミリ秒）
-const DRIFT_AMOUNT = 0.006;
+const DRIFT_AMOUNT = 0.002;
 const DRIFT_SPEED = 0.0011;
 // 図形の板がゆっくり左右へ振れる角度（ラジアン）と速さ
 const SWAY_ANGLE = 0.11;
-// 立体を少し見上げる基準角度（ラジアン．縦方向には動かさず，脳の章も他章と同じ高さ基準を保つ）
-const BASE_TILT_X = BRAIN_VIEW_X;
 const SWAY_SPEED = 0.00036;
 // カーソルへの追従の速さ（1 ミリ秒あたりの寄り）と，カーソルが粒を押しのける半径・強さ（px）
 const POINTER_FOLLOW = 0.0052;
-const REPEL_RADIUS = 130;
-const REPEL_PUSH = 20;
+const REPEL_RADIUS = 150;
+const REPEL_PUSH = 10;
+// カーソルの近くの粒を大きくする量と，白に変える近さ（0〜1）と，白に変える粒の割合（残りはもとの色のまま大きくなる）
+const HOVER_GROW = 1.1;
+const HOVER_COLOR_FROM = 0.2;
+const HOVER_WHITE_SHARE = 0.6;
 // 図形の後ろの淡い光（章の色）：半径（半分の大きさに対する割合）
 const AURA_RADIUS = 1.7;
 // 面の全体に漂う三角錐：数，近景太線レイヤーの閾値，大きさ（px）の最小・最大，流れる速さ
-const DUST_COUNT = 78;
+const DUST_COUNT = 44;
 const DUST_NEAR_DEPTH = 0.68;
 const DUST_SIZE_MIN = 3;
 const DUST_SIZE_MAX = 30;
@@ -200,39 +178,11 @@ const PLANET_FADE_UNTIL = 0.45;
 const DOT_UNTIL = 0.08;
 const FULL_TURN = Math.PI * 2;
 
-// 色（#rrggbb）に濃さを付けた rgb() の表記
-function withAlpha(color: string, alpha: number): string {
-  const value = Number.parseInt(color.slice(1), 16);
-  return `rgb(${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255} / ${alpha})`;
-}
-
-// 線分（x1, y1, x2, y2 を並べた配列）を，1 回の線引きでまとめて描く
-function strokeSegments(context: CanvasRenderingContext2D, segments: number[], color: string, alpha: number, width: number) {
-  if (segments.length === 0) return;
-  context.globalAlpha = alpha;
-  context.strokeStyle = color;
-  context.lineWidth = width;
-  context.beginPath();
-  for (let index = 0; index < segments.length; index += 4) {
-    context.moveTo(segments[index], segments[index + 1]);
-    context.lineTo(segments[index + 2], segments[index + 3]);
-  }
-  context.stroke();
-}
-
-// 三角錐 1 つの 6 本の辺を，線分の配列へ足す（corners は projectTetra の結果）
-function pushTetra(segments: number[], corners: number[], x: number, y: number, size: number) {
-  for (const [from, to] of TETRA_EDGES) {
-    segments.push(x + corners[from * 2] * size, y + corners[from * 2 + 1] * size, x + corners[to * 2] * size, y + corners[to * 2 + 1] * size);
-  }
-}
-
 // 見出しの下の一文．句ごとに分けて，読点で自然に折り返す
 const ABOUT_STATEMENT: string[][] = [
   ['情報系の学生として，'],
   ['ソフトウェアから'],
   ['ハードウェアまで', '幅広い開発に', '取り組んでいます．'],
-  ['つくるものすべてに', '共通する軸は', '「信頼」です．'],
 ];
 
 function AboutStatement() {
@@ -241,67 +191,42 @@ function AboutStatement() {
   </>;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
 const chapterStyle = (accent: string) => ({ '--about-accent': accent }) as CSSProperties;
 
-// 点をまとめて描く（同じ色の点は 1 回の塗りにする）
-function fillDots(context: CanvasRenderingContext2D, dots: number[], color: string) {
-  if (dots.length === 0) return;
-  context.fillStyle = color;
-  context.beginPath();
-  for (let index = 0; index < dots.length; index += 3) {
-    context.moveTo(dots[index] + dots[index + 2], dots[index + 1]);
-    context.arc(dots[index], dots[index + 1], dots[index + 2], 0, FULL_TURN);
-  }
-  context.fill();
-}
 
-// 題名を 1 文字ずつの枠に分ける（読み上げ用の全文は別に置く）．折り返しは区切り（parts）の間だけ
-function SplitTitle({ text, parts }: { text: string; parts: string[] }) {
-  let order = 0;
-  return <>
-    <span className="sr-only">{text}</span>
-    <span className={styles.titleLine} aria-hidden="true">
-      {parts.map((part, partIndex) => <span key={partIndex} className={styles.titlePart}>
-        {Array.from(part).map(character => {
-          const index = order;
-          order += 1;
-          return character === ' '
-            ? <span key={index} className={styles.space}> </span>
-            : <span key={index} className={styles.charMask}><span className={styles.char} style={{ '--i': index } as CSSProperties}>{character}</span></span>;
-        })}
-      </span>)}
-    </span>
-  </>;
-}
-
-// 脳の tone（0〜1）から参考サイト配色（白・金・紫・ティール）の番号と，溝の奥（控えめに沈める粒）を判定する
-const brainColorIndex = (tone: number) => (tone < 0.3 ? 0 : tone < 0.58 ? 1 : tone < 0.82 ? 2 : 3);
-const isBrainSulcus = (tone: number) => tone < 0.1 || (tone >= 0.3 && tone < 0.4) || (tone >= 0.58 && tone < 0.66) || (tone >= 0.82 && tone < 0.88);
-
-// 普通の表示（カード）に置く，動かない図形
-function StillFigure({ figure, accent, kind, theme }: { figure: AboutFigure; accent: string; kind: AboutFigureKind; theme: Theme }) {
-  const traits = useMemo(() => createPointTraits(), []);
-  const look = ABOUT_LOOKS[theme];
+// 普通の表示（カード）に置く，動かない脳の図形（立体と同じ三角錐・配色・色の決め方で描く）
+function StillFigure({ figure, kind }: { figure: AboutFigure; kind: AboutFigureKind }) {
+  const brainTraits = useMemo(() => createBrainTraits(figure.points.length / 3), [figure]);
+  const visibility = useMemo(() => createBrainVisibility(figure), [figure]);
   const draw = useCallback((context: CanvasRenderingContext2D, frame: CanvasFrame) => {
     const half = Math.min(frame.width, frame.height) * STILL_FIGURE_HALF;
-    const buckets: [number[], number[], number[], number[]] = [[], [], [], []];
-    const palette = kind === 'learn'
-      ? [look.ink, look.brainGold, look.brainPurple, look.brainTeal]
-      : [look.ink, accent, accent, accent];
-    for (let index = 0; index < figure.points.length / 3; index += 1) {
-      // 脳は横方向（BRAIN_VIEW_Y）だけ正面寄りへ回して左右の割れ目を見せる．他章は輪や板が読める角度に保つ
-      const ty = kind === 'learn' ? BRAIN_VIEW_Y : STILL_TILT;
-      const point = projectPoint(figure.points[index * 3], figure.points[index * 3 + 1], figure.points[index * 3 + 2], BASE_TILT_X, ty);
-      const facing = projectPoint(figure.normals[index * 3], figure.normals[index * 3 + 1], figure.normals[index * 3 + 2], BASE_TILT_X, ty).depth;
-      if (facing < (kind === 'learn' ? -BRAIN_BACK_LIMIT : -RIM_LIMIT)) continue;
-      const inSulcus = kind === 'learn' && isBrainSulcus(figure.tones[index]);
-      const radius = (STILL_RADIUS_MIN + (STILL_RADIUS_MAX - STILL_RADIUS_MIN) * traits.sizes[index]) * (inSulcus ? 0.55 : 1);
-      const slot = kind === 'learn' ? brainColorIndex(figure.tones[index]) : (Math.abs(facing) < RIM_LIMIT ? 1 : 0);
-      buckets[slot].push(frame.width / 2 + point.x * half, frame.height / 2 + point.y * half, radius);
+    const fronts: number[][] = palette.map(() => []);
+    const dims: number[][] = palette.map(() => []);
+    const view = FIGURE_VIEWS[kind];
+    const occluded = visibility(view.x, view.y);
+    const shape = PARTICLE_SHAPES.tetra;
+    const corners: number[] = [];
+    const count = figure.points.length / 3;
+    for (let index = 0; index < count; index += 1) {
+      if (occluded[index]) continue;
+      const base = index * 3;
+      const normal = rotatePoint(figure.normals[base], figure.normals[base + 1], figure.normals[base + 2], view.x, view.y);
+      const region = figure.regions?.[index];
+      const band = getBrainBand(normal.z, brainTraits.jitters[index], region === BRAIN_REGION_GROOVE);
+      if (!isBrainParticleShown(band, brainTraits.keeps[index], region === BRAIN_REGION_INNER)) continue;
+      const light = region === BRAIN_REGION_STEM ? 0 : getBrainHighlight(normal.x, normal.y, normal.z);
+      const lit = light > brainTraits.keeps[index];
+      const point = projectPoint(figure.points[base], figure.points[base + 1], figure.points[base + 2], view.x, view.y);
+      const size = STILL_POLY_SIZE * getBrainParticleScale(brainTraits.sizes[index], band) * (1 + BRAIN_LIGHT_GROW * light) * point.scale;
+      projectParticleShape(shape.kind, brainTraits.spins[index], brainTraits.pitches[index], corners);
+      const target = region === BRAIN_REGION_STEM || region === BRAIN_REGION_MEDIAL ? dims : fronts;
+      const swatch = lit ? getBrainHighlightSwatch(brainTraits.picks[index]) : getBrainSwatch(band, brainTraits.picks[index]);
+      pushPolyhedron(target[swatch], corners, shape.edges, frame.width / 2 + point.x * half, frame.height / 2 + point.y * half, -size);
     }
-    buckets.forEach((dots, slot) => fillDots(context, dots, palette[slot]));
-  }, [figure, traits, accent, kind, look]);
+    dims.forEach((segments, slot) => strokeSegments(context, segments, palette[slot], look.dimAlpha, 0.57));
+    fronts.forEach((segments, slot) => strokeSegments(context, segments, palette[slot], look.frontAlpha, 0.71));
+    context.globalAlpha = 1;
+  }, [figure, kind, brainTraits, visibility]);
   // 時間で動かさない（テーマが変わったときも即座に描き直す）
   const { canvasRef, redraw } = useCanvasLoop({ draw, paused: true });
   useEffect(() => { redraw(); }, [draw, redraw]);
@@ -309,10 +234,6 @@ function StillFigure({ figure, accent, kind, theme }: { figure: AboutFigure; acc
 }
 
 export function About() {
-  const { theme } = useTheme();
-  const themeRef = useRef(theme);
-  themeRef.current = theme;
-  const look = ABOUT_LOOKS[theme];
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
   const track = useRef<HTMLDivElement>(null);
@@ -330,18 +251,25 @@ export function About() {
     active: false, strength: 0,
   });
 
-  const figures = useMemo(() => ABOUT_CHAPTERS.map(chapter => createAboutFigure(chapter.kind)), []);
-  const traits = useMemo(() => createPointTraits(), []);
+  const stillFigure = useMemo(() => createBrainParticles(STILL_POINT_BUDGET), []);
+  const [brainFigure, setBrainFigure] = useState<AboutFigure | null>(null);
+  const traits = useMemo(() => createPointTraits(BRAIN_POINT_COUNT), []);
+  // 脳の粒ごとの色・大きさ・向きの値（色は，毎回いまの視線に対する面の向きから決める．どの角度から見ても同じ決まり）
+  const brainTraits = useMemo(() => createBrainTraits(BRAIN_POINT_COUNT), []);
+  const visibility = useMemo(() => brainFigure && {
+    from: createBrainVisibility(brainFigure),
+    to: createBrainVisibility(brainFigure),
+  }, [brainFigure]);
 
-  // 惑星の位置．惑星は ProductShowcase の点描の惑星と同じ 1 つの要素で，アプリ紹介から飛んできて，ここで引き継がれる．
+  // 惑星の位置．惑星は PlanetCarrier の点描の惑星と同じ 1 つの要素で，ヒーローから飛んできて，ここで引き継がれる．
   // 着地点は，指定された水平中心位置にある立体（球）とちょうど重なる場所と大きさ（入口は右，出口は左）
-  // （それまでは ProductShowcase，終わったあとは PlanetTail が動かす）
+  // （それまでは PlanetCarrier，終わったあとは PlanetTail が動かす）
   const getPlanetSpotForX = useCallback((centerRatioX: number) => {
     const width = document.documentElement.clientWidth;
     const height = stage.current?.offsetHeight || window.innerHeight;
-    const half = Math.min(height * FIGURE_HALF_BY_HEIGHT, width * FIGURE_HALF_BY_WIDTH);
+    const half = getAboutFigureHalf(width, height, centerRatioX);
     const size = half * SPHERE_RADIUS / PLANET_RADIUS_SHARE;
-    return { left: width * centerRatioX - size / 2, top: height * FIGURE_CENTER_Y - size / 2, size };
+    return { left: width * centerRatioX - size / 2, top: height * ABOUT_FIGURE_CENTER_Y - size / 2, size };
   }, []);
   const measureAnchors = useCallback(() => {
     const runway = track.current, viewport = stage.current;
@@ -357,7 +285,7 @@ export function About() {
         return Math.min(0.95, Math.max(0.05, (centerInTrack - viewportHeight / 2) / travel));
       })
       .filter((value) => Number.isFinite(value));
-    anchorsRef.current = anchors.length === CHAPTER_COUNT ? anchors : [];
+    anchorsRef.current = anchors.length === STAGE_COUNT ? anchors : [];
   }, []);
   const placePlanet = useCallback(() => {
     const planet = getSharedPlanet();
@@ -366,33 +294,47 @@ export function About() {
     const bounds = runway.getBoundingClientRect();
     const pastEnd = bounds.top + (bounds.height - viewport.offsetHeight) < -0.5;
     if (bounds.top > 0.5 || pastEnd) {
-      // 固定表示の外へ出たら，惑星の絵を元の濃さへ戻す（1 度だけ．そのあとは ProductShowcase・PlanetTail が決める）
+      // 固定表示の外へ出たら，惑星の絵を元の濃さへ戻す（1 度だけ．そのあとは PlanetCarrier・PlanetTail が決める）
       if (owningPlanet.current) { planet.setOpacity(1); owningPlanet.current = false; }
       return;
     }
     owningPlanet.current = true;
-    // 粒が惑星の点から現れるにつれて，惑星の絵は薄れる．ライト表示では背景になじむ色合いを保ち，抜ける際だけ PlanetTail の暗い球へ継ぐ
+    // 粒が惑星の点から現れるにつれて，惑星の絵は薄れる．黒い舞台に合わせた色で PlanetTail へ継ぐ
     const { emerge } = getAnchoredAboutPhase(progressRef.current, anchorsRef.current);
     const fadeShare = emerge / PLANET_FADE_UNTIL;
-    const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[CHAPTER_COUNT - 1] : CHAPTER_FIGURE_X[0]);
+    const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[STAGE_COUNT - 1] : CHAPTER_FIGURE_X[0]);
     planet.setOpacity(1 - Math.min(1, fadeShare));
     planet.setDetail(0);
-    planet.setTone(themeRef.current === 'dark' ? 0 : progressRef.current > 0.5 ? Math.min(1, Math.max(0, fadeShare)) : 1);
+    planet.setTone(0);
     planet.setHeroVisibility(0);
     planet.setAutoRotate(true);
     planet.setFrame(spot);
   }, [getPlanetSpotForX]);
 
   // スクロールの進み（0〜1）を，各章の出現位置 CSS 変数へ直接書く（再描画は，主役の章が変わるときだけ）．図形は canvas の描画が同じ進みを読む
+  const copyRevealCache = useRef<string[]>([]);
+  const copySideSet = useRef<boolean[]>([]);
+  const edgeAppliedRef = useRef<0 | 1 | null>(null);
+
   const apply = useCallback((progress: number) => {
-    if (anchorsRef.current.length !== CHAPTER_COUNT) measureAnchors();
+    if (anchorsRef.current.length !== STAGE_COUNT) measureAnchors();
     const { state } = getAnchoredAboutPhase(progress, anchorsRef.current);
     const viewportHeight = stage.current?.offsetHeight || window.innerHeight;
-    copies.current.forEach((copy) => {
+    // 全コピー要素の位置を先にまとめて読み出し，書き換えとの交互発生による再レイアウトを防ぐ
+    const nextReveals = copies.current.map((copy) =>
+      copy ? getScrollReveal(copy.getBoundingClientRect().top, viewportHeight).toFixed(3) : '',
+    );
+    copies.current.forEach((copy, index) => {
       if (!copy) return;
-      const reveal = getScrollReveal(copy.getBoundingClientRect().top, viewportHeight);
-      copy.style.setProperty('--r', reveal.toFixed(3));
-      copy.style.setProperty('--side', '1');
+      const next = nextReveals[index];
+      if (copyRevealCache.current[index] !== next) {
+        copyRevealCache.current[index] = next;
+        copy.style.setProperty('--r', next);
+      }
+      if (!copySideSet.current[index]) {
+        copySideSet.current[index] = true;
+        copy.style.setProperty('--side', '1');
+      }
     });
     setActive(previous => (previous === state.active ? previous : state.active));
     placePlanet();
@@ -400,6 +342,9 @@ export function About() {
 
   // 固定表示をやめたとき，直接書いた値を消す（普通の表示は CSS だけで決まる）
   const clearInline = useCallback(() => {
+    copyRevealCache.current = [];
+    copySideSet.current = [];
+    edgeAppliedRef.current = null;
     copies.current.forEach(copy => {
       copy?.style.removeProperty('--r');
       copy?.style.removeProperty('--side');
@@ -414,7 +359,19 @@ export function About() {
     const scrollMeasure = () => {
       if (!pinnedRef.current) return;
       const bounds = runway.getBoundingClientRect();
-      const state = getShowcaseScrollState(bounds.top, bounds.height, viewport.offsetHeight, 0, CHAPTER_COUNT);
+      const viewportHeight = window.innerHeight;
+      const offscreenBefore = bounds.top > viewportHeight * 1.25;
+      const offscreenAfter = bounds.bottom < -viewportHeight * 0.25;
+      if ((offscreenBefore || offscreenAfter) && !owningPlanet.current) {
+        const targetEdge: 0 | 1 = offscreenAfter ? 1 : 0;
+        if (edgeAppliedRef.current === targetEdge) return;
+        edgeAppliedRef.current = targetEdge;
+        progressRef.current = targetEdge;
+        apply(targetEdge);
+        return;
+      }
+      edgeAppliedRef.current = null;
+      const state = getShowcaseScrollState(bounds.top, bounds.height, viewport.offsetHeight, 0, STAGE_COUNT);
       progressRef.current = state.progress;
       apply(state.progress);
     };
@@ -449,10 +406,19 @@ export function About() {
 
   // 固定表示に切り替わった直後は，固定表示用の要素がまだ無いので，作られたあとにもう一度計測して反映する
   useEffect(() => { if (pinned) { measureAnchors(); apply(progressRef.current); } }, [pinned, measureAnchors, apply]);
+  useEffect(() => {
+    if (!pinned || brainFigure) return;
+    const build = () => setBrainFigure(createBrainParticles(BRAIN_POINT_COUNT));
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(build, { timeout: BRAIN_BUILD_TIMEOUT_MS });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(build, 0);
+    return () => window.clearTimeout(timer);
+  }, [pinned, brainFigure]);
   // テーマ切替時にも惑星の色合いを更新する
-  useEffect(() => { if (owningPlanet.current) placePlanet(); }, [theme, placePlanet]);
 
-  // ProductShowcase へ，惑星の着地点（右半分の脳の位置）と，自己紹介の固定表示が始まる・終わるスクロール位置・出口枠（最終章の左位置）を伝える．
+  // PlanetCarrier へ，惑星の着地点（右半分の脳の位置）と，自己紹介の固定表示が始まる・終わるスクロール位置・出口枠（最終章の左位置）を伝える．
   // 小画面・動きを減らす設定（固定表示でないとき）は伝えない．その場合，惑星はアプリ紹介と一緒に画面から出ていく
   useEffect(() => {
     setAboutPlanetProvider(() => {
@@ -460,7 +426,7 @@ export function About() {
       if (!pinnedRef.current || !runway || !viewport) return null;
       const bounds = runway.getBoundingClientRect();
       const startSpot = getPlanetSpotForX(CHAPTER_FIGURE_X[0]);
-      const endSpot = getPlanetSpotForX(CHAPTER_FIGURE_X[CHAPTER_COUNT - 1]);
+      const endSpot = getPlanetSpotForX(CHAPTER_FIGURE_X[STAGE_COUNT - 1]);
       const startScroll = window.scrollY + bounds.top;
       const endScroll = startScroll + (bounds.height - viewport.offsetHeight);
       return { ...startSpot, startScroll, owns: bounds.top <= 0.5, endScroll, finalLeft: endSpot.left, finalTop: endSpot.top };
@@ -479,17 +445,19 @@ export function About() {
         y: random(),
         depth,
         size,
-        color: Math.floor(random() * CHAPTER_COUNT),
+        color: Math.floor(random() * ABOUT_CHAPTERS.length),
         spin: random() * FULL_TURN,
       };
     });
   }, []);
   // 描くたびに使い回す入れ物（色 × 濃さの段階ごとの線分，輪郭のにじみ用線分，遠景・近景の浮遊三角，点の座標，三角錐の頂点）
   const scratch = useRef({
-    segments: Array.from({ length: (CHAPTER_COUNT + 1) * LEVEL_WIDTHS.length }, () => [] as number[]),
-    glowSegments: Array.from({ length: CHAPTER_COUNT + 1 }, () => [] as number[]),
-    dust: Array.from({ length: CHAPTER_COUNT + 1 }, () => [] as number[]),
-    dustNear: Array.from({ length: CHAPTER_COUNT + 1 }, () => [] as number[]),
+    segments: Array.from({ length: palette.length * LEVEL_WIDTHS.length }, () => [] as number[]),
+    glowSegments: Array.from({ length: palette.length }, () => [] as number[]),
+    dust: Array.from({ length: palette.length }, () => [] as number[]),
+    dustNear: Array.from({ length: palette.length }, () => [] as number[]),
+    // 縁の光を描く，縮めた下書きの canvas（はじめて描くときに作る）
+    bloom: null as HTMLCanvasElement | null,
     corners: [] as number[],
     // 惑星の点のままの粒（x, y, 半径, 濃さ）
     dots: [] as number[],
@@ -502,6 +470,29 @@ export function About() {
   }, []);
   const planetProjected = useRef<ProjectedPlanetPoint[]>([]);
 
+  // 縁の光（参考サイトの縁のにじみ）：縮めた下書きの canvas に光る粒の線を引き，引き伸ばして加算で重ねる（引き伸ばしで線がぼける）
+  const drawBloom = useCallback((context: CanvasRenderingContext2D, frame: CanvasFrame, glowSegments: number[][]) => {
+    if (glowSegments.every((list) => list.length === 0)) return;
+    const store = scratch.current;
+    if (!store.bloom) store.bloom = document.createElement('canvas');
+    const layer = store.bloom;
+    const width = Math.max(1, Math.round(frame.width * BLOOM_SCALE)), height = Math.max(1, Math.round(frame.height * BLOOM_SCALE));
+    if (layer.width !== width || layer.height !== height) { layer.width = width; layer.height = height; }
+    const bloomContext = layer.getContext('2d');
+    if (!bloomContext) return;
+    bloomContext.setTransform(1, 0, 0, 1, 0, 0);
+    bloomContext.clearRect(0, 0, width, height);
+    bloomContext.setTransform(BLOOM_SCALE, 0, 0, BLOOM_SCALE, 0, 0);
+    bloomContext.lineJoin = 'round';
+    glowSegments.forEach((list, color) => strokeSegments(bloomContext, list, palette[color], 1, BLOOM_LINE_WIDTH));
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.globalAlpha = look.bloomAlpha;
+    context.imageSmoothingEnabled = true;
+    context.drawImage(layer, 0, 0, frame.width, frame.height);
+    context.restore();
+  }, []);
+
   // 図形を描く：いまの進みから「元の図形 → 広大な 3D 拡散空間 → 星雲状に先の図形」の途中の位置を単一カメラ空間で求め，遠近投影して置く．
   // 粒は回り続ける線の三角錐で，章の切り替え時は上半分を残したまま下側から山なりに崩れ広がり，次の立体へ星雲のように集まる
   const draw = useCallback((context: CanvasRenderingContext2D, frame: CanvasFrame) => {
@@ -509,16 +500,6 @@ export function About() {
     const figureX = getFigureCenterX(state);
     const useTo = state.mix >= 0.5;
     const activeChapter = useTo ? state.to : state.from;
-    const accent = look.accents[activeChapter];
-    const brainPaletteActive = activeChapter === 0 || (state.from === 0 && state.mix <= 0.55);
-    // 色の番号：0 は文字基調色，1〜 はテーマに応じた章の色（脳の章では金・紫・ティールを使う）
-    const palette = [
-      look.ink,
-      brainPaletteActive ? look.brainGold : look.accents[0],
-      brainPaletteActive ? look.brainPurple : look.accents[1],
-      brainPaletteActive ? look.brainTeal : look.accents[2],
-      look.accents[3],
-    ];
     const levelAlphas = [look.frontAlpha, look.backAlpha, look.looseAlpha, look.dimAlpha, look.nearAlpha];
     const { segments, glowSegments, dust: dustSegments, dustNear, corners, dots } = scratch.current;
     dots.length = 0;
@@ -528,7 +509,7 @@ export function About() {
     let planetLeft = 0, planetTop = 0, planetBoost = 1;
     if (planet) {
       const view = planet.getView();
-      const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[CHAPTER_COUNT - 1] : CHAPTER_FIGURE_X[0]);
+      const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[STAGE_COUNT - 1] : CHAPTER_FIGURE_X[0]);
       const surface = context.canvas.getBoundingClientRect();
       projectPlanetPoints(planetSource.points, view.progress, spot.size, spot.size, planetProjected.current, view.rotation, 0);
       planetLeft = spot.left - surface.left; planetTop = spot.top - surface.top;
@@ -553,8 +534,9 @@ export function About() {
 
     const panX = camera.panX * frame.width * emerge;
     const panY = camera.panY * frame.height * emerge;
-    const centerX = frame.width * figureX + panX, centerY = frame.height * FIGURE_CENTER_Y + panY;
-    const half = Math.min(frame.height * FIGURE_HALF_BY_HEIGHT, frame.width * FIGURE_HALF_BY_WIDTH);
+    const centerX = frame.width * figureX + panX, centerY = frame.height * ABOUT_FIGURE_CENTER_Y + panY;
+    const zoom = CHAPTER_ZOOM[state.from] + (CHAPTER_ZOOM[state.to] - CHAPTER_ZOOM[state.from]) * state.mix;
+    const half = getAboutFigureHalf(frame.width, frame.height, CHAPTER_FIGURE_X[activeChapter], zoom);
     const fromCenterX = frame.width * CHAPTER_FIGURE_X[state.from] + panX;
     const toCenterX = frame.width * CHAPTER_FIGURE_X[state.to] + panX;
     const seaCenterX = frame.width * 0.5 + panX;
@@ -563,62 +545,78 @@ export function About() {
     const aspectSpan = frame.width / Math.max(1, 2 * half);
     const timeSec = frame.timeMs * 0.001;
     const sway = Math.sin(frame.timeMs * SWAY_SPEED) * SWAY_ANGLE;
+    const fromView = FIGURE_VIEWS[ABOUT_CHAPTERS[state.from].kind];
+    const toView = FIGURE_VIEWS[ABOUT_CHAPTERS[state.to].kind];
     // マウスによる 3D カメラのわずかなオービットを立体・拡散空間・背景三角で共有する
-    const fromTiltY = (state.from === 0 ? BRAIN_VIEW_Y : 0) + sway + camera.yaw;
-    const toTiltY = (state.to === 0 ? BRAIN_VIEW_Y : 0) + sway + camera.yaw;
-    const tiltX = BASE_TILT_X + camera.pitch;
+    const fromTiltX = fromView.x + camera.pitch;
+    const toTiltX = toView.x + camera.pitch;
+    const fromTiltY = fromView.y + sway + camera.yaw;
+    const toTiltY = toView.y + sway + camera.yaw;
     const seaTiltX = camera.pitch * 0.85;
     const seaTiltY = camera.yaw * 0.85;
 
-    // 図形の後ろの淡い光（脳は下側の金と前頭側の紫をうっすら重ね，他章は章の色を敷く）
+    // 図形の後ろの淡い光（脳は下側の琥珀色と前頭側のコーラルをうっすら重ね，他章も主色＋副色金の 2 層オーラを敷く）
     if (activeChapter === 0) {
       const goldAura = context.createRadialGradient(centerX + half * 0.04, centerY + half * 0.14, 0, centerX + half * 0.04, centerY + half * 0.14, half * AURA_RADIUS);
       goldAura.addColorStop(0, withAlpha(look.brainGold, look.auraAlpha));
       goldAura.addColorStop(1, withAlpha(look.brainGold, 0));
       context.fillStyle = goldAura;
       context.fillRect(0, 0, frame.width, frame.height);
-      const purpleAura = context.createRadialGradient(centerX - half * 0.25, centerY - half * 0.08, 0, centerX - half * 0.25, centerY - half * 0.08, half * AURA_RADIUS * 0.85);
-      purpleAura.addColorStop(0, withAlpha(look.brainPurple, look.auraAlpha * 0.65));
-      purpleAura.addColorStop(1, withAlpha(look.brainPurple, 0));
-      context.fillStyle = purpleAura;
+      const coralAura = context.createRadialGradient(centerX - half * 0.25, centerY - half * 0.08, 0, centerX - half * 0.25, centerY - half * 0.08, half * AURA_RADIUS * 0.85);
+      coralAura.addColorStop(0, withAlpha(look.brainCoral, look.auraAlpha * 0.65));
+      coralAura.addColorStop(1, withAlpha(look.brainCoral, 0));
+      context.fillStyle = coralAura;
       context.fillRect(0, 0, frame.width, frame.height);
     } else {
+      const primaryColor = look.brainGold;
       const aura = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, half * AURA_RADIUS);
-      aura.addColorStop(0, withAlpha(accent, look.auraAlpha));
-      aura.addColorStop(1, withAlpha(accent, 0));
+      aura.addColorStop(0, withAlpha(primaryColor, look.auraAlpha));
+      aura.addColorStop(1, withAlpha(primaryColor, 0));
       context.fillStyle = aura;
+      context.fillRect(0, 0, frame.width, frame.height);
+      const warmAura = context.createRadialGradient(centerX - half * 0.22, centerY - half * 0.14, 0, centerX - half * 0.22, centerY - half * 0.14, half * AURA_RADIUS * 0.82);
+      warmAura.addColorStop(0, withAlpha(look.brainGold, look.auraAlpha * 0.58));
+      warmAura.addColorStop(1, withAlpha(look.brainGold, 0));
+      context.fillStyle = warmAura;
       context.fillRect(0, 0, frame.width, frame.height);
     }
 
     context.lineJoin = 'round';
-    // 面の全体に漂う三角錐：マウスの向きと奥行き（depth）に応じた視差で動き，遠景細線・近景太線の 2 層で描く
+    // 面の全体に漂う 3D 粒子：マウスの向きと奥行きに応じた視差で動き，章の切り替わりに合わせて粒の形状も移り変わる
     const dustVisibility = progressRef.current < 0.5 ? 0.35 + 0.65 * emerge : emerge;
     if (dustVisibility > 0.001) {
       const wrapDust = (value: number) => (((value + 0.12) % 1.24) + 1.24) % 1.24 - 0.12;
-      for (const mote of dust) {
+      for (let moteIndex = 0; moteIndex < dust.length; moteIndex += 1) {
+        const mote = dust[moteIndex];
+        const dustShape = PARTICLE_SHAPES.tetra;
         const offset = getDustParallax(cursor.currentNx, cursor.currentNy, mote.depth);
         const flow = mote.y - frame.timeMs * DUST_SPEED * (0.4 + mote.depth) - progressRef.current * 0.35 * mote.depth;
         const mx = wrapDust(mote.x + offset.x) * frame.width;
         const my = wrapDust(flow + offset.y) * frame.height;
-        const size = DUST_SIZE_MIN + (DUST_SIZE_MAX - DUST_SIZE_MIN) * mote.size;
+        const size = (DUST_SIZE_MIN + (DUST_SIZE_MAX - DUST_SIZE_MIN) * mote.size) * dustShape.sizeScale;
         const angleFactor = 1.1 + mote.depth * 1.4;
-        projectTetra(
-          mote.spin + frame.timeMs * TETRA_SPIN_SPEED * 0.4 + camera.yaw * angleFactor,
-          mote.spin * 0.7 + frame.timeMs * TETRA_SPIN_SPEED * 0.25 + camera.pitch * angleFactor,
+        projectParticleShape(
+          dustShape.kind,
+          dustShape.baseSpin + mote.spin + frame.timeMs * TETRA_SPIN_SPEED * 0.4 + camera.yaw * angleFactor,
+          dustShape.basePitch + mote.spin * 0.7 + frame.timeMs * TETRA_SPIN_SPEED * 0.25 + camera.pitch * angleFactor,
           corners,
         );
         const target = mote.depth > DUST_NEAR_DEPTH ? dustNear[mote.color] : dustSegments[mote.color];
-        pushTetra(target, corners, mx, my, size);
+        pushPolyhedron(target, corners, dustShape.edges, mx, my, size);
       }
       dustSegments.forEach((list, color) => strokeSegments(context, list, palette[color], look.dustAlpha * 0.9 * dustVisibility, 1.1));
       dustNear.forEach((list, color) => strokeSegments(context, list, palette[color], look.dustAlpha * 1.15 * dustVisibility, 2.0));
     }
     // 入口・出口の境界外（emerge = 0）では DotPlanet 本体が不透明度 1 で単独表示されるため，二重描画しない
-    if (emerge <= 0.001) return;
+    // 脳がまだ作られていないあいだも，粒は描かない
+    if (emerge <= 0.001 || !brainFigure || !visibility) return;
 
-    const from = figures[state.from], to = figures[state.to];
-    const emergeTargetFigure = progressRef.current > 0.5 ? figures[CHAPTER_COUNT - 1] : figures[0];
-    const total = from.points.length / 3;
+    const fromOccluded = state.mix < 0.6 ? visibility.from(fromTiltX, fromTiltY) : null;
+    const toOccluded = state.mix > 0.4 ? visibility.to(toTiltX, toTiltY) : null;
+
+    const from = brainFigure, to = brainFigure;
+    const emergeTargetFigure = brainFigure;
+    const total = brainFigure.points.length / 3;
     for (let index = 0; index < total; index += 1) {
       const trait = traits.sizes[index];
       const base = index * 3;
@@ -628,11 +626,14 @@ export function About() {
 
       let wFrom = 1, wSea = 0, wTo = 0;
       let camX = 0, camY = 0, camZ = 0, scale = 1, facing = 0;
+      // いまの視線での面の向きの横・縦の成分（下から当たる光に使う）
+      let normalX = 0, normalY = 0;
       let x = 0, y = 0;
 
       if (state.mix <= 0) {
-        const rot = rotatePoint(from.points[base] + driftX, from.points[base + 1] + driftY, from.points[base + 2], tiltX, fromTiltY);
-        facing = rotatePoint(from.normals[base], from.normals[base + 1], from.normals[base + 2], tiltX, fromTiltY).z;
+        const rot = rotatePoint(from.points[base] + driftX, from.points[base + 1] + driftY, from.points[base + 2], fromTiltX, fromTiltY);
+        const turned = rotatePoint(from.normals[base], from.normals[base + 1], from.normals[base + 2], fromTiltX, fromTiltY);
+        facing = turned.z; normalX = turned.x; normalY = turned.y;
         const baseScale = CAMERA_DISTANCE / Math.max(CAMERA_DISTANCE * 0.25, CAMERA_DISTANCE - rot.z);
         camX = rot.x + fromOffsetX / baseScale;
         camY = rot.y;
@@ -645,20 +646,22 @@ export function About() {
         const toDelay = getReformDelay(to.points[base + 1], traits.delays[index], to.points[base]);
         ({ from: wFrom, sea: wSea, to: wTo } = getCrumbleWeights(state.mix, fromDelay, toDelay));
 
-        let fromCamX = 0, fromCamY = 0, fromCamZ = 0, fromFacing = 0;
+        let fromCamX = 0, fromCamY = 0, fromCamZ = 0, fromFacing = 0, fromNormalX = 0, fromNormalY = 0;
         if (wFrom > 0) {
-          const rotFrom = rotatePoint(from.points[base] + driftX, from.points[base + 1] + driftY, from.points[base + 2], tiltX, fromTiltY);
-          fromFacing = rotatePoint(from.normals[base], from.normals[base + 1], from.normals[base + 2], tiltX, fromTiltY).z;
+          const rotFrom = rotatePoint(from.points[base] + driftX, from.points[base + 1] + driftY, from.points[base + 2], fromTiltX, fromTiltY);
+          const turnedFrom = rotatePoint(from.normals[base], from.normals[base + 1], from.normals[base + 2], fromTiltX, fromTiltY);
+          fromFacing = turnedFrom.z; fromNormalX = turnedFrom.x; fromNormalY = turnedFrom.y;
           const fromScale = CAMERA_DISTANCE / Math.max(CAMERA_DISTANCE * 0.25, CAMERA_DISTANCE - rotFrom.z);
           fromCamX = rotFrom.x + fromOffsetX / fromScale;
           fromCamY = rotFrom.y;
           fromCamZ = rotFrom.z;
         }
 
-        let toCamX = 0, toCamY = 0, toCamZ = 0, toFacing = 0;
+        let toCamX = 0, toCamY = 0, toCamZ = 0, toFacing = 0, toNormalX = 0, toNormalY = 0;
         if (wTo > 0) {
-          const rotTo = rotatePoint(to.points[base] + driftX, to.points[base + 1] + driftY, to.points[base + 2], tiltX, toTiltY);
-          toFacing = rotatePoint(to.normals[base], to.normals[base + 1], to.normals[base + 2], tiltX, toTiltY).z;
+          const rotTo = rotatePoint(to.points[base] + driftX, to.points[base + 1] + driftY, to.points[base + 2], toTiltX, toTiltY);
+          const turnedTo = rotatePoint(to.normals[base], to.normals[base + 1], to.normals[base + 2], toTiltX, toTiltY);
+          toFacing = turnedTo.z; toNormalX = turnedTo.x; toNormalY = turnedTo.y;
           const toScale = CAMERA_DISTANCE / Math.max(CAMERA_DISTANCE * 0.25, CAMERA_DISTANCE - rotTo.z);
           toCamX = rotTo.x + toOffsetX / toScale;
           toCamY = rotTo.y;
@@ -696,6 +699,8 @@ export function About() {
         x = seaCenterX + camX * scale * half;
         y = centerY + camY * scale * half;
         facing = fromFacing * wFrom + 0.85 * wSea + toFacing * wTo;
+        normalX = wTo > wFrom ? toNormalX : fromNormalX;
+        normalY = wTo > wFrom ? toNormalY : fromNormalY;
       }
 
       // 惑星の点との出入りも，同じ広大な 3D 空間を経由して下側から崩れ・星雲状に凝縮する
@@ -739,52 +744,48 @@ export function About() {
         }
       }
 
+      // カーソルの近くの粒は，少しよけながら大きく白く光る（参考サイトの，カーソルの下の粒が拡大鏡のように大きくなる見え方）
+      let hover = 0;
       if (cursor.strength > 0.01) {
         const dx = x - cursor.currentX, dy = y - cursor.currentY;
         const distance = Math.hypot(dx, dy);
         if (distance < REPEL_RADIUS && distance > 0.001) {
-          const push = (1 - distance / REPEL_RADIUS) ** 2 * REPEL_PUSH * cursor.strength;
+          hover = (1 - distance / REPEL_RADIUS) ** 2 * cursor.strength;
+          const push = hover * REPEL_PUSH;
           x += dx / distance * push; y += dy / distance * push;
         }
       }
 
       // 空間への広がり度合い：章間と惑星の出し入れの両方を合わせる
       const cloudAmount = Math.min(1, wSea + emergeCloud);
-      const pointUseTo = state.mix > 0.45 + traits.delays[index] * 0.10;
-      const pointChapter = pointUseTo ? state.to : state.from;
-      const tone = (pointUseTo ? to : from).tones[index];
-      const onIntactBrain = pointChapter === 0 && cloudAmount < 0.15 && (state.from === 0 ? wFrom > 0.75 : wTo > 0.75);
-      const isStem = onIntactBrain && from.points[base + 1] > 0.66 && from.points[base] > -0.06 && from.points[base] < 0.25;
-      const inSulcus = onIntactBrain && !isStem && isBrainSulcus(tone);
-      const isRim = pointChapter === 0
-        ? facing >= -BRAIN_BACK_LIMIT && Math.abs(facing) < RIM_LIMIT
-        : Math.abs(facing) < RIM_LIMIT;
-      // 色：脳では白・金・紫・ティールの 4 色を部位の分布で出し，他章は輪郭を章の色で揃える
-      const color = pointChapter === 0
-        ? brainColorIndex(tone)
-        : isRim
-          ? pointChapter + 1
-          : tone < INK_SHARE ? 0 : 1 + (pointChapter + 1 + Math.min(CHAPTER_COUNT - 2, Math.floor((tone - INK_SHARE) / (1 - INK_SHARE) * (CHAPTER_COUNT - 1)))) % CHAPTER_COUNT;
-      const backLimit = pointChapter === 0 ? BRAIN_BACK_LIMIT : RIM_LIMIT;
+      const pointUseTo = state.mix > 0.45 + traits.delays[index] * 0.1;
+      const pointFigure = pointUseTo ? to : from;
+      const shapeDef = PARTICLE_SHAPES.tetra;
+      const onIntactSculpture = cloudAmount < 0.15 && (pointUseTo ? wTo > 0.75 : wFrom > 0.75);
+      const region = pointFigure.regions?.[index];
+      const isStem = onIntactSculpture && region === BRAIN_REGION_STEM;
+      // 割れ目の壁の粒は淡く描く（前から見て，割れ目が暗い谷に見える）
+      const isMedial = onIntactSculpture && region === BRAIN_REGION_MEDIAL;
+      const onSurface = cloudAmount < SURFACE_COLOR_UNTIL;
+      const occluded = pointUseTo ? toOccluded : fromOccluded;
+      if (onIntactSculpture && grown > 0.98 && occluded?.[index]) continue;
+      // 面の向き（いまの視線に対して）から，縁・中間・内側・中心の区切りを決める．立体の上では，向こう側を向いた粒と，間引く中心の粒は描かない
+      const band = getBrainBand(facing, brainTraits.jitters[index], region === BRAIN_REGION_GROOVE);
+      if (onIntactSculpture && (band < 0 || (grown > 0.98 && !isBrainParticleShown(band, brainTraits.keeps[index], region === BRAIN_REGION_INNER)))) continue;
+      // 下から当たる光：立体の上の粒だけ，いまの視線での面の向きから決める（光った粒は白か金で，少し大きく，にじみも光る）
+      const light = onIntactSculpture && !isStem ? getBrainHighlight(normalX, normalY, facing) : 0;
+      const lit = light > brainTraits.keeps[index];
+      const hovered = onIntactSculpture && hover > HOVER_COLOR_FROM;
+      const baseColor = lit ? getBrainHighlightSwatch(brainTraits.picks[index]) : getBrainSwatch(onSurface ? Math.max(0, band) : 1, brainTraits.picks[index]);
+      const color = hovered && brainTraits.jitters[index] < HOVER_WHITE_SHARE ? 0 : baseColor;
       const level = cloudAmount > LOOSE_FROM
         ? (camZ > NEAR_GHOST_Z || camZ < -1.1 ? LEVEL_DIM : camZ > 1.25 ? LEVEL_NEAR : LEVEL_LOOSE)
-        : isStem
-          ? (from.points[base + 1] > 0.78 ? LEVEL_BACK : LEVEL_DIM)
-          : facing < -backLimit
-            ? LEVEL_BACK
-            : inSulcus
-              ? LEVEL_DIM
-              : LEVEL_FRONT;
+        : isStem || isMedial ? LEVEL_DIM : facing < 0 ? LEVEL_BACK : LEVEL_FRONT;
       const nearBoost = cloudAmount * (0.14 + 0.56 * Math.max(0, camZ / 2.6));
-      const rawSize = (TETRA_SIZE_MIN + (TETRA_SIZE_MAX - TETRA_SIZE_MIN) * trait) * scale
-        * (cloudAmount > LOOSE_FROM
-          ? 1
-          : isRim
-            ? RIM_SIZE_SCALE
-            : level === LEVEL_BACK
-              ? BACK_SIZE_SCALE
-              : FRONT_SIZE_MIN + (1 - FRONT_SIZE_MIN) * Math.min(1, facing))
-        * (inSulcus ? 0.7 : 1)
+      const rawSize = BRAIN_TETRA_SIZE * getBrainParticleScale(brainTraits.sizes[index], onSurface ? Math.max(0, band) : 2)
+        * (1 + BRAIN_LIGHT_GROW * light)
+        * (1 + HOVER_GROW * hover)
+        * half * shapeDef.sizeScale * scale
         * (1 + nearBoost)
         * (0.55 + 0.45 * grown);
       const size = Math.min(MAX_TETRA_SIZE, rawSize);
@@ -793,21 +794,23 @@ export function About() {
 
       const speed = TETRA_SPIN_SPEED * (0.4 + 0.6 * traits.delays[index]);
       const tumble = cloudAmount * (traits.phases[index] * 2.4 + frame.timeMs * speed * 1.6);
-      // 立体上はそろった向きのまま小さく揺らし，空間へ広がった粒は自由に回転させる
-      projectTetra(
-        TETRA_BASE_SPIN + Math.sin(traits.phases[index] + frame.timeMs * speed) * TETRA_WOBBLE + tumble,
-        TETRA_BASE_PITCH + Math.cos(traits.phases[index] * 1.7 + frame.timeMs * speed * 0.6) * TETRA_WOBBLE + tumble * 0.65,
+      // 立体上はそろった向き（頂点の 1 つを手前へ向けた姿勢）のまま小さく揺らし，空間へ広がった粒は自由に回転させる
+      projectParticleShape(
+        shapeDef.kind,
+        brainTraits.spins[index] + Math.sin(traits.phases[index] + frame.timeMs * speed) * TETRA_WOBBLE + tumble,
+        brainTraits.pitches[index] + Math.cos(traits.phases[index] * 1.7 + frame.timeMs * speed * 0.6) * TETRA_WOBBLE + tumble * 0.65,
         corners,
       );
-      pushTetra(segments[color * LEVEL_WIDTHS.length + level], corners, x, y, size);
-      if (onIntactBrain && isRim && !isStem && color > 0 && level === LEVEL_FRONT) {
-        pushTetra(glowSegments[color], corners, x, y, size);
+      pushPolyhedron(segments[color * LEVEL_WIDTHS.length + level], corners, shapeDef.edges, x, y, -size);
+      // 縁と中間の区切りの粒は，光のにじみにも描く（縁が光り，正面の暗い中心との差が出る）
+      if (onIntactSculpture && band >= 0 && (band <= 1 || lit) && level === LEVEL_FRONT) {
+        pushPolyhedron(glowSegments[color], corners, shapeDef.edges, x, y, -size);
       }
     }
-    glowSegments.forEach((list, color) => strokeSegments(context, list, palette[color], look.rimGlowAlpha, RIM_GLOW_WIDTH));
+    drawBloom(context, frame, glowSegments);
     segments.forEach((list, slot) => {
       const stageIndex = slot % LEVEL_WIDTHS.length;
-      strokeSegments(context, list, palette[Math.floor(slot / LEVEL_WIDTHS.length)], levelAlphas[stageIndex], LEVEL_WIDTHS[stageIndex]);
+      strokeSegments(context, list, palette[Math.floor(slot / LEVEL_WIDTHS.length)], levelAlphas[stageIndex], LEVEL_WIDTHS[stageIndex] * Math.max(1, Math.min(2, half / 315)));
     });
     // 惑星の点のままの粒（丸い点）
     context.fillStyle = look.ink;
@@ -818,7 +821,7 @@ export function About() {
       context.fill();
     }
     context.globalAlpha = 1;
-  }, [figures, traits, dust, planetSource, getPlanetSpotForX, look]);
+  }, [brainFigure, visibility, traits, brainTraits, dust, planetSource, getPlanetSpotForX, drawBloom]);
   const { canvasRef, redraw } = useCanvasLoop({ draw, paused: !pinned });
   useEffect(() => { redraw(); }, [draw, redraw]);
 
@@ -868,30 +871,31 @@ export function About() {
         <div className={styles.intro}>
           <SectionHeading label="01. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
         </div>
+        {/* 4 つの紹介を 1 か所にまとめる（PC では脳の反対側に 2 列で並べ，脳は 1 つの姿のまま） */}
         <div className={styles.chapters}>
-          {ABOUT_CHAPTERS.map((chapter, index) => <article key={chapter.kind} ref={node => { copies.current[index] = node; }} className={styles.chapter}
-            data-align={index % 2 === 1 ? 'right' : 'left'} data-active={active === index} style={chapterStyle(look.accents[index])}>
-            {pinned ? null : <StillFigure figure={figures[index]} accent={look.accents[index]} kind={chapter.kind} theme={theme} />}
+          <article ref={node => { copies.current[0] = node; }} className={`${styles.chapter} ${styles.summary}`} data-align="left" data-active="true" style={chapterStyle(look.accents[0])}>
+            {pinned ? null : <StillFigure figure={stillFigure} kind="learn" />}
             <div className={styles.copy}>
-              <h3 className={styles.title}><SplitTitle text={chapter.title} parts={chapter.titleParts} /></h3>
-              <p className={styles.meta} aria-hidden="true">
-                <span className={styles.count}>{pad(index + 1)} / {pad(CHAPTER_COUNT)}</span>
-                <span className={styles.label}>{chapter.label}</span>
-              </p>
-              <p className={styles.description}>{chapter.description}</p>
-              {/* 丸いボタン（背景固定表示のときは結びの章の文章の下へ置く）：ホバーで，下から楕円の面がせり上がって塗り替わる */}
-              {pinned && index === CHAPTER_COUNT - 1 ? <a href="#skills" className={`${styles.cta} press-effect`}>
+              <ul className={styles.points}>
+                {ABOUT_CHAPTERS.map((chapter, index) => <li key={chapter.kind} className={styles.point} style={chapterStyle(look.accents[index])}>
+                  <p className={styles.meta}><span className={styles.label}>{chapter.label}</span></p>
+                  <h3 className={styles.title}>{chapter.title}</h3>
+                  <p className={styles.description}>{chapter.description}</p>
+                </li>)}
+              </ul>
+              {/* 丸いボタン（背景固定表示のときは文章の下へ置く）：ホバーで，下から楕円の面がせり上がって塗り替わる */}
+              {pinned ? <a href="#projects" className={`${styles.cta} press-effect`}>
                 <span className={styles.ctaFill} aria-hidden="true" />
-                <span className={styles.ctaLabel}>使っている技術へ <ArrowDown size={14} aria-hidden="true" /></span>
+                <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
               </a> : null}
             </div>
-          </article>)}
+          </article>
         </div>
         <div className={styles.footer} style={chapterStyle(look.accents[active])}>
           {/* 普通の表示のときの，次の章への丸いボタン */}
-          <a href="#skills" className={`${styles.cta} press-effect`}>
+          <a href="#projects" className={`${styles.cta} press-effect`}>
             <span className={styles.ctaFill} aria-hidden="true" />
-            <span className={styles.ctaLabel}>使っている技術へ <ArrowDown size={14} aria-hidden="true" /></span>
+            <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
           </a>
         </div>
       </div>

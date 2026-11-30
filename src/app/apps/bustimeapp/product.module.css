@@ -3,9 +3,16 @@
 .page h2 span { color: #66849b; }
 .page h3 { font-weight: 650; }
 .page p { line-height: 1.9; }
-.localNav { max-width: 1160px; margin: auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid #e5e8ed; font-size: 12px; }
+.localNav { max-width: 1160px; margin: auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid #e5e8ed; font-size: 12px; gap: 12px; }
 .localNav a { padding-block: 10px; color: #506373; }
 .localNav span { font-size: 16px; font-weight: 650; }
+.localNavActions { display: flex; align-items: center; gap: 18px; }
+.heroActions, .closingActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.closingActions { justify-content: center; }
+.secondaryLink { display: inline-flex; align-items: center; gap: 10px; border-radius: 30px; border: 1px solid #c5ceda; background: transparent; color: #1d1d1f; padding: 11px 21px; font-size: 14px; transition: background .2s, border-color .2s, transform .2s; }
+.secondaryLink:hover { background: #f2f5f9; transform: translateY(-2px); }
+:global(.dark) .secondaryLink { border-color: #3f4e5e; color: #f1f5fa; }
+:global(.dark) .secondaryLink:hover { background: #1c2836; }
 .hero { max-width: 1480px; min-height: min(780px, calc(100svh - 130px)); margin: auto; padding: 65px 36px 85px; display: grid; grid-template-columns: .9fr 1.35fr; align-items: center; gap: 30px; }
 .heroProducts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 80px; align-items: center; min-width: 0; width: 100%; max-width: 486px; justify-self: center; }
 .heroProducts .cubeStage { height: auto; aspect-ratio: 1; }
@@ -240,9 +247,9 @@
 
 /* ページ上部の小さなナビゲーション：戻るリンクは左へ，下へ進むリンクは下へ少しだけ動く */
 .localNav a { transition: color .25s, translate .35s cubic-bezier(.22, 1, .36, 1); }
-.localNav a:first-child:hover { translate: -4px 0; }
-.localNav a:last-child:hover { translate: 0 3px; }
+.localNav > a:first-child:hover { translate: -4px 0; }
+.localNavActions a:last-child:hover { translate: 0 3px; }
 @media (prefers-reduced-motion: reduce) {
   .localNav a { transition: none; }
-  .localNav a:first-child:hover, .localNav a:last-child:hover { translate: none; }
+  .localNav > a:first-child:hover, .localNavActions a:last-child:hover { translate: none; }
 }

@@ -32,7 +32,10 @@ export default function BusTimeAppPage() {
       <nav className={styles.localNav} aria-label="BusTimeApp ナビゲーション">
         <Link href="/#projects">← アプリ一覧</Link>
         <span>BusTimeApp</span>
-        <a href="#bustime-demo">画面を見る ↓</a>
+        <div className={styles.localNavActions}>
+          <Link href="/apps/bustimeapp/app/">Web版を開く →</Link>
+          <a href="#bustime-demo">画面を見る ↓</a>
+        </div>
       </nav>
 
       <header className={styles.hero}>
@@ -42,7 +45,10 @@ export default function BusTimeAppPage() {
           <h1>次のバスへ。<br /><em>迷わず、まっすぐ。</em></h1>
           <p className={styles.lead}>時刻表を探す時間を、<br />出かける余裕に変えよう。</p>
           <p className={styles.bodyCopy}>現在地や時間帯から、いま必要な経路と便へ。<br />移ろう空とともに、毎日の移動に寄り添うアプリです。</p>
-          <a className={styles.primaryLink} href="#bustime-demo">BusTimeAppを見てみる <span aria-hidden="true">↓</span></a>
+          <div className={styles.heroActions}>
+            <Link className={styles.primaryLink} href="/apps/bustimeapp/app/">実際に使ってみる <span aria-hidden="true">→</span></Link>
+            <a className={styles.secondaryLink} href="#bustime-demo">BusTimeAppを見てみる <span aria-hidden="true">↓</span></a>
+          </div>
           <p className={styles.heroNote}>企画・デザイン・Swift / SwiftUI実装：{siteConfig.displayName}</p>
         </div>
         <div className={styles.heroProducts}>
@@ -94,7 +100,10 @@ export default function BusTimeAppPage() {
       <section className={styles.closing} aria-labelledby="bustime-end-heading">
         <img src="/projects/bustimeapp.webp" alt="" width={72} height={72} loading="lazy" />
         <h2 data-product-enter id="bustime-end-heading">毎日の「乗れるかな」を、<br />小さな安心に。</h2><p>BusTimeAppの設計と実装を、ソースコードで公開しています。</p>
-        <a className={styles.primaryLink} href={`${siteConfig.githubUrl}/BusTimeApp`} target="_blank" rel="noopener noreferrer">GitHubでソースを見る <ArrowUpRight size={17} aria-hidden="true" /></a>
+        <div className={styles.closingActions}>
+          <Link className={styles.primaryLink} href="/apps/bustimeapp/app/">ブラウザで使ってみる <span aria-hidden="true">→</span></Link>
+          <a className={styles.secondaryLink} href={`${siteConfig.githubUrl}/BusTimeApp`} target="_blank" rel="noopener noreferrer">GitHubでソースを見る <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </div>
         <nav className={styles.legalLinks} aria-label="規約・ポリシー">
           <Link href="/apps/bustimeapp/privacy/">プライバシーポリシー</Link>
           <Link href="/apps/bustimeapp/terms/">利用規約</Link>

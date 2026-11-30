@@ -18,6 +18,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 1,
     },
+    ...(FEATURES.studio
+      ? [{ url: `${siteConfig.siteUrl}/studio/`, changeFrequency: 'monthly' as const, priority: 0.7 }]
+      : []),
+    {
+      url: `${siteConfig.siteUrl}/apps/bustimeapp/app/`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    },
     ...['privacy', 'terms'].map((document) => ({
       url: `${siteConfig.siteUrl}/apps/bustimeapp/${document}/`,
       lastModified: new Date('2026-10-15T00:00:00+09:00'),

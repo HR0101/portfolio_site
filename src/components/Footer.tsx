@@ -1,6 +1,8 @@
 import { Mail } from 'lucide-react';
 import { GitHubIcon } from './icons/GitHubIcon';
 import { siteConfig } from '../config/site';
+import { SWIFT_APPS } from '../data/apps';
+import { ALL_WORKS } from '../data/works';
 import { FooterWordmark, JapanClock } from './FooterMotion';
 import { RollLabel } from './RollLabel';
 import './Footer.css';
@@ -14,14 +16,15 @@ export function Footer() {
         <div className="site-footer-top">
           <div className="site-footer-brand">
             <a href="/#hero">{siteConfig.displayName}<span aria-hidden="true">.</span></a>
-            <p>アイデアを形に。使う人に、信頼を。</p>
+            <p>{SWIFT_APPS.length} のアプリと {ALL_WORKS.length} の Web サービス・ゲームを公開しています．</p>
           </div>
           <nav className="site-footer-nav" aria-label="フッターナビゲーション">
             <a href="/#about" className="roll-label-host"><RollLabel text="About" /></a>
-            <a href="/#skills" className="roll-label-host"><RollLabel text="Skills" /></a>
+            <a href="/#profile" className="roll-label-host"><RollLabel text="Profile" /></a>
             <a href="/#projects" className="roll-label-host"><RollLabel text="Apps" /></a>
             <a href="/#works" className="roll-label-host"><RollLabel text="Works" /></a>
-            <a href="/#profile" className="roll-label-host"><RollLabel text="Profile" /></a>
+            <a href="/#skills" className="roll-label-host"><RollLabel text="Skills" /></a>
+            <a href="/#github" className="roll-label-host"><RollLabel text="GitHub" /></a>
             <a href="/#contact" className="roll-label-host"><RollLabel text="Contact" /></a>
           </nav>
         </div>

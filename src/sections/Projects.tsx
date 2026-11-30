@@ -386,6 +386,17 @@ export function Projects() {
   const lastPosition = useRef(0);
   const lastProgress = useRef(0);
   const opened = useRef<boolean[]>([]);
+  const renderedLayout = useRef<WallLayout | null>(null);
+  const tileCache = useRef<Array<{
+    transform: string;
+    w: string;
+    h: string;
+    zIndex: string;
+    g: string;
+    r: string;
+    small: boolean;
+  } | undefined>>([]);
+  const sectionCache = useRef({ cap: '', slotsOpacity: '', lineTransform: '' });
 
   useEffect(() => {
     try {
@@ -416,6 +427,9 @@ export function Projects() {
       tile.removeAttribute('data-small');
     });
     opened.current = [];
+    renderedLayout.current = null;
+    tileCache.current = [];
+    sectionCache.current = { cap: '', slotsOpacity: '', lineTransform: '' };
     const area = field.current;
     if (area) for (const property of ['--panel-w', '--panel-h', '--cap']) area.style.removeProperty(property);
     slots.current?.style.removeProperty('opacity');
@@ -448,29 +462,66 @@ export function Projects() {
     lastProgress.current = progress;
     const info = layout.current, area = field.current;
     if (!info || !area || !pinned.current) return;
+    if (renderedLayout.current !== info) {
+      renderedLayout.current = info;
+      tileCache.current = [];
+      sectionCache.current = { cap: '', slotsOpacity: '', lineTransform: '' };
+    }
+    const sec = sectionCache.current;
     const blend = getWallBlend(position, TOTAL);
-    area.style.setProperty('--cap', clamp((blend - CAPTION_FROM) / (1 - CAPTION_FROM)).toFixed(3));
-    if (slots.current) slots.current.style.opacity = (1 - blend).toFixed(3);
+    const cap = clamp((blend - CAPTION_FROM) / (1 - CAPTION_FROM)).toFixed(3);
+    if (sec.cap !== cap) {
+      sec.cap = cap;
+      area.style.setProperty('--cap', cap);
+    }
+    const slotsOpacity = (1 - blend).toFixed(3);
+    if (slots.current && sec.slotsOpacity !== slotsOpacity) {
+      sec.slotsOpacity = slotsOpacity;
+      slots.current.style.opacity = slotsOpacity;
+    }
     tiles.current.forEach((tile, index) => {
       if (!tile) return;
       const rect = getTileRect(info, index, position, TOTAL);
       const growth = getTileGrowth(info, rect);
       const radius = clamp(Math.min(rect.w, rect.h) * RADIUS_RATIO, RADIUS_MIN, RADIUS_MAX);
-      tile.style.transform = `translate3d(${rect.x.toFixed(1)}px, ${rect.y.toFixed(1)}px, 0)`;
-      tile.style.width = `${rect.w.toFixed(1)}px`;
-      tile.style.height = `${rect.h.toFixed(1)}px`;
+      const transform = `translate3d(${rect.x.toFixed(1)}px, ${rect.y.toFixed(1)}px, 0)`;
+      const w = `${rect.w.toFixed(1)}px`;
+      const h = `${rect.h.toFixed(1)}px`;
       // 大きいものほど手前（パネルへ育つものが，山のタイルの上を通る）
-      tile.style.zIndex = String(Math.round(growth * 100));
-      tile.style.setProperty('--g', growth.toFixed(3));
-      tile.style.setProperty('--r', `${radius.toFixed(1)}px`);
+      const zIndex = String(Math.round(growth * 100));
+      const g = growth.toFixed(3);
+      const r = `${radius.toFixed(1)}px`;
+      const small = growth < 0.04;
+      const cached = tileCache.current[index];
+      if (!cached) {
+        tile.style.transform = transform;
+        tile.style.width = w;
+        tile.style.height = h;
+        tile.style.zIndex = zIndex;
+        tile.style.setProperty('--g', g);
+        tile.style.setProperty('--r', r);
+        tile.toggleAttribute('data-small', small);
+        tileCache.current[index] = { transform, w, h, zIndex, g, r, small };
+      } else {
+        if (cached.transform !== transform) { cached.transform = transform; tile.style.transform = transform; }
+        if (cached.w !== w) { cached.w = w; tile.style.width = w; }
+        if (cached.h !== h) { cached.h = h; tile.style.height = h; }
+        if (cached.zIndex !== zIndex) { cached.zIndex = zIndex; tile.style.zIndex = zIndex; }
+        if (cached.g !== g) { cached.g = g; tile.style.setProperty('--g', g); }
+        if (cached.r !== r) { cached.r = r; tile.style.setProperty('--r', r); }
+        if (cached.small !== small) { cached.small = small; tile.toggleAttribute('data-small', small); }
+      }
       const open = growth > OPEN_GROWTH;
       if (opened.current[index] !== open) {
         opened.current[index] = open;
         tile.setAttribute('data-open', open ? 'true' : 'false');
       }
-      tile.toggleAttribute('data-small', growth < 0.04);
     });
-    if (progressLine.current) progressLine.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+    const lineTransform = `scaleX(${progress.toFixed(4)})`;
+    if (progressLine.current && sec.lineTransform !== lineTransform) {
+      sec.lineTransform = lineTransform;
+      progressLine.current.style.transform = lineTransform;
+    }
     const active = getWallActive(position, TOTAL);
     const overview = isWallOverview(position, TOTAL);
     setView(previous => (previous.active === active && previous.overview === overview ? previous : { active, overview }));
@@ -486,6 +537,9 @@ export function Projects() {
       if (!pinned.current) return;
       const bounds = runway.getBoundingClientRect();
       const state = getShowcaseScrollState(bounds.top, bounds.height, viewport.offsetHeight, TOP, STOPS);
+      const atSameStart = lastProgress.current <= 0 && state.progress <= 0;
+      const atSameEnd = lastProgress.current >= 1 && state.progress >= 1;
+      if (renderedLayout.current === layout.current && (atSameStart || atSameEnd)) return;
       paint(getWallPosition(state.progress, TOTAL), state.progress);
     };
     const remeasure = () => { measure(); scrollPaint(); };
@@ -551,11 +605,11 @@ export function Projects() {
         <div ref={stage} className={styles.stage}>
           <div className={styles.heading}>
             <SectionHeading
-              label="03. Apps"
+              label="02. Apps"
               title="つくったアプリ"
               count={SWIFT_APPS.length}
               size="display"
-              description={`Swift / SwiftUI で個人開発した iPhone・Mac アプリです．全${SWIFT_APPS.length}プロダクトのうち，アイコンのある主な${TOTAL}本をここで，残り${OTHER_APPS.length}本は別ページで紹介します．`}
+              description={`Swift / SwiftUI で個人開発した iPhone・Mac アプリです．全${SWIFT_APPS.length}プロダクトのうち，アイコンのある主な${TOTAL}本を大きく，残り${OTHER_APPS.length}本は下に一覧で紹介します．`}
             />
           </div>
 
@@ -615,6 +669,29 @@ export function Projects() {
         </div>
       </div>
 
+      {/* アイコンの素材がないアプリも，トップで名前と 1 行の説明だけを並べて見せる（詳しくは別ページ・GitHub へ） */}
+      <div className={styles.others} data-testid="other-apps-list">
+        <h3 className={styles.othersTitle}>そのほかの {OTHER_APPS.length} 本</h3>
+        <ul className={styles.othersList}>
+          {OTHER_APPS.map(app => {
+            const repository = app.repositories[0];
+            const isPublic = repository && PUBLIC_REPOSITORY_NAMES.includes(repository.name);
+            return (
+              <li key={app.name} className={styles.othersItem}>
+                <span className={styles.othersName}>{app.name}</span>
+                <span className={styles.othersMeta}>{PLATFORM_LABELS[app.platform]} · {app.year}</span>
+                <span className={styles.othersTagline}>{app.tagline}</span>
+                {isPublic && (
+                  <a href={buildRepositoryUrl(siteConfig.githubUsername, repository.name)} target="_blank" rel="noopener noreferrer" className={styles.othersLink} aria-label={`${app.name}のソースコードを GitHub で開く`}>
+                    <GitHubIcon className={styles.othersIcon} /> GitHub
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <Link href={OTHER_APPS_PATH} className={styles.othersMore}>画面と詳しい説明を見る <ArrowUpRight size={14} aria-hidden="true" /></Link>
+      </div>
     </section>
   );
 }

@@ -26,3 +26,28 @@
   color: var(--site-muted);
   font-size: 14px;
 }
+
+.letter {
+  padding: clamp(20px, 3.6vw, 48px);
+  border: 1px solid var(--site-line);
+  border-top: 5px solid transparent;
+  /* 封筒の縁の帯は，世界の 4 色（学ぶ・アプリ・組込み・信頼）．2026-11-21 の世界観の統一 */
+  border-image: repeating-linear-gradient(120deg, var(--world-learn) 0 12px, var(--site-surface) 12px 22px, var(--world-apps) 22px 34px, var(--site-surface) 34px 44px, var(--world-hardware) 44px 56px, var(--site-surface) 56px 66px, var(--world-trust) 66px 78px, var(--site-surface) 78px 88px) 1 0 0;
+  background: var(--site-surface);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--site-ink) 8%, transparent);
+}
+.addressee {
+  display:flex; align-items:center; gap:12px; padding-bottom:16px;
+  border-bottom:1px solid var(--site-line);
+  color:var(--site-ink); font-size:clamp(22px, 2.6vw, 36px); letter-spacing:-.045em;
+}
+.addressee span:first-child { align-self:baseline; font:12px var(--font-mono); color:var(--site-muted); }
+/* 切手：自己紹介の粒と同じ線の三角錐（TetraGlyph）を，信頼の色で */
+.addressee i {
+  display:grid; place-items:center;
+  width:52px; height:60px; margin-left:auto; border:2px dotted var(--world-trust);
+  background:color-mix(in srgb, var(--world-trust) 8%, var(--site-surface));
+  color:var(--world-trust);
+  transform:rotate(6deg);
+}
+.addressee i svg { width:64%; height:auto; }

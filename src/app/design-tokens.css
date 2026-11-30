@@ -10,6 +10,12 @@
   --site-accent: #0066cc;
   --site-focus: #0071e3;
   --site-accent-soft: #e9f0fa;
+  /* 世界の色（lib/world/palette.ts の WORLD_LOOKS と同じ値）．飾りにだけ使う（操作の色は --site-accent の青のまま） */
+  --world-ink: #16161a;
+  --world-learn: #a85d00;
+  --world-apps: #6938d8;
+  --world-hardware: #0b8468;
+  --world-trust: #1466d6;
   --site-radius-card: 28px;
   --site-radius-panel: 36px;
   /* カードに影は付けない（面の色の差と 1px の細い線で分ける）．影は製品の画像が面に置かれているときだけ，この 1 つ */
@@ -40,6 +46,11 @@
   --site-muted: #aeaeb2;
   --site-line: #38383a;
   --site-accent: #2997ff;
+  --world-ink: #f7f4ee;
+  --world-learn: #ffb829;
+  --world-apps: #9b6bff;
+  --world-hardware: #24d4ac;
+  --world-trust: #6db2ff;
   --site-focus: #2997ff;
   --site-accent-soft: #182d47;
   --site-shadow-card: none;

@@ -20,15 +20,31 @@ export function DotWaveDivider({ seed = 1, height = 120, tone = 'ink', density =
   // 長い文字列 seed のハッシュを点ごと・フレームごとに計算し直しません．
   const numericSeed = useMemo(() => seedNumber(seed), [seed]);
   const grid = useRef<{ key: string; points: FieldDot[] }>({ key: '', points: [] });
+  const buckets = useRef<number[][]>(Array.from({ length: 16 }, () => []));
   const { canvasRef } = useAmbientCanvas((context, frame, theme, pointer) => {
     const key = JSON.stringify([frame.width, frame.height, density, numericSeed]);
     if (grid.current.key !== key) grid.current = { key, points: createDotGrid(frame.width, frame.height, density, numericSeed) };
-    context.fillStyle = tone === 'accent' ? theme.accent : theme.ink;
+    const dotBuckets = buckets.current;
+    for (let b = 0; b < dotBuckets.length; b++) dotBuckets[b].length = 0;
     for (const dot of grid.current.points) {
       const point = wavePoint(dot, frame.timeMs, variant, numericSeed, pointer);
-      context.globalAlpha = point.opacity;
+      if (point.opacity < 0.01 || point.radius <= 0) continue;
+      const bucketIndex = Math.min(15, Math.max(0, Math.floor(point.opacity * 16)));
+      dotBuckets[bucketIndex].push(point.x * frame.width, point.y * frame.height, point.radius);
+    }
+    context.fillStyle = tone === 'accent' ? theme.accent : theme.ink;
+    for (let b = 0; b < dotBuckets.length; b++) {
+      const bucket = dotBuckets[b];
+      if (bucket.length === 0) continue;
+      context.globalAlpha = (b + 0.5) / 16;
       context.beginPath();
-      context.arc(point.x * frame.width, point.y * frame.height, point.radius, 0, Math.PI * 2);
+      for (let i = 0; i < bucket.length; i += 3) {
+        const x = bucket[i];
+        const y = bucket[i + 1];
+        const radius = bucket[i + 2];
+        context.moveTo(x + radius, y);
+        context.arc(x, y, radius, 0, Math.PI * 2);
+      }
       context.fill();
     }
     context.globalAlpha = 1;

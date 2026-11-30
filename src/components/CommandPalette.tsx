@@ -40,11 +40,11 @@ interface PaletteAction {
 // セクションへ移動する項目の定義
 const SECTION_ITEMS = [
   { id: 'about', label: '自己紹介へ移動', keywords: 'about jikoshoukai プロフィール' },
-  { id: 'skills', label: '技術スタックへ移動', keywords: 'skills gijutsu スキル' },
+  { id: 'profile', label: 'プロフィールへ移動', keywords: 'profile 経歴 about プロフィール' },
   { id: 'projects', label: 'つくったアプリへ移動', keywords: 'apps projects アプリ 作品' },
   { id: 'works', label: 'Web サービスへ移動', keywords: 'works web ウェブ ekihub' },
-  { id: 'github', label: 'GitHub アクティビティへ移動', keywords: 'github activity 活動' },
-  { id: 'profile', label: 'プロフィールへ移動', keywords: 'profile 経歴 about プロフィール' },
+  { id: 'skills', label: '技術スタックへ移動', keywords: 'skills gijutsu スキル' },
+  { id: 'github', label: 'GitHub へ移動', keywords: 'github activity 活動 草' },
   { id: 'contact', label: 'お問い合わせへ移動', keywords: 'contact mail 連絡' },
 ];
 
@@ -149,6 +149,18 @@ export function CommandPalette() {
       },
     }));
 
+    const bustimeWebAction: PaletteAction = {
+      id: 'app-bustimeapp-web',
+      label: 'BusTimeApp（Web版）を開く',
+      hint: 'Webアプリ',
+      icon: Sparkles,
+      keywords: 'bustimeapp web バス 時刻表 アプリ 実機 体験',
+      run: () => {
+        closePalette();
+        window.setTimeout(() => navigateToPage('/apps/bustimeapp/app/', 'wipe'), CLOSE_ANIMATION_MS);
+      },
+    };
+
     // アイコンの素材がないアプリをまとめたページへの移動
     const otherAppsAction: PaletteAction = {
       id: 'other-apps',
@@ -202,6 +214,7 @@ export function CommandPalette() {
     return [
       ...sectionActions,
       ...appActions,
+      bustimeWebAction,
       otherAppsAction,
       gamesAction,
       ...(FEATURES.lab ? [labAction] : []),

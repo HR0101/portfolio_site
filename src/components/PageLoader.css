@@ -211,6 +211,12 @@ html.is-preloading .page-loader *::after {
   transition-delay: 0.12s;
 }
 
+/* 地図は，点が球へ巻き付き終わってから（閉じる時間 0.5s × 0.72 ≒ 0.36s．PageLoader.tsx の MAP_WRAP_SHARE）薄れる */
+.page-loader[data-phase='closing'] .page-loader-map {
+  transition-duration: 0.14s;
+  transition-delay: 0.36s;
+}
+
 /* 行が抜ける動き：古い行（上）から 24ms ずつ遅らせる．最後の行まで 0.24 + 8 × 0.024 ≒ 0.43s で，閉じる時間（0.5s）に収まる */
 .page-loader[data-phase='closing'] .page-loader-feed li,
 .page-loader[data-phase='opening'] .page-loader-feed li {

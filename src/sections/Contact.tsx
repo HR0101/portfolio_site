@@ -5,13 +5,14 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ExternalLink, Mail, Send } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
-import { LightRays } from '../components/ambient/LightRays';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
+import { TetraGlyph } from '../components/world/TetraGlyph';
 import { CopyEmailButton } from '../components/CopyEmailButton';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { PROFILE_FACTS, normalizeProfileFacts } from '../data/profile';
 import { AvailabilityBadge } from '../components/AvailabilityBadge';
+import { SectionAsciiPrism } from '../components/animations/ascii/SectionAsciiPrism';
 import introStyles from './ContactIntro.module.css';
 import './ContactMotion.css';
 
@@ -173,16 +174,18 @@ export function Contact() {
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
-      <LightRays origin="right" count={5} testId="rays-contact" />
+      <SectionAsciiPrism variant="contact" />
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
-        <SectionHeading
-          label="07. Contact"
-          title="お問い合わせ"
-          description="お仕事のご相談・ご質問など，お気軽にご連絡ください．入力内容を反映したメールをお使いのメールソフトで開きます．"
-        />
+        <div data-ascii-calm>
+          <SectionHeading
+            label="06. Contact"
+            title="お問い合わせ"
+            description="お仕事のご相談・ご質問など，お気軽にご連絡ください．入力内容を反映したメールをお使いのメールソフトで開きます．"
+          />
+        </div>
 
         {FEATURES.contactIntro && (
-        <div className={introStyles.intro} data-testid="contact-entry">
+        <div className={introStyles.intro} data-testid="contact-entry" data-ascii-calm>
           <h3>相談できること</h3>
           <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
           <p>Python による作業の自動化，C / Arduino を使った電子工作．</p>
@@ -193,7 +196,7 @@ export function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* 左カラム：直接の連絡先リンク（大きな画面ではフォームを読み進める間も横に留まる） */}
-          <div className="contact-links space-y-6 lg:sticky lg:top-28 self-start">
+          <div className="contact-links space-y-6 lg:sticky lg:top-28 self-start" data-ascii-calm>
             <AvailabilityBadge availability={profile.availability} />
             <p className="text-subtle dark:text-night-subtle leading-relaxed">
               フォームからのお問い合わせのほか，メールや GitHub から
@@ -263,7 +266,11 @@ export function Contact() {
 
           {/* 右カラム：問い合わせフォーム */}
           <Reveal delayMs={150} variant="right">
-            <form onSubmit={handleSubmit} className="contact-form space-y-5" noValidate>
+            <form onSubmit={handleSubmit} className={`contact-form space-y-5 ${introStyles.letter}`} data-ascii-calm noValidate>
+              <div className={introStyles.addressee}>
+                <span>To</span><span>{siteConfig.displayName}</span>
+                <i aria-hidden="true"><TetraGlyph /></i>
+              </div>
               <div className="contact-field">
                 <label htmlFor="contact-name" className="block text-sm font-semibold mb-2">
                   お名前
@@ -360,8 +367,9 @@ export function Contact() {
               <button
                 type="submit"
                 data-attract
-                className="contact-submit press-effect group relative overflow-hidden inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft"
+                className="contact-submit world-wipe press-effect group relative overflow-hidden inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft"
               >
+                <span className="world-wipe-fill" aria-hidden="true" />
                 <span className="shimmer-sweep absolute inset-0 overflow-hidden rounded-full" aria-hidden="true" />
                 <span className="relative">メールソフトで確認する</span>
                 {/* 送るたびに作り直し，右上へ飛び去ってから左下から戻ってくる */}

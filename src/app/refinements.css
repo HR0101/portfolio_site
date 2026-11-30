@@ -3,7 +3,7 @@
   --portfolio-ease: var(--site-ease);
 }
 .portfolio-eyebrow { display:flex; align-items:center; gap:12px; font-size:11px; font-weight:600; letter-spacing:.12em; color:var(--site-muted); }
-.portfolio-section-number { display:inline-flex; align-items:center; gap:12px; color:var(--site-accent); font-family:var(--font-mono); font-size:10px; letter-spacing:.04em; }
+.portfolio-section-number { display:inline-flex; align-items:center; gap:12px; color:var(--heading-accent, var(--site-accent)); font-family:var(--font-mono); font-size:10px; letter-spacing:.04em; }
 .portfolio-section-number::after { content:''; width:26px; height:1px; background:currentColor; opacity:.45; }
 .portfolio-hero { padding: 150px 24px 70px; text-align: center; background: radial-gradient(ellipse at 50% 60%, #edf5fc 0%, transparent 62%); }
 .dark .portfolio-hero { background: radial-gradient(ellipse at 50% 60%, #102333 0%, transparent 62%); }
@@ -32,17 +32,21 @@
 .portfolio-stats dd { font-size: 19px; font-weight: 600; letter-spacing: -.025em; }
 .dark .portfolio-stats dt { color: #a1a1a6; }
 .portfolio-section-heading { margin-bottom: clamp(40px, 5vw, 64px); }
-.portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.03em; line-height: 1.3; font-weight: 600; }
+/* 題名は，自己紹介の章の題名と同じ調子（太さ 400・字間を詰めて 1 つの塊に見せる）．2026-11-21 の世界観の統一 */
+.portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.045em; line-height: 1.2; font-weight: 400; }
 .portfolio-section-description { margin-top: 24px; max-width: 700px; font-size: 17px; line-height: 1.9; color: var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
-.principle-section { overflow:hidden; padding:clamp(90px, 11vw, 160px) 24px; background:var(--site-surface); }
+.post-about-prism-band { position:relative; isolation:isolate; background:var(--site-surface); }
+.post-about-prism-stage { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:clip; }
+.post-about-prism-sticky { position:sticky; top:0; height:100svh; overflow:hidden; }
+.post-about-prism-content { position:relative; z-index:1; }
+.principle-section { position:relative; isolation:isolate; overflow:hidden; padding:clamp(90px, 11vw, 160px) 24px; background:transparent; }
 /* 上の罫線は背景の線として引き，見出しが現れたところで左から伸ばす */
-.principle-inner { position:relative; isolation:isolate; max-width:1120px; margin:auto; padding:32px 0 0;  }
+.principle-inner { position:relative; z-index:1; isolation:isolate; max-width:1120px; margin:auto; padding:32px 0 0;  }
 .principle-inner::before, .principle-footer::before { content:''; position:absolute; inset:0 0 auto; height:1px; background:var(--site-line); transform:scaleX(0); transform-origin:left; transition:transform var(--dur-enter) var(--ease-out); }
 .principle-inner:has(> .principle-heading.reveal-visible)::before, .principle-footer.reveal-visible::before { transform:scaleX(1); }
 .principle-heading { display:flex; justify-content:space-between; gap:16px; color:var(--site-muted); font:10px/1.5 var(--font-mono); letter-spacing:.14em; }
 .principle-heading span:last-child { color:var(--site-accent); }
-.principle-watermark { position:absolute; z-index:-1; right:-.08em; top:32px; color:color-mix(in srgb, var(--site-ink) 4%, transparent); font-size:clamp(100px, 22vw, 300px); font-weight:750; letter-spacing:-.09em; line-height:1; pointer-events:none; }
 .principle-copy { max-width:900px; margin:clamp(80px, 10vw, 150px) 0 clamp(75px, 9vw, 120px); font-size:clamp(25px, 3.5vw, 44px); font-weight:600; line-height:1.8; letter-spacing:-.04em; }
 .principle-evidence { margin-bottom:48px; }
 .principle-evidence-list { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:32px; margin:16px 0 0; padding:0; list-style:none; }
@@ -121,7 +125,6 @@ footer { border-top: 1px solid #86868b26; }
   .portfolio-section-description { font-size: 15px; }
   .principle-heading span:last-child { display:none; }
   .principle-copy { font-size:clamp(23px, 6.5vw, 30px); line-height:1.8; }
-  .principle-watermark { top:48px; font-size:28vw; }
   .product-card-visual { height: 270px; }
   #contact form { padding: 24px 20px; }
 }
@@ -199,4 +202,23 @@ footer { border-top: 1px solid #86868b26; }
   .portfolio-section-heading .reveal-line { transform:none; transition:none; }
   .portfolio-section-heading h2 [aria-hidden] > span { opacity:1; animation:none !important; transform:none; }
   .product-card { transition:none; }
+}
+
+/* ===== 主なボタンの塗り替わり（2026-11-21 の世界観の統一） =====
+   自己紹介の丸いボタンと同じ動き：ホバー（とキーボードのフォーカス）で，下から楕円の面がせり上がって塗り替わる．
+   ボタンの中に <span class="world-wipe-fill" aria-hidden="true" /> を 1 つ置く．塗りの色は --wipe-color（既定は青を沈めた色）．
+   操作の色（青）はそのままで，動きだけをそろえる */
+.world-wipe { position:relative; overflow:hidden; isolation:isolate; }
+.world-wipe-fill {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:var(--wipe-color, color-mix(in srgb, var(--site-ink) 72%, var(--site-accent)));
+  clip-path:ellipse(120% 180% at 50% 310%);
+  transition:clip-path 500ms cubic-bezier(.5, 1, .89, 1);
+}
+.world-wipe:focus-visible .world-wipe-fill { clip-path:ellipse(120% 180% at 50% 100%); }
+@media (hover:hover) and (pointer:fine) {
+  .world-wipe:hover .world-wipe-fill { clip-path:ellipse(120% 180% at 50% 100%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .world-wipe-fill { transition:none; }
 }

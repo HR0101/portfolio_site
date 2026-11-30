@@ -5,6 +5,7 @@ import { subscribeToScroll } from '../lib/scrollObserver';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { decaySkew } from '../lib/motionFoundation';
 
+
 interface VelocityMarqueeProps {
   // 帯に流す語（白抜きと塗りを交互に並べる）
   words: string[];
@@ -95,7 +96,6 @@ export function VelocityMarquee({ words, distancePerScreenPx = 420, direction = 
         {repeatedWords.map((word, index) => (
           <span key={`${word}-${index}`} className={index % 2 === 0 ? 'is-outline' : 'is-filled'}>
             {word}
-            <i>✳︎</i>
           </span>
         ))}
       </div>

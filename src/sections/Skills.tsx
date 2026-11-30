@@ -10,12 +10,9 @@ import { RollingNumber } from '../components/RollingNumber';
 import { useTilt } from '../hooks/useTilt';
 import { SWIFT_APPS } from '../data/apps';
 import { siteConfig } from '../config/site';
-import { SkillExamples, useSkillSelectionIndicator } from './SkillExamples';
+import { SkillExamples } from './SkillExamples';
 import { SkillLab, type SkillLabId } from './skillLab/SkillLab';
 import { FEATURES } from '../config/features';
-import { useTimeExhibit } from '../hooks/useTimeExhibit';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { busPhaseStarts, busRepresentativePhase, getBusFrame } from '../lib/busProcess';
 import styles from './Skills.module.css';
 
 const SHOWCASE_APPS = ['Subghost', 'BusTimeApp', 'Tsumugi'].map((name) => SWIFT_APPS.find((app) => app.name === name)!);
@@ -83,70 +80,6 @@ function SkillCount({ value }: { value: number }) {
   </span>;
 }
 
-const busComparisonScreens = [
-  { id: 'timetable', label: '全時刻表を並べる', alt: 'BusTimeApp の全時刻表．47 便の時刻を並べる画面', position: '50% 56%' },
-  { id: 'next-bus', label: '次の便だけ示す', alt: 'BusTimeApp の次の便の案内．つぎのバス あと 8 分と表示', position: '50% 42%' },
-] as const;
-
-// 同じ枠で実画面の見せ方を比較する．自動進行や実装の前後比較にはしない．
-function BusComparison() {
-  const [selected, setSelected] = useState('timetable');
-  const [instant, setInstant] = useState(true);
-  const reduced = usePrefersReducedMotion();
-  const controlsRef = useSkillSelectionIndicator(selected);
-  const frameId = 'bus-comparison-frame';
-  return (
-    <figure className={styles.comparison} data-testid="bus-comparison" data-instant={instant || reduced}>
-      <p className={styles.comparisonTitle}>見せ方の比較</p>
-      <p className={styles.comparisonLabels}>全時刻表（47 便）／次の便（あと 8 分）</p>
-      <div id={frameId} className={styles.comparisonFrame}>
-        {busComparisonScreens.map(screen => <img key={screen.id} src={`/projects/bustimeapp-screens/${screen.id}.webp`} alt={screen.alt} width={840} height={1826} loading="lazy" decoding="async" className={styles.comparisonImage} data-active={selected === screen.id} aria-hidden={selected !== screen.id} style={{ objectPosition: screen.position }} />)}
-      </div>
-      <div ref={controlsRef} className={`${styles.comparisonControls} ${styles.selectionControls}`} role="group" aria-label="BusTimeApp の見せ方を比較">
-        {busComparisonScreens.map(screen => <button key={screen.id} type="button" className="press-effect" aria-pressed={selected === screen.id} aria-controls={frameId} onClick={event => {
-          setInstant(event.detail === 0 || reduced);
-          setSelected(screen.id);
-        }}>{screen.label}</button>)}
-      </div>
-      <figcaption>どちらも実際のアプリ画面です．同じ時刻表から，いま乗れる便だけを選んで示します．日時・便は撮影時の例です．</figcaption>
-    </figure>
-  );
-}
-
-// 公開済みの説明から抜き出した判断の流れ．運行情報の取得・計算は行わない．
-function BusProcess() {
-  const exhibit = useTimeExhibit(getBusFrame, busPhaseStarts, busRepresentativePhase);
-  const [instant, setInstant] = useState(false);
-  const phases = ['入力', '判断', '結果'];
-  const controlsRef = useSkillSelectionIndicator(exhibit.phase);
-  return (
-    <div ref={exhibit.containerRef} className={styles.process} data-testid="bus-process-exhibit" data-phase={exhibit.phase} data-instant={instant || exhibit.reduced}>
-      <div className={styles.processCopy}>
-        <p className={styles.processLabel}>BusTimeApp / 実装の展示</p>
-        <h3>時刻表から，次に乗れる便へ．</h3>
-        <p>曜日を調べ，時刻表を目で追う手間を減らすために，経路を選ぶところから設計しています．土日祝や当日の残り便，午前4時の運行日境界も判断に含めます．</p>
-        <p>アプリ・通知・ウィジェットなどが同じ時刻表と経路判断を共有し，入口が変わっても判断の根拠をそろえています．</p>
-        <Link href="/apps/bustimeapp" className={`${styles.processLink} press-effect`}>BusTimeApp の設計を見る <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        <BusComparison />
-      </div>
-      <figure className={styles.processFigure}>
-        <ol className={styles.processFlow} aria-label="次の便を示すまでの工程">
-          <li data-active={exhibit.phase === 0}><span>01 / 入力</span><strong>現在地・時間帯</strong><p>前回の行き先も手がかりに</p></li>
-          <li data-active={exhibit.phase === 1}><span>02 / 判断</span><strong>運行日と残り便</strong><p>土日祝・午前4時の境界を考慮</p></li>
-          <li data-active={exhibit.phase === 2}><span>03 / 結果</span><div className={styles.processResponse}><strong className={styles.processResult}>あと8分</strong><p>次に乗れる便を表示</p></div></li>
-        </ol>
-        <div className={styles.processControls}>
-          <div ref={controlsRef} className={styles.selectionControls} role="group" aria-label="制作工程を選択">
-            {phases.map((label, index) => <button key={label} type="button" className="press-effect" aria-pressed={exhibit.phase === index} onClick={event => { setInstant(event.detail === 0 || exhibit.reduced); exhibit.select(index); }}>{label}</button>)}
-          </div>
-          <button type="button" className="press-effect" aria-label="制作工程の自動再生" aria-pressed={exhibit.requested && !exhibit.reduced} disabled={exhibit.reduced} onClick={event => { setInstant(event.detail === 0 || exhibit.reduced); exhibit.toggle(); }}>{exhibit.reduced ? '工程を選んで見る' : exhibit.requested ? '一時停止' : '再生'}</button>
-        </div>
-        <figcaption>再現です．実際の画面・データではありません．「あと8分」は掲載画面から抜粋した固定例で，現在の運行情報ではありません．</figcaption>
-      </figure>
-    </div>
-  );
-}
-
 export function Skills() {
   const [selectedLab, setSelectedLab] = useState<SkillLabId>('hardware');
   const openLab = (id: SkillLabId) => {
@@ -154,12 +87,12 @@ export function Skills() {
     document.getElementById(`skill-lab-tab-${id}`)?.focus({ preventScroll: true });
   };
   return (
-    <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 bg-mist dark:bg-night-soft/40 ${styles.section}`}>
+    <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 bg-mist/55 dark:bg-night-soft/40 ${styles.section}`}>
       <div className="max-w-6xl mx-auto px-6">
         <SectionHeading
-          label="02. Skills"
-          title="アイデアを、動くものに。"
-          description="Swift で日常のアプリを。TypeScript で Web の体験を。目的に合わせて技術を選び、ソフトウェアからハードウェアまで形にしています。"
+          label="04. Skills"
+          title="使っている技術"
+          description="作品で使った言語とフレームワークです．カードから，その技術でつくった作品へ進めます．"
         />
         <div className={styles.sectionLabel}><span>MY DEVELOPMENT TOOLKIT</span><span>技術と、それでつくったもの</span></div>
         <div className={styles.grid}>
@@ -228,7 +161,6 @@ export function Skills() {
             </SkillCard>
           </Reveal>
         </div>
-        <BusProcess />
         {FEATURES.skillLab && <SkillLab selected={selectedLab} onSelect={setSelectedLab} />}
         <Reveal delayMs={100}>
           <SkillExamples />

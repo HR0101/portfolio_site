@@ -121,59 +121,119 @@ export function CursorRing() {
       // 引力で動いている要素の現在の移動量．translate プロパティで動かすので，
       // 既存の transform（登場・ホバー・チルト）とは重ねがけになり，競合しない
       const attractions = new Map<HTMLElement, { x: number; y: number }>();
-      // 引力を 1 フレーム進める．まだ動いている要素があれば true を返す
-      const updateAttraction = (smoothing: number): boolean => {
-        let stillMoving = false;
-        const maxWidth = window.innerWidth * ATTRACT_MAX_WIDTH_RATIO;
-        const viewportHeight = window.innerHeight;
-        document.querySelectorAll<HTMLElement>(ATTRACT_SELECTOR).forEach((element) => {
-          const current = attractions.get(element);
-          const rect = element.getBoundingClientRect();
-          let targetX = 0;
-          let targetY = 0;
-          const isDecor = element.dataset.attract === 'decor';
-          const isWaitingToReveal = element.classList.contains('reveal') && !element.classList.contains('reveal-visible');
-          const isNearViewport = rect.bottom > -ATTRACT_RADIUS_PX && rect.top < viewportHeight + ATTRACT_RADIUS_PX;
-          const isPageFrame = !isDecor && (rect.width > maxWidth || rect.height > viewportHeight);
-          if (visible && rect.width > 0 && isNearViewport && !isWaitingToReveal && !isPageFrame) {
-            [targetX, targetY] = computeAttractionOffset({
-              cursorX: px,
-              cursorY: py,
-              left: rect.left - (current?.x ?? 0),
-              top: rect.top - (current?.y ?? 0),
-              width: rect.width,
-              height: rect.height,
-              isDecor,
-            });
+      const visibleAttractors = new Set<HTMLElement>();
+      const observedAttractors = new Set<HTMLElement>();
+      const attractIntersection = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          const element = entry.target as HTMLElement;
+          if (entry.isIntersecting) visibleAttractors.add(element);
+          else {
+            visibleAttractors.delete(element);
+            if (attractions.has(element)) request();
           }
-          // 動いておらず，これからも動かない要素は何もしない
-          if (!current && targetX === 0 && targetY === 0) return;
-
-          const next = current ?? { x: 0, y: 0 };
-          next.x += (targetX - next.x) * smoothing;
-          next.y += (targetY - next.y) * smoothing;
-          if (targetX === 0 && targetY === 0 && Math.abs(next.x) < ATTRACT_SETTLE_PX && Math.abs(next.y) < ATTRACT_SETTLE_PX) {
-            // 元の位置に戻り終えたら，インラインの指定を取り除く
-            element.style.removeProperty('translate');
-            attractions.delete(element);
-            return;
-          }
-          attractions.set(element, next);
-          element.style.translate = `${next.x.toFixed(2)}px ${next.y.toFixed(2)}px`;
-          stillMoving ||= Math.abs(targetX - next.x) + Math.abs(targetY - next.y) > ATTRACT_MOVING_PX;
-        });
-        // ページ遷移などで DOM から外れた要素は覚えておかない
-        attractions.forEach((_, element) => { if (!element.isConnected) attractions.delete(element); });
-        return stillMoving;
+        }
+      }, { rootMargin: `${ATTRACT_RADIUS_PX}px 0px` });
+      const observeAttractor = (element: HTMLElement) => {
+        if (observedAttractors.has(element)) return;
+        observedAttractors.add(element);
+        attractIntersection.observe(element);
       };
+      const unobserveAttractor = (element: HTMLElement) => {
+        if (!observedAttractors.has(element)) return;
+        observedAttractors.delete(element);
+        visibleAttractors.delete(element);
+        attractions.delete(element);
+        attractIntersection.unobserve(element);
+      };
+      const syncAttractorTree = (root: Element) => {
+        if (root instanceof HTMLElement) {
+          if (root.matches(ATTRACT_SELECTOR)) observeAttractor(root);
+          root.querySelectorAll<HTMLElement>(ATTRACT_SELECTOR).forEach(observeAttractor);
+        }
+      };
+      const removeAttractorTree = (root: Element) => {
+        if (root instanceof HTMLElement) {
+          unobserveAttractor(root);
+          root.querySelectorAll<HTMLElement>(ATTRACT_SELECTOR).forEach(unobserveAttractor);
+        }
+      };
+      document.querySelectorAll<HTMLElement>(ATTRACT_SELECTOR).forEach(observeAttractor);
+      const attractorMutation = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          if (mutation.type === 'attributes') {
+            const target = mutation.target;
+            if (target instanceof HTMLElement) {
+              if (target.matches(ATTRACT_SELECTOR)) observeAttractor(target);
+              else unobserveAttractor(target);
+            }
+            continue;
+          }
+          mutation.addedNodes.forEach((node) => {
+            if (node instanceof Element) syncAttractorTree(node);
+          });
+          mutation.removedNodes.forEach((node) => {
+            if (node instanceof Element) removeAttractorTree(node);
+          });
+        }
+      });
+      attractorMutation.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'data-attract'],
+      });
       function tick(now: number) {
         frame = 0;
         const dt = previousTime ? Math.min(now - previousTime, 48) : 16.67;
         previousTime = now;
         const alpha = 1 - Math.exp(-dt / 75);
+        const attractSmoothing = 1 - Math.exp(-dt / ATTRACT_SMOOTHING_MS);
+
+        // Phase 1: DOM READS only (avoid read-after-write layout thrashing)
         const magnet = magnetic ? magnets.get(magnetic) : undefined;
         const bounds = magnetic?.getBoundingClientRect();
         const imageBounds = card?.getBoundingClientRect();
+        const maxWidth = window.innerWidth * ATTRACT_MAX_WIDTH_RATIO;
+        const viewportHeight = window.innerHeight;
+        const attractionTargets: Array<{ element: HTMLElement; targetX: number; targetY: number }> = [];
+        const disconnected: HTMLElement[] = [];
+        const seen = new Set<HTMLElement>();
+        const evaluateAttractor = (element: HTMLElement) => {
+          if (seen.has(element)) return;
+          seen.add(element);
+          if (!element.isConnected) {
+            disconnected.push(element);
+            return;
+          }
+          let targetX = 0;
+          let targetY = 0;
+          if (visible && visibleAttractors.has(element)) {
+            const current = attractions.get(element);
+            const rect = element.getBoundingClientRect();
+            const isDecor = element.dataset.attract === 'decor';
+            const isWaitingToReveal = element.classList.contains('reveal') && !element.classList.contains('reveal-visible');
+            const isNearViewport = rect.bottom > -ATTRACT_RADIUS_PX && rect.top < viewportHeight + ATTRACT_RADIUS_PX;
+            const isPageFrame = !isDecor && (rect.width > maxWidth || rect.height > viewportHeight);
+            if (rect.width > 0 && isNearViewport && !isWaitingToReveal && !isPageFrame) {
+              [targetX, targetY] = computeAttractionOffset({
+                cursorX: px,
+                cursorY: py,
+                left: rect.left - (current?.x ?? 0),
+                top: rect.top - (current?.y ?? 0),
+                width: rect.width,
+                height: rect.height,
+                isDecor,
+              });
+            }
+          }
+          if (!attractions.has(element) && targetX === 0 && targetY === 0) return;
+          attractionTargets.push({ element, targetX, targetY });
+        };
+        if (visible) visibleAttractors.forEach(evaluateAttractor);
+        attractions.forEach((_, element) => evaluateAttractor(element));
+
+        // Phase 2: DOM WRITES only
+        for (const element of disconnected) unobserveAttractor(element);
         const tx = bounds ? px * .65 + (bounds.left + bounds.width / 2) * .35 : px;
         const ty = bounds ? py * .65 + (bounds.top + bounds.height / 2) * .35 : py;
         x += (tx - x) * alpha;
@@ -202,7 +262,20 @@ export function CursorRing() {
           card.style.setProperty('--motion-tilt-x', `${-cardY * 7}deg`);
           card.style.setProperty('--motion-tilt-y', `${cardX * 10}deg`);
         }
-        moving = updateAttraction(1 - Math.exp(-dt / ATTRACT_SMOOTHING_MS)) || moving;
+        for (const { element, targetX, targetY } of attractionTargets) {
+          const next = attractions.get(element) ?? { x: 0, y: 0 };
+          next.x += (targetX - next.x) * attractSmoothing;
+          next.y += (targetY - next.y) * attractSmoothing;
+          if (targetX === 0 && targetY === 0 && Math.abs(next.x) < ATTRACT_SETTLE_PX && Math.abs(next.y) < ATTRACT_SETTLE_PX) {
+            // 元の位置に戻り終えたら，インラインの指定を取り除く
+            element.style.removeProperty('translate');
+            attractions.delete(element);
+            continue;
+          }
+          attractions.set(element, next);
+          element.style.translate = `${next.x.toFixed(2)}px ${next.y.toFixed(2)}px`;
+          moving ||= Math.abs(targetX - next.x) + Math.abs(targetY - next.y) > ATTRACT_MOVING_PX;
+        }
         if (moving) request();
         else previousTime = 0;
       }
@@ -240,11 +313,12 @@ export function CursorRing() {
         else updateProgress();
       }, { signal });
       dispose = () => {
-        controller.abort(); unsubscribe(); resizeObserver.disconnect(); cancelAnimationFrame(frame); resetCard();
+        controller.abort(); unsubscribe(); resizeObserver.disconnect(); attractIntersection.disconnect(); attractorMutation.disconnect();
+        cancelAnimationFrame(frame); resetCard();
         document.documentElement.removeAttribute('data-dot-cursor');
         magnets.forEach((item, element) => { element.style.transform = item.original; });
         attractions.forEach((_, element) => element.style.removeProperty('translate'));
-        attractions.clear();
+        attractions.clear(); visibleAttractors.clear(); observedAttractors.clear();
         cursor.style.opacity = '0'; cursor.removeAttribute('data-mode');
       };
     };

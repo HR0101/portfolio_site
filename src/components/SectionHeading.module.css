@@ -16,9 +16,9 @@
 /* 各セクションの既存の指定（例：.heading .portfolio-section-heading h2 = 0,2,1）より強くするため，クラスを重ねている */
 .display:global(.portfolio-section-heading) .title {
   font-size: var(--heading-display-size);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
 }
 
 /* 大きな語の下の説明文は，語に近すぎないように少し離す（固定表示のときは Projects.module.css の指定が勝つ） */
@@ -111,4 +111,42 @@
     transform: translateY(calc(var(--digit, 0) * -1em));
     transition: none;
   }
+}
+
+.chapter {
+  position: relative;
+  padding-inline-end: 32%;
+  padding-block: clamp(32px, 4vw, 64px);
+  min-height: clamp(208px, 23vw, 320px);
+  border-top: 1px solid var(--site-line);
+}
+
+.chapter > :global(.reveal-line) { display: none; }
+.chapter:global(.portfolio-section-heading) h2 {
+  font-size: clamp(32px, 4.8vw, 72px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.figure {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 31%;
+  height: 100%;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--site-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse at center, black 47%, transparent 76%);
+}
+
+@media (max-width: 700px) {
+  .chapter {
+    min-height: 0;
+    padding: 28px 0 0;
+  }
+  .chapter:global(.portfolio-section-heading) h2 { font-size: clamp(30px, 7vw, 42px); }
+  .chapter .figure { inset: 4px 0 auto auto; width: 60px; height: 56px; }
+  .chapter :global(.portfolio-eyebrow) { padding-inline-end: 64px; }
+  .chapter h2, .chapter .titleRow { margin-top: 24px; }
 }

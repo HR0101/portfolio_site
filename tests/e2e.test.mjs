@@ -74,7 +74,7 @@ after(() => {
 });
 
 describe('トップページの基本構造', () => {
-  it('BusTimeApp・Tsumugi の見どころ各4ボタンと，見せ方の比較2ボタンが初期 HTML にある', () => {
+  it('BusTimeApp・Tsumugi の見どころ各4ボタンが初期 HTML にあり，Skills の見せ方の比較は外してある', () => {
     for (const app of ['BusTimeApp', 'Tsumugi']) {
       const controls = homePageHtml.match(new RegExp(`data-testid="app-focus-${app}"[\\s\\S]*?</div>`))?.[0] ?? '';
       assert.equal((controls.match(/<button\b/g) ?? []).length, 4, `${app} の見どころ`);
@@ -83,10 +83,8 @@ describe('トップページの基本構造', () => {
       const markers = [...panel.matchAll(/<span\b[^>]*aria-hidden="true"[^>]*>([①②③④])<\/span>/g)].map(match => match[1]);
       assert.deepEqual(markers, ['①', '②', '③', '④'], `${app} の番号の印`);
     }
-    const comparison = homePageHtml.match(/data-testid="bus-comparison"[\s\S]*?<\/figure>/)?.[0] ?? '';
-    assert.equal((comparison.match(/<button\b/g) ?? []).length, 2);
-    assert.ok(comparison.includes('全時刻表を並べる'));
-    assert.ok(comparison.includes('次の便だけ示す'));
+    // BusTimeApp 専用の展示（見せ方の比較・制作工程）は紹介ページの役割なので，2026-11-30 にホームから外した
+    assert.ok(!homePageHtml.includes('data-testid="bus-comparison"'));
     // さわれる三角錐の面は読み上げから外し，操作の主役の技術ボタンは今までどおり残す
     const tetraField = homePageHtml.match(/<div\b[^>]*data-testid="skill-tetra-field"[^>]*>/)?.[0] ?? '';
     assert.ok(tetraField.includes('aria-hidden="true"'), '三角錐の面は aria-hidden');
@@ -124,10 +122,11 @@ describe('トップページの基本構造', () => {
     if (!profile.nextStep) assert.doesNotMatch(profileSection, /<h3[^>]*>これから<\/h3>/);
   });
 
-  it('Profile は GitHub の後・Contact の前にあり，見出しは 06・07 の順になる', () => {
-    assert.ok(homePageHtml.indexOf('id="github"') < homePageHtml.indexOf('id="profile"'));
-    assert.ok(homePageHtml.indexOf('id="profile"') < homePageHtml.indexOf('id="contact"'));
-    for (const [id, number, label] of [['profile', '06', 'Profile'], ['contact', '07', 'Contact']]) {
+  it('Profile は自己紹介のすぐ後（同じ 01 の続き）にあり，Contact は最後の 06 になる', () => {
+    assert.ok(homePageHtml.indexOf('id="about"') < homePageHtml.indexOf('id="profile"'));
+    assert.ok(homePageHtml.indexOf('id="profile"') < homePageHtml.indexOf('id="projects"'));
+    assert.ok(homePageHtml.indexOf('id="github"') < homePageHtml.indexOf('id="contact"'));
+    for (const [id, number, label] of [['profile', '01', 'Profile'], ['contact', '06', 'Contact']]) {
       const section = homePageHtml.match(new RegExp(`<section[^>]+id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
       const heading = section.match(/<p[^>]+class="portfolio-eyebrow"[\s\S]*?<\/p>/)?.[0] ?? '';
       assert.match(heading, new RegExp(`portfolio-section-number"[^>]*>${number}</span>`));
@@ -174,10 +173,8 @@ describe('トップページの基本構造', () => {
     }
   });
 
-  it('Skills の制作工程と再現の注記が初期 HTML にある', () => {
-    assert.ok(homePageHtml.includes('data-testid="bus-process-exhibit"'));
-    assert.ok(homePageHtml.includes('時刻表から，次に乗れる便へ．'));
-    assert.ok(homePageHtml.includes('再現です．実際の画面・データではありません．'));
+  it('Skills の制作工程（BusTimeApp 専用の展示）はホームに置かない', () => {
+    assert.ok(!homePageHtml.includes('data-testid="bus-process-exhibit"'));
   });
 
   it('日本語ページとして配信される', () => {
@@ -206,7 +203,7 @@ describe('トップページの基本構造', () => {
   it('自己紹介の4枚のカードが，初期のHTMLにすべて置かれ，点描の惑星はページ全体で1つだけ（共有）ある', () => {
     const planetCount = (homePageHtml.match(/data-testid="showcase-dot-planet"/g) ?? []).length;
     assert.equal(planetCount, 1);
-    for (const title of ['情報系の学生', 'iOS / macOSアプリ開発', '組込み・電子工作', '「Trust」を軸に']) {
+    for (const title of ['情報系の学生', 'iOS / macOSアプリ開発', '組込み・電子工作', 'Web とゲーム']) {
       assert.ok(homePageHtml.includes(title), `自己紹介のカード「${title}」が初期のHTMLにありません`);
     }
   });
@@ -404,6 +401,17 @@ describe('アプリ専用ページ', () => {
   it('BusTimeApp の紹介ページが配信される', () => {
     assert.match(busTimeHtml, /次のバスへ/);
     assert.ok(busTimeHtml.includes('/projects/bustimeapp-screens/morning.webp'));
+    assert.ok(busTimeHtml.includes('/apps/bustimeapp/app'));
+  });
+
+  it('BusTimeApp Web アプリが配信される', async () => {
+    const res = await fetch(`${BASE_URL}/apps/bustimeapp/app`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    for (const expected of ['コロンブスシティ', 'つぎのバス', 'ホーム', '時刻表']) {
+      assert.ok(html.includes(expected), `/apps/bustimeapp/app に "${expected}" が含まれません`);
+    }
+    assert.ok(!html.includes('aria-label="次のプロダクト"'), '次のプロダクトリンクが含まれてはいけません');
   });
 
   it('Tsumugi の紹介ページが配信される', () => {
@@ -467,7 +475,7 @@ describe('アプリ専用ページ', () => {
 
   it('sitemap にすべてのアプリページが登録される', async () => {
     const xml = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
-    for (const path of ['/apps/bustimeapp', '/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver', '/apps/others', '/games']) {
+    for (const path of ['/apps/bustimeapp', '/apps/bustimeapp/app', '/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver', '/apps/others', '/games']) {
       assert.ok(xml.includes(path), `${path} が sitemap にありません`);
     }
   });
@@ -567,12 +575,6 @@ describe('アプリ専用ページ', () => {
 });
 
 describe('Web サービスとゲーム', () => {
-  it('EkiHub の路線図と単純化の注記が初期 HTML にある', () => {
-    assert.ok(homePageHtml.includes('data-testid="ekihub-route-exhibit"'));
-    assert.ok(homePageHtml.includes('東京・川崎・船橋から集合候補の新木場へ集まる説明図'));
-    assert.ok(homePageHtml.includes('説明用に単純化した例です．'));
-  });
-
   let ekihubHtml = '';
   let gamesHtml = '';
 
@@ -580,6 +582,13 @@ describe('Web サービスとゲーム', () => {
     ekihubHtml = await (await fetch(`${BASE_URL}/apps/ekihub`)).text();
     gamesHtml = await (await fetch(`${BASE_URL}/games`)).text();
   });
+  it('EkiHub の路線図と単純化の注記は，紹介ページにあり，ホームには置かない', () => {
+    assert.ok(ekihubHtml.includes('data-testid="ekihub-route-exhibit"'));
+    assert.ok(ekihubHtml.includes('東京・川崎・船橋から集合候補の新木場へ集まる説明図'));
+    assert.ok(ekihubHtml.includes('説明用に単純化した例です．'));
+    assert.ok(!homePageHtml.includes('data-testid="ekihub-route-exhibit"'));
+  });
+
 
   it('トップページには Web サービス（EkiHub）のセクションがあり，ゲームは別ページへ案内している', () => {
     assert.ok(homePageHtml.includes('id="works"'));
@@ -712,6 +721,7 @@ describe('Pages Functions と Apple Music の配信準備', () => {
     const response = await fetch(BASE_URL);
     const nextCsp = response.headers.get('content-security-policy');
     assert.equal(nextCsp, pagesCsp);
+    assert.match(pagesCsp, /connect-src[^;]*https:\/\/api\.open-meteo\.com/);
     assert.match(pagesCsp, /img-src[^;]*https:\/\/\*\.mzstatic\.com/);
     const config = await readFile(new URL('../next.config.mjs', import.meta.url), 'utf8');
     assert.match(config, /img-src[^\n]*https:\/\/\*\.mzstatic\.com/);
@@ -742,12 +752,13 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
     }
   });
 
-  it('章の間の点の波・短い言葉の帯・署名・背景が，読み上げ対象外の装飾として置かれている', () => {
-    for (const testId of ['ambient-skills-apps', 'ambient-apps-works', 'ambient-works-github', 'ambient-github-profile', 'ambient-profile', 'signature-contact', 'rays-contact']) {
-      assert.match(homePageHtml, new RegExp(`aria-hidden="true"[^>]*data-testid="${testId}"|data-testid="${testId}"[^>]*aria-hidden="true"`), `${testId} が装飾として見つかりません`);
+  it('章の間には帯の飾りも短い言葉の帯も置かない（2026-11-30 に言葉の帯も外した）', () => {
+    // 章の間の飾り（三角錐の帯・点の波・曲線・光線・液体の文字・背景）は，2026-11-22 にすべて外した
+    for (const testId of ['ambient-skills-apps', 'ambient-apps-works', 'ambient-works-github', 'ambient-github-profile', 'ambient-profile-contact', 'ambient-profile', 'signature-contact', 'rays-contact', 'stroke-curve-contact', 'spread-words-contact']) {
+      assert.ok(!homePageHtml.includes(`data-testid="${testId}"`), `${testId} は外したはずです`);
     }
-    for (const testId of ['statement-apps', 'statement-works', 'statement-source']) {
-      assert.ok(homePageHtml.includes(`data-testid="${testId}"`), `${testId} が見つかりません`);
+    for (const testId of ['statement-apps', 'statement-works']) {
+      assert.ok(!homePageHtml.includes(`data-testid="${testId}"`), `${testId} は外したはずです`);
     }
   });
 

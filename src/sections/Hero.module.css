@@ -1,5 +1,5 @@
 /* ライトは白地・黒文字、ダークは黒地・白文字。色のある空の帯は両テーマで保つ。 */
-.runway { height:160svh; --hero-blue:#1d1d1f; --hero-muted:rgb(0 0 0 / .64); --hero-terminal:#f0f0f2; --hero-prompt:#18723c; color:#171719; }
+.runway { height:160svh; --hero-blue:#1d1d1f; --hero-muted:rgb(0 0 0 / .64); --hero-terminal:#f0f0f2; --hero-prompt:var(--world-hardware); color:#171719; }
 /* ===== 空 =====
    参考：unitedcarriers.com の序盤の構成（色と構成の考え方のみ）．最初は真っ黒な画面で，下へ移るときに，
    黒い円の縁が下から現れ，紫 → 青 → 水色と変わって白になり，次のセクションへつながる．
@@ -120,7 +120,7 @@
 .stats dt { color:var(--hero-muted); font-size:9px; }
 .stats dd { font-size:15px; font-weight:550; letter-spacing:-.025em; }
 .runway a:focus-visible { outline:2px solid var(--hero-blue); outline-offset:7px; border-radius:6px; }
-:global(.dark) .runway { --hero-blue:#f5f5f7; --hero-muted:#b0b0b5; --hero-terminal:#111113; --hero-prompt:#7ee787; color:#f5f5f7; }
+:global(.dark) .runway { --hero-blue:#f5f5f7; --hero-muted:#b0b0b5; --hero-terminal:#111113; --hero-prompt:var(--world-hardware); color:#f5f5f7; }
 /* ダークの空：黒い天頂から深い紫，抑えた青の光を経て，ページの黒へ戻る */
 :global(.dark) .runway, :global(.dark) .skyBridge {
   --sky-zenith:#000; --sky-indigo:#07062a; --sky-violet:#120f5c; --sky-blue:#16277a;

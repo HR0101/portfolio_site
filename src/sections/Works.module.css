@@ -131,3 +131,32 @@
   .links a::after, .gameLink::after { opacity:0; }
   .links a:is(:hover, :focus-visible)::after, .gameLink:is(:hover, :focus-visible)::after { opacity:1; }
 }
+
+.routeOpening {
+  display:grid;
+  align-items:center;
+  gap:24px clamp(32px, 5vw, 80px);
+  margin-bottom:clamp(32px, 6vw, 80px);
+}
+.routeOpening :global(.portfolio-section-heading) { margin:0; }
+.routeOpening .exhibit {
+  display:block;
+  padding:clamp(16px, 3vw, 32px);
+  border-radius:4px;
+  background-color:var(--site-surface);
+  background-image:radial-gradient(var(--site-line) 1px, transparent 1px);
+  background-size:14px 14px;
+}
+.routeOpening .controls { margin-block:16px; }
+@media (min-width:900px) {
+  .routeOpening { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+/* 3 本の路線の色は，世界の色（design-tokens.css の --world-*） */
+.routeOpening .diagram > g:nth-child(1) { color: var(--world-learn); }
+.routeOpening .diagram > g:nth-child(2) { color: var(--world-hardware); }
+.routeOpening .diagram > g:nth-child(3) { color: var(--world-apps); }
+.routeOpening .route, .routeOpening .station { stroke:currentColor; }
+.routeOpening .traveller { fill:currentColor; }
+.routeOpening :global(.portfolio-section-heading) {
+  --heading-display-size:clamp(32px, 4.15vw, 60px);
+}

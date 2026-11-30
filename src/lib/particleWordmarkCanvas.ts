@@ -7,6 +7,8 @@ import {
 import { subscribeToScroll } from './scrollObserver';
 import { createPlanetPoints, projectPlanetPoints, type PlanetPoint, type ProjectedPlanetPoint } from './planetPoints';
 import { createMergePlan, evaluateMergeDot, type MergeDot, type MergeState } from './wordmarkMerge';
+import { projectTetra } from './aboutFigures';
+import { pushTetra, strokeSegments } from './world/tetraStroke';
 
 // 粒子の最大変位より広い余白を描画面に持たせ，文字の外へ散った点も見せる．
 export const WORDMARK_PARTICLE_PADDING = 100;
@@ -34,6 +36,16 @@ const MERGE_SPREAD_RATIO = 0.14;
 // 色の混ざり具合と濃さを，この段階数に分けて，同じ色・濃さの点を 1 回の塗りでまとめて描く（点の数だけ塗らない）
 const MERGE_COLOR_LEVELS = 8;
 const MERGE_ALPHA_LEVELS = 5;
+// ほどけて飛んでいるあいだ，惑星の点は自己紹介と同じ線の三角錐になり，名前に着くころに点へ戻る（点 → 三角錐 → 点）．
+// 三角錐として描く，混ざり具合の範囲の目安（sin(π·mix) がこの値を超えるあいだ）と，点の半径に対する大きさの倍率
+const MERGE_TETRA_FROM = 0.35;
+const MERGE_TETRA_GROWTH = 2.6;
+// 三角錐の向き（上向きの三角に見える角度．ラジアン）と，進み具合で回る量
+const MERGE_TETRA_SPIN = 0.785;
+const MERGE_TETRA_PITCH = -0.62;
+const MERGE_TETRA_TURN = 2.4;
+// 三角錐の線の太さ（px）
+const MERGE_TETRA_LINE = 0.9;
 // 惑星の点の大きさを，小さく表示するときに持ち上げる割合（DotPlanet の dotBoost と同じ式）
 const mergeDotBoost = (displaySize: number) => Math.max(1, 1 + (PLANET_LOGICAL_SIZE / Math.max(1, displaySize) - 1) * 0.35);
 
@@ -99,14 +111,19 @@ export function createParticleWordmark(
     projectPlanetPoints(planetPoints, merge.view.progress, PLANET_LOGICAL_SIZE, PLANET_LOGICAL_SIZE, planetProjected, merge.view.rotation, 0);
     const inkRgb = parseCssRgb(ink);
     const accentRgb = parseCssRgb(accent);
+    // 惑星の点の色：ダークは白い点，ライトはページの色の点（PlanetTail の setTone と同じ見え方）から始める
+    const startRgb = document.documentElement.classList.contains('dark') ? PLANET_DOT_COLOR : inkRgb;
     const spread = host.clientHeight * MERGE_SPREAD_RATIO;
     // 同じ色・濃さの点をまとめて描く：色（墨色／章の色）×混ざり具合の段階×濃さの段階
     const levels = MERGE_COLOR_LEVELS;
     const alphaLevels = MERGE_ALPHA_LEVELS;
     const buckets: number[][] = Array.from({ length: levels * 2 * alphaLevels }, () => []);
+    // 三角錐の向きは，進み具合に合わせて全体でそろって回る
+    const corners = projectTetra(MERGE_TETRA_SPIN + merge.progress * MERGE_TETRA_TURN, MERGE_TETRA_PITCH, []);
     const x: number[] = new Array(mergePlan.length);
     const y: number[] = new Array(mergePlan.length);
     const size: number[] = new Array(mergePlan.length);
+    const mixes: number[] = new Array(mergePlan.length);
     mergePlan.forEach((dot, index) => {
       const projected = planetProjected[dot.source];
       if (!projected) return;
@@ -117,6 +134,7 @@ export function createParticleWordmark(
         merge!.progress, spread, mergeState,
       );
       x[index] = mergeState.x;
+      mixes[index] = mergeState.mix;
       y[index] = mergeState.y;
       // 惑星の上では，その点の濃さ・大きさ（裏側の点は薄い）．名前の粒子になるにつれて，名前の粒子の濃さ・大きさへ
       const startRadius = projected.radius * scale * boost;
@@ -130,17 +148,26 @@ export function createParticleWordmark(
       const colorSlot = Math.floor(slot / alphaLevels);
       const target = colorSlot >= levels ? accentRgb : inkRgb;
       const amount = ((colorSlot % levels) + 0.5) / levels;
-      overlayContext.fillStyle = `rgb(${mixChannel(PLANET_DOT_COLOR[0], target[0], amount)} ${mixChannel(PLANET_DOT_COLOR[1], target[1], amount)} ${mixChannel(PLANET_DOT_COLOR[2], target[2], amount)})`;
-      overlayContext.globalAlpha = ((slot % alphaLevels) + 0.5) / alphaLevels;
+      overlayContext.fillStyle = `rgb(${mixChannel(startRgb[0], target[0], amount)} ${mixChannel(startRgb[1], target[1], amount)} ${mixChannel(startRgb[2], target[2], amount)})`;
+      const bucketAlpha = ((slot % alphaLevels) + 0.5) / alphaLevels;
+      const tetraSegments: number[] = [];
+      overlayContext.globalAlpha = bucketAlpha;
       overlayContext.beginPath();
       for (const index of bucket) {
         // 名前の canvas の座標から，ビューポートの座標へ戻して描く
         const viewportX = x[index] + bounds.left;
         const viewportY = y[index] + bounds.top;
+        // 飛んでいる途中（混ざり具合の中ほど）は，線の三角錐として描く
+        const flight = Math.sin(Math.PI * mixes[index]);
+        if (flight > MERGE_TETRA_FROM) {
+          pushTetra(tetraSegments, corners, viewportX, viewportY, size[index] * (1 + flight * MERGE_TETRA_GROWTH));
+          continue;
+        }
         overlayContext.moveTo(viewportX + size[index], viewportY);
         overlayContext.arc(viewportX, viewportY, size[index], 0, Math.PI * 2);
       }
       overlayContext.fill();
+      strokeSegments(overlayContext, tetraSegments, overlayContext.fillStyle as string, bucketAlpha, MERGE_TETRA_LINE);
     });
     overlayContext.globalAlpha = 1;
   };
@@ -156,8 +183,22 @@ export function createParticleWordmark(
       context.beginPath();
       for (const particle of particles) {
         if (particle.accent !== isAccent) continue;
-        context.moveTo(particle.x + radius, particle.y);
-        context.arc(particle.x, particle.y, radius, 0, Math.PI * 2);
+        const dx = particle.x - particle.originX;
+        const dy = particle.y - particle.originY;
+        const distance = Math.hypot(dx, dy);
+        if (distance < radius * 3) {
+          context.moveTo(particle.x + radius, particle.y);
+          context.arc(particle.x, particle.y, radius, 0, Math.PI * 2);
+          continue;
+        }
+        // The scattered letters pick up the facets of the chapter figures.
+        const ux = dx / distance, uy = dy / distance;
+        const tip = radius * (1 + Math.min(distance / 24, 1.6));
+        const backX = particle.x - ux * radius, backY = particle.y - uy * radius;
+        context.moveTo(particle.x + ux * tip, particle.y + uy * tip);
+        context.lineTo(backX - uy * radius, backY + ux * radius);
+        context.lineTo(backX + uy * radius, backY - ux * radius);
+        context.closePath();
       }
       context.fill();
     }

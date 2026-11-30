@@ -112,24 +112,42 @@ export function useAmbientCanvas(draw: AmbientDraw, { paused = false, pointer = 
     }
     const media = matchMedia('(hover: hover) and (pointer: fine)');
     let lastEvent: PointerEvent | null = null;
+    // ドキュメント絶対座標をキャッシュし，scroll 毎の getBoundingClientRect() を避ける
+    const docRect = { left: 0, top: 0, width: 0, height: 0 };
+    const measureDocRect = () => {
+      const rect = canvas.getBoundingClientRect();
+      docRect.left = rect.left + window.scrollX;
+      docRect.top = rect.top + window.scrollY;
+      docRect.width = rect.width;
+      docRect.height = rect.height;
+    };
     const update = (event: PointerEvent | null) => {
       lastEvent = event;
       if (!event || !media.matches || document.hidden) { targetStrength.current = 0; return; }
-      const rect = canvas.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      const inside = rect.width > 0 && rect.height > 0 && x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      const left = docRect.left - window.scrollX;
+      const top = docRect.top - window.scrollY;
+      const x = (event.clientX - left) / docRect.width;
+      const y = (event.clientY - top) / docRect.height;
+      const inside = docRect.width > 0 && docRect.height > 0 && x >= 0 && x <= 1 && y >= 0 && y <= 1;
       targetStrength.current = inside ? 1 : 0;
       if (!inside) return;
       pointerRef.current.x = bounded(x, 0, 1);
       pointerRef.current.y = bounded(y, 0, 1);
       pointerRef.current.startedAtMs = clockRef.current;
     };
+    measureDocRect();
+    const resizeObserver = new ResizeObserver(() => {
+      measureDocRect();
+      update(lastEvent);
+    });
+    resizeObserver.observe(canvas);
+    resizeObserver.observe(document.documentElement);
     const unsubscribePointer = subscribePointer(update);
     const unsubscribeScroll = subscribeToScroll(() => update(lastEvent));
     const updateMedia = () => update(lastEvent);
     media.addEventListener('change', updateMedia);
     return () => {
+      resizeObserver.disconnect();
       unsubscribePointer();
       unsubscribeScroll();
       media.removeEventListener('change', updateMedia);

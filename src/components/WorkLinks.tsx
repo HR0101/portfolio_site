@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { RollLabel } from './RollLabel';
@@ -14,8 +15,10 @@ export function WorkLinks({ work }: { work: Work }) {
       {work.detailHref && (
         <Link
           href={work.detailHref}
-          className="arrow-swap-host inline-flex items-center gap-2 rounded-full bg-ink dark:bg-night-ink text-white dark:text-night px-5 py-2.5 text-sm font-semibold"
+          className="world-wipe arrow-swap-host inline-flex items-center gap-2 rounded-full bg-ink dark:bg-night-ink text-white dark:text-night px-5 py-2.5 text-sm font-semibold"
+          style={{ '--wipe-color': 'var(--site-accent)' } as CSSProperties}
         >
+          <span className="world-wipe-fill" aria-hidden="true" />
           紹介ページを見る
           <ArrowSwap />
         </Link>

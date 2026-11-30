@@ -53,14 +53,6 @@ const NAV_ITEMS: NavItem[] = [
       ...(FEATURES.notes ? [{ label: '制作ノート', href: NOTES_PATH, description: '1 つの判断を，1 つの記事に' }] : []),
     ] },
   ], feature: featuredApp },
-  { id: 'skills', label: 'Skills', groups: [
-    { title: '開発について', links: [
-      { label: 'スキル一覧', href: '#skills', description: '言語・フレームワーク・ツール' },
-      { label: 'アプリ開発', href: '#projects', description: 'Swift / SwiftUI' },
-      { label: 'Web・ゲーム開発', href: '#works', description: 'TypeScript / React / Three.js' },
-    ] },
-    { title: '技術を使ったプロダクト', links: appLinks.slice(0, 3) },
-  ], feature: featuredWork },
   { id: 'projects', label: 'Apps', groups: [
     { title: 'アプリ', links: [
       { label: 'アプリ一覧', href: '#projects', description: 'iPhone・iPad・Mac の主なプロダクト' },
@@ -79,6 +71,14 @@ const NAV_ITEMS: NavItem[] = [
     { title: 'ブラウザであそぶ', links: GAME_WORKS.map((work) => ({
       label: work.name, href: work.url, description: work.kind === 'game' ? 'ブラウザゲーム' : undefined,
     })) },
+  ], feature: featuredWork },
+  { id: 'skills', label: 'Skills', groups: [
+    { title: '開発について', links: [
+      { label: 'スキル一覧', href: '#skills', description: '言語・フレームワーク・ツール' },
+      { label: 'アプリ開発', href: '#projects', description: 'Swift / SwiftUI' },
+      { label: 'Web・ゲーム開発', href: '#works', description: 'TypeScript / React / Three.js' },
+    ] },
+    { title: '技術を使ったプロダクト', links: appLinks.slice(0, 3) },
   ], feature: featuredWork },
   { id: 'github', label: 'GitHub', groups: [
     { title: 'オープンソース', links: [
@@ -135,7 +135,7 @@ export function Navbar() {
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sectionIds = useMemo(() => ['hero', ...NAV_ITEMS.flatMap((item) => item.id === 'contact' ? ['profile', item.id] : [item.id])], []);
+  const sectionIds = useMemo(() => ['hero', ...NAV_ITEMS.flatMap((item) => item.id === 'about' ? [item.id, 'profile'] : [item.id])], []);
   const activeSectionId = useActiveSection(sectionIds);
   // プロフィールを読んでいる間は，その入口がある About に印を付ける．
   const activeNavId = activeSectionId === 'profile' ? 'about' : activeSectionId;

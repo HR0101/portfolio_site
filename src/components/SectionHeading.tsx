@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { ChapterFigure } from './ChapterFigure';
+import type { AboutFigureKind } from '../lib/aboutFigures';
 import { Reveal } from './Reveal';
 import { SplitTextReveal } from './SplitTextReveal';
 import { HoverShuffle } from './HoverShuffle';
@@ -9,6 +11,7 @@ import { staggerDelay } from '../lib/choreography';
 import styles from './SectionHeading.module.css';
 
 interface SectionHeadingProps {
+  figure?: AboutFigureKind;
   label: string;
   title: string;
   description?: string;
@@ -48,10 +51,21 @@ function HeadingCount({ count, delayMs }: HeadingCountProps) {
   );
 }
 
-export function SectionHeading({ label, title, description, descriptionContent, count, size = 'default' }: SectionHeadingProps) {
+// 章の番号ごとの世界の色（番号と罫線に使う）．自己紹介の 4 つの章の色を，セクションの順に巡らせる
+const HEADING_WORLD_COLORS: Record<string, string> = {
+  '01': 'var(--world-learn)',
+  '02': 'var(--world-apps)',
+  '03': 'var(--world-learn)',
+  '04': 'var(--world-hardware)',
+  '05': 'var(--world-hardware)',
+  '06': 'var(--world-trust)',
+};
+
+export function SectionHeading({ figure, label, title, description, descriptionContent, count, size = 'default' }: SectionHeadingProps) {
   const sectionNumber = label.match(/^(\d+)\./)?.[1];
   const timing = headingTiming(Array.from(title).length);
   const motionStyle = {
+    '--heading-accent': (sectionNumber && HEADING_WORLD_COLORS[sectionNumber]) || undefined,
     '--heading-label-delay': `${HEADING_MOTION.labelMs}ms`,
     '--heading-line-delay': `${HEADING_MOTION.lineMs}ms`,
     '--heading-title-delay': `${HEADING_MOTION.titleMs}ms`,
@@ -67,7 +81,7 @@ export function SectionHeading({ label, title, description, descriptionContent, 
   const safeCount = typeof count === 'number' && Number.isFinite(count) ? Math.max(0, Math.floor(count)) : undefined;
   const hasCount = safeCount !== undefined;
   // 渡さなかった見出しは，クラスも属性も今までと同じにする
-  const rootClassName = ['portfolio-section-heading', hasCount ? styles.withCount : '', isDisplay ? styles.display : ''].filter(Boolean).join(' ');
+  const rootClassName = ['portfolio-section-heading', figure && styles.chapter, hasCount ? styles.withCount : '', isDisplay ? styles.display : ''].filter(Boolean).join(' ');
   // 件数は最後の文字が立ち上がり始めるころ（全体の遅れの上限は choreography の STAGGER_CAP_MS）に出す
   const countDelayMs = Math.round(staggerDelay(timing.lastCharacterIndex, { stepMs: timing.stepMs, startMs: HEADING_MOTION.titleMs }));
 
@@ -78,8 +92,9 @@ export function SectionHeading({ label, title, description, descriptionContent, 
   );
 
   return (
-    <Reveal className={rootClassName} style={motionStyle}>
+    <Reveal className={rootClassName} style={motionStyle} calm>
       <RevealLine />
+      {figure && <ChapterFigure kind={figure} className={styles.figure} />}
       <p className="portfolio-eyebrow">
         {sectionNumber && <span className="portfolio-section-number" aria-hidden="true">{sectionNumber}</span>}
         <HoverShuffle text={label.replace(/^\d+\.\s*/, '')} />

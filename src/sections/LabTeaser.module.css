@@ -1,6 +1,6 @@
 .teaser { max-width: 1200px; margin: 0 auto; padding: 64px 24px; color: var(--site-ink); scroll-margin-top: 96px; }
-.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.heading h2 { margin: 0 0 12px; font-size: 32px; font-weight: 600; letter-spacing: -.035em; }
+.heading { border-top:1px solid var(--site-line); padding-top:clamp(28px, 4vw, 56px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.heading h2 { margin:0 0 14px; font-size:clamp(32px, 4.8vw, 72px); font-weight:400; line-height:1.16; letter-spacing:-.045em; }
 .heading p { margin: 0; font-size: 14px; line-height: 1.8; color: var(--site-muted); }
 .link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 20px; border-radius: 24px; background: var(--site-accent); color: var(--site-surface); font-size: 14px; }
 .previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }

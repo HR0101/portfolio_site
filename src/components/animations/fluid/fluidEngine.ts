@@ -26,6 +26,7 @@ import {
   getFluidScaledSize,
   getFrameDecay,
   type FluidLook,
+  type FluidSplash,
 } from '../../../lib/animations/fluid';
 import {
   BLUR_SOURCE,
@@ -89,6 +90,8 @@ export interface FluidEngine {
   resize: (viewportWidth: number, viewportHeight: number, tier: number) => boolean;
   // 1 コマ進めて，画面へ描く
   step: (frame: FluidFrame) => void;
+  // しぶき（押す・さわる・スクロール）を，次の 1 コマの前にバッファへ足す（薄れ・運びは 1 コマの更新に任せる）
+  splash: (splashes: readonly FluidSplash[]) => void;
   // バッファを空にして，透明な絵を出す
   clear: () => void;
   // 色の強さ（テーマの切り替えで呼ぶ）
@@ -298,8 +301,47 @@ function buildEngine(canvas: HTMLCanvasElement, initialLook: FluidLook): FluidEn
     return true;
   };
 
+  // まだ足していないしぶき（次の step の最初に足す）
+  let pendingSplashes: FluidSplash[] = [];
+  // 1 コマで足すしぶきの上限（押しっぱなしで連打しても重くならないように）
+  const MAX_SPLASHES_PER_FRAME = 24;
+
+  // しぶきを 1 つ，バッファへ足す．更新のシェーダを，薄れなし・運びなし・揺らぎなしで使う
+  const applySplash = (splash: FluidSplash) => {
+    if (!field || !blurred) return;
+    const fieldSize = field.read;
+    const update = updateProgram.uniforms;
+    const toBufferX = fieldSize.width / viewportWidth;
+    const toBufferY = fieldSize.height / viewportHeight;
+    bindTexture(updateProgram, 'uPrevious', 0, field.read.texture);
+    bindTexture(updateProgram, 'uBlurred', 1, blurred.texture);
+    gl.uniform2f(update.uSize, fieldSize.width, fieldSize.height);
+    gl.uniform2f(update.uFrom, splash.fromX * toBufferX, (viewportHeight - splash.fromY) * toBufferY);
+    gl.uniform2f(update.uTo, splash.toX * toBufferX, (viewportHeight - splash.toY) * toBufferY);
+    gl.uniform1f(update.uRadius, splash.radiusPx * toBufferX);
+    gl.uniform2f(update.uVelocity, splash.velocityX, -splash.velocityY);
+    gl.uniform3f(update.uDecay, 1, 1, 1);
+    gl.uniform1f(update.uPush, 0);
+    gl.uniform1f(update.uNoiseGain, 0);
+    draw(field.write);
+    swap(field);
+  };
+
+  const splash = (splashes: readonly FluidSplash[]) => {
+    pendingSplashes = [...pendingSplashes, ...splashes].slice(-MAX_SPLASHES_PER_FRAME);
+  };
+
   const step = (frame: FluidFrame) => {
     if (isDisposed || gl.isContextLost() || !field || !blurMid || !blurred) return;
+    if (pendingSplashes.length > 0) {
+      gl.useProgram(updateProgram.program);
+      gl.uniform1f(updateProgram.uniforms.uNoiseScale, bufferDivisor / FLUID_NOISE_PERIOD_PX);
+      gl.uniform2f(updateProgram.uniforms.uNoiseWarp, FLUID_NOISE_WARP_VELOCITY, FLUID_NOISE_WARP_WEIGHT);
+      gl.uniform1f(updateProgram.uniforms.uMinStep, format.minStep);
+      gl.uniform1f(updateProgram.uniforms.uZeroCut, format.zeroCut);
+      pendingSplashes.forEach(applySplash);
+      pendingSplashes = [];
+    }
     const dtSec = frame.dtSec;
     const dtFrames = dtSec * FLUID_REFERENCE_FPS;
     const fieldSize = field.read;
@@ -361,6 +403,7 @@ function buildEngine(canvas: HTMLCanvasElement, initialLook: FluidLook): FluidEn
 
   const clear = () => {
     if (isDisposed || gl.isContextLost()) return;
+    pendingSplashes = [];
     clearTarget(field?.read);
     clearTarget(field?.write);
     clearTarget(blurMid);
@@ -383,6 +426,7 @@ function buildEngine(canvas: HTMLCanvasElement, initialLook: FluidLook): FluidEn
   return {
     resize,
     step,
+    splash,
     clear,
     setLook: (next) => { look = next; },
     precision,

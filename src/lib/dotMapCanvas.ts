@@ -8,6 +8,7 @@ import {
 
 // 読み込み画面の，ドットの世界地図を Canvas に描く．
 // 進捗に合わせて左から現れ，点がランダムに瞬き，日本の陸地だけが青く光る．
+// 閉じるときは，平たい地図の点がそのまま球へ巻き付いて，点描の惑星になる（サイト全体の「点の惑星」の始まり）．
 
 const FULL_PERCENT = 100;
 const FULL_LONGITUDE = 360;
@@ -45,6 +46,12 @@ const RIPPLE_LINE_WIDTH = 1;
 // 描画ピクセルの倍率の上限（重くなりすぎないように）
 const MAX_PIXEL_RATIO = 2;
 
+// 球へ巻き付くとき：球の半径（地図の高さに対する割合），正面に向ける経度（日本），裏側の点の濃さの下限
+const GLOBE_RADIUS_RATIO = 0.46;
+const GLOBE_FRONT_LONGITUDE = 138;
+const GLOBE_BACK_ALPHA = 0.18;
+const DEGREE = Math.PI / 180;
+
 const DEFAULT_INK_COLOR = '#1d1d1f';
 const DEFAULT_ACCENT_COLOR = '#396da9';
 
@@ -52,6 +59,10 @@ interface LandDot {
   column: number;
   x: number;
   y: number;
+  // 球の上の位置（半径 1．z が正なら手前）
+  globeX: number;
+  globeY: number;
+  globeZ: number;
   isJapan: boolean;
 }
 
@@ -88,8 +99,13 @@ function decodeLandDots(): LandDot[] {
       }
       const longitude = LONGITUDE_LEFT + (column + 0.5) * longitudePerColumn;
       const latitude = WORLD_DOT_LATITUDE_TOP - (row + 0.5) * latitudePerRow;
+      const lambda = (longitude - GLOBE_FRONT_LONGITUDE) * DEGREE;
+      const phi = latitude * DEGREE;
       dots.push({
         column,
+        globeX: Math.cos(phi) * Math.sin(lambda),
+        globeY: Math.sin(phi),
+        globeZ: Math.cos(phi) * Math.cos(lambda),
         x: (column + 0.5) / WORLD_DOT_COLUMNS,
         y: (row + 0.5) / WORLD_DOT_ROWS,
         isJapan:
@@ -112,8 +128,8 @@ function readColor(name: string): string | null {
 export interface DotMap {
   // 表示サイズが変わったとき（リサイズ時）に呼ぶ
   resize: () => void;
-  // 進捗（0〜100）と現在時刻（ms）で，1 フレーム描く
-  draw: (progress: number, now: number) => void;
+  // 進捗（0〜100）と現在時刻（ms）で，1 フレーム描く．wrap（0〜1）は，地図が球へ巻き付いた度合い
+  draw: (progress: number, now: number, wrap?: number) => void;
 }
 
 // canvas に描くドットの地図を作る．色はサイトのトークン（--site-ink / --site-accent）に合わせる．
@@ -155,15 +171,36 @@ export function createDotMap(canvas: HTMLCanvasElement): DotMap | null {
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
   };
 
+  // いまの巻き付き具合（draw の間だけ使う）
+  let wrapAmount = 0;
+  // 点の位置：平たい地図の位置から，球の上の位置へ（巻き付き具合で混ぜる）と，裏側へ回った点の濃さ
+  const placeDot = (dot: LandDot): { x: number; y: number; alpha: number } => {
+    const flatX = dot.x * width, flatY = dot.y * height;
+    if (wrapAmount <= 0) return { x: flatX, y: flatY, alpha: 1 };
+    const radius = height * GLOBE_RADIUS_RATIO;
+    const globeX = width / 2 + dot.globeX * radius;
+    const globeY = height / 2 - dot.globeY * radius;
+    const back = dot.globeZ < 0 ? GLOBE_BACK_ALPHA + (1 - GLOBE_BACK_ALPHA) * (1 + dot.globeZ) : 1;
+    return {
+      x: flatX + (globeX - flatX) * wrapAmount,
+      y: flatY + (globeY - flatY) * wrapAmount,
+      alpha: 1 + (back - 1) * wrapAmount,
+    };
+  };
+
   const fillDot = (dot: LandDot, radius: number, color: string, alpha: number) => {
-    context.globalAlpha = alpha;
+    const place = placeDot(dot);
+    context.globalAlpha = alpha * place.alpha;
     context.fillStyle = color;
     context.beginPath();
-    context.arc(dot.x * width, dot.y * height, radius, 0, Math.PI * 2);
+    context.arc(place.x, place.y, radius, 0, Math.PI * 2);
     context.fill();
   };
 
-  const draw = (progress: number, now: number) => {
+  const draw = (progress: number, now: number, wrap = 0) => {
+    // 巻き付きは，ゆっくり始まりゆっくり終わる
+    const rawWrap = clampNumber(Number.isFinite(wrap) ? wrap : 0, 0, 1);
+    wrapAmount = rawWrap < 0.5 ? 4 * rawWrap ** 3 : 1 - (-2 * rawWrap + 2) ** 3 / 2;
     if (width === 0 || height === 0) {
       return;
     }
@@ -209,17 +246,18 @@ export function createDotMap(canvas: HTMLCanvasElement): DotMap | null {
         blinks.splice(index, 1);
         continue;
       }
-      fillDot(blink.dot, radius * BLINK_DOT_SCALE, inkColor, BLINK_PEAK_ALPHA * Math.sin(Math.PI * age));
+      fillDot(blink.dot, radius * BLINK_DOT_SCALE, inkColor, BLINK_PEAK_ALPHA * Math.sin(Math.PI * age) * (1 - wrapAmount));
     }
 
     // 東京の波紋：日本が光ってから，ゆっくり広がっては消える
-    if (isJapanLit) {
+    if (isJapanLit && wrapAmount < 1) {
       const phase = (now % RIPPLE_PERIOD_MS) / RIPPLE_PERIOD_MS;
-      context.globalAlpha = (1 - phase) * 0.8;
+      context.globalAlpha = (1 - phase) * 0.8 * (1 - wrapAmount);
       context.strokeStyle = accentColor;
       context.lineWidth = RIPPLE_LINE_WIDTH;
       context.beginPath();
-      context.arc(tokyo.x * width, tokyo.y * height, cellWidth * (1 + phase * RIPPLE_MAX_CELLS), 0, Math.PI * 2);
+      const tokyoPlace = placeDot({ column: 0, x: tokyo.x, y: tokyo.y, globeX: 0, globeY: Math.sin(TOKYO_LATITUDE * DEGREE), globeZ: Math.cos(TOKYO_LATITUDE * DEGREE), isJapan: true });
+      context.arc(tokyoPlace.x, tokyoPlace.y, cellWidth * (1 + phase * RIPPLE_MAX_CELLS), 0, Math.PI * 2);
       context.stroke();
     }
     context.globalAlpha = 1;
