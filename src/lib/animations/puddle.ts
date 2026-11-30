@@ -114,7 +114,7 @@ export interface PuddleStaticDrop extends PuddleDrop {
 
 export interface PuddleThemePalette {
   name: PuddleThemeName;
-  // 底面（ダーク＝濡れたアスファルト，ライト＝白い石畳）の基本色と粒・目地の色
+  // 底面（ダーク＝夜の濡れたアスファルト，ライト＝雨上がりの濡れた白い舗装）の基本色と粒の色
   substrateBase: RgbTuple;
   substrateAlt: RgbTuple;
   groutOrGrain: RgbTuple;
@@ -136,27 +136,28 @@ export interface PuddleThemePalette {
   worldAccents: readonly [RgbTuple, RgbTuple, RgbTuple, RgbTuple];
 }
 
-// ライト（タイルなしの白い面の上の浅い水）とダーク（夜の濡れたアスファルト）の配色
+// ライト（雨上がりの濡れた白い舗装）とダーク（夜の濡れたアスファルト）の配色
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    // 清潔な白ベース（平坦な白ではなく，水を通したごく淡い透明感を持つ白）
-    substrateBase: [0.958, 0.966, 0.976],
-    substrateAlt: [0.992, 0.995, 0.999],
-    // 波の谷と斜面の裏側に落ちる透明な水の屈折影（澄んだ銀青）
-    groutOrGrain: [0.645, 0.735, 0.840],
-    // 波が傾いたときに映り込む澄んだ昼の空の青と，明るい水平線
-    skyZenith: [0.540, 0.725, 0.905],
-    skyHorizon: [0.985, 0.992, 1.0],
+    // タイル目地のない濡れた白い細骨材舗装（清潔な白さを保ちつつ，白い照り返しが際立つ明度）
+    substrateBase: [0.885, 0.896, 0.912],
+    substrateAlt: [0.972, 0.976, 0.985],
+    // 微細鉱物粒の陰影と波の影側斜面に使うクールスレート
+    groutOrGrain: [0.700, 0.730, 0.774],
+    // 波が傾いたときに立体的な明暗を生む澄んだ空と明るい水平線
+    skyZenith: [0.655, 0.742, 0.855],
+    skyHorizon: [0.968, 0.976, 0.990],
     specularColor: [1.0, 1.0, 1.0],
-    distantWarmLight: [1.0, 0.99, 0.97],
-    distantCoolLight: [0.68, 0.84, 0.98],
-    fresnelMin: 0.12,
-    fresnelMax: 0.72,
-    refractionDepth: 0.28,
-    specularRoughness: 0.018,
-    normalScale: 2.95,
-    worldReflectionAlpha: 0.14,
+    // ダークと同じ構成で水面に柔らかくにじむ暖光・冷光
+    distantWarmLight: [1.0, 0.78, 0.44],
+    distantCoolLight: [0.46, 0.74, 1.0],
+    fresnelMin: 0.18,
+    fresnelMax: 0.86,
+    refractionDepth: 0.16,
+    specularRoughness: 0.020,
+    normalScale: 2.65,
+    worldReflectionAlpha: 0.24,
     worldAccents: PUDDLE_WORLD_ACCENTS.light,
   },
   dark: {

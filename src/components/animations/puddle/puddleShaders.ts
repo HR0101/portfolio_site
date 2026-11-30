@@ -1,7 +1,7 @@
 // 水溜まり背景の WebGL2 シェーダー（GLSL ES 3.00）．ゼロから独自実装．
 // 1. SIM_FRAGMENT_SHADER: 9 点等方ラプラシアンによる 2D 減衰波動方程式と雨粒／押下インパルスの注入．
 // 2. RENDER_FRAGMENT_SHADER: 高さ場からの Sobel 法線・フレネル反射・スネル屈折・コースティクス・
-//    GGX 鏡面ハイライト・底面質感（ダーク＝夜の濡れたアスファルト／ライト＝昼の白い石畳）・
+//    GGX 鏡面ハイライト・底面質感（ダーク＝夜の濡れたアスファルト／ライト＝雨上がりの濡れた白い舗装）・
 //    世界観の映り込み（点描の惑星の点と線の三角錐）を 1 パスで合成する．
 
 // 全画面を覆う大きな三角形 1 枚（頂点バッファ不要．gl_VertexID のみで生成）
@@ -126,7 +126,7 @@ void main() {
 }
 `;
 
-// 水溜まりの最終描画シェーダー（ライト＝昼の白い石畳／ダーク＝夜の濡れたアスファルト）
+// 水溜まりの最終描画シェーダー（ライト＝雨上がりの濡れた白い舗装／ダーク＝夜の濡れたアスファルト）
 export const PUDDLE_RENDER_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 
@@ -314,17 +314,35 @@ void evalWetAsphalt(vec2 worldP, out vec3 albedo, out float microBump, out float
   microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.35) * mix(1.0, 0.22, waterFilm);
 }
 
-// ライト：タイル目地のない清潔な白い底面（ごく繊細な白い水盤の陰影と微かな水の深浅）
-void evalWhiteWaterFloor(vec2 worldP, out vec3 albedo, out float microBump, out float wetDepth) {
-  float broad = fbm2(worldP * 0.52 + vec2(3.1, -1.8));
-  float fine = valueNoise(worldP * 56.0);
+// ライト：雨上がりの濡れた白い舗装（ダークの濡れたアスファルトと同じ粒子・水膜の浅深構造を白基調で表現）
+void evalWetWhitePavement(vec2 worldP, out vec3 albedo, out float microBump, out float waterFilm) {
+  // 広域の路面うねりと水溜まりの浅深（深い所ほど鏡面になり，浅い所ほど白い細粒が透ける）
+  float poolField = fbm2(worldP * 0.42 + vec2(4.2, -2.7));
+  waterFilm = smoothstep(0.22, 0.72, poolField);
 
-  vec3 floorColor = mix(uSubstrateBase, uSubstrateAlt, 0.58 + (broad - 0.5) * 0.36);
-  floorColor += (fine - 0.5) * 0.006;
-  wetDepth = smoothstep(0.24, 0.80, broad);
+  // 中粒の白舗装テクスチャ
+  float coarse = fbm2(worldP * 6.5);
+  // 細かい鉱物チップ（ダークと同じセルラー密度で，明るい白石英と淡いグレー鉱物を混ぜる）
+  vec2 chipGrid = worldP * 42.0;
+  vec2 ci = floor(chipGrid);
+  vec2 cf = fract(chipGrid);
+  vec2 chipOffset = hash22(ci) * 0.65 + 0.175;
+  float chipDist = length(cf - chipOffset);
+  float chip = (1.0 - smoothstep(0.14, 0.36, chipDist)) * hash12(ci + 11.7);
+  float chipBright = hash12(ci + 37.3);
 
-  albedo = floorColor;
-  microBump = (fine - 0.5) * 0.03;
+  // 超微細鉱物粒子
+  float fineGrain = valueNoise(worldP * 92.0);
+
+  // 白い舗装は水に濡れて水膜が厚いほどわずかにしっとり沈み，鏡面の映り込みと白ハイライトが際立つ
+  // （白面で筋がキズのように見えないよう，ひび割れ線は入れず粒子と水膜の浅深だけで質感を出す）
+  vec3 dryish = mix(uSubstrateBase, uSubstrateAlt, coarse * 0.72 + fineGrain * 0.28);
+  vec3 chipColor = chipBright > 0.46 ? vec3(0.996) : uGroutOrGrain;
+  dryish = mix(dryish, chipColor, chip * 0.28);
+  albedo = dryish * mix(vec3(1.0), vec3(0.865, 0.882, 0.912), waterFilm);
+
+  // 水が薄い箇所ほど白い細骨材の凹凸が法線にうっすら現れ，水溜まりの境界がリアルに浮かび上がる
+  microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.35) * mix(1.0, 0.22, waterFilm);
 }
 
 // ===== 空・遠くの光・世界観の映り込み =====
@@ -340,18 +358,25 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
   vec2 skyP = R.xz / max(0.24, elev + 0.20);
   float drift = uReduced > 0.5 ? 0.0 : timeSec * 0.018;
 
+  // 遠くの光柱の共通配置（ダーク・ライトとも同じ 5 箇所に縦長にじみを映す）
+  vec2 lightPos[5];
+  lightPos[0] = vec2(-0.42, -1.48);
+  lightPos[1] = vec2( 0.44, -1.56);
+  lightPos[2] = vec2(-0.26, -1.86);
+  lightPos[3] = vec2( 0.32, -1.24);
+  lightPos[4] = vec2( 0.12, -1.92);
+
+  float lightSize[5];
+  lightSize[0] = 0.20;
+  lightSize[1] = 0.22;
+  lightSize[2] = 0.26;
+  lightSize[3] = 0.18;
+  lightSize[4] = 0.24;
+
   if (uThemeDark > 0.5) {
     // 夜の薄い雲の揺らぎ
     float nightCloud = fbm2(skyP * 0.65 + vec2(drift, -drift * 0.4));
     sky += uSkyHorizon * (nightCloud - 0.45) * 0.26 * (1.0 - elev * 0.52);
-
-    // 遠くの街灯・窓明かりのにじみ（カードの左右余白にも自然に映る配置）
-    vec2 lightPos[5];
-    lightPos[0] = vec2(-0.42, -1.48);
-    lightPos[1] = vec2( 0.44, -1.56);
-    lightPos[2] = vec2(-0.26, -1.86);
-    lightPos[3] = vec2( 0.32, -1.24);
-    lightPos[4] = vec2( 0.12, -1.92);
 
     vec3 lightCol[5];
     lightCol[0] = uDistantWarm;
@@ -359,13 +384,6 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
     lightCol[2] = uWorldAccents[2];
     lightCol[3] = uDistantWarm * 0.85 + uWorldAccents[0] * 0.25;
     lightCol[4] = uWorldAccents[1];
-
-    float lightSize[5];
-    lightSize[0] = 0.20;
-    lightSize[1] = 0.22;
-    lightSize[2] = 0.26;
-    lightSize[3] = 0.18;
-    lightSize[4] = 0.24;
 
     for (int i = 0; i < 5; i++) {
       vec2 d = skyP - lightPos[i];
@@ -390,27 +408,43 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
     sky += uWorldAccents[2] * tetra2 * uWorldReflAlpha * 0.85;
     sky += uWorldAccents[1] * tetra3 * uWorldReflAlpha * 0.80;
   } else {
-    // 昼の澄んだ空と柔らかな雲＋波が傾いたときに明暗が切り替わるスカイバンド
-    // （白い背景上で液体の立体感を出すため，高角側を澄んだ空色，水平側を純白寄りにコントラストづける）
-    float clearZenith = pow(elev, 0.78);
-    sky = mix(uSkyHorizon, uSkyZenith, clearZenith * 0.88);
-    float dayClouds = fbm2(skyP * 0.78 + vec2(drift * 0.7, drift * 0.25));
-    float softCloud = smoothstep(0.38, 0.74, dayClouds);
-    sky = mix(sky, vec3(1.0), softCloud * 0.62);
+    // 昼の白い空と薄い雲の揺らぎ（ダークと同じ空間構造で，明るい白〜澄んだ空色の階調を作る）
+    float dayCloud = fbm2(skyP * 0.65 + vec2(drift, -drift * 0.4));
+    sky = mix(sky, vec3(0.995), smoothstep(0.42, 0.78, dayCloud) * 0.48);
+    sky -= vec3(0.06, 0.05, 0.03) * smoothstep(0.46, 0.18, dayCloud) * (1.0 - elev * 0.35);
 
-    // 淡い陽光の反射ハイライト帯（波の斜面がこの帯を横切ると白くきらめく）
-    float sunBand = exp(-dot(skyP - vec2(0.32, -1.55), skyP - vec2(0.32, -1.55)) * 1.45);
-    sky = mix(sky, vec3(1.0), sunBand * 0.45);
+    // ダークと同じ 5 箇所の縦長にじみ光（白の上で濁らず澄んで映える透明なパステル光柱）
+    vec3 lightTint[5];
+    lightTint[0] = mix(uDistantWarm, vec3(1.0, 0.86, 0.64), 0.32);
+    lightTint[1] = mix(uDistantCool, vec3(0.62, 0.82, 1.0), 0.25);
+    lightTint[2] = mix(pow(max(uWorldAccents[2], vec3(0.01)), vec3(0.55)), vec3(0.46, 0.86, 0.78), 0.45);
+    lightTint[3] = mix(uDistantWarm, vec3(1.0, 0.88, 0.62), 0.40);
+    lightTint[4] = mix(pow(max(uWorldAccents[1], vec3(0.01)), vec3(0.58)), vec3(0.72, 0.62, 0.96), 0.35);
 
-    // 世界観の映り込み：昼の明るい水面に，ごく繊細な点描の惑星と線の三角錐が透ける
-    float planet = stippledPlanetMask(skyP, vec2(-0.34, -1.52), 0.30);
-    sky = mix(sky, mix(uWorldAccents[3], vec3(0.22, 0.30, 0.42), 0.38), planet * uWorldReflAlpha * 0.68);
+    for (int i = 0; i < 5; i++) {
+      vec2 d = skyP - lightPos[i];
+      // ダークと同じ縦長（異方性）のにじみ
+      vec2 aniso = vec2(d.x * 1.45, d.y * 0.65);
+      float dist2 = dot(aniso, aniso);
+      float s2 = lightSize[i] * lightSize[i];
+      float core = exp(-dist2 / (s2 * 0.36));
+      float halo = exp(-dist2 / (s2 * 3.4));
+      // 白い水面では色のにじみをブレンドで入れ，光の芯だけ明るく抜く
+      sky = mix(sky, lightTint[i], clamp(halo * 0.26 + core * 0.22, 0.0, 0.48));
+      sky = mix(sky, vec3(1.0), core * 0.28);
+    }
 
-    float tYaw = uReduced > 0.5 ? 0.65 : timeSec * 0.15;
-    float tetra1 = tetraWireMask(skyP, vec2( 0.36, -1.42), 0.105, tYaw, 0.48, 0.028);
-    float tetra2 = tetraWireMask(skyP, vec2(-0.38, -1.78), 0.090, -tYaw * 0.75 + 1.2, 0.62, 0.030);
-    sky = mix(sky, uWorldAccents[2], tetra1 * uWorldReflAlpha * 0.62);
-    sky = mix(sky, uWorldAccents[1], tetra2 * uWorldReflAlpha * 0.56);
+    // 世界観の映り込み：ダークと同じ配置の点描の惑星と 3 つの線の三角錐が白い水面にうっすら映る
+    float planet = stippledPlanetMask(skyP, vec2(-0.34, -1.52), 0.32);
+    sky = mix(sky, mix(vec3(0.24, 0.31, 0.42), uWorldAccents[3], 0.36), planet * uWorldReflAlpha * 0.92);
+
+    float tYaw = uReduced > 0.5 ? 0.65 : timeSec * 0.16;
+    float tetra1 = tetraWireMask(skyP, vec2( 0.36, -1.42), 0.11, tYaw, 0.48, 0.032);
+    float tetra2 = tetraWireMask(skyP, vec2(-0.38, -1.78), 0.095, -tYaw * 0.75 + 1.2, 0.62, 0.034);
+    float tetra3 = tetraWireMask(skyP, vec2( 0.34, -1.80), 0.09, tYaw * 0.55 + 2.4, 0.38, 0.035);
+    sky = mix(sky, uWorldAccents[0], tetra1 * uWorldReflAlpha * 0.78);
+    sky = mix(sky, uWorldAccents[2], tetra2 * uWorldReflAlpha * 0.74);
+    sky = mix(sky, uWorldAccents[1], tetra3 * uWorldReflAlpha * 0.70);
   }
 
   return sky;
@@ -468,9 +502,9 @@ void main() {
   vec2 cssPos = vec2(vUv.x * uViewportSize.x, (1.0 - vUv.y) * uViewportSize.y);
   vec2 worldP = (cssPos + vec2(0.0, uScrollY * 0.32)) / 180.0;
 
-  // 風による微細な水面さざなみ（ライトの白い面では，雨粒の間にも薄い水が張っていることが自然に伝わる程度に揺らす）
+  // 風による微細な水面さざなみ（ダーク・ライトとも自然な湿度感を出す控えめな揺れ）
   float breezePhase = uReduced > 0.5 ? 0.0 : uTimeSec * 0.72;
-  float breezeAmp = uThemeDark > 0.5 ? 0.0055 : 0.026;
+  float breezeAmp = uThemeDark > 0.5 ? 0.0055 : 0.0085;
   float breezeX =
     sin(worldP.x * 2.8 + worldP.y * 1.6 + breezePhase) * breezeAmp +
     cos(worldP.x * 5.9 - worldP.y * 3.8 - breezePhase * 1.15) * (breezeAmp * 0.50);
@@ -503,28 +537,30 @@ void main() {
   if (uThemeDark > 0.5) {
     evalWetAsphalt(refractedWorldP, substrateColor, microBump, extraMask);
   } else {
-    evalWhiteWaterFloor(refractedWorldP, substrateColor, microBump, extraMask);
+    evalWetWhitePavement(refractedWorldP, substrateColor, microBump, extraMask);
   }
 
-  // 水がごく浅い箇所では，底の粒感が法線にわずかに滲む
-  float bumpWeight = uThemeDark > 0.5 ? 0.065 : 0.012;
+  // 水がごく浅い箇所では，底の粒感が法線にわずかに滲む（ライトでもダークと同じ濡れた質感を出す）
+  float bumpWeight = uThemeDark > 0.5 ? 0.065 : 0.056;
   vec3 N = normalize(vec3(
     rawNormal.x + microBump * bumpWeight,
     rawNormal.y,
     rawNormal.z - microBump * bumpWeight * 0.8
   ));
 
-  // コースティクス（ダーク用）
+  // コースティクス（波の峰の集光）
   float caustic = pow(clamp(convergence * 6.4, 0.0, 1.0), 1.35);
   if (uThemeDark > 0.5) {
     substrateColor += uSpecularColor * caustic * 0.075 * (0.45 + 0.55 * extraMask);
+  } else {
+    substrateColor += vec3(1.0) * caustic * 0.14 * (0.45 + 0.55 * extraMask);
   }
 
   // シュリックのフレネル近似（浅い角度と波の奥側斜面ほど映り込みが強くなる）
   float NdotV = clamp(dot(N, V), 0.0, 1.0);
   float schlick = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - NdotV, 5.0);
-  // 水膜の厚み（ダーク時は深い水溜まりほど鏡面に近い）を反映
-  float filmBoost = uThemeDark > 0.5 ? mix(0.68, 1.05, extraMask) : mix(0.84, 1.08, extraMask);
+  // 水膜の厚み（深い水溜まりほど鏡面に近い．ダーク・ライト共通の物理挙動）
+  float filmBoost = mix(0.68, 1.05, extraMask);
   float fresnel = clamp(mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.1, 0.0, 1.0)) * filmBoost, 0.06, 0.90);
 
   // 空・遠くの光・世界観（惑星の点と三角錐）の映り込み
@@ -543,28 +579,26 @@ void main() {
   if (uThemeDark > 0.5) {
     color += glints * (0.38 + 0.82 * slopeEnergy);
   } else {
-    // ライト（白い背景上の透明な水）：
-    // フレネル合成のあとに屈折影と明るい集光（双極シェーディング）を鮮明に刻むことで，
-    // 白い面の上にタイル目地がなくても，波紋の輪郭と澄んだ水の立体感がひと目で分かるようにする
-    vec2 lightDir2D = normalize(vec2(0.50, -0.86));
-    vec2 totalGrad = vec2(dhdx * uNormalScale + breezeX, dhdy * uNormalScale + breezeZ);
-    float slopeAlongLight = dot(totalGrad, lightDir2D);
+    // ライト（雨上がりの濡れた白い舗装）：
+    // ダークの波紋と同じ「鋭く締まった影縁 → 映り込みを宿す中間面 → ピンと光る白ハイライト」を刻む
+    vec2 lightDir2D = normalize(vec2(0.45, -0.89));
+    vec2 waveGradVec = vec2(dhdx * uNormalScale, dhdy * uNormalScale);
+    float slopeAlongLight = dot(waveGradVec, lightDir2D);
 
-    // 1. 波の影側斜面と谷へ落ちる澄んだ銀青の屈折影（実際の浅い水盤と同じ明暗対比）
-    float troughShadow = clamp(-convergence * 9.5, 0.0, 1.0);
-    float ridgeShadow = clamp(-slopeAlongLight * 2.55, 0.0, 1.0);
-    float breezeShadow = clamp(-(breezeX * 0.55 - breezeZ * 0.83) * 3.8, 0.0, 1.0) * 0.14;
-    float shadowMix = clamp(troughShadow * 0.44 + ridgeShadow * 0.46 + breezeShadow, 0.0, 0.68);
-    vec3 coolWaterShadow = mix(uGroutOrGrain, uSkyZenith, 0.25);
-    color = mix(color, coolWaterShadow, shadowMix);
+    // 1. 勾配の急な影側斜面と谷にだけ，キリッと引き締まった濡れ影を落とす（広がりすぎて濁らない非線形カーブ）
+    float troughShadow = pow(clamp(-convergence * 7.8, 0.0, 1.0), 1.25);
+    float ridgeShadow = pow(clamp(-slopeAlongLight * 2.15, 0.0, 1.0), 1.30);
+    float rimShadow = clamp(troughShadow * 0.36 + ridgeShadow * 0.62, 0.0, 0.74);
+    vec3 wetShade = mix(uGroutOrGrain * 0.56, uSkyZenith * 0.60, 0.28);
+    color = mix(color, wetShade, rimShadow);
 
-    // 2. 波の光側斜面と峰の集光コースティクス（純白へ抜ける澄んだ光の筋）
-    float ridgeLit = clamp(slopeAlongLight * 2.8, 0.0, 1.0);
-    float causticLift = clamp(caustic * 0.72 + ridgeLit * 0.42, 0.0, 0.85);
-    color = mix(color, vec3(1.0), causticLift);
+    // 2. 光側斜面の頂点付近だけを澄んだ白へ抜き，中間斜面には空と光柱のにじみの色を残す
+    float ridgeLit = pow(clamp(slopeAlongLight * 2.25, 0.0, 1.0), 1.45);
+    float crestLit = clamp(caustic * 0.48 + ridgeLit * 0.54, 0.0, 0.76);
+    color = mix(color, vec3(1.0), crestLit);
 
-    // 3. 波の斜面に立つ小さく鋭い白光のきらめき
-    color += glints * (0.28 + 1.15 * slopeEnergy);
+    // 3. ダークと同じ GGX の鋭い照り返し（白の濡れた粒と波の肩がシャープにきらめく）
+    color += glints * (0.36 + 1.30 * slopeEnergy);
   }
 
   // 雨粒（惑星の点）が水面に落ちた瞬間の，ごく繊細な着水ハイライト

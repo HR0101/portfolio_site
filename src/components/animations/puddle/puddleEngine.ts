@@ -493,34 +493,19 @@ export function drawPuddleFallback2D(
   context.fillStyle = baseGrad;
   context.fillRect(0, 0, cssWidth, cssHeight);
 
-  if (!isDark) {
-    // ライト：タイル目地は描かず，白い面の上の柔らかな空の反射帯だけを淡く重ねる
-    const sheen = context.createRadialGradient(
-      cssWidth * 0.62,
-      cssHeight * 0.22,
-      0,
-      cssWidth * 0.62,
-      cssHeight * 0.22,
-      Math.max(cssWidth, cssHeight) * 0.72,
-    );
-    sheen.addColorStop(0, rgbToCss(theme.skyZenith, 0.16));
-    sheen.addColorStop(1, rgbToCss(theme.skyZenith, 0));
-    context.fillStyle = sheen;
-    context.fillRect(0, 0, cssWidth, cssHeight);
-  } else {
-    // ダーク：夜の遠くの光の柔らかいボケ
-    const lights: Array<{ x: number; y: number; r: number; color: readonly [number, number, number] }> = [
-      { x: cssWidth * 0.24, y: cssHeight * 0.24, r: 160, color: theme.distantWarmLight },
-      { x: cssWidth * 0.78, y: cssHeight * 0.30, r: 190, color: theme.distantCoolLight },
-      { x: cssWidth * 0.52, y: cssHeight * 0.18, r: 210, color: theme.worldAccents[2] },
-    ];
-    for (const light of lights) {
-      const glow = context.createRadialGradient(light.x, light.y, 0, light.x, light.y, light.r);
-      glow.addColorStop(0, rgbToCss(light.color, 0.24));
-      glow.addColorStop(1, rgbToCss(light.color, 0));
-      context.fillStyle = glow;
-      context.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
-    }
+  // 遠くの光の柔らかいボケ（ライト・ダークとも同じ配置で映り込みを表現）
+  const lights: Array<{ x: number; y: number; r: number; color: readonly [number, number, number] }> = [
+    { x: cssWidth * 0.24, y: cssHeight * 0.24, r: 160, color: theme.distantWarmLight },
+    { x: cssWidth * 0.78, y: cssHeight * 0.30, r: 190, color: theme.distantCoolLight },
+    { x: cssWidth * 0.52, y: cssHeight * 0.18, r: 210, color: theme.worldAccents[2] },
+  ];
+  const glowAlpha = isDark ? 0.24 : 0.14;
+  for (const light of lights) {
+    const glow = context.createRadialGradient(light.x, light.y, 0, light.x, light.y, light.r);
+    glow.addColorStop(0, rgbToCss(light.color, glowAlpha));
+    glow.addColorStop(1, rgbToCss(light.color, 0));
+    context.fillStyle = glow;
+    context.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
   }
 
   // 静止した同心円の波紋（ライト時は淡い水色の屈折影と白い照り返しの対で水を表す）

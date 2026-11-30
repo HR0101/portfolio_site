@@ -110,7 +110,7 @@ test('雨粒の間隔は通常・軽量とも定められた最小〜最大の�
   assert.ok(PUDDLE_COMPACT_DROP_MAX_MS > PUDDLE_DROP_MAX_MS);
 });
 
-test('テーマごとの色の値：ライト（白い面の上の浅い水）とダーク（夜の濡れたアスファルト）が有効な 0〜1 範囲で明確に異なる', () => {
+test('テーマごとの色の値：ライト（雨上がりの濡れた白い舗装）とダーク（夜の濡れたアスファルト）が有効な 0〜1 範囲で明確に異なる', () => {
   const light = getPuddleTheme(false);
   const dark = getPuddleTheme(true);
   assert.equal(light.name, 'light');
