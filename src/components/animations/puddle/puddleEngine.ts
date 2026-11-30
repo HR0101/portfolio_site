@@ -534,19 +534,41 @@ export function drawPuddleFallback2D(
 
   const theme = getPuddleTheme(isDark);
 
-  // 空の映り込みと底面のグラデーション（上ほど浅い角度で空が強く映る）
+  // 空の映り込みと底面のグラデーション（ライト＝滑らかな白石床＋青空鏡面プール，ダーク＝夜の濡れアスファルト）
   const baseGrad = context.createLinearGradient(0, 0, 0, cssHeight);
   if (!isDark) {
-    baseGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 1));
-    baseGrad.addColorStop(0.35, rgbToCss(theme.substrateAlt, 1));
+    baseGrad.addColorStop(0, rgbToCss(theme.substrateAlt, 1));
     baseGrad.addColorStop(1, rgbToCss(theme.substrateBase, 1));
+    context.fillStyle = baseGrad;
+    context.fillRect(0, 0, cssWidth, cssHeight);
+
+    // 滑らかな白石の上に澄んだ青空を映す有機的な水溜まりプールを描く
+    const pools = [
+      { x: cssWidth * 0.24, y: cssHeight * 0.36, rx: cssWidth * 0.34, ry: cssHeight * 0.28 },
+      { x: cssWidth * 0.76, y: cssHeight * 0.58, rx: cssWidth * 0.38, ry: cssHeight * 0.32 },
+    ];
+    for (const pool of pools) {
+      context.save();
+      context.beginPath();
+      context.ellipse(pool.x, pool.y, pool.rx, pool.ry, -0.18, 0, Math.PI * 2);
+      const poolGrad = context.createLinearGradient(pool.x, pool.y - pool.ry, pool.x, pool.y + pool.ry);
+      poolGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 0.92));
+      poolGrad.addColorStop(0.55, rgbToCss(theme.skyZenith, 0.55));
+      poolGrad.addColorStop(1, rgbToCss(theme.skyHorizon, 0.84));
+      context.fillStyle = poolGrad;
+      context.fill();
+      context.strokeStyle = rgbToCss(theme.groutOrGrain, 0.45);
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.restore();
+    }
   } else {
     baseGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 1));
     baseGrad.addColorStop(0.45, rgbToCss(theme.skyZenith, 1));
     baseGrad.addColorStop(1, rgbToCss(theme.substrateBase, 1));
+    context.fillStyle = baseGrad;
+    context.fillRect(0, 0, cssWidth, cssHeight);
   }
-  context.fillStyle = baseGrad;
-  context.fillRect(0, 0, cssWidth, cssHeight);
 
   // 遠くの光の柔らかいボケ（ライト・ダークとも同じ配置で映り込みを表現）
   const lights: Array<{ x: number; y: number; r: number; color: readonly [number, number, number] }> = [

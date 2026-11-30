@@ -223,67 +223,67 @@ export const PUDDLE_ALLEY_MOODS: Record<
     },
   ],
   light: [
-    // About / Profile：雨上がりの朝の柔らかな陽射しと淡い暖色ハイライト＋細い電線
+    // About / Profile：雨上がりの朝の柔らかな陽射しと暖色ハイライト＋細い電線
     {
-      warmLight: [1.0, 0.64, 0.42],
-      coolLight: [1.0, 0.86, 0.60],
-      accentLight: [0.50, 0.76, 1.0],
-      wireStrength: 0.26,
-      lanternGlow: 0.70,
+      warmLight: [1.0, 0.58, 0.34],
+      coolLight: [1.0, 0.84, 0.52],
+      accentLight: [0.24, 0.62, 0.98],
+      wireStrength: 0.32,
+      lanternGlow: 0.72,
       neonGlow: 0.06,
     },
     // Apps / Works：澄んだ青空と白青いガラス反射のクリアブルー
     {
-      warmLight: [0.76, 0.89, 1.0],
-      coolLight: [0.44, 0.76, 1.0],
-      accentLight: [0.68, 0.62, 0.96],
-      wireStrength: 0.22,
+      warmLight: [0.80, 0.92, 1.0],
+      coolLight: [0.22, 0.62, 1.0],
+      accentLight: [0.56, 0.52, 0.96],
+      wireStrength: 0.26,
       lanternGlow: 0.12,
       neonGlow: 0.18,
     },
-    // Skills / GitHub：爽やかなミネラルティールと澄んだ空の帯
+    // Skills / GitHub：澄んだミネラルティールと晴天の空の帯
     {
-      warmLight: [0.24, 0.78, 0.68],
-      coolLight: [0.52, 0.78, 1.0],
-      accentLight: [0.96, 0.82, 0.56],
-      wireStrength: 0.24,
+      warmLight: [0.08, 0.74, 0.62],
+      coolLight: [0.26, 0.68, 1.0],
+      accentLight: [1.0, 0.78, 0.44],
+      wireStrength: 0.28,
       lanternGlow: 0.10,
-      neonGlow: 0.74,
+      neonGlow: 0.80,
     },
     // Contact：午後の暖かな金色の陽だまりと澄んだ空
     {
-      warmLight: [1.0, 0.76, 0.44],
-      coolLight: [1.0, 0.88, 0.66],
-      accentLight: [0.54, 0.78, 0.98],
-      wireStrength: 0.20,
-      lanternGlow: 0.72,
+      warmLight: [1.0, 0.68, 0.34],
+      coolLight: [1.0, 0.86, 0.58],
+      accentLight: [0.28, 0.66, 0.98],
+      wireStrength: 0.24,
+      lanternGlow: 0.74,
       neonGlow: 0.08,
     },
   ],
 };
 
-// ライト（雨上がりの濡れた白い舗装）とダーク（夜の濡れたアスファルト）の配色
+// ライト（滑らかな白石の床＋青空鏡面水溜まり）とダーク（夜の濡れたアスファルト）の配色
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    // タイル目地のない濡れた白い細骨材舗装（清潔な白さを保ちつつ，白い照り返しが際立つ明度）
-    substrateBase: [0.885, 0.896, 0.912],
-    substrateAlt: [0.972, 0.976, 0.985],
-    // 微細鉱物粒の陰影と波の影側斜面に使うクールスレート
-    groutOrGrain: [0.700, 0.730, 0.774],
-    // 波が傾いたときに立体的な明暗を生む澄んだ空と明るい水平線
-    skyZenith: [0.655, 0.742, 0.855],
-    skyHorizon: [0.968, 0.976, 0.990],
+    // 砂粒ノイズのない清潔で滑らかなオフホワイト〜パール白の石床
+    substrateBase: [0.955, 0.962, 0.974],
+    substrateAlt: [0.992, 0.995, 0.999],
+    // 濡れ縁（メニスカス）と湿り帯に使う澄んだクールスレート
+    groutOrGrain: [0.760, 0.815, 0.890],
+    // 水溜まりへ鏡のように映り込む雨上がりの深い晴天ブルーと明るい水平線
+    skyZenith: [0.165, 0.435, 0.845],
+    skyHorizon: [0.895, 0.952, 0.996],
     specularColor: [1.0, 1.0, 1.0],
-    // ダークと同じ構成で水面に柔らかくにじむ暖光・冷光
-    distantWarmLight: [1.0, 0.78, 0.44],
-    distantCoolLight: [0.46, 0.74, 1.0],
-    fresnelMin: 0.18,
-    fresnelMax: 0.86,
-    refractionDepth: 0.16,
-    specularRoughness: 0.020,
-    normalScale: 2.65,
-    worldReflectionAlpha: 0.24,
+    // 水面に澄んでにじむ暖光・冷光
+    distantWarmLight: [1.0, 0.72, 0.36],
+    distantCoolLight: [0.24, 0.64, 1.0],
+    fresnelMin: 0.24,
+    fresnelMax: 0.92,
+    refractionDepth: 0.12,
+    specularRoughness: 0.016,
+    normalScale: 2.85,
+    worldReflectionAlpha: 0.28,
     worldAccents: PUDDLE_WORLD_ACCENTS.light,
   },
   dark: {
