@@ -136,24 +136,27 @@ export interface PuddleThemePalette {
   worldAccents: readonly [RgbTuple, RgbTuple, RgbTuple, RgbTuple];
 }
 
-// ライト（昼の白い石畳・タイルの上の浅い水）とダーク（夜の濡れたアスファルト）の配色
+// ライト（タイルなしの白い面の上の浅い水）とダーク（夜の濡れたアスファルト）の配色
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    substrateBase: [0.905, 0.912, 0.924],
-    substrateAlt: [0.952, 0.956, 0.964],
-    groutOrGrain: [0.715, 0.732, 0.764],
-    skyZenith: [0.605, 0.758, 0.905],
-    skyHorizon: [0.960, 0.975, 0.994],
-    specularColor: [1.0, 0.996, 0.985],
-    distantWarmLight: [1.0, 0.96, 0.88],
-    distantCoolLight: [0.74, 0.88, 0.99],
-    fresnelMin: 0.16,
-    fresnelMax: 0.78,
-    refractionDepth: 0.24,
-    specularRoughness: 0.024,
-    normalScale: 2.15,
-    worldReflectionAlpha: 0.18,
+    // 清潔な白ベース（平坦な白ではなく，水を通したごく淡い透明感を持つ白）
+    substrateBase: [0.958, 0.966, 0.976],
+    substrateAlt: [0.992, 0.995, 0.999],
+    // 波の谷と斜面の裏側に落ちる透明な水の屈折影（澄んだ銀青）
+    groutOrGrain: [0.645, 0.735, 0.840],
+    // 波が傾いたときに映り込む澄んだ昼の空の青と，明るい水平線
+    skyZenith: [0.540, 0.725, 0.905],
+    skyHorizon: [0.985, 0.992, 1.0],
+    specularColor: [1.0, 1.0, 1.0],
+    distantWarmLight: [1.0, 0.99, 0.97],
+    distantCoolLight: [0.68, 0.84, 0.98],
+    fresnelMin: 0.12,
+    fresnelMax: 0.72,
+    refractionDepth: 0.28,
+    specularRoughness: 0.018,
+    normalScale: 2.95,
+    worldReflectionAlpha: 0.14,
     worldAccents: PUDDLE_WORLD_ACCENTS.light,
   },
   dark: {

@@ -23,8 +23,6 @@ import {
 
 const MAX_DROPS_PER_STEP = 4;
 const STATIC_WARMUP_STEPS = 42;
-const FALLBACK_TILE_PITCH_PX = 160;
-const FALLBACK_TILE_ASPECT = 1.65;
 
 interface SimTarget {
   texture: WebGLTexture;
@@ -483,32 +481,32 @@ export function drawPuddleFallback2D(
 
   // 空の映り込みと底面のグラデーション（上ほど浅い角度で空が強く映る）
   const baseGrad = context.createLinearGradient(0, 0, 0, cssHeight);
-  baseGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 1));
-  baseGrad.addColorStop(0.45, rgbToCss(theme.skyZenith, 1));
-  baseGrad.addColorStop(1, rgbToCss(theme.substrateBase, 1));
+  if (!isDark) {
+    baseGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 1));
+    baseGrad.addColorStop(0.35, rgbToCss(theme.substrateAlt, 1));
+    baseGrad.addColorStop(1, rgbToCss(theme.substrateBase, 1));
+  } else {
+    baseGrad.addColorStop(0, rgbToCss(theme.skyHorizon, 1));
+    baseGrad.addColorStop(0.45, rgbToCss(theme.skyZenith, 1));
+    baseGrad.addColorStop(1, rgbToCss(theme.substrateBase, 1));
+  }
   context.fillStyle = baseGrad;
   context.fillRect(0, 0, cssWidth, cssHeight);
 
   if (!isDark) {
-    // ライト：白い石畳の目地をうっすら敷く
-    const tileH = FALLBACK_TILE_PITCH_PX / FALLBACK_TILE_ASPECT;
-    const tileW = FALLBACK_TILE_PITCH_PX;
-    context.strokeStyle = rgbToCss(theme.groutOrGrain, 0.36);
-    context.lineWidth = 1.5;
-    for (let row = 0; row * tileH < cssHeight + tileH; row += 1) {
-      const y = row * tileH;
-      context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(cssWidth, y);
-      context.stroke();
-      const offset = (row % 2) * (tileW * 0.5);
-      for (let x = -offset; x < cssWidth + tileW; x += tileW) {
-        context.beginPath();
-        context.moveTo(x, y);
-        context.lineTo(x, y + tileH);
-        context.stroke();
-      }
-    }
+    // ライト：タイル目地は描かず，白い面の上の柔らかな空の反射帯だけを淡く重ねる
+    const sheen = context.createRadialGradient(
+      cssWidth * 0.62,
+      cssHeight * 0.22,
+      0,
+      cssWidth * 0.62,
+      cssHeight * 0.22,
+      Math.max(cssWidth, cssHeight) * 0.72,
+    );
+    sheen.addColorStop(0, rgbToCss(theme.skyZenith, 0.16));
+    sheen.addColorStop(1, rgbToCss(theme.skyZenith, 0));
+    context.fillStyle = sheen;
+    context.fillRect(0, 0, cssWidth, cssHeight);
   } else {
     // ダーク：夜の遠くの光の柔らかいボケ
     const lights: Array<{ x: number; y: number; r: number; color: readonly [number, number, number] }> = [
@@ -525,7 +523,7 @@ export function drawPuddleFallback2D(
     }
   }
 
-  // 静止した同心円の波紋（純粋関数の減衰モデルに従って強さを決める）
+  // 静止した同心円の波紋（ライト時は淡い水色の屈折影と白い照り返しの対で水を表す）
   const drops = createStaticPuddleDrops(compact);
   const scale = Math.min(cssWidth, cssHeight);
   for (const drop of drops) {
@@ -535,9 +533,17 @@ export function drawPuddleFallback2D(
       const distNorm = drop.ageSec * 0.16 + ring * 0.038;
       const amp = Math.abs(evaluateRippleHeight(distNorm, drop.ageSec, drop.strength));
       if (amp < 0.02) continue;
+      const radius = distNorm * scale;
+      if (!isDark) {
+        context.beginPath();
+        context.arc(cx, cy + 2, radius, 0, Math.PI * 2);
+        context.strokeStyle = rgbToCss(theme.groutOrGrain, Math.min(0.42, amp * 0.62));
+        context.lineWidth = ring === 0 ? 2 : 1.2;
+        context.stroke();
+      }
       context.beginPath();
-      context.arc(cx, cy, distNorm * scale, 0, Math.PI * 2);
-      context.strokeStyle = rgbToCss(theme.specularColor, Math.min(0.45, amp * 0.65));
+      context.arc(cx, cy, radius, 0, Math.PI * 2);
+      context.strokeStyle = rgbToCss(theme.specularColor, Math.min(isDark ? 0.45 : 0.72, amp * 0.78));
       context.lineWidth = ring === 0 ? 1.5 : 1;
       context.stroke();
     }
