@@ -119,6 +119,15 @@ test('雨粒の間隔は通常・軽量とも定められた最小〜最大の�
   assert.ok(PUDDLE_COMPACT_DROP_MAX_MS > PUDDLE_DROP_MAX_MS);
 });
 
+test('ライトモードの路面は白カード（#fff）と波の白ハイライトを引き立てるペールシルバー帯（明度 0.80〜0.92）に収まる', () => {
+  const luma = (rgb) => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  for (const rgb of [PUDDLE_THEMES.light.substrateBase, PUDDLE_THEMES.light.substrateAlt]) {
+    const y = luma(rgb);
+    assert.ok(y >= 0.80 && y <= 0.92, `ペールシルバー路面の明度 ${y}`);
+  }
+  assert.ok(luma(PUDDLE_THEMES.light.skyHorizon) > luma(PUDDLE_THEMES.light.substrateBase));
+});
+
 test('テーマごとの色の値：ライト（雨上がりの濡れた白い舗装）とダーク（夜の濡れたアスファルト）が有効な 0〜1 範囲で明確に異なる', () => {
   const light = getPuddleTheme(false);
   const dark = getPuddleTheme(true);

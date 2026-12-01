@@ -307,7 +307,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         syncHostPresentation();
       }
 
-      // 自動の雨粒をまばらに落とす（水溜まりがある程度開いてから自然に降らせる）
+      // 自動の雨粒をまばらに落とす（水溜まりがある程度開いてから自然に降らせる．ライト／ダークで同一リズム）
       if (!isPage || displayReveal > 0.25) {
         nextDropCountdownMs -= deltaMs;
         if (nextDropCountdownMs <= 0) {

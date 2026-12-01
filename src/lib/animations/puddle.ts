@@ -15,15 +15,6 @@ export const PUDDLE_MAX_SUBSTEPS = 2;
 // 画面の大きさと入力方式による負荷切り替えの境目（px）
 export const PUDDLE_COMPACT_BREAKPOINT_PX = 768;
 
-// ライトモード専用の立体雲・空ドーム FBO の解像度と更新間隔（60fps 水面反射と両立）
-export const PUDDLE_SKY_DESKTOP_WIDTH = 768;
-export const PUDDLE_SKY_DESKTOP_HEIGHT = 448;
-export const PUDDLE_SKY_COMPACT_WIDTH = 448;
-export const PUDDLE_SKY_COMPACT_HEIGHT = 256;
-export const PUDDLE_SKY_DESKTOP_MIN_INTERVAL_SEC = 1 / 20;
-export const PUDDLE_SKY_COMPACT_MIN_INTERVAL_SEC = 1 / 12;
-export const PUDDLE_SKY_SCROLL_FORCE_PX = 24;
-
 // デスクトップ（通常）と小画面・タッチ（軽量）の解像度・DPR・fps 上限
 export const PUDDLE_DESKTOP_SIM_DIVISOR = 4;
 export const PUDDLE_COMPACT_SIM_DIVISOR = 6;
@@ -232,67 +223,67 @@ export const PUDDLE_ALLEY_MOODS: Record<
     },
   ],
   light: [
-    // About / Profile：雨上がりの朝の柔らかな陽射しと暖色ハイライト＋細い電線
+    // About / Profile：ペールシルバー濡れ路面へ優しく溶け込む暖色アンバー・提灯のにじみ＋細い電線
     {
-      warmLight: [1.0, 0.58, 0.34],
-      coolLight: [1.0, 0.84, 0.52],
-      accentLight: [0.24, 0.62, 0.98],
-      wireStrength: 0.32,
-      lanternGlow: 0.72,
-      neonGlow: 0.06,
-    },
-    // Apps / Works：澄んだ青空と白青いガラス反射のクリアブルー
-    {
-      warmLight: [0.80, 0.92, 1.0],
-      coolLight: [0.22, 0.62, 1.0],
-      accentLight: [0.56, 0.52, 0.96],
-      wireStrength: 0.26,
-      lanternGlow: 0.12,
-      neonGlow: 0.18,
-    },
-    // Skills / GitHub：澄んだミネラルティールと晴天の空の帯
-    {
-      warmLight: [0.08, 0.74, 0.62],
-      coolLight: [0.26, 0.68, 1.0],
-      accentLight: [1.0, 0.78, 0.44],
-      wireStrength: 0.28,
-      lanternGlow: 0.10,
-      neonGlow: 0.80,
-    },
-    // Contact：午後の暖かな金色の陽だまりと澄んだ空
-    {
-      warmLight: [1.0, 0.68, 0.34],
-      coolLight: [1.0, 0.86, 0.58],
-      accentLight: [0.28, 0.66, 0.98],
-      wireStrength: 0.24,
-      lanternGlow: 0.74,
+      warmLight: [1.0, 0.62, 0.42],
+      coolLight: [1.0, 0.86, 0.62],
+      accentLight: [0.56, 0.76, 0.98],
+      wireStrength: 0.30,
+      lanternGlow: 0.86,
       neonGlow: 0.08,
+    },
+    // Apps / Works：澄んだ白銀と氷青のクリアブルー反射
+    {
+      warmLight: [0.94, 0.97, 1.0],
+      coolLight: [0.54, 0.78, 1.0],
+      accentLight: [0.70, 0.66, 0.98],
+      wireStrength: 0.26,
+      lanternGlow: 0.16,
+      neonGlow: 0.20,
+    },
+    // Skills / GitHub：静かな単色ミネラルティール（組込みの世界色）のにじみ＋澄んだ銀霧
+    {
+      warmLight: [0.34, 0.86, 0.76],
+      coolLight: [0.58, 0.80, 0.99],
+      accentLight: [1.0, 0.82, 0.56],
+      wireStrength: 0.28,
+      lanternGlow: 0.14,
+      neonGlow: 0.86,
+    },
+    // Contact：暖かな玄関灯と淡い琥珀のにじみで穏やかに締める
+    {
+      warmLight: [1.0, 0.74, 0.48],
+      coolLight: [1.0, 0.89, 0.68],
+      accentLight: [0.58, 0.78, 0.98],
+      wireStrength: 0.24,
+      lanternGlow: 0.82,
+      neonGlow: 0.10,
     },
   ],
 };
 
-// ライト（滑らかな白石の床＋青空鏡面水溜まり）とダーク（夜の濡れたアスファルト）の配色
+// ライト（ダークと同一構造のペールシルバー濡れ路面）とダーク（夜の濡れたアスファルト）の配色
 export const PUDDLE_THEMES: Record<PuddleThemeName, PuddleThemePalette> = {
   light: {
     name: 'light',
-    // 白カードと喧嘩せず一歩奥へ引く，穏やかなハイキー調のラフ仕上げ一枚白大理石
-    substrateBase: [0.908, 0.918, 0.932],
-    substrateAlt: [0.964, 0.968, 0.974],
-    // 控えめで上品なスレート鉱物色の石脈・濡れ縁トーン
-    groutOrGrain: [0.715, 0.752, 0.802],
-    // 彩度を抑えた澄んだ雨上がりの薄晴天ブルーと明るい水平線（UI の青ボタンや 3D 脳を邪魔しない明度帯）
-    skyZenith: [0.365, 0.600, 0.895],
-    skyHorizon: [0.918, 0.960, 0.996],
+    // 白カード（#fff）より一段落ち着いたペールシルバー〜淡い霧グレー（明度 0.83〜0.90 帯）
+    substrateBase: [0.822, 0.838, 0.862],
+    substrateAlt: [0.896, 0.908, 0.924],
+    // 砂粒のくすみではなく繊細な白い石英チップのきらめきに使う
+    groutOrGrain: [0.975, 0.984, 0.996],
+    // 曇り空〜霧銀の穏やかな空反射（天頂と地平線に階調を持たせ，波紋の歪みと光柱の輝きを引き出す）
+    skyZenith: [0.738, 0.774, 0.828],
+    skyHorizon: [0.946, 0.960, 0.980],
     specularColor: [1.0, 1.0, 1.0],
-    // 4 区間の陽光・大気色温度シフトに使う暖光・冷光
-    distantWarmLight: [1.0, 0.82, 0.62],
-    distantCoolLight: [0.42, 0.72, 0.98],
-    fresnelMin: 0.22,
-    fresnelMax: 0.86,
-    refractionDepth: 0.13,
-    specularRoughness: 0.018,
-    normalScale: 2.65,
-    worldReflectionAlpha: 0.18,
+    // 水面に柔らかくにじむ暖光・冷光
+    distantWarmLight: [1.0, 0.78, 0.50],
+    distantCoolLight: [0.54, 0.77, 1.0],
+    fresnelMin: 0.18,
+    fresnelMax: 0.88,
+    refractionDepth: 0.14,
+    specularRoughness: 0.025,
+    normalScale: 2.45,
+    worldReflectionAlpha: 0.24,
     worldAccents: PUDDLE_WORLD_ACCENTS.light,
   },
   dark: {
