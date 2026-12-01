@@ -62,21 +62,21 @@
 .text { display:flex; flex-direction:column; gap:12px; min-width:0; padding:22px 24px 20px; }
 .meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--site-muted); font:400 11px/1 var(--font-mono); }
 .count { display:none; margin-left:auto; letter-spacing:.06em; }
-.chip { display:inline-flex; flex:none; align-items:center; gap:6px; padding:5px 10px; border:1px solid var(--site-line); border-radius:999px; background:var(--site-surface); color:var(--site-ink); font:400 11px/1 var(--font-mono); white-space:nowrap; }
+.chip { display:inline-flex; flex:none; align-items:center; gap:6px; padding:5px 10px; border:1px solid var(--site-line); border-radius:6px; background:var(--site-surface); color:var(--site-ink); font:400 11px/1 var(--font-mono); white-space:nowrap; }
 .name { margin:4px 0 0; color:var(--site-ink); font-size:clamp(22px, 2.4vw, 30px); font-weight:600; line-height:1.25; letter-spacing:-.03em; }
 .tagline { margin:0; color:var(--site-ink); font-size:14px; font-weight:600; line-height:1.7; }
 .desc { margin:0; color:var(--site-muted); font-size:13px; line-height:1.9; }
 /* 固定表示では，長い説明は 7 行で切る（全文は紹介ページと HTML にある） */
 .track[data-pin] .desc { flex:0 1 auto; min-height:3.9em; display:-webkit-box; overflow:hidden; font-size:12.5px; line-height:1.85; -webkit-box-orient:vertical; -webkit-line-clamp:7; line-clamp:7; }
 .tags { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
-.tags li { padding:6px 10px; border:1px solid var(--site-line); border-radius:999px; background:var(--site-surface); color:var(--site-muted); font:400 11px/1 var(--font-mono); }
+.tags li { padding:6px 10px; border:1px solid var(--site-line); border-radius:6px; background:var(--site-surface); color:var(--site-muted); font:400 11px/1 var(--font-mono); }
 .focusControls { min-width:0; }
 .focusLabel { margin:0 0 8px; font-size:13px; font-weight:600; }
 .focusLabel span { margin-left:8px; color:var(--site-muted); font-size:11px; font-weight:400; }
 .focusControls > div { display:flex; flex-wrap:wrap; gap:4px; }
 .focusActions > div { display:contents; }
-.focusControls button { min-height:44px; min-width:44px; padding:8px; border:1px solid var(--site-line); border-radius:10px; background:var(--site-surface); color:var(--site-accent); font-size:12px; cursor:pointer; }
-.focusControls button[aria-pressed=true] { background:var(--site-accent-soft); border-color:var(--site-accent); }
+.focusControls button { min-height:44px; min-width:44px; padding:8px; border:1px solid var(--site-line); border-radius:10px; background:var(--site-surface); color:var(--site-ink); font-size:12px; cursor:pointer; }
+/* 選ばれている見どころは，ガラスの選択の染め（セクションの色）だけで示す（青を重ねない） */
 .focusControls button:focus-visible { background:var(--site-accent-soft); border-color:var(--site-accent); }
 .focusNote { display:grid; margin:8px 0 0; color:var(--site-ink); font-size:12px; line-height:1.8; }
 .focusNote > span[aria-hidden=true] { grid-area:1 / 1; opacity:0; transition:opacity var(--dur-fast) ease; }
@@ -140,7 +140,7 @@
 /* 一覧のアイコン名にも不透明なピル面を敷き，背景と重なっても読めるようにする */
 .track[data-pin] .caption {
   display:block; position:absolute; left:50%; top:100%; max-width:calc(100% + 16px); margin-top:4px; padding:2px 8px;
-  border-radius:999px; /* 面は濡れたガラス（.glass） */
+  border-radius:6px; /* 面は濡れたガラス（.glass） */
   overflow:hidden; pointer-events:none; transform:translateX(-50%);
   color:var(--site-ink); font-size:12px; font-weight:400; line-height:1.3; text-align:center; text-overflow:ellipsis; white-space:nowrap;
   opacity:var(--cap, 0);
@@ -279,17 +279,17 @@
 /* ===== 分解ビュー（見どころのあるアプリの実画面．部品は components/animations/exploded） =====
    「分解」ボタンは媒体欄の右上に重ねる（レイアウトに影響しない）．分解中は，実画面の番号の印を層 2 の番号へ譲る． */
 .media .explodeToggle {
-  position:absolute; z-index:4; top:8px; right:8px; min-width:44px; min-height:44px; padding:8px 12px; border-radius:999px;
-  color:var(--site-accent); font-size:12px; cursor:pointer;
+  position:absolute; z-index:4; top:8px; right:8px; min-width:44px; min-height:44px; padding:8px 12px; border-radius:10px;
+  color:var(--site-ink); font-size:12px; cursor:pointer;
   transition:transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
-.media .explodeToggle[aria-pressed=true], .media .explodeToggle:focus-visible { border-color:var(--site-accent); }
+.media .explodeToggle:focus-visible { border-color:var(--site-muted); }
 .media[data-exploded=true] .focusMarker { opacity:0; transition:opacity var(--dur-fast) ease; }
 .track[data-pin] .tile[data-open=true] .media[data-exploded=true] .focusMarker { opacity:0; transition-delay:0s; }
 /* 分解が始まったら，実画面自身の影を，ぼかした別要素の影（box-shadow を動かさずに済む）へ入れ替える．見た目は同じ */
 [data-exploded-stage][data-active=true] .shot { box-shadow:none; }
 @media (hover:hover) and (pointer:fine) {
-  .media .explodeToggle:hover { border-color:var(--site-accent); }
+  .media .explodeToggle:hover { border-color:var(--site-muted); }
 }
 @media (prefers-reduced-motion:reduce) {
   .media .explodeToggle { transition:background-color var(--dur-fast) ease, border-color var(--dur-fast) ease; }

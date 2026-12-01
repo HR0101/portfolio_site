@@ -55,7 +55,6 @@
 }
 .tileCaption { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
 /* 画面の枠の下辺の印とラベル（枠の外へ約 16px はみ出す）に文字が近づきすぎないよう，枠と題名の間を少し広げる */
-.tileCaptionMarked { margin-top:32px; }
 .tileKind { display:flex; flex-wrap:wrap; align-items:center; margin:0; color:var(--site-muted); font:400 13px/1.5 var(--font-sans); }
 .tileKind > span { white-space:nowrap; }
 .tileKind > span + span::before { content:''; display:inline-block; width:3px; height:3px; margin:0 10px 2px 0; border-radius:50%; background:currentColor; opacity:.6; vertical-align:middle; }

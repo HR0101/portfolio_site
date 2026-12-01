@@ -304,7 +304,8 @@ footer { border-top: 1px solid #86868b26; }
 
 :root :is(.glass, .glass-dense, .glass-tinted) {
   --glass-fill: var(--glass-fill-thin);
-  --glass-rim: color-mix(in srgb, var(--glass-accent) 38%, var(--glass-rim-white));
+  /* 上の縁の光は中立の白（2026-12-01．unslop：色は染めたボタン・選択・ホバーの灯りにだけ使い，1 画面の色を 1 か所へ集める） */
+  --glass-rim: var(--glass-rim-white);
   border: 1px solid var(--glass-edge);
   background-color: var(--glass-fill);
   background-image:

@@ -11,7 +11,6 @@ import { ScrambleText } from '../components/ScrambleText';
 import { WorkLinks } from '../components/WorkLinks';
 import { RollTitle } from '../components/animations/RollTitle';
 import { ScrollBend } from '../components/animations/ScrollBend';
-import { CornerMarks } from '../components/animations/CornerMarks';
 import { DotPillLink } from '../components/animations/DotPillLink';
 import { FEATURES } from '../config/features';
 import { useInView } from '../hooks/useInView';
@@ -25,8 +24,6 @@ const WORK_PARALLAX_PX = 12;
 const WORK_COPY_DEPTH = -0.4;
 const WORK_TAG_START_MS = 350;
 const WORK_TAG_STEP_MS = 40;
-// 画面の枠の四隅の印を始める遅れ．枠の起き上がり（640ms）が半ばに差しかかるころ，印が広がり始める
-const WORK_MARKS_DELAY_MS = 200;
 
 
 // 実際の画面を，ブラウザの枠に収めて見せる．
@@ -117,12 +114,10 @@ export function Works() {
             <div ref={screenRef} className={`${styles.screenDepth} relative lg:order-2`}>
               <div className={`${styles.tile} relative z-10 mx-auto max-w-[340px]`} data-roll-host>
                 <ScrollBend>
-                  {/* 画面の枠の外側の四隅と辺に，細い「＋」の印．下辺中央のラベルは，枠の中に出ている語（ホスト名）だけ */}
-                  <CornerMarks label={ekihub.host} delayMs={WORK_MARKS_DELAY_MS}>
-                    <BrowserFrame work={ekihub} />
-                  </CornerMarks>
+                  {/* 四隅の「＋」の印は外した（2026-12-01．unslop：飾りを実画面に集める） */}
+                  <BrowserFrame work={ekihub} />
                 </ScrollBend>
-                <div className={FEATURES.cornerMarks ? `${styles.tileCaption} ${styles.tileCaptionMarked}` : styles.tileCaption}>
+                <div className={styles.tileCaption}>
                   <p className={styles.tileKind}>
                     <img src={ekihub.iconSrc} alt="" width={20} height={20} className={styles.tileIcon} />
                     <span>Web サービス</span>

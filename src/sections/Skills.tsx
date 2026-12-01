@@ -118,7 +118,7 @@ export function Skills() {
                 <SkillName name="Swift" sub="/ SwiftUI" />
               </div>
               <div className={styles.body}>
-                <p className={styles.description}>毎日使いたくなる、<br />iPhone と Mac のアプリを。</p>
+                <p className={styles.description}>iPhone と Mac のアプリを，企画から公開まで 1 人でつくっています．</p>
                 <div className={styles.nativeVisual}>
                   <div className={styles.orbit} aria-hidden="true" />
                   <span className={`${styles.platform} ${styles.ios}`}>iOS</span>
@@ -150,7 +150,7 @@ export function Skills() {
               </div>
               <div className={styles.body}>
                 <div className={styles.webCopy}>
-                  <p className={styles.description}>ブラウザから、体験を届ける。</p>
+                  <p className={styles.description}>集合駅を移動時間の公平さで選ぶ Web サービスと，このサイトをつくっています．</p>
                   <p className={styles.evidence}>EkiHub・このポートフォリオサイト</p>
                   <span className={styles.linkEntrance}><Link className={`${styles.textLink} press-effect`} href="#works">Web サービスへ <ArrowUpRight size={16} aria-hidden="true" /></Link></span>
                 </div>
@@ -169,7 +169,7 @@ export function Skills() {
                 <SkillName name="Python" />
               </div>
               <div className={styles.body}>
-                <p className={styles.description}>繰り返す作業に、仕組みを。</p>
+                <p className={styles.description}>動画をターミナルの文字で再生する CLI などをつくっています．</p>
                 <div className={styles.pipeline} data-pipeline aria-hidden="true"><span><span>Data</span></span><i className={styles.dataLink}><i /></i><span><span>Script</span></span><i className={styles.dataLink}><i /></i><span><span>Done</span></span></div>
                 <p className={styles.evidence}>データ処理・自動化・機械学習</p>
                 <span className={styles.linkEntrance}><a className={`${styles.textLink} press-effect`} href={`${siteConfig.githubUrl}?tab=repositories&language=python`}>AeroPath / FraTerm など <ArrowUpRight size={15} aria-hidden="true" /></a></span>
@@ -184,7 +184,7 @@ export function Skills() {
                 <SkillName name="C" sub="/ Arduino" />
               </div>
               <div className={styles.body}>
-                <p className={styles.description}>画面の先の、ものづくり。</p>
+                <p className={styles.description}>赤外線の同期信号で，最大 5 台が輪唱する合奏システムをつくりました．</p>
                 <div className={styles.circuit} aria-hidden="true"><span /><span /><Cpu size={32} /><span /><span /></div>
                 <p className={styles.evidence}>組込み開発・低レイヤプログラミング<br />電子工作・IoT プロトタイピング</p>
                 {FEATURES.skillLab && <a className={`${styles.labLink} press-effect`} href="#skill-lab" onClick={() => openLab('hardware')}>展示を見る <ArrowUpRight size={15} aria-hidden="true" /></a>}
