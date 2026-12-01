@@ -107,7 +107,7 @@
 .works-game-panel { border-radius:var(--site-radius-card); box-shadow:var(--site-shadow-card); }
 #contact { background: transparent; }
 .dark #contact { background: transparent; }
-#contact form { padding: 32px; border-radius: var(--site-radius-card); background: var(--site-surface-raised); border: 1px solid var(--site-line); box-shadow: var(--site-shadow-card); }
+#contact form { padding: 32px; border-radius: var(--site-radius-card); } /* 面は濡れたガラス（下の「濡れたガラス」）*/
 #contact .tile { background: white; }
 .dark #contact .tile { background: var(--color-night-soft); }
 footer { border-top: 1px solid #86868b26; }
@@ -223,4 +223,159 @@ footer { border-top: 1px solid #86868b26; }
 }
 @media (prefers-reduced-motion:reduce) {
   .world-wipe-fill { transition:none; }
+}
+
+/* ===== 濡れたガラス（2026-12-01．ユーザー指定「背景のリアルな感じに，ボタンなどを合わせる」） =====
+   水溜まりの背景の上に置く操作の部品（ボタン・帯・タグ・フォームなど）は，白い平らな面をやめて，
+   半透明のすりガラスにする．後ろの水面がぼけて透け，上の縁に水際のような細い光，下の縁にごく淡い反射が入る．
+   基準はダーク（夜の路地）．ライトは同じ仕組みで，白い床に合う乳白のガラスに置き換える．
+   - .glass：薄いガラス（ボタン・帯・タグ）．背景がよく透ける
+   - .glass-dense：濃いガラス（フォーム・パネルなど文字の多い面）
+   - .glass-tinted：セクションの色で染めたガラス（一番押してほしいボタン）
+   - .glass-drops：大きな面の，文字のない縁の近くに止まった小さな水滴を数粒置く
+   - .glass-flat：ぼかしを使わない濃いガラス．毎フレーム大きさが変わる大きな面（Apps の壁のタイル）用．
+     後ろの水面は毎フレーム描き直されるので，ぼかすと 60fps を保てない（実測で約 50fps に落ちた）
+   色はセクションの見出しの番号と同じ世界の色（--glass-accent）．縁の光とホバーの灯りに使う．
+   ホバーでガラスが少し明るくなり，灯りがカーソルの位置（--glass-x / --glass-y．CursorRing.tsx が書く）へ寄る．
+   押したとき（タッチを含む）とキーボードのフォーカスでも灯る．
+   ぼかしの重さに備え，OS の「透明度を下げる」と，ぼかしに対応しないブラウザでは，ぼかしなしの濃い半透明にする．
+   選択子を :root で重ねて詳細度を上げ，各部品の CSS モジュールの面の指定より優先させる． */
+@property --glass-glow { syntax:'<number>'; inherits:false; initial-value:0; }
+/* 水滴と灯りの位置は，その部品だけのもの（中に入れ子になったガラスへ引き継がない） */
+@property --glass-drop-layers { syntax:'*'; inherits:false; }
+@property --glass-x { syntax:'*'; inherits:false; }
+@property --glass-y { syntax:'*'; inherits:false; }
+
+:root {
+  --glass-accent: var(--world-trust);
+  --glass-fill-thin: rgb(255 255 255 / .58);
+  --glass-fill-dense: rgb(255 255 255 / .74);
+  --glass-fill-flat: rgb(255 255 255 / .88);
+  --glass-sheen-top: rgb(255 255 255 / .55);
+  --glass-sheen-bottom: rgb(255 255 255 / .14);
+  --glass-edge: rgb(24 32 52 / .12);
+  --glass-rim-white: rgb(255 255 255 / .95);
+  --glass-under: rgb(24 32 52 / .07);
+  --glass-blur: 14px;
+  --glass-blur-dense: 22px;
+  --glass-saturate: 150%;
+  --glass-glow-share: 30%;
+  --glass-drop-light: rgb(255 255 255 / .95);
+  --glass-drop-body: rgb(255 255 255 / .28);
+  --glass-drop-shade: rgb(24 32 52 / .16);
+  /* 染めたガラス：ライトは世界の色を少し沈めて濃く敷き，文字は白（白に対して 5.4:1 以上） */
+  --glass-tint-keep: 84%;
+  --glass-tint-toward: #000;
+  --glass-tint-share: 94%;
+  /* 染めたガラスのホバーで満ちる面：ライトは少し暗く（白い文字が読みやすい方へ） */
+  --glass-tint-wipe: rgb(0 0 0 / .14);
+  --glass-on-tint: #ffffff;
+  --glass-pressed-share: 16%;
+}
+.dark {
+  --glass-fill-thin: rgb(20 22 28 / .56);
+  --glass-fill-dense: rgb(12 13 18 / .7);
+  --glass-fill-flat: rgb(14 15 20 / .88);
+  --glass-sheen-top: rgb(255 255 255 / .1);
+  --glass-sheen-bottom: rgb(255 255 255 / .025);
+  --glass-edge: rgb(255 255 255 / .13);
+  --glass-rim-white: rgb(255 255 255 / .42);
+  --glass-under: rgb(255 255 255 / .06);
+  --glass-saturate: 170%;
+  --glass-glow-share: 34%;
+  --glass-drop-light: rgb(255 255 255 / .8);
+  --glass-drop-body: rgb(255 255 255 / .1);
+  --glass-drop-shade: rgb(0 0 0 / .45);
+  /* ダークの世界の色は明るいので，少し白へ寄せて濃く敷き，文字は暗い色にする（5.5:1 以上） */
+  --glass-tint-keep: 85%;
+  --glass-tint-toward: #fff;
+  --glass-tint-share: 90%;
+  /* ダークは少し明るく（暗い文字が読みやすい方へ） */
+  --glass-tint-wipe: rgb(255 255 255 / .18);
+  --glass-on-tint: #0d0d10;
+  --glass-pressed-share: 24%;
+}
+
+/* セクションの色（見出しの番号の色．SectionHeading の HEADING_WORLD_COLORS と同じ対応） */
+#about, #profile, #works { --glass-accent: var(--world-learn); }
+#projects { --glass-accent: var(--world-apps); }
+#skills, #github { --glass-accent: var(--world-hardware); }
+#hero, #contact { --glass-accent: var(--world-trust); }
+
+:root :is(.glass, .glass-dense, .glass-tinted) {
+  --glass-fill: var(--glass-fill-thin);
+  --glass-rim: color-mix(in srgb, var(--glass-accent) 38%, var(--glass-rim-white));
+  border: 1px solid var(--glass-edge);
+  background-color: var(--glass-fill);
+  background-image:
+    var(--glass-drop-layers, linear-gradient(transparent, transparent)),
+    radial-gradient(120% 160% at var(--glass-x, 50%) var(--glass-y, -30%),
+      color-mix(in srgb, var(--glass-accent) calc(var(--glass-glow) * var(--glass-glow-share)), transparent), transparent 64%),
+    linear-gradient(180deg, var(--glass-sheen-top), transparent 42%, transparent 78%, var(--glass-sheen-bottom));
+  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-under);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  /* transition は書かない（各部品の登場・押下の transition を上書きしないため．灯りは即座に切り替わる） */
+}
+:root .glass-dense {
+  --glass-fill: var(--glass-fill-dense);
+  -webkit-backdrop-filter: blur(var(--glass-blur-dense)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-dense)) saturate(var(--glass-saturate));
+}
+:root .glass-tinted {
+  --glass-tint: color-mix(in srgb, var(--glass-accent) var(--glass-tint-keep), var(--glass-tint-toward));
+  --glass-fill: color-mix(in srgb, var(--glass-tint) var(--glass-tint-share), transparent);
+  --glass-rim: rgb(255 255 255 / .45);
+  --glass-sheen-top: rgb(255 255 255 / .18);
+  --glass-sheen-bottom: rgb(255 255 255 / .04);
+  --glass-edge: color-mix(in srgb, var(--glass-accent) 60%, rgb(255 255 255 / .3));
+  /* 灯りは白で（染めた面に同じ色の灯りは見えない） */
+  --glass-glow-share: 22%;
+  color: var(--glass-on-tint);
+  /* 下からせり上がる塗り（.world-wipe-fill）は，水が満ちるような淡い面にする（文字が読みやすくなる向き） */
+  --wipe-color: var(--glass-tint-wipe);
+}
+/* 選ばれている・押されている状態は，セクションの色で淡く染める */
+:root :is(.glass, .glass-dense)[aria-pressed=true],
+:root :is(.glass, .glass-dense)[aria-checked=true],
+:root :is(.glass, .glass-dense)[aria-current=true] {
+  --glass-fill: color-mix(in srgb, var(--glass-accent) var(--glass-pressed-share), var(--glass-fill-thin));
+  border-color: color-mix(in srgb, var(--glass-accent) 55%, transparent);
+}
+/* 灯る：押したとき（タッチも）とキーボードのフォーカス．ホバーはマウスの端末だけ */
+:root :is(.glass, .glass-dense, .glass-tinted):is(:active, :focus-visible, :focus-within) { --glass-glow: 1; }
+@media (hover:hover) and (pointer:fine) {
+  :root :is(.glass, .glass-dense, .glass-tinted):hover { --glass-glow: 1; }
+}
+
+/* 止まった小さな水滴：文字のない上の右の角と下の左の角の近くにだけ，数粒（大きな面だけ） */
+:root .glass-drops {
+  --glass-drop-layers:
+    radial-gradient(circle at calc(100% - 22px) 13px, var(--glass-drop-light) 0 .8px, var(--glass-drop-body) 1.2px 3px, var(--glass-drop-shade) 3.4px 3.9px, transparent 4.3px),
+    radial-gradient(circle at calc(100% - 34px) 20px, var(--glass-drop-light) 0 .6px, var(--glass-drop-body) 1px 2px, var(--glass-drop-shade) 2.3px 2.7px, transparent 3px),
+    radial-gradient(circle at calc(100% - 14px) 27px, var(--glass-drop-light) 0 .5px, var(--glass-drop-body) .8px 1.6px, transparent 2px),
+    radial-gradient(circle at 18px calc(100% - 16px), var(--glass-drop-light) 0 .7px, var(--glass-drop-body) 1.1px 2.6px, var(--glass-drop-shade) 2.9px 3.3px, transparent 3.7px),
+    radial-gradient(circle at 29px calc(100% - 10px), var(--glass-drop-light) 0 .5px, var(--glass-drop-body) .8px 1.5px, transparent 1.9px);
+}
+
+:root .glass-flat.glass-flat {
+  --glass-fill: var(--glass-fill-flat);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 問い合わせの便箋：ガラスの border の指定で消える封筒の縁の帯（世界の 4 色）を戻す */
+:root .contact-form.glass-dense {
+  border-top: 5px solid transparent;
+  border-image: repeating-linear-gradient(120deg, var(--world-learn) 0 12px, transparent 12px 22px, var(--world-apps) 22px 34px, transparent 34px 44px, var(--world-hardware) 44px 56px, transparent 56px 66px, var(--world-trust) 66px 78px, transparent 78px 88px) 1 0 0;
+}
+
+/* 軽い表示：透明度を下げる設定と，ぼかしに対応しないブラウザでは，ぼかしなしの濃い半透明 */
+@media (prefers-reduced-transparency: reduce) {
+  :root :is(.glass, .glass-dense) { --glass-fill: var(--glass-fill-dense); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root .glass-tinted { --glass-tint-share: 100%; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root :is(.glass, .glass-dense) { --glass-fill: var(--glass-fill-dense); }
+  :root .glass-tinted { --glass-tint-share: 100%; }
 }

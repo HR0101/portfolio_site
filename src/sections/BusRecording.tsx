@@ -156,7 +156,7 @@ export function BusRecording({ poster, suspended = false }: { poster: string; su
           onError={() => { videoRef.current?.pause(); setFailed(true); setIntent('pause'); setHasFrame(false); }}
         />
       </span>
-      <span className={styles.recordingControls}>
+      <span className={`${styles.recordingControls} glass-dense`}>
         <span>実際の操作録画</span>
         <button type="button" className="press-effect" aria-label="BusTimeApp の操作録画の再生" aria-pressed={shouldPlay} disabled={suspended} onClick={toggle}>
           {shouldPlay ? '一時停止' : failed ? '再試行' : '再生'}

@@ -962,7 +962,7 @@ export function About() {
                 </li>)}
               </ul>
               {/* 丸いボタン（背景固定表示のときは文章の下へ置く）：ホバーで，下から楕円の面がせり上がって塗り替わる */}
-              {pinned ? <a href="#projects" className={`${styles.cta} press-effect`}>
+              {pinned ? <a href="#projects" className={`${styles.cta} glass-tinted press-effect`}>
                 <span className={styles.ctaFill} aria-hidden="true" />
                 <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
               </a> : null}
@@ -972,7 +972,7 @@ export function About() {
         <div className={styles.footer} style={chapterStyle(currentLook.accents[active])}>
           {/* 普通の表示のときの，次の章への丸いボタン */}
           <SurfaceCard padding="sm" radius="bar" className={styles.footerCard}>
-            <a href="#projects" className={`${styles.cta} press-effect`}>
+            <a href="#projects" className={`${styles.cta} glass-tinted press-effect`}>
               <span className={styles.ctaFill} aria-hidden="true" />
               <span className={styles.ctaLabel}>つくったアプリへ <ArrowDown size={14} aria-hidden="true" /></span>
             </a>

@@ -170,7 +170,7 @@ export function Contact() {
     }`;
 
   const inputClassName =
-    'contact-input w-full px-4 py-3 rounded-2xl bg-white dark:bg-night-soft border border-soft dark:border-night-border text-ink dark:text-night-ink placeholder:text-subtle dark:placeholder:text-night-subtle';
+    'contact-input w-full px-4 py-3 rounded-2xl bg-black/[.04] dark:bg-black/35 border border-black/10 dark:border-white/10 text-ink dark:text-night-ink placeholder:text-subtle dark:placeholder:text-night-subtle';
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
@@ -205,12 +205,12 @@ export function Contact() {
             </p>
             <div className="space-y-4">
               <Reveal variant="left" delayMs={0}>
-                <div className="contact-tile tile group flex items-center gap-4 p-4">
+                <div className="contact-tile glass rounded-[28px] group flex items-center gap-4 p-4">
                   <a
                     href={`mailto:${siteConfig.email}`}
                     className="line-sweep-host flex items-center gap-4 min-w-0 flex-grow"
                   >
-                    <span className="w-10 h-10 rounded-full bg-mist dark:bg-night flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded-full bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5 text-ink dark:text-night-ink" />
                     </span>
                     <div className="min-w-0">
@@ -230,9 +230,9 @@ export function Contact() {
                   href={siteConfig.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-tile line-sweep-host tile group flex items-center gap-4 p-4"
+                  className="contact-tile line-sweep-host glass rounded-[28px] group flex items-center gap-4 p-4"
                 >
-                  <span className="w-10 h-10 rounded-full bg-mist dark:bg-night flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
                     <GitHubIcon className="w-5 h-5 text-ink dark:text-night-ink" />
                   </span>
                   <div className="min-w-0">
@@ -251,9 +251,9 @@ export function Contact() {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-tile line-sweep-host tile group flex items-center gap-4 p-4"
+                  className="contact-tile line-sweep-host glass rounded-[28px] group flex items-center gap-4 p-4"
                 >
-                  <span className="w-10 h-10 rounded-full bg-mist dark:bg-night flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
                     <ExternalLink className="w-5 h-5 text-ink dark:text-night-ink" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -267,7 +267,7 @@ export function Contact() {
 
           {/* 右カラム：問い合わせフォーム */}
           <Reveal delayMs={150} variant="right">
-            <form onSubmit={handleSubmit} className={`contact-form space-y-5 ${introStyles.letter}`} noValidate>
+            <form onSubmit={handleSubmit} className={`contact-form space-y-5 glass-dense glass-drops ${introStyles.letter}`} noValidate>
               <div className={introStyles.addressee}>
                 <span>To</span><span>{siteConfig.displayName}</span>
                 <i aria-hidden="true"><TetraGlyph /></i>
@@ -368,7 +368,7 @@ export function Contact() {
               <button
                 type="submit"
                 data-attract
-                className="contact-submit world-wipe press-effect group relative overflow-hidden inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft"
+                className="contact-submit world-wipe glass-tinted press-effect group relative overflow-hidden inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold"
               >
                 <span className="world-wipe-fill" aria-hidden="true" />
                 <span className="shimmer-sweep absolute inset-0 overflow-hidden rounded-full" aria-hidden="true" />

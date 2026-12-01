@@ -61,7 +61,6 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .contact-tile:hover { border-color: var(--site-accent); }
-  .contact-submit:hover { background-color: var(--color-accent-hover); }
   .contact-submit:hover svg { transform: translate(4px, -4px) rotate(8deg); }
   .copy-email-button:hover { color: var(--site-ink); background: var(--site-surface-soft); }
 }

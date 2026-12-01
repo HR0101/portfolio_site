@@ -8,15 +8,16 @@ import { siteConfig } from '../config/site';
 import { buildRepositoryUrl } from '../data/apps';
 import type { Work } from '../data/works';
 
-// 外部サイトと GitHub へのリンク一式
-export function WorkLinks({ work }: { work: Work }) {
+// 外部サイトと GitHub へのリンク一式．
+// glass：水溜まりの背景の上（ホームの Works）では，濡れたガラスのボタンにする（refinements.css）
+export function WorkLinks({ work, glass = false }: { work: Work; glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {work.detailHref && (
         <Link
           href={work.detailHref}
-          className="world-wipe arrow-swap-host inline-flex items-center gap-2 rounded-full bg-ink dark:bg-night-ink text-white dark:text-night px-5 py-2.5 text-sm font-semibold"
-          style={{ '--wipe-color': 'var(--site-accent)' } as CSSProperties}
+          className={`world-wipe arrow-swap-host inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${glass ? 'glass-tinted' : 'bg-ink dark:bg-night-ink text-white dark:text-night'}`}
+          style={glass ? undefined : { '--wipe-color': 'var(--site-accent)' } as CSSProperties}
         >
           <span className="world-wipe-fill" aria-hidden="true" />
           紹介ページを見る
@@ -27,7 +28,7 @@ export function WorkLinks({ work }: { work: Work }) {
         href={work.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="roll-label-host inline-flex items-center gap-1.5 rounded-full border border-soft dark:border-night-border bg-white dark:bg-night-soft px-5 py-2.5 text-sm font-semibold text-ink dark:text-night-ink transition-colors hover:border-ink dark:hover:border-night-ink"
+        className={`roll-label-host inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-ink dark:text-night-ink ${glass ? 'glass' : 'border border-soft dark:border-night-border bg-white dark:bg-night-soft transition-colors hover:border-ink dark:hover:border-night-ink'}`}
       >
         <RollLabel text={work.kind === 'game' ? 'あそぶ' : work.host} />
         <ArrowUpRight size={15} aria-hidden="true" />

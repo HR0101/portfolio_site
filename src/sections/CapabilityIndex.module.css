@@ -1,5 +1,6 @@
-.modes { position:relative; isolation:isolate; display:flex; flex:none; align-items:center; padding:2px; border:1px solid var(--site-line); border-radius:999px; background:var(--site-surface-soft); }
-.modes::before { content:''; position:absolute; z-index:-1; inset:2px auto 2px 2px; width:calc((100% - 4px) / 2); border-radius:inherit; background:var(--site-surface); transform:translateX(0); transition:transform var(--dur-base) var(--ease-in-out); }
+/* 面は濡れたガラス（.glass）．選ばれている側の面（流体タブの雫・滑る面）は，セクションの色で淡く染める */
+.modes { --liquid-color:color-mix(in srgb, var(--glass-accent) 32%, transparent); position:relative; isolation:isolate; display:flex; flex:none; align-items:center; padding:2px; border-radius:999px; }
+.modes::before { content:''; position:absolute; z-index:-1; inset:2px auto 2px 2px; width:calc((100% - 4px) / 2); border-radius:inherit; background:var(--liquid-color); transform:translateX(0); transition:transform var(--dur-base) var(--ease-in-out); }
 .modes[data-mode=list]::before { transform:translateX(100%); }
 /* 流体タブのときは，選択中の面を LiquidTabs が描く（この面は使わない） */
 .modes[data-liquid=true]::before { display:none; }
@@ -8,9 +9,8 @@
 .index { position:relative; display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
 .label { display:block; flex:none; color:var(--site-muted); font-size:11px; }
 .chips { display:flex; flex:1; flex-wrap:wrap; min-width:0; gap:6px; padding:3px; }
-.chips button { flex:none; min-height:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:999px; background:var(--site-surface); color:var(--site-accent); font-size:12px; white-space:nowrap; cursor:pointer; }
-.chips button[aria-pressed=true] { border-color:var(--site-accent); background:var(--site-accent-soft); }
-.results { position:absolute; z-index:10; top:100%; right:0; width:min(560px, 100%); max-height: min(360px, 50svh); overflow-y:auto; overscroll-behavior:contain; padding:12px 16px; border:1px solid var(--site-line); border-radius:16px; background:var(--site-surface); color:var(--site-ink); opacity:0; visibility:hidden; pointer-events:none; transform:scale(.96); transform-origin:var(--result-origin-x, 50%) var(--result-origin-y, 0); transition:opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out), visibility 0s linear var(--dur-press); }
+.chips button { flex:none; min-height:44px; padding:8px 12px; border-radius:999px; color:var(--site-accent); font-size:12px; white-space:nowrap; cursor:pointer; }
+.results { position:absolute; z-index:10; top:100%; right:0; width:min(560px, 100%); max-height: min(360px, 50svh); overflow-y:auto; overscroll-behavior:contain; padding:12px 16px; border-radius:16px; color:var(--site-ink); opacity:0; visibility:hidden; pointer-events:none; transform:scale(.96); transform-origin:var(--result-origin-x, 50%) var(--result-origin-y, 0); transition:opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out), visibility 0s linear var(--dur-press); }
 .results[data-expanded=true] { opacity:1; visibility:visible; pointer-events:auto; transform:scale(1); transition-duration:var(--dur-fast), var(--dur-fast), 0s; transition-delay:0s; }
 .resultHeading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .resultHeading p { margin:0; font-size:13px; font-weight:600; }
@@ -27,9 +27,9 @@
 .index[data-entered=true] .chipEntrance { opacity:1; transform:translateY(0); transition-delay:var(--chip-delay); }
 .results[data-expanded=true] li { animation:resultEnter var(--dur-fast) var(--ease-out) var(--result-delay) backwards; }
 @keyframes resultEnter { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
-.chips button:focus-visible, .results :is(a, button):focus-visible { background:var(--site-accent-soft); border-color:var(--site-accent); }
+.results :is(a, button):focus-visible { background:var(--site-accent-soft); border-color:var(--site-accent); }
 @media (hover:hover) and (pointer:fine) {
-  .chips button:hover, .results :is(a, button):hover { background:var(--site-accent-soft); border-color:var(--site-accent); }
+  .results :is(a, button):hover { background:var(--site-accent-soft); border-color:var(--site-accent); }
   .modes button:hover { color:var(--site-accent); }
 }
 @media (max-width:600px) { .index { flex-direction:column; align-items:stretch; gap:4px; } .results { width:100%; } }

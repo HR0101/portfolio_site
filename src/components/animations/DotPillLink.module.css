@@ -18,9 +18,8 @@
   box-sizing: border-box;
   max-width: 100%;
   min-height: 44px;
-  border: 1px solid var(--site-line);
+  /* 面と線は濡れたガラス（.glass）が受け持つ */
   border-radius: 999px;
-  background: var(--site-surface-raised);
   color: var(--site-ink);
   font: 600 var(--pill-font-size) / 1.4 var(--font-sans);
   letter-spacing: 0.04em;
@@ -42,8 +41,9 @@
   inset: -1px;
   padding: 0 calc(var(--pill-pad-x) + 1px);
   border-radius: inherit;
-  background: var(--site-ink);
-  color: var(--site-surface);
+  /* 広がる塗りは，セクションの色で染めたガラスの色 */
+  background: color-mix(in srgb, color-mix(in srgb, var(--glass-accent) var(--glass-tint-keep), var(--glass-tint-toward)) var(--glass-tint-share), transparent);
+  color: var(--glass-on-tint);
   clip-path: circle(0% at var(--pill-dot-x) 50%);
   pointer-events: none;
   user-select: none;

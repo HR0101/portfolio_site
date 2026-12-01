@@ -27,7 +27,8 @@ const RESULT_STEP_MS = 30;
 export function BrowseModeSwitch({ mode, onChange }: { mode: AppBrowseMode; onChange: (mode: AppBrowseMode) => void }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const groupProps = {
-    className: styles.modes,
+    // 面は濡れたガラス（refinements.css）
+    className: `${styles.modes} glass`,
     'data-mode': mode,
     role: 'radiogroup',
     'aria-label': 'アプリの閲覧モード',
@@ -80,7 +81,7 @@ export function CapabilityIndex({ mode, activeId, onChange, onSelectApp }: Capab
       <div className={styles.chips} role="group" aria-labelledby="apps-capability-label">
         {capabilityGroups.map(({ capability }, index) => (
           <span key={capability.id} className={styles.chipEntrance} style={{ '--chip-delay': `${staggerDelay(index, { stepMs: CHIP_STEP_MS, startMs: CHIP_START_MS })}ms` } as CSSProperties}>
-          <button ref={node => { chipButtons.current[capability.id] = node; }} type="button" className="press-effect" aria-pressed={activeId === capability.id} aria-controls={`apps-wall ${resultsId}`} aria-expanded={activeId === capability.id && expanded} onClick={event => {
+          <button ref={node => { chipButtons.current[capability.id] = node; }} type="button" className="press-effect glass" aria-pressed={activeId === capability.id} aria-controls={`apps-wall ${resultsId}`} aria-expanded={activeId === capability.id && expanded} onClick={event => {
             const next = activeId === capability.id ? null : capability;
             if (next) {
               setRetainedId(next.id);
@@ -104,7 +105,7 @@ export function CapabilityIndex({ mode, activeId, onChange, onSelectApp }: Capab
         results.current = node;
         // React 18 は inert の真偽値を DOM に渡さないため，属性を直接切り替える．
         node?.toggleAttribute('inert', !isExpanded);
-      }} id={resultsId} className={styles.results} data-expanded={isExpanded} aria-hidden={!isExpanded}>
+      }} id={resultsId} className={`${styles.results} glass-dense`} data-expanded={isExpanded} aria-hidden={!isExpanded}>
         {displayed && <>
           <div className={styles.resultHeading}>
             <p>{displayed.capability.label}：{displayed.apps.length}本</p>

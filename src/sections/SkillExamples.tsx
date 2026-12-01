@@ -79,7 +79,7 @@ export function SkillExamples() {
                   <li key={value}>
                     {SKILL_EXAMPLES.some(example => example.technology === value) ? (
                       <button type="button" aria-pressed={technology === value} aria-controls={panelId}
-                        data-skill-technology={value} className={`${styles.technology} press-effect`}
+                        data-skill-technology={value} className={`${styles.technology} glass press-effect`}
                         onPointerEnter={event => preview(event, value)}
                         onFocus={() => select(value, 'direct')}
                         onClick={() => select(value, 'direct')}>

@@ -26,6 +26,8 @@ const ATTRACT_SETTLE_PX = 0.02;
 // まだ動いているとみなす，目標との差（px）．
 // 戻り終える前にループが眠らないよう，ATTRACT_SETTLE_PX より小さくしておく
 const ATTRACT_MOVING_PX = 0.01;
+// 濡れたガラスの部品（refinements.css）．カーソルが乗っている間，灯りの位置 --glass-x / --glass-y を書く
+const GLASS_SELECTOR = '.glass, .glass-dense, .glass-tinted';
 
 interface AttractionInput {
   cursorX: number;
@@ -106,6 +108,20 @@ export function CursorRing() {
       const magnets = new Map<HTMLElement, Magnet>();
       let magnetic: HTMLElement | null = null;
       let card: HTMLElement | null = null;
+      let glass: HTMLElement | null = null;
+      // ガラスの灯りをカーソルの位置へ寄せる（割合で書くので，部品の大きさによらない）
+      const moveGlassLight = (clientX: number, clientY: number) => {
+        if (!glass) return;
+        const rect = glass.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        glass.style.setProperty('--glass-x', `${(((clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+        glass.style.setProperty('--glass-y', `${(((clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+      };
+      const releaseGlass = () => {
+        glass?.style.removeProperty('--glass-x');
+        glass?.style.removeProperty('--glass-y');
+        glass = null;
+      };
       let cardX = 0, cardY = 0;
       let px = 0, py = 0, x = 0, y = 0, visible = false;
       let frame = 0, previousTime = 0;
@@ -280,10 +296,11 @@ export function CursorRing() {
         else previousTime = 0;
       }
       const clear = () => { magnetic = null; resetCard(); cursor.removeAttribute('data-mode'); request(); };
-      const leave = () => { visible = false; cursor.style.opacity = '0'; clear(); };
+      const leave = () => { visible = false; cursor.style.opacity = '0'; releaseGlass(); clear(); };
       window.addEventListener('pointermove', event => {
         if (event.pointerType === 'touch') return;
         px = event.clientX; py = event.clientY;
+        moveGlassLight(px, py);
         if (!visible) { x = px; y = py; }
         visible = true;
         request();
@@ -294,6 +311,8 @@ export function CursorRing() {
         const nextCard = target?.closest<HTMLElement>('[data-motion-work]') ?? null;
         if (nextCard !== card) { resetCard(); card = nextCard; }
         magnetic = target?.closest<HTMLElement>('[data-magnetic]') ?? null;
+        const nextGlass = target?.closest<HTMLElement>(GLASS_SELECTOR) ?? null;
+        if (nextGlass !== glass) { releaseGlass(); glass = nextGlass; moveGlassLight(event.clientX, event.clientY); }
         if (magnetic && !magnets.has(magnetic)) magnets.set(magnetic, { x: 0, y: 0, original: magnetic.style.transform });
         cursor.dataset.mode = card ? 'work' : target?.closest('a,button,input,textarea,[role="tab"],summary') ? 'link' : '';
         request();
@@ -314,7 +333,7 @@ export function CursorRing() {
       }, { signal });
       dispose = () => {
         controller.abort(); unsubscribe(); resizeObserver.disconnect(); attractIntersection.disconnect(); attractorMutation.disconnect();
-        cancelAnimationFrame(frame); resetCard();
+        cancelAnimationFrame(frame); resetCard(); releaseGlass();
         document.documentElement.removeAttribute('data-dot-cursor');
         magnets.forEach((item, element) => { element.style.transform = item.original; });
         attractions.forEach((_, element) => element.style.removeProperty('translate'));

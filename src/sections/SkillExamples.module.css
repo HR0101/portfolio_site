@@ -17,8 +17,9 @@
 .group ul { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:0; }
 .group li { display:flex; min-width:0; }
 .technology, .staticTechnology { display:inline-flex; align-items:center; min-height:44px; max-width:100%; padding:8px 10px; border:1px solid var(--site-line); border-radius:8px; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
-.technology { background:transparent; color:var(--site-muted); transition:color var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); text-align:left; }
-.technology[aria-pressed=true] { background:var(--site-ink); border-color:var(--site-ink); color:var(--site-surface); }
+.technology { color:var(--site-muted); transition:color var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); text-align:left; }
+/* 技術ボタンの面は濡れたガラス（.glass）．選んだものはセクションの色で淡く染まり，文字は本文色 */
+.technology[aria-pressed=true] { color:var(--site-ink); }
 .staticTechnology { color:var(--site-muted); border-style:dashed; }
 .technology:focus-visible, .link:focus-visible { outline:2px solid var(--site-accent); outline-offset:4px; }
 .example { display:grid; grid-template-columns:96px minmax(0,1fr) auto; align-items:center; gap:24px; min-height:170px; margin-top:32px; }
@@ -37,9 +38,7 @@
 .link { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 0; color:var(--site-ink); font-size:12px; white-space:nowrap; }
 .link :global(.arrow-swap) { transition:transform var(--dur-fast) var(--ease-out); }
 .link:focus-visible :global(.arrow-swap) { transform:translate(2px, -2px); }
-.technology:focus-visible { border-color:var(--site-ink); }
 @media (hover:hover) and (pointer:fine) {
-  .technology:hover { border-color:var(--site-ink); }
   .link:hover :global(.arrow-swap) { transform:translate(2px, -2px); }
 }
 @media (max-width:1023px) { .groups { grid-template-columns:1fr 1fr; } }

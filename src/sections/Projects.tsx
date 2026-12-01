@@ -78,7 +78,7 @@ function PlatformChip({ platform }: { platform: AppPlatform }) {
   const showsPhone = platform === 'ios' || platform === 'both';
   const showsMac = platform === 'macos' || platform === 'both';
   return (
-    <span className={styles.chip}>
+    <span className={`${styles.chip} glass`}>
       {showsPhone && <Smartphone size={13} aria-hidden="true" />}
       {showsMac && <Laptop size={13} aria-hidden="true" />}
       {PLATFORM_LABELS[platform]}
@@ -253,7 +253,7 @@ function AppDetail({ app, index }: { app: SwiftApp; index: number }) {
           </span>
         )}
         {explodedEnabled && (
-          <button ref={explodeButton} type="button" className={`${styles.explodeToggle} press-effect`} aria-pressed={exploded} aria-controls={explodedId} aria-label={`${app.name}の画面を分解して見る`} onClick={event => toggleExploded(event.detail === 0)}>分解</button>
+          <button ref={explodeButton} type="button" className={`${styles.explodeToggle} glass press-effect`} aria-pressed={exploded} aria-controls={explodedId} aria-label={`${app.name}の画面を分解して見る`} onClick={event => toggleExploded(event.detail === 0)}>分解</button>
         )}
         {app.focusAreas && app.screenshotSrc && (
           <div id={zoomId} className={styles.zoomLayer} data-active={Boolean(area)} role="img" aria-label={`${app.name}：${area?.label ?? '画面全体'}`} aria-describedby={noteId} aria-hidden={!area}>
@@ -264,9 +264,9 @@ function AppDetail({ app, index }: { app: SwiftApp; index: number }) {
       <div className={styles.text}>
         <div className={styles.meta} data-testid="app-meta" role="group" tabIndex={0} aria-label="作品メタ情報">
           <PlatformChip platform={app.platform} />
-          <span className={styles.chip}>{meta.year}</span>
-          <span className={styles.chip}>{meta.role}</span>
-          {meta.sourceStatus && <span className={styles.chip}>{meta.sourceStatus}</span>}
+          <span className={`${styles.chip} glass`}>{meta.year}</span>
+          <span className={`${styles.chip} glass`}>{meta.role}</span>
+          {meta.sourceStatus && <span className={`${styles.chip} glass`}>{meta.sourceStatus}</span>}
           <span className={styles.count} aria-hidden="true">{pad(index + 1)} / {pad(TOTAL)}</span>
         </div>
         <h3 id={headingId} className={styles.name} tabIndex={-1}>{app.name}</h3>
@@ -275,7 +275,7 @@ function AppDetail({ app, index }: { app: SwiftApp; index: number }) {
         {app.name === 'BusTimeApp' && <p className={styles.recordingNote}>録画の日時・便は撮影時のものです．最後の画面を5秒間保って繰り返します．</p>}
         <ul className={styles.tags} aria-label="使用技術">
           {app.tags.map(tag => (
-            <li key={tag}>{/^[\x20-\x7e]+$/.test(tag) ? <HoverShuffle text={tag} /> : tag}</li>
+            <li key={tag} className="glass">{/^[\x20-\x7e]+$/.test(tag) ? <HoverShuffle text={tag} /> : tag}</li>
           ))}
         </ul>
         {app.focusAreas && (
@@ -283,10 +283,10 @@ function AppDetail({ app, index }: { app: SwiftApp; index: number }) {
             <p className={styles.focusLabel}>見どころ <span>UI の細部を拡大して見る</span></p>
             <div className={styles.focusActions}>
               <div role="group" aria-label={`${app.name} の見どころ`}>
-                {app.focusAreas.map((item, position) => <button key={item.id} ref={node => { focusButtons.current[item.id] = node; }} type="button" className="press-effect" aria-pressed={focusId === item.id} aria-controls={zoomId} onClick={event => selectFocus(item.id, event.detail === 0)}>{focusNumbers[position]} {item.label}</button>)}
+                {app.focusAreas.map((item, position) => <button key={item.id} ref={node => { focusButtons.current[item.id] = node; }} type="button" className="press-effect glass" aria-pressed={focusId === item.id} aria-controls={zoomId} onClick={event => selectFocus(item.id, event.detail === 0)}>{focusNumbers[position]} {item.label}</button>)}
               </div>
               {/* 戻るボタンは見どころのボタンと同じ列に置く．選んでも下の文章が押し下げられず，パネルの高さが変わらない． */}
-              <button type="button" className={`${styles.focusReset} press-effect`} data-active={Boolean(area)} aria-hidden={!area} tabIndex={area ? 0 : -1} aria-controls={zoomId} onClick={event => selectFocus(null, event.detail === 0)}>全体に戻る</button>
+              <button type="button" className={`${styles.focusReset} glass press-effect`} data-active={Boolean(area)} aria-hidden={!area} tabIndex={area ? 0 : -1} aria-controls={zoomId} onClick={event => selectFocus(null, event.detail === 0)}>全体に戻る</button>
             </div>
             <p id={noteId} className={styles.focusNote} role="status">
               <span className="sr-only">{area?.note ?? '番号を選ぶと，画面の細部を拡大できます．'}</span>
@@ -350,7 +350,7 @@ const AppTile = memo(function AppTile({ app, index, current, matches, register, 
     >
       {/* 小さいあいだ（アイコンが面に置かれているあいだ）だけ，製品の影が敷かれる．育ってカードになると，影は消えて細い線だけになる */}
       <span className={styles.shadow} aria-hidden="true" />
-      <div className={styles.face}>
+      <div className={`${styles.face} glass-dense glass-flat`}>
         <span className={styles.iconLayer} aria-hidden="true"><AppGlyph app={app} /></span>
         <AppDetail app={app} index={index} />
         {/* 小さいタイルを押すと，そのアプリまでスクロールする（固定表示のときだけ出る） */}
@@ -363,7 +363,7 @@ const AppTile = memo(function AppTile({ app, index, current, matches, register, 
           onClick={() => onSelect(index)}
         />
       </div>
-      <span className={styles.caption} aria-hidden="true">{app.name}</span>
+      <span className={`${styles.caption} glass`} aria-hidden="true">{app.name}</span>
     </li>
   );
 });
@@ -646,7 +646,7 @@ export function Projects() {
                 <span className={styles.pillPhrase}>ほかにも{OTHER_APPS.length}本つくっています．</span><span className={styles.pillPhrase}>その他のアプリを見る</span>
               </DotPillLink>
             ) : (
-              <Link href={OTHER_APPS_PATH} className={styles.moreLink}>
+              <Link href={OTHER_APPS_PATH} className={`${styles.moreLink} glass`}>
                 ほかにも{OTHER_APPS.length}本つくっています．その他のアプリを見る <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             )}

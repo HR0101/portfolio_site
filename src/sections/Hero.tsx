@@ -121,7 +121,7 @@ export function Hero() {
               />
             </div>
             <div className={styles.actions} data-hero-intro>
-              <a className={`${styles.cta} world-wipe`} href="#projects" data-magnetic><span className="world-wipe-fill" aria-hidden="true" />作品を見る <ArrowUpRight size={19} aria-hidden="true" /></a>
+              <a className={`${styles.cta} world-wipe glass-tinted`} href="#projects" data-magnetic><span className="world-wipe-fill" aria-hidden="true" />作品を見る <ArrowUpRight size={19} aria-hidden="true" /></a>
               {FEATURES.studio && (
                 <Link className={styles.source} href="/studio/">作品展示室へ <ArrowUpRight size={15} aria-hidden="true" /></Link>
               )}

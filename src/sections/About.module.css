@@ -43,15 +43,16 @@
 .char { display:inline-block; }
 .description { max-width:34em; margin:0; text-wrap:pretty; color:var(--about-muted); font-size:15px; font-weight:300; line-height:1.95; }
 
-/* 丸いボタン：章の色の面の上に，下から楕円の面（本文色）がせり上がって塗り替わる */
+/* 丸いボタン：章の色で染めた濡れたガラス（refinements.css の .glass-tinted）．
+   ホバーで，下から淡い面が水のように満ちる（文字が読みやすくなる向き） */
 .cta {
+  --glass-accent:var(--about-accent);
   position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center;
   min-height:46px; margin-left:auto; padding:0 24px; border-radius:999px;
-  background:var(--about-accent); color:var(--about-on-accent); font-size:14px; font-weight:600; white-space:nowrap;
-  transition:background-color var(--about-dur) var(--about-ease);
+  font-size:14px; font-weight:600; white-space:nowrap;
 }
 .ctaFill {
-  position:absolute; inset:0; pointer-events:none; background:var(--about-ink);
+  position:absolute; inset:0; pointer-events:none; background:var(--glass-tint-wipe);
   clip-path:ellipse(120% 180% at 50% 310%);
   transition:clip-path var(--about-dur) var(--about-ease);
 }
@@ -142,10 +143,8 @@
 
 @media(hover:hover) and (pointer:fine) {
   .cta:hover .ctaFill { clip-path:ellipse(120% 180% at 50% 100%); }
-  .cta:hover .ctaLabel { color:var(--about-bg); }
 }
 .cta:focus-visible .ctaFill { clip-path:ellipse(120% 180% at 50% 100%); }
-.cta:focus-visible .ctaLabel { color:var(--about-bg); }
 
 @media(max-width:700px) {
   .intro { padding-top:48px; }

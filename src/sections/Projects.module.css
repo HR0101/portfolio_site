@@ -25,8 +25,8 @@
   border-radius:var(--site-radius-card); background:var(--site-surface-soft); color:var(--site-ink); font-size:14px; font-weight:600; text-align:center;
   transition:border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
-.moreLink:focus-visible { border-color:var(--site-muted); background:var(--site-surface-soft); }
-@media (hover:hover) and (pointer:fine) { .moreLink:hover { border-color:var(--site-muted); background:var(--site-surface-soft); } }
+.moreLink:focus-visible { border-color:var(--site-muted); }
+@media (hover:hover) and (pointer:fine) { .moreLink:hover { border-color:var(--site-muted); } }
 
 /* ===== 一覧（固定表示でないとき）：普通のカード ===== */
 .wall { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:20px; margin:0; padding:0; list-style:none; }
@@ -140,7 +140,7 @@
 /* 一覧のアイコン名にも不透明なピル面を敷き，背景と重なっても読めるようにする */
 .track[data-pin] .caption {
   display:block; position:absolute; left:50%; top:100%; max-width:calc(100% + 16px); margin-top:4px; padding:2px 8px;
-  border:1px solid var(--site-line); border-radius:999px; background:var(--site-surface-raised);
+  border-radius:999px; /* 面は濡れたガラス（.glass） */
   overflow:hidden; pointer-events:none; transform:translateX(-50%);
   color:var(--site-ink); font-size:12px; font-weight:400; line-height:1.3; text-align:center; text-overflow:ellipsis; white-space:nowrap;
   opacity:var(--cap, 0);
@@ -279,17 +279,17 @@
 /* ===== 分解ビュー（見どころのあるアプリの実画面．部品は components/animations/exploded） =====
    「分解」ボタンは媒体欄の右上に重ねる（レイアウトに影響しない）．分解中は，実画面の番号の印を層 2 の番号へ譲る． */
 .media .explodeToggle {
-  position:absolute; z-index:4; top:8px; right:8px; min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:999px;
-  background:var(--site-surface); color:var(--site-accent); font-size:12px; cursor:pointer;
+  position:absolute; z-index:4; top:8px; right:8px; min-width:44px; min-height:44px; padding:8px 12px; border-radius:999px;
+  color:var(--site-accent); font-size:12px; cursor:pointer;
   transition:transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
-.media .explodeToggle[aria-pressed=true], .media .explodeToggle:focus-visible { background:var(--site-accent-soft); border-color:var(--site-accent); }
+.media .explodeToggle[aria-pressed=true], .media .explodeToggle:focus-visible { border-color:var(--site-accent); }
 .media[data-exploded=true] .focusMarker { opacity:0; transition:opacity var(--dur-fast) ease; }
 .track[data-pin] .tile[data-open=true] .media[data-exploded=true] .focusMarker { opacity:0; transition-delay:0s; }
 /* 分解が始まったら，実画面自身の影を，ぼかした別要素の影（box-shadow を動かさずに済む）へ入れ替える．見た目は同じ */
 [data-exploded-stage][data-active=true] .shot { box-shadow:none; }
 @media (hover:hover) and (pointer:fine) {
-  .media .explodeToggle:hover { border-color:var(--site-accent); background:var(--site-accent-soft); }
+  .media .explodeToggle:hover { border-color:var(--site-accent); }
 }
 @media (prefers-reduced-motion:reduce) {
   .media .explodeToggle { transition:background-color var(--dur-fast) ease, border-color var(--dur-fast) ease; }

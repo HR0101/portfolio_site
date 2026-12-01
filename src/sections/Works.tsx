@@ -108,7 +108,7 @@ export function Works() {
 
         {/* Web サービス（EkiHub）：固定例の説明図と，起き上がる実画面 */}
         <SpotlightCard
-          className="works-web-card rounded-3xl border border-soft dark:border-night-border bg-white dark:bg-night-soft shadow-soft overflow-hidden"
+          className="works-web-card glass-dense glass-drops rounded-3xl overflow-hidden"
           color="rgb(47 211 181 / 0.14)"
         >
           <div ref={cardRef} className={`${styles.workScene} grid lg:grid-cols-[1fr_1.05fr] gap-10 p-7 md:p-12 items-center`} data-morph-scope data-work-visible={cardVisible}>
@@ -149,13 +149,13 @@ export function Works() {
               <p className={`${styles.description} mt-5 text-sm md:text-base leading-8 text-body dark:text-night-body`}>{ekihub.description}</p>
               <ul className={`${styles.tags} mt-6 flex flex-wrap gap-2`} aria-label="EkiHub の特徴">
                 {ekihub.highlights.map((highlight, index) => (
-                  <li key={highlight} style={{ '--work-delay': `${staggerDelay(index, { startMs: WORK_TAG_START_MS, stepMs: WORK_TAG_STEP_MS })}ms` } as CSSProperties} className="rounded-full bg-mist dark:bg-night px-3.5 py-1.5 text-xs font-semibold text-ink dark:text-night-ink">
+                  <li key={highlight} style={{ '--work-delay': `${staggerDelay(index, { startMs: WORK_TAG_START_MS, stepMs: WORK_TAG_STEP_MS })}ms` } as CSSProperties} className="rounded-full glass px-3.5 py-1.5 text-xs font-semibold text-ink dark:text-night-ink">
                     {highlight}
                   </li>
                 ))}
               </ul>
               <div className={`${styles.links} mt-8`}>
-                <WorkLinks work={ekihub} />
+                <WorkLinks work={ekihub} glass />
               </div>
             </div>
           </div>

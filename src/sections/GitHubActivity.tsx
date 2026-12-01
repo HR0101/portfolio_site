@@ -247,7 +247,7 @@ export function GitHubActivity() {
           <div>
             {noticeStatus && (
               <div
-                className={`${devLogStyles.notice} flex items-start gap-3 p-4 rounded-2xl bg-mist dark:bg-night-soft border border-soft dark:border-night-border text-subtle dark:text-night-subtle`}
+                className={`${devLogStyles.notice} glass-dense flex items-start gap-3 p-4 rounded-2xl text-subtle dark:text-night-subtle`}
                 role="status"
               >
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -402,7 +402,7 @@ export function GitHubActivity() {
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="press-effect inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full font-semibold bg-[var(--site-surface-soft)] border border-soft dark:border-night-border text-ink dark:text-night-ink"
+            className="press-effect glass-tinted inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full font-semibold"
           >
             GitHub で{repos.length > 0 && apiStatus === 'success' ? `${repos.length}の公開リポジトリ` : 'リポジトリ'}を見る <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>

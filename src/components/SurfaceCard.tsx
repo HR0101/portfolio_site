@@ -35,7 +35,7 @@ const TONE_CLASS: Record<SurfaceCardTone, string> = {
 };
 
 // 背景（水溜まりなど）の上に文章を置く共通部品．
-// card：面と 1px の線で包むカード（色・線・角丸は design-tokens.css のトークン．影は付けない）．
+// card：濡れたガラスの面で包むカード（ガラスは refinements.css の .glass / .glass-dense．角丸と余白はここで持つ）．
 // float：面・線・余白を消し，文字に淡いにじみ（見出しには淡い落ち影も）を付けて背景の上に浮かべる．
 export function SurfaceCard({
   as = 'div',
@@ -54,7 +54,8 @@ export function SurfaceCard({
     : [
       styles.card,
       TONE_CLASS[tone],
-      radius === 'bar' ? styles.radiusBar : '',
+      // 面は濡れたガラス（refinements.css）．細い操作の行は薄いガラス，大きな面は濃いガラスに水滴を添える
+      radius === 'bar' ? `${styles.radiusBar} glass` : 'glass-dense glass-drops',
       PADDING_CLASS[padding],
       className,
     ])
