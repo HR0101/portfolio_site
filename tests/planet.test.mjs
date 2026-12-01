@@ -12,7 +12,10 @@ const fineMask = compile(await read('planetLandMask'));
 const geometry = (await read('planetPoints')).replace("'./worldDotMap'", `'${mask}'`).replace("'./planetLandMask'", `'${fineMask}'`);
 const { createPlanetPoints, projectPlanetPoints, getPlanetLocation } = await import(compile(geometry));
 const { getPlanetJourneyFrame, getHeroPlanetFrame, getPlanetJourneyDetail } = await import(compile(await read('planetJourney')));
-const rendererSource = (await read('dotPlanetCanvas')).replace("'./planetPoints'", `'${compile(geometry)}'`);
+// 描画は，日本の今の時刻の太陽（world/timeOfDay）で夜の側を淡くする．どちらも data URL へ差し替えて読み込む
+const rendererSource = (await read('dotPlanetCanvas'))
+  .replace("'./planetPoints'", `'${compile(geometry)}'`)
+  .replace("'./world/timeOfDay'", `'${compile(await read('world/timeOfDay'))}'`);
 const { createDotPlanet } = await import(compile(rendererSource));
 
 test('自動回転は停止中も進み、中央到着・非表示時には止まり、再開で角度が飛ばない', t => {

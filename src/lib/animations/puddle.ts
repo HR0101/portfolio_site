@@ -607,6 +607,59 @@ export function getPuddleOriginFromFrame(
   };
 }
 
+// ===== 日本の今の時刻で変わる路地（2026-12-02．ユーザー指定）=====
+// 時間帯の重み（lib/world/timeOfDay.ts の TimeBandWeights と同じ形．このファイルは単体テストのため import しない）
+export interface PuddleTimeWeights {
+  dawn: number;
+  day: number;
+  dusk: number;
+  night: number;
+}
+
+export interface PuddleTimeLook {
+  // 空の映り込みに掛ける色（明るさはほぼ 1 のまま，色味だけを変える．文字の読みやすさを変えないため）
+  skyTint: RgbTuple;
+  // 路地の明かり（遠くの光柱・提灯・ネオン）の灯り方（0〜1）
+  lights: number;
+  // 雨粒の多さ（今の間隔を 1 とした倍率．間隔はこの逆数倍になる）
+  rain: number;
+}
+
+// 時間帯ごとの見え方．明け方は青白く，夕暮れは暖かく，夜は今と同じ．明かりは夜ほど強く，雨は夕暮れが少し強い
+export const PUDDLE_TIME_LOOKS: Readonly<Record<keyof PuddleTimeWeights, PuddleTimeLook>> = {
+  dawn: { skyTint: [0.88, 0.97, 1.18], lights: 0.4, rain: 0.4 },
+  day: { skyTint: [1.0, 1.0, 1.0], lights: 0.12, rain: 0.2 },
+  dusk: { skyTint: [1.18, 0.97, 0.8], lights: 0.7, rain: 1.4 },
+  night: { skyTint: [1.0, 1.0, 1.0], lights: 1.0, rain: 1.0 },
+};
+
+// 雨の倍率の下限（これより少なくすると，雨粒の間隔が長すぎて止まって見える）
+export const PUDDLE_TIME_MIN_RAIN = 0.1;
+
+// 時間帯の重みから，路地の見え方を混ぜる（重みが不正なら夜＝今までの見え方）
+export function getPuddleTimeLook(weights: PuddleTimeWeights | null | undefined): PuddleTimeLook {
+  const keys = ['dawn', 'day', 'dusk', 'night'] as const;
+  const safe = keys.map((key) => {
+    const value = weights?.[key];
+    return Number.isFinite(value) && (value as number) > 0 ? (value as number) : 0;
+  });
+  const total = safe.reduce((sum, value) => sum + value, 0);
+  if (total <= 0) return PUDDLE_TIME_LOOKS.night;
+  const tint: [number, number, number] = [0, 0, 0];
+  let lights = 0;
+  let rain = 0;
+  keys.forEach((key, index) => {
+    const share = safe[index] / total;
+    const look = PUDDLE_TIME_LOOKS[key];
+    tint[0] += look.skyTint[0] * share;
+    tint[1] += look.skyTint[1] * share;
+    tint[2] += look.skyTint[2] * share;
+    lights += look.lights * share;
+    rain += look.rain * share;
+  });
+  return { skyTint: tint, lights: clamp(lights, 0, 1), rain: Math.max(PUDDLE_TIME_MIN_RAIN, rain) };
+}
+
 // ===== Hero の空の弧 → 下から満ちる水面（2026-12-01．ユーザー指定「惑星からの波紋は突拍子もない」）=====
 // 水面の縁は，Hero の空の黒い円（中心はヒーローの上端の中央，半径は --sky-r0）と同じ中心の円で，
 // 半径だけ空の弧より外側へ広げる．スクロールに 1:1 で連動し（時間では進めない），空の弧と一緒に下から上がってくる．

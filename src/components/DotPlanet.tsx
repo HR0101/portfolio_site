@@ -3,9 +3,13 @@
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef } from 'react';
 import { HERO_PLANET_APPS } from '../data/heroPlanetApps';
 import { createDotPlanet } from '../lib/dotPlanetCanvas';
+import { getWorldTime, subscribeWorldTime } from '../lib/world/worldClock';
 import { getPlanetLocation, projectPlanetPoints, type ProjectedPlanetPoint } from '../lib/planetPoints';
 
 const APP_POINTS = HERO_PLANET_APPS.map(app => getPlanetLocation(app.latitude, app.longitude));
+
+// 実際の時刻の太陽へ追いつく間隔（ミリ秒）
+const SUN_REFRESH_MS = 60_000;
 
 export interface PlanetFrame { left: number; top: number; size: number }
 export interface DotPlanetHandle {
@@ -131,7 +135,23 @@ export const DotPlanet = forwardRef<DotPlanetHandle, { className?: string }>(fun
     planet?.setAutoRotate(autoRotate.current);
     planet?.setDetail(detail.current);
     planet?.setDisplaySize(currentFrame.current.size);
+    // 昼と夜の境は日本の今の時刻の太陽に合わせる．時計で時間帯を試したときは，切り替えの間だけ毎フレーム回す
+    let sunFrame = 0;
+    const followSun = () => {
+      sunFrame = 0;
+      const world = getWorldTime();
+      planet?.setSun(world.sun);
+      if (world.transitioning) sunFrame = requestAnimationFrame(followSun);
+    };
+    followSun();
+    const unsubscribeWorldTime = subscribeWorldTime(() => {
+      cancelAnimationFrame(sunFrame);
+      followSun();
+    });
+    // 太陽は 1 分に 0.25° しか動かないので，実際の時刻には 1 分ごとに追いつけば足りる
+    const sunTimer = window.setInterval(followSun, SUN_REFRESH_MS);
     return () => {
+      cancelAnimationFrame(sunFrame); window.clearInterval(sunTimer); unsubscribeWorldTime();
       controller.abort(); renderer.current = null; planet?.dispose();
       appHost.current = null; appLinks.current = [];
     };

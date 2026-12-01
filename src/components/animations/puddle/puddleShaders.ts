@@ -173,6 +173,8 @@ uniform vec3 uMoodAccent;
 uniform float uWireStrength;
 uniform float uLanternGlow;
 uniform float uNeonGlow;
+// 日本の今の時刻で変わる路地の明かり（夜 1・昼 0.12．光柱・提灯・ネオンに掛ける）
+uniform float uLightsOn;
 
 const float PACK_H_RANGE = 1.6;
 const float PI = 3.14159265;
@@ -424,22 +426,22 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
       float s2 = lightSize[i] * lightSize[i];
       float core = exp(-dist2 / (s2 * 0.36));
       float halo = exp(-dist2 / (s2 * 3.4));
-      sky += lightCol[i] * (core * 0.46 + halo * 0.19);
+      sky += lightCol[i] * (core * 0.46 + halo * 0.19) * uLightsOn;
     }
 
     // About / Contact でほのかに灯る赤提灯・格子窓のにじみ（控えめに溶け込む）
-    if (uLanternGlow > 0.02) {
+    if (uLanternGlow * uLightsOn > 0.02) {
       vec2 lanternD = skyP - vec2(0.36, -1.32);
       float lanternOrb = exp(-dot(lanternD, lanternD) / 0.011);
       float lanternHalo = exp(-dot(vec2(lanternD.x * 1.2, lanternD.y * 0.62), vec2(lanternD.x * 1.2, lanternD.y * 0.62)) / 0.095);
-      sky += uMoodWarm * (lanternOrb * 0.34 + lanternHalo * 0.15) * uLanternGlow;
+      sky += uMoodWarm * (lanternOrb * 0.34 + lanternHalo * 0.15) * uLanternGlow * uLightsOn;
     }
     // Skills / GitHub で静かに光る単色ティールの横長ネオンにじみ
-    if (uNeonGlow > 0.02) {
+    if (uNeonGlow * uLightsOn > 0.02) {
       vec2 neonD = skyP - vec2(0.38, -1.58);
       vec2 neonBox = vec2(neonD.x * 2.2, neonD.y * 0.55);
       float neonStrip = exp(-dot(neonBox, neonBox) / 0.042);
-      sky += uMoodWarm * neonStrip * 0.28 * uNeonGlow;
+      sky += uMoodWarm * neonStrip * 0.28 * uNeonGlow * uLightsOn;
     }
 
     // 頭上の細い電線が空の光をわずかに横切る
@@ -477,27 +479,27 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
       float s2 = lightSize[i] * lightSize[i];
       float core = exp(-dist2 / (s2 * 0.36));
       float halo = exp(-dist2 / (s2 * 3.4));
-      sky = mix(sky, lightCol[i], clamp(halo * 0.32, 0.0, 0.40));
-      sky = mix(sky, mix(lightCol[i], vec3(1.0), 0.72), clamp(core * 0.72, 0.0, 0.82));
-      sky += vec3(0.15) * core;
+      sky = mix(sky, lightCol[i], clamp(halo * 0.32 * uLightsOn, 0.0, 0.40));
+      sky = mix(sky, mix(lightCol[i], vec3(1.0), 0.72), clamp(core * 0.72 * uLightsOn, 0.0, 0.82));
+      sky += vec3(0.15) * core * uLightsOn;
     }
 
     // About / Contact でほのかに灯る暖色アンバー・格子窓のにじみ（ダークと同一座標）
-    if (uLanternGlow > 0.02) {
+    if (uLanternGlow * uLightsOn > 0.02) {
       vec2 lanternD = skyP - vec2(0.36, -1.32);
       float lanternOrb = exp(-dot(lanternD, lanternD) / 0.012);
       float lanternHalo = exp(-dot(vec2(lanternD.x * 1.2, lanternD.y * 0.62), vec2(lanternD.x * 1.2, lanternD.y * 0.62)) / 0.105);
-      sky = mix(sky, uMoodWarm, clamp(lanternHalo * 0.28 * uLanternGlow, 0.0, 0.35));
-      sky = mix(sky, vec3(1.0, 0.97, 0.92), clamp(lanternOrb * 0.64 * uLanternGlow, 0.0, 0.74));
-      sky += vec3(0.10) * lanternOrb * uLanternGlow;
+      sky = mix(sky, uMoodWarm, clamp(lanternHalo * 0.28 * uLanternGlow * uLightsOn, 0.0, 0.35));
+      sky = mix(sky, vec3(1.0, 0.97, 0.92), clamp(lanternOrb * 0.64 * uLanternGlow * uLightsOn, 0.0, 0.74));
+      sky += vec3(0.10) * lanternOrb * uLanternGlow * uLightsOn;
     }
     // Skills / GitHub で静かに光る単色ティールの横長ネオンにじみ（ダークと同一座標）
-    if (uNeonGlow > 0.02) {
+    if (uNeonGlow * uLightsOn > 0.02) {
       vec2 neonD = skyP - vec2(0.38, -1.58);
       vec2 neonBox = vec2(neonD.x * 2.2, neonD.y * 0.55);
       float neonStrip = exp(-dot(neonBox, neonBox) / 0.044);
-      sky = mix(sky, uMoodWarm, clamp(neonStrip * 0.34 * uNeonGlow, 0.0, 0.42));
-      sky += vec3(0.09) * neonStrip * uNeonGlow;
+      sky = mix(sky, uMoodWarm, clamp(neonStrip * 0.34 * uNeonGlow * uLightsOn, 0.0, 0.42));
+      sky += vec3(0.09) * neonStrip * uNeonGlow * uLightsOn;
     }
 
     // 頭上の細い電線シルエット（ペールシルバーに溶け込む涼しいスレート色）

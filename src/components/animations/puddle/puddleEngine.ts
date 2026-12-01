@@ -17,6 +17,7 @@ import {
   type PuddleAlleyMood,
   type PuddleDrop,
   type PuddleThemePalette,
+  type PuddleTimeLook,
 } from '../../../lib/animations/puddle';
 import {
   PUDDLE_RENDER_FRAGMENT_SHADER,
@@ -60,6 +61,7 @@ interface RenderUniforms {
   groutOrGrain: WebGLUniformLocation | null;
   skyZenith: WebGLUniformLocation | null;
   skyHorizon: WebGLUniformLocation | null;
+  lightsOn: WebGLUniformLocation | null;
   specularColor: WebGLUniformLocation | null;
   distantWarm: WebGLUniformLocation | null;
   distantCool: WebGLUniformLocation | null;
@@ -82,6 +84,9 @@ interface RenderUniforms {
   neonGlow: WebGLUniformLocation | null;
 }
 
+// 時間帯の色味がないとき（今までの見え方）
+const NEUTRAL_SKY_TINT = [1, 1, 1] as const;
+
 export interface PuddleRenderExtras {
   revealRadius?: number;
   revealOriginU?: number;
@@ -90,6 +95,8 @@ export interface PuddleRenderExtras {
   // true のとき，円の外側を水面にする（Hero の空の弧に沿って下から満ちる水面）
   revealOutside?: boolean;
   mood?: PuddleAlleyMood;
+  // 日本の今の時刻で変わる見え方（空の映り込みの色と路地の明かり．無ければ今までの夜の見え方）
+  timeLook?: PuddleTimeLook;
 }
 
 function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
@@ -204,6 +211,7 @@ export class PuddleWebGLEngine {
   private readonly dropBuffer = new Float32Array(MAX_DROPS_PER_STEP * 4);
   private readonly accentBuffer = new Float32Array(MAX_DROPS_PER_STEP);
   private readonly worldAccentsBuffer = new Float32Array(12);
+  private readonly skyBuffer = new Float32Array(3);
   private appliedTheme: PuddleThemePalette | null = null;
 
   private constructor(
@@ -249,6 +257,7 @@ export class PuddleWebGLEngine {
       groutOrGrain: gl.getUniformLocation(renderProgram, 'uGroutOrGrain'),
       skyZenith: gl.getUniformLocation(renderProgram, 'uSkyZenith'),
       skyHorizon: gl.getUniformLocation(renderProgram, 'uSkyHorizon'),
+      lightsOn: gl.getUniformLocation(renderProgram, 'uLightsOn'),
       specularColor: gl.getUniformLocation(renderProgram, 'uSpecularColor'),
       distantWarm: gl.getUniformLocation(renderProgram, 'uDistantWarm'),
       distantCool: gl.getUniformLocation(renderProgram, 'uDistantCool'),
@@ -452,8 +461,6 @@ export class PuddleWebGLEngine {
       gl.uniform3fv(renderUniforms.substrateBase, theme.substrateBase);
       gl.uniform3fv(renderUniforms.substrateAlt, theme.substrateAlt);
       gl.uniform3fv(renderUniforms.groutOrGrain, theme.groutOrGrain);
-      gl.uniform3fv(renderUniforms.skyZenith, theme.skyZenith);
-      gl.uniform3fv(renderUniforms.skyHorizon, theme.skyHorizon);
       gl.uniform3fv(renderUniforms.specularColor, theme.specularColor);
       gl.uniform3fv(renderUniforms.distantWarm, theme.distantWarmLight);
       gl.uniform3fv(renderUniforms.distantCool, theme.distantCoolLight);
@@ -485,6 +492,17 @@ export class PuddleWebGLEngine {
     gl.uniform2f(renderUniforms.revealOrigin, revealOriginU, revealOriginV);
     gl.uniform1f(renderUniforms.impactFlash, impactFlash);
     gl.uniform1f(renderUniforms.revealOutside, revealOutside ? 1 : 0);
+    // 空の映り込みの色と路地の明かりは，時刻で毎フレーム変わる（テーマの色に時間帯の色味を掛ける）
+    const tint = extras?.timeLook?.skyTint ?? NEUTRAL_SKY_TINT;
+    this.skyBuffer[0] = theme.skyZenith[0] * tint[0];
+    this.skyBuffer[1] = theme.skyZenith[1] * tint[1];
+    this.skyBuffer[2] = theme.skyZenith[2] * tint[2];
+    gl.uniform3fv(renderUniforms.skyZenith, this.skyBuffer);
+    this.skyBuffer[0] = theme.skyHorizon[0] * tint[0];
+    this.skyBuffer[1] = theme.skyHorizon[1] * tint[1];
+    this.skyBuffer[2] = theme.skyHorizon[2] * tint[2];
+    gl.uniform3fv(renderUniforms.skyHorizon, this.skyBuffer);
+    gl.uniform1f(renderUniforms.lightsOn, extras?.timeLook?.lights ?? 1);
     gl.uniform3fv(renderUniforms.moodWarm, mood.warmLight);
     gl.uniform3fv(renderUniforms.moodCool, mood.coolLight);
     gl.uniform3fv(renderUniforms.moodAccent, mood.accentLight);

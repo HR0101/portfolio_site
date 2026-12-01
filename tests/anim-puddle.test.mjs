@@ -43,6 +43,8 @@ const {
   getPuddleProfile,
   getPuddleRevealProgress,
   getPuddleHorizon,
+  getPuddleTimeLook,
+  PUDDLE_TIME_LOOKS,
   PUDDLE_HORIZON_MARGIN_PX,
   getPuddleRevealRadiusNorm,
   getPuddleSimSize,
@@ -290,4 +292,24 @@ test('getPuddleHorizon は，空の弧と同じ中心の円の外側を水面に
   // 不正な値は水面を出す側へ倒す（背景が消えない）
   assert.equal(getPuddleHorizon(Number.NaN, 0, R, W, H).state, 'full');
   assert.equal(getPuddleHorizon(W / 2, 0, R, 0, H).state, 'full');
+});
+
+test('getPuddleTimeLook は時間帯の見え方を混ぜ，明るさを保ったまま色味・明かり・雨を変える', () => {
+  const only = (band) => ({ dawn: 0, day: 0, dusk: 0, night: 0, [band]: 1 });
+  // 夜は今までの見え方（色味なし・明かり 1・雨 1）
+  assert.deepEqual(getPuddleTimeLook(only('night')), PUDDLE_TIME_LOOKS.night);
+  // 明かりは夜 > 夕暮れ > 明け方 > 昼，雨は夕暮れが一番多く，昼が一番少ない
+  const look = Object.fromEntries(['dawn', 'day', 'dusk', 'night'].map((band) => [band, getPuddleTimeLook(only(band))]));
+  assert.ok(look.night.lights > look.dusk.lights && look.dusk.lights > look.dawn.lights && look.dawn.lights > look.day.lights);
+  assert.ok(look.dusk.rain > look.night.rain && look.day.rain < look.dawn.rain);
+  // 色味は明るさ（相対輝度）をほぼ変えない（文字の読みやすさを保つ）
+  for (const band of ['dawn', 'day', 'dusk', 'night']) {
+    const [r, g, b] = look[band].skyTint;
+    assert.ok(Math.abs(0.2126 * r + 0.7152 * g + 0.0722 * b - 1) < 0.05, band);
+  }
+  // 半分ずつなら中間，不正な重みは夜
+  const half = getPuddleTimeLook({ dawn: 0, day: 0.5, dusk: 0, night: 0.5 });
+  assert.ok(Math.abs(half.lights - (look.day.lights + look.night.lights) / 2) < 1e-9);
+  assert.deepEqual(getPuddleTimeLook(null), PUDDLE_TIME_LOOKS.night);
+  assert.deepEqual(getPuddleTimeLook({ dawn: Number.NaN, day: -1, dusk: 0, night: 0 }), PUDDLE_TIME_LOOKS.night);
 });

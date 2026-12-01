@@ -9,6 +9,8 @@ import { createPlanetPoints, projectPlanetPoints, type PlanetPoint, type Project
 import { createMergePlan, evaluateMergeDot, type MergeDot, type MergeState } from './wordmarkMerge';
 import { projectTetra } from './aboutFigures';
 import { pushTetra, strokeSegments } from './world/tetraStroke';
+import { getJapanHour, getTimeBandAt, type TimeBand } from './world/timeOfDay';
+import { getWorldTime, subscribeWorldTime, WORLD_TIME_TRANSITION_MS } from './world/worldClock';
 
 // 粒子の最大変位より広い余白を描画面に持たせ，文字の外へ散った点も見せる．
 export const WORDMARK_PARTICLE_PADDING = 100;
@@ -47,6 +49,17 @@ const MERGE_TETRA_TURN = 2.4;
 // 三角錐の線の太さ（px）
 const MERGE_TETRA_LINE = 0.9;
 // 惑星の点の大きさを，小さく表示するときに持ち上げる割合（DotPlanet の dotBoost と同じ式）
+// フッターの時計で時間帯を試したとき，名前の点に左から右へ通る，その時間帯の光（明け方は青白，昼は白，夕暮れは暖色，夜は提灯の橙）．
+// ライトは白い面の上で見えるよう，同じ色相の濃い色にする．文字そのものの色は変えない
+const SWEEP_COLORS: Readonly<Record<'light' | 'dark', Readonly<Record<TimeBand, string>>>> = {
+  dark: { dawn: '#bcd4ff', day: '#ffffff', dusk: '#ffb070', night: '#ff8a3d' },
+  light: { dawn: '#3f6fb8', day: '#8d96a3', dusk: '#c0661f', night: '#b8501c' },
+};
+// 光の帯の幅（名前の高さに対する倍率）と，濃さの段階の数
+const SWEEP_WIDTH_RATIO = 0.6;
+const SWEEP_ALPHA_LEVELS = 6;
+const SWEEP_MAX_ALPHA = 0.9;
+
 const mergeDotBoost = (displaySize: number) => Math.max(1, 1 + (PLANET_LOGICAL_SIZE / Math.max(1, displaySize) - 1) * 0.35);
 
 // rgb(...) / color(srgb ...) の色の文字列を，0〜255 の三つ組にする
@@ -88,6 +101,38 @@ export function createParticleWordmark(
   let planetPoints: PlanetPoint[] | null = null;
   const planetProjected: ProjectedPlanetPoint[] = [];
   const mergeState: MergeState = { x: 0, y: 0, mix: 0, alpha: 1 };
+  // 時間帯の光が通っている間の状態（null は通っていない）
+  let sweep: { start: number; color: string } | null = null;
+  const sweepBuckets = Array.from({ length: SWEEP_ALPHA_LEVELS }, () => [] as WordmarkParticle[]);
+
+  // 名前の点に，時間帯の光を左から右へ通す（文字の点の上に，その色の点を重ねる）
+  const drawSweep = (now: number) => {
+    if (!sweep) return false;
+    const progress = (now - sweep.start) / WORLD_TIME_TRANSITION_MS;
+    if (progress >= 1) { sweep = null; return false; }
+    const band = Math.max(24, height * SWEEP_WIDTH_RATIO);
+    const center = -band + (width + band * 2) * Math.max(0, progress);
+    sweepBuckets.forEach((bucket) => { bucket.length = 0; });
+    for (const particle of particles) {
+      const offset = (particle.x - center) / band;
+      const strength = Math.exp(-offset * offset * 2.2);
+      if (strength < 0.05) continue;
+      sweepBuckets[Math.min(SWEEP_ALPHA_LEVELS - 1, Math.floor(strength * SWEEP_ALPHA_LEVELS))].push(particle);
+    }
+    context.fillStyle = sweep.color;
+    sweepBuckets.forEach((bucket, level) => {
+      if (!bucket.length) return;
+      context.globalAlpha = ((level + 0.5) / SWEEP_ALPHA_LEVELS) * SWEEP_MAX_ALPHA;
+      context.beginPath();
+      for (const particle of bucket) {
+        context.moveTo(particle.x + radius * 1.15, particle.y);
+        context.arc(particle.x, particle.y, radius * 1.15, 0, Math.PI * 2);
+      }
+      context.fill();
+    });
+    context.globalAlpha = 1;
+    return true;
+  };
 
   // 惑星がバラバラにほどけ，名前の粒子の置かれている場所へ流れ込んで，文字が現れる．
   // 名前の粒子 1 つ 1 つが，惑星の点のどれかから出てくる（惑星の絵と同じ向きの点を作って，同じ位置から始める）
@@ -202,6 +247,7 @@ export function createParticleWordmark(
       }
       context.fill();
     }
+    if (!forming) drawSweep(performance.now());
     drawMerge();
   };
   const readColors = () => {
@@ -241,7 +287,7 @@ export function createParticleWordmark(
       pointer.previousY = pointer.y;
     }
     draw();
-    if (moving) frame = requestAnimationFrame(tick);
+    if (moving || sweep) frame = requestAnimationFrame(tick);
     else previousTime = 0;
   }
   const wake = () => {
@@ -337,6 +383,14 @@ export function createParticleWordmark(
     merge = (event as CustomEvent<WordmarkMergeDetail>).detail;
     if (ready) draw();
   }, { signal });
+  // フッターの時計で時間帯を試したとき：その時間帯の光を名前に通す（動きを減らす設定では通さない）
+  const unsubscribeWorldTime = subscribeWorldTime(() => {
+    if (!ready || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    const target = getWorldTime().trialBand ?? getTimeBandAt(getJapanHour(new Date()));
+    sweep = { start: performance.now(), color: SWEEP_COLORS[theme][target] };
+    wake();
+  });
   window.addEventListener('blur', restore, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) restore(); }, { signal });
   // スクロールで文字の画面内位置が変わっても，反発の中心をずらさない．
@@ -362,6 +416,7 @@ export function createParticleWordmark(
   return () => {
     controller.abort();
     unsubscribe();
+    unsubscribeWorldTime();
     resize.disconnect();
     theme.disconnect();
     intersection.disconnect();

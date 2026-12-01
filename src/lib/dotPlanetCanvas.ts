@@ -1,4 +1,5 @@
 import { createPlanetPoints, projectPlanetPoints, type ProjectedPlanetPoint } from './planetPoints';
+import { getDaylightFactor, type SunVector } from './world/timeOfDay';
 
 export function createDotPlanet(canvas: HTMLCanvasElement, onDraw?: (progress: number, rotation: number) => void) {
   const context = canvas.getContext('2d');
@@ -12,6 +13,8 @@ export function createDotPlanet(canvas: HTMLCanvasElement, onDraw?: (progress: n
   let visible = false, opaque = true, disposed = false;
   let shrunk = false, dirty = true, lastDrawTime = 0;
   let autoRotate = false, rotation = 0, previousTime = 0;
+  // 太陽の向き（日本の今の時刻）．夜の側の点を淡くして，昼と夜の境を出す（null なら全体が昼）
+  let sun: SunVector | null = null;
 
   const draw = (now: number) => {
     frame = 0;
@@ -31,7 +34,9 @@ export function createDotPlanet(canvas: HTMLCanvasElement, onDraw?: (progress: n
     context.clearRect(0, 0, width, height);
     buckets.forEach(bucket => { bucket.length = 0; });
     projected.forEach((dot, index) => {
-      if (dot.alpha >= .015) buckets[Math.min(15, Math.floor(dot.alpha * 16))].push(index);
+      const point = points[index];
+      const alpha = dot.alpha * getDaylightFactor(point.x, point.y, point.z, sun);
+      if (alpha >= .015) buckets[Math.min(15, Math.floor(alpha * 16))].push(index);
     });
     context.fillStyle = '#f2f2f2';
     buckets.forEach((bucket, index) => {
@@ -101,6 +106,10 @@ export function createDotPlanet(canvas: HTMLCanvasElement, onDraw?: (progress: n
       opaque = enabled;
       if (opaque) { dirty = true; previousTime = 0; request(); }
       else { cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
+    },
+    setSun(value: SunVector | null) {
+      if (sun === value) return;
+      sun = value; dirty = true; request();
     },
     setProgress(value: number) {
       const next = Math.min(1, Math.max(0, value));

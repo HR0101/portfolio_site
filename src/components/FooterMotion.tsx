@@ -1,8 +1,11 @@
 "use client";
 
+import { SunMoon } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useInView } from '../hooks/useInView';
 import { createParticleWordmark, WORDMARK_PARTICLE_PADDING } from '../lib/particleWordmarkCanvas';
+import { getJapanHour, getTimeBandAt, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
+import { cycleWorldTimeTrial, getWorldTime } from '../lib/world/worldClock';
 
 // ワードマークが画面にこの割合だけ入ったら文字を起こし始める
 const WORDMARK_IN_VIEW_THRESHOLD = 0.35;
@@ -65,34 +68,60 @@ export function FooterWordmark({ text }: { text: string }) {
   );
 }
 
-// いまの日本時間を分単位で表示する時計．分が変わると数字が下から差し替わる
+// いまの日本時間を分単位で表示する時計．分が変わると数字が下から差し替わる．
+// 押すと，路地・惑星・名前の光の時間帯を順に試せる（明け方 05:30 → 昼 12:00 → 夕暮れ 17:30 → 夜 22:00 の順に今の次から回り，5 回目で今に戻る）
 export function JapanClock() {
   // サーバーとブラウザで時刻がずれて表示が食い違わないよう，時刻は表示後に入れる
   const [time, setTime] = useState<string | null>(null);
+  // 試している時間帯（null は今）と，読み上げに使う今の時間帯の名前
+  const [trial, setTrial] = useState<{ band: TimeBand | null; text: string } | null>(null);
+  const [bandLabel, setBandLabel] = useState<string>('');
 
   useEffect(() => {
     let timeoutId = 0;
     const tick = () => {
       const now = new Date();
       setTime(JAPAN_TIME_FORMATTER.format(now));
+      setBandLabel(TIME_BAND_LABELS[getWorldTime().band]);
       // 次の分の切り替わりに合わせて更新する
       const untilNextMinute = MS_PER_MINUTE - (now.getTime() % MS_PER_MINUTE);
       timeoutId = window.setTimeout(tick, untilNextMinute + CLOCK_TICK_MARGIN_MS);
     };
     tick();
+    // ほかのページで試していた時間帯があれば，それを引き継いで表示する
+    const world = getWorldTime();
+    if (world.trialBand) setTrial({ band: world.trialBand, text: world.clockText });
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const [hours, minutes] = (time ?? '--:--').split(':');
+  const onPress = () => {
+    cycleWorldTimeTrial();
+    const world = getWorldTime();
+    setTrial(world.trialBand ? { band: world.trialBand, text: world.clockText } : null);
+    setBandLabel(TIME_BAND_LABELS[world.trialBand ?? getTimeBandAt(getJapanHour(new Date()))]);
+  };
+
+  const shown = trial?.text ?? time;
+  const [hours, minutes] = (shown ?? '--:--').split(':');
+  const label = trial?.band
+    ? `時間帯を切り替える．いまは${TIME_BAND_LABELS[trial.band]}を試しています`
+    : `時間帯を切り替える．いまは${bandLabel || '日本時間'}`;
 
   return (
     <p className="footer-clock">
-      <span className="footer-clock-label">日本時間</span>
-      <time className="footer-clock-time" dateTime={time ?? undefined}>
-        <span key={`h-${hours}`} className="footer-clock-digits">{hours}</span>
-        <span className="footer-clock-colon">:</span>
-        <span key={`m-${minutes}`} className="footer-clock-digits">{minutes}</span>
-      </time>
+      <button type="button" className="footer-clock-button press-effect" onClick={onPress} aria-label={label} data-time-trial={trial?.band ?? undefined}>
+        <span className="footer-clock-label">日本時間</span>
+        <time className="footer-clock-time" dateTime={shown ?? undefined}>
+          <span key={`h-${hours}`} className="footer-clock-digits">{hours}</span>
+          <span className="footer-clock-colon">:</span>
+          <span key={`m-${minutes}`} className="footer-clock-digits">{minutes}</span>
+        </time>
+        {/* 押せることが分かるよう，今の時間帯の名前としるしを添える（2026-12-02．ユーザー「どこを押せばよいか分からない」） */}
+        <span className="footer-clock-band" aria-hidden="true">
+          <SunMoon size={14} strokeWidth={1.5} />
+          {trial?.band ? TIME_BAND_LABELS[trial.band] : bandLabel}
+        </span>
+      </button>
     </p>
   );
 }

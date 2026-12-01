@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { FEATURES } from '../../../config/features';
 import { subscribeToScroll } from '../../../lib/scrollObserver';
+import { getWorldTime, subscribeWorldTime } from '../../../lib/world/worldClock';
 import {
   PUDDLE_FIXED_STEP_SEC,
   PUDDLE_FULL_REVEAL_RADIUS,
@@ -18,6 +19,7 @@ import {
   getPuddleProfile,
   getPuddleRevealProgress,
   getPuddleHorizon,
+  getPuddleTimeLook,
   getPuddleSimSize,
   getPuddleTheme,
   nextPuddleRandom,
@@ -103,16 +105,19 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let pointerAccentCounter = 0;
     const pendingDrops: PuddleDrop[] = [];
 
+    // 日本の今の時刻（フッターの時計で試している時間帯を含む）で，空の色・明かり・雨を変える
+    let timeLook = getPuddleTimeLook(getWorldTime().weights);
+
     const buildRenderExtras = (forStatic: boolean): PuddleRenderExtras => {
       const mood = getAlleyMoodAtScroll(scrollY, sectionAnchors, isDark);
       if (!isPage) {
-        return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, mood };
+        return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, mood, timeLook };
       }
       if (forStatic) {
-        return { revealRadius: targetReveal > 0.001 ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood };
+        return { revealRadius: targetReveal > 0.001 ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood, timeLook };
       }
       if (horizon.state !== 'partial') {
-        return { revealRadius: horizon.state === 'full' ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood };
+        return { revealRadius: horizon.state === 'full' ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood, timeLook };
       }
       // 空の弧と同じ中心の円の外側を水面にする
       return {
@@ -121,6 +126,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         revealOriginV: horizon.centerV,
         revealOutside: true,
         mood,
+        timeLook,
       };
     };
 
@@ -274,6 +280,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (!engine || cssWidth <= 0 || cssHeight <= 0) return;
 
       elapsedSec += deltaMs / 1000;
+      timeLook = getPuddleTimeLook(getWorldTime(now).weights);
 
       if (isPage) {
         if (horizon.state === 'none') {
@@ -293,7 +300,8 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
           pendingDrops.push(rain.drop);
           const intervalRand = nextPuddleRandom(rain.nextSeed);
           rainSeed = intervalRand.nextSeed;
-          nextDropCountdownMs = getNextRaindropIntervalMs(intervalRand.value, profile.compact);
+          // 雨の多さは時間帯で変わる（間隔を倍率の逆数倍にする）
+          nextDropCountdownMs = getNextRaindropIntervalMs(intervalRand.value, profile.compact) / timeLook.rain;
         }
       }
 
@@ -395,6 +403,12 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+    // 時計で時間帯を試したとき：動きを減らす設定や 2D の静止表示は，その場で描き直す
+    const unsubscribeWorldTime = subscribeWorldTime(() => {
+      timeLook = getPuddleTimeLook(getWorldTime().weights);
+      if (inView && (reduced || fallback2D)) drawStaticFrame();
+    });
+
     const onVisibilityChange = () => updatePlayback();
     const onMotionChange = () => {
       reduced = reducedMedia.matches;
@@ -428,6 +442,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       disposed = true;
       stopLoop();
       unsubscribeScroll();
+      unsubscribeWorldTime();
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();
       themeObserver.disconnect();
