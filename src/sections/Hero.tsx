@@ -3,7 +3,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { SWIFT_APPS } from '../data/apps';
@@ -94,8 +94,41 @@ function AssembledLine({ text, accent = false }: { text: string; accent?: boolea
   ))}</span>;
 }
 
+// 狭い画面（CSS の max-width:760px と同じ）では，ヒーローの高さが中身で決まる
+const NARROW_STAGE_QUERY = '(max-width: 760px)';
+
+// 狭い画面では，空の円の中心をそろえるための --stage-h を，ヒーローの実際の高さにする．
+// CSS の決め打ち（1500px）と実際の高さがずれると，ヒーローの下端で黒から藍色へ硬い横の境目が出るため
+function useNarrowStageHeight(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const section = ref.current;
+    const bridge = section?.parentElement?.querySelector<HTMLElement>('[data-sky-bridge]') ?? null;
+    if (!section || !bridge) return;
+    const media = matchMedia(NARROW_STAGE_QUERY);
+    const targets = [section, bridge];
+    const apply = () => {
+      if (media.matches) {
+        const height = `${Math.round(section.offsetHeight)}px`;
+        targets.forEach((target) => target.style.setProperty('--stage-h', height));
+      } else {
+        targets.forEach((target) => target.style.removeProperty('--stage-h'));
+      }
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(section);
+    media.addEventListener('change', apply);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener('change', apply);
+      targets.forEach((target) => target.style.removeProperty('--stage-h'));
+    };
+  }, [ref]);
+}
+
 export function Hero() {
   const ref = useHeroMotion();
+  useNarrowStageHeight(ref);
   const github = useGitHubSummary();
   const terminalLines = useMemo(() => buildTerminalLines(github), [github]);
   return (
