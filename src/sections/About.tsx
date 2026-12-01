@@ -44,15 +44,12 @@ import {
   projectParticleShape,
   projectPoint,
   rotatePoint,
-  SPHERE_RADIUS,
   type AboutFigure,
   type AboutFigureKind,
 } from '../lib/aboutFigures';
 import { getShowcaseScrollState } from '../lib/showcaseStory';
 import { getWorldLook, withAlpha } from '../lib/world/palette';
 import { pushPolyhedron, strokeSegments } from '../lib/world/tetraStroke';
-import { createPlanetPoints, projectPlanetPoints, type ProjectedPlanetPoint } from '../lib/planetPoints';
-import { getSharedPlanet, setAboutPlanetProvider } from '../lib/sharedPlanet';
 import { subscribeToScroll } from '../lib/scrollObserver';
 import { createBrainParticles } from '../lib/aboutBrain';
 import styles from './About.module.css';
@@ -84,12 +81,6 @@ const ABOUT_CHAPTERS: AboutChapter[] = [
 ];
 // 固定表示の舞台の数（4 つの紹介を 1 か所にまとめたので，脳は 1 つの姿のまま）
 const STAGE_COUNT = 1;
-
-// 点描の惑星の絵の中で，球の半径が枠の一辺に占める割合（lib/planetPoints.ts の projectPlanetPoints と同じ値）
-const PLANET_RADIUS_SHARE = 0.43;
-// 惑星は 520px より小さく表示すると点を大きく描く（dotPlanetCanvas の dotBoost）．その基準の大きさと，最も大きく描く倍率
-const PLANET_BOOST_BASE_SIZE = 520;
-const PLANET_BOOST_MAX = 1.5;
 
 // 固定表示にする条件：広い画面で，動きを減らさない設定のとき．それ以外は，4 枚を並べた普通の表示
 const PIN_QUERY = '(min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)';
@@ -219,12 +210,8 @@ const DUST_SIZE_MIN = 3;
 const DUST_SIZE_MAX = 30;
 const DUST_SPEED = 0.000012;
 const DUST_SEED = 91;
-// 粒が現れる元の，惑星の点の数（点描の惑星 DotPlanet と同じ並びを作る）
-const PLANET_POINT_COUNT = 1800;
-// 惑星の絵が薄れ切る，現れ具合（0〜1）．ここまでに粒が惑星の点と入れ替わる
-const PLANET_FADE_UNTIL = 0.45;
-// 現れ具合がこの値より小さい粒は，惑星の点と同じ丸い点として描く（その先は海を越えて立体へ集まる）
-const DOT_UNTIL = 0.08;
+// 無から現れる粒：育ち具合がこの値より小さいあいだは描かない（何もない所から現れる）
+const VOID_MIN_GROWN = 0.02;
 const FULL_TURN = Math.PI * 2;
 
 // 見出しの下の一文．句ごとに分けて，読点で自然に折り返す
@@ -294,8 +281,6 @@ export function About() {
   const copies = useRef<(HTMLElement | null)[]>([]);
   const anchorsRef = useRef<number[]>([]);
   const pinnedRef = useRef(false);
-  // 惑星の濃さを，いま自己紹介が決めているか
-  const owningPlanet = useRef(false);
   const progressRef = useRef(0);
   // カーソルの位置（舞台の座標 px と画面中央基準の正規化座標 -1〜+1）．target は実際の位置，current はなめらかに追う位置
   const pointer = useRef({
@@ -314,16 +299,6 @@ export function About() {
     to: createBrainVisibility(brainFigure),
   }, [brainFigure]);
 
-  // 惑星の位置．惑星は PlanetCarrier の点描の惑星と同じ 1 つの要素で，ヒーローから飛んできて，ここで引き継がれる．
-  // 着地点は，指定された水平中心位置にある立体（球）とちょうど重なる場所と大きさ（入口は右，出口は左）
-  // （それまでは PlanetCarrier，終わったあとは PlanetTail が動かす）
-  const getPlanetSpotForX = useCallback((centerRatioX: number) => {
-    const width = document.documentElement.clientWidth;
-    const height = stage.current?.offsetHeight || window.innerHeight;
-    const half = getAboutFigureHalf(width, height, centerRatioX);
-    const size = half * SPHERE_RADIUS / PLANET_RADIUS_SHARE;
-    return { left: width * centerRatioX - size / 2, top: height * ABOUT_FIGURE_CENTER_Y - size / 2, size };
-  }, []);
   const measureAnchors = useCallback(() => {
     const runway = track.current, viewport = stage.current;
     if (!pinnedRef.current || !runway || !viewport) { anchorsRef.current = []; return; }
@@ -340,30 +315,6 @@ export function About() {
       .filter((value) => Number.isFinite(value));
     anchorsRef.current = anchors.length === STAGE_COUNT ? anchors : [];
   }, []);
-  const placePlanet = useCallback(() => {
-    const planet = getSharedPlanet();
-    const runway = track.current, viewport = stage.current;
-    if (!planet || !runway || !viewport) return;
-    const bounds = runway.getBoundingClientRect();
-    const pastEnd = bounds.top + (bounds.height - viewport.offsetHeight) < -0.5;
-    if (bounds.top > 0.5 || pastEnd) {
-      // 固定表示の外へ出たら，惑星の絵を元の濃さへ戻す（1 度だけ．そのあとは PlanetCarrier・PlanetTail が決める）
-      if (owningPlanet.current) { planet.setOpacity(1); owningPlanet.current = false; }
-      return;
-    }
-    owningPlanet.current = true;
-    // 粒が惑星の点から現れるにつれて，惑星の絵は薄れる．黒い舞台に合わせた色で PlanetTail へ継ぐ
-    const { emerge } = getAnchoredAboutPhase(progressRef.current, anchorsRef.current);
-    const fadeShare = emerge / PLANET_FADE_UNTIL;
-    const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[STAGE_COUNT - 1] : CHAPTER_FIGURE_X[0]);
-    planet.setOpacity(1 - Math.min(1, fadeShare));
-    planet.setDetail(0);
-    // ライト時は白い水溜まりの上で黒い点の惑星（tone=1）を保ち，ダーク時だけ暗い球（tone=0）にする
-    planet.setTone(isDarkRef.current ? 0 : 1);
-    planet.setHeroVisibility(0);
-    planet.setAutoRotate(true);
-    planet.setFrame(spot);
-  }, [getPlanetSpotForX]);
 
   // スクロールの進み（0〜1）を，各章の出現位置 CSS 変数へ直接書く（再描画は，主役の章が変わるときだけ）．図形は canvas の描画が同じ進みを読む
   const copyRevealCache = useRef<string[]>([]);
@@ -391,8 +342,7 @@ export function About() {
       }
     });
     setActive(previous => (previous === state.active ? previous : state.active));
-    placePlanet();
-  }, [measureAnchors, placePlanet]);
+  }, [measureAnchors]);
 
   // 固定表示をやめたとき，直接書いた値を消す（普通の表示は CSS だけで決まる）
   const clearInline = useCallback(() => {
@@ -416,7 +366,7 @@ export function About() {
       const viewportHeight = window.innerHeight;
       const offscreenBefore = bounds.top > viewportHeight * 1.25;
       const offscreenAfter = bounds.bottom < -viewportHeight * 0.25;
-      if ((offscreenBefore || offscreenAfter) && !owningPlanet.current) {
+      if (offscreenBefore || offscreenAfter) {
         const targetEdge: 0 | 1 = offscreenAfter ? 1 : 0;
         if (edgeAppliedRef.current === targetEdge) return;
         edgeAppliedRef.current = targetEdge;
@@ -476,29 +426,13 @@ export function About() {
       const nextDark = document.documentElement.classList.contains('dark');
       isDarkRef.current = nextDark;
       setIsDark(nextDark);
-      placePlanet();
     };
     syncTheme();
     const observer = new MutationObserver(syncTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
-  }, [placePlanet]);
+  }, []);
 
-  // PlanetCarrier へ，惑星の着地点（右半分の脳の位置）と，自己紹介の固定表示が始まる・終わるスクロール位置・出口枠（最終章の左位置）を伝える．
-  // 小画面・動きを減らす設定（固定表示でないとき）は伝えない．その場合，惑星はアプリ紹介と一緒に画面から出ていく
-  useEffect(() => {
-    setAboutPlanetProvider(() => {
-      const runway = track.current, viewport = stage.current;
-      if (!pinnedRef.current || !runway || !viewport) return null;
-      const bounds = runway.getBoundingClientRect();
-      const startSpot = getPlanetSpotForX(CHAPTER_FIGURE_X[0]);
-      const endSpot = getPlanetSpotForX(CHAPTER_FIGURE_X[STAGE_COUNT - 1]);
-      const startScroll = window.scrollY + bounds.top;
-      const endScroll = startScroll + (bounds.height - viewport.offsetHeight);
-      return { ...startSpot, startScroll, owns: bounds.top <= 0.5, endScroll, finalLeft: endSpot.left, finalTop: endSpot.top };
-    });
-    return () => setAboutPlanetProvider(null);
-  }, [getPlanetSpotForX]);
 
   // 面の全体に漂う三角錐（位置 0〜1・奥行き 0〜1・大きさ 0〜1・色の番号・回り始めの角度）．奥行きに応じて大きさと視差を決める
   const dust = useMemo(() => {
@@ -525,16 +459,7 @@ export function About() {
     // 縁の光を描く，縮めた下書きの canvas（はじめて描くときに作る）
     bloom: null as HTMLCanvasElement | null,
     corners: [] as number[],
-    // 惑星の点のままの粒（x, y, 半径, 濃さ）
-    dots: [] as number[],
   });
-  // 惑星の点（DotPlanet と同じ並び）と，粒が出てくる点の番号（陸の点を先に使う．陸は明るく，惑星の形が読める）
-  const planetSource = useMemo(() => {
-    const points = createPlanetPoints(PLANET_POINT_COUNT, 0);
-    const land = points.map((point, index) => (point.land ? index : -1)).filter(index => index >= 0);
-    return { points, order: land.length > 0 ? land : points.map((_, index) => index) };
-  }, []);
-  const planetProjected = useRef<ProjectedPlanetPoint[]>([]);
 
   // 縁の光（参考サイトの縁のにじみ）：縮めた下書きの canvas に光る粒の線を引き，引き伸ばして重ねる
   const drawBloom = useCallback((
@@ -575,21 +500,9 @@ export function About() {
     const useTo = state.mix >= 0.5;
     const activeChapter = useTo ? state.to : state.from;
     const levelAlphas = [activeLook.frontAlpha, activeLook.backAlpha, activeLook.looseAlpha, activeLook.dimAlpha, activeLook.nearAlpha];
-    const { segments, glowSegments, dust: dustSegments, dustNear, corners, dots } = scratch.current;
-    dots.length = 0;
-    // 粒が現れる元：いまの惑星の点の位置（惑星の絵と同じ向きで作り，入口・出口の立体側の座標へ置く）
+    const { segments, glowSegments, dust: dustSegments, dustNear, corners } = scratch.current;
+    // 脳は無から現れる（2026-12-02．ユーザー指定）：入口・出口では，粒が何もない空間から大きくなりながら集まり，抜けるときは散って消える
     const emerging = emerge < 1;
-    const planet = emerging ? getSharedPlanet() : null;
-    let planetLeft = 0, planetTop = 0, planetBoost = 1;
-    if (planet) {
-      const view = planet.getView();
-      const spot = getPlanetSpotForX(progressRef.current > 0.5 ? CHAPTER_FIGURE_X[STAGE_COUNT - 1] : CHAPTER_FIGURE_X[0]);
-      const surface = context.canvas.getBoundingClientRect();
-      projectPlanetPoints(planetSource.points, view.progress, spot.size, spot.size, planetProjected.current, view.rotation, 0);
-      planetLeft = spot.left - surface.left; planetTop = spot.top - surface.top;
-      // 惑星の絵と同じ大きさの点にする（小さく表示するときほど，点を大きく描いている）
-      planetBoost = Math.min(PLANET_BOOST_MAX, Math.max(1, 1 + (PLANET_BOOST_BASE_SIZE - spot.size) / PLANET_BOOST_BASE_SIZE));
-    }
     for (const list of segments) list.length = 0;
     for (const list of glowSegments) list.length = 0;
     for (const list of dustSegments) list.length = 0;
@@ -681,7 +594,7 @@ export function About() {
       dustSegments.forEach((list, color) => strokeSegments(context, list, activePalette[color], activeLook.dustAlpha * 0.9 * dustVisibility, 1.1));
       dustNear.forEach((list, color) => strokeSegments(context, list, activePalette[color], activeLook.dustAlpha * 1.15 * dustVisibility, 2.0));
     }
-    // 入口・出口の境界外（emerge = 0）では DotPlanet 本体が不透明度 1 で単独表示されるため，二重描画しない
+    // 入口・出口の境界外（emerge = 0）では，脳はまだ（もう）無い
     // 脳がまだ作られていないあいだも，粒は描かない
     if (emerge <= 0.001 || !brainFigure || !visibility) return;
 
@@ -689,7 +602,6 @@ export function About() {
     const toOccluded = state.mix > 0.4 ? visibility.to(toTiltX, toTiltY) : null;
 
     const from = brainFigure, to = brainFigure;
-    const emergeTargetFigure = brainFigure;
     const total = brainFigure.points.length / 3;
     for (let index = 0; index < total; index += 1) {
       const trait = traits.sizes[index];
@@ -777,44 +689,26 @@ export function About() {
         normalY = wTo > wFrom ? toNormalY : fromNormalY;
       }
 
-      // 惑星の点との出入りも，同じ広大な 3D 空間を経由して下側から崩れ・星雲状に凝縮する
+      // 無から現れる：広大な 3D 空間の雲の位置から，粒が小さい点から大きくなりながら脳の表面へ集まる（抜けるときは逆に散って消える）
       let grown = 1;
       let emergeCloud = 0;
-      if (planet) {
+      if (emerging) {
         const delayRaw = progressRef.current > 0.5
-          ? 1 - getCrumbleDelay(emergeTargetFigure.points[base + 1], traits.delays[index], emergeTargetFigure.points[base])
-          : getReformDelay(emergeTargetFigure.points[base + 1], traits.delays[index], emergeTargetFigure.points[base]);
+          ? 1 - getCrumbleDelay(brainFigure.points[base + 1], traits.delays[index], brainFigure.points[base])
+          : getReformDelay(brainFigure.points[base + 1], traits.delays[index], brainFigure.points[base]);
         grown = getPointMix(emerge, delayRaw);
-        const source = planetProjected.current[planetSource.order[index % planetSource.order.length]];
-        const startX = planetLeft + source.x, startY = planetTop + source.y;
-        const planetCamX = (startX - seaCenterX) / Math.max(1, half);
-        const planetCamY = (startY - centerY) / Math.max(1, half);
-        const lerpX = planetCamX + (camX - planetCamX) * grown;
-        const lerpY = planetCamY + (camY - planetCamY) * grown;
-        const lerpZ = camZ * grown;
-        emergeCloud = Math.sin(Math.PI * grown) * 0.78;
+        if (grown < VOID_MIN_GROWN) continue;
+        emergeCloud = 1 - grown * grown * (3 - 2 * grown);
         if (emergeCloud > 0.001) {
-          const cloud = getCrumbleCloudPoint(emergeTargetFigure.points[base], emergeTargetFigure.points[base + 1], traits.phases[index] + 1.1, trait, traits.depths[index], timeSec, aspectSpan);
+          const cloud = getCrumbleCloudPoint(brainFigure.points[base], brainFigure.points[base + 1], traits.phases[index] + 1.1, trait, traits.depths[index], timeSec, aspectSpan);
           const cloudRot = rotatePoint(cloud.x, cloud.y, cloud.z, seaTiltX, seaTiltY);
-          camX = lerpX * (1 - emergeCloud) + cloudRot.x * emergeCloud;
-          camY = lerpY * (1 - emergeCloud) + cloudRot.y * emergeCloud;
-          camZ = lerpZ * (1 - emergeCloud) + cloudRot.z * emergeCloud;
+          camX = camX * (1 - emergeCloud) + cloudRot.x * emergeCloud;
+          camY = camY * (1 - emergeCloud) + cloudRot.y * emergeCloud;
+          camZ = camZ * (1 - emergeCloud) + cloudRot.z * emergeCloud;
           if (camZ >= NEAR_CULL_Z) continue;
           scale = CAMERA_DISTANCE / Math.max(CAMERA_DISTANCE * 0.16, CAMERA_DISTANCE - camZ);
           x = seaCenterX + camX * scale * half;
           y = centerY + camY * scale * half;
-        } else {
-          camX = lerpX;
-          camY = lerpY;
-          camZ = lerpZ;
-          scale = CAMERA_DISTANCE / Math.max(CAMERA_DISTANCE * 0.25, CAMERA_DISTANCE - camZ);
-          x = seaCenterX + camX * scale * half;
-          y = centerY + camY * scale * half;
-        }
-        if (grown < DOT_UNTIL) {
-          // まだ惑星の点：同じ大きさ・濃さの丸い点（三角錐へ育ち始めるまで）
-          dots.push(x, y, source.radius * planetBoost, Math.min(1, source.alpha + grown / DOT_UNTIL));
-          continue;
         }
       }
 
@@ -861,7 +755,8 @@ export function About() {
         * (1 + HOVER_GROW * hover)
         * half * shapeDef.sizeScale * scale
         * (1 + nearBoost)
-        * (0.55 + 0.45 * grown);
+        // 無から現れる粒は，小さな点から育つ
+        * grown;
       const size = Math.min(MAX_TETRA_SIZE, rawSize);
       const margin = size * 1.5 + 8;
       if (x < -margin || x > frame.width + margin || y < -margin || y > frame.height + margin) continue;
@@ -886,16 +781,7 @@ export function About() {
       const stageIndex = slot % LEVEL_WIDTHS.length;
       strokeSegments(context, list, activePalette[Math.floor(slot / LEVEL_WIDTHS.length)], levelAlphas[stageIndex], LEVEL_WIDTHS[stageIndex] * Math.max(1, Math.min(2, half / 315)));
     });
-    // 惑星の点のままの粒（丸い点）
-    context.fillStyle = activeLook.ink;
-    for (let index = 0; index < dots.length; index += 4) {
-      context.globalAlpha = dots[index + 3];
-      context.beginPath();
-      context.arc(dots[index], dots[index + 1], dots[index + 2], 0, FULL_TURN);
-      context.fill();
-    }
-    context.globalAlpha = 1;
-  }, [brainFigure, visibility, traits, brainTraits, dust, planetSource, getPlanetSpotForX, drawBloom]);
+  }, [brainFigure, visibility, traits, brainTraits, dust, drawBloom]);
   const { canvasRef, redraw } = useCanvasLoop({ draw, paused: !pinned });
   useEffect(() => { redraw(); }, [draw, redraw, isDark]);
 

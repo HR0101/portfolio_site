@@ -1,6 +1,5 @@
 import { Hero } from '../sections/Hero';
 import { PlanetCarrier } from '../components/PlanetCarrier';
-import { PlanetTail } from '../components/PlanetTail';
 import { About } from '../sections/About';
 import { Skills } from '../sections/Skills';
 import { Projects } from '../sections/Projects';
@@ -89,8 +88,6 @@ export default function HomePage() {
       <div className="puddle-content-flow">
         <About />
         <Profile />
-        {/* 自己紹介のあと，点描の惑星をページの最後まで残す（画面には何も出さない） */}
-        <PlanetTail />
         <div className="post-about-prism-band">
           <div className="post-about-prism-content">
             <Projects />
