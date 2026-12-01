@@ -73,6 +73,7 @@ interface RenderUniforms {
   revealRadius: WebGLUniformLocation | null;
   revealOrigin: WebGLUniformLocation | null;
   impactFlash: WebGLUniformLocation | null;
+  revealOutside: WebGLUniformLocation | null;
   moodWarm: WebGLUniformLocation | null;
   moodCool: WebGLUniformLocation | null;
   moodAccent: WebGLUniformLocation | null;
@@ -86,6 +87,8 @@ export interface PuddleRenderExtras {
   revealOriginU?: number;
   revealOriginV?: number;
   impactFlash?: number;
+  // true のとき，円の外側を水面にする（Hero の空の弧に沿って下から満ちる水面）
+  revealOutside?: boolean;
   mood?: PuddleAlleyMood;
 }
 
@@ -259,6 +262,7 @@ export class PuddleWebGLEngine {
       revealRadius: gl.getUniformLocation(renderProgram, 'uRevealRadius'),
       revealOrigin: gl.getUniformLocation(renderProgram, 'uRevealOrigin'),
       impactFlash: gl.getUniformLocation(renderProgram, 'uImpactFlash'),
+      revealOutside: gl.getUniformLocation(renderProgram, 'uRevealOutside'),
       moodWarm: gl.getUniformLocation(renderProgram, 'uMoodWarm'),
       moodCool: gl.getUniformLocation(renderProgram, 'uMoodCool'),
       moodAccent: gl.getUniformLocation(renderProgram, 'uMoodAccent'),
@@ -430,11 +434,12 @@ export class PuddleWebGLEngine {
     const revealOriginU = extras?.revealOriginU ?? 0.5;
     const revealOriginV = extras?.revealOriginV ?? 0.5;
     const impactFlash = extras?.impactFlash ?? 0;
+    const revealOutside = extras?.revealOutside === true;
     const mood = extras?.mood ?? (theme.name === 'dark' ? PUDDLE_ALLEY_MOODS.dark[0] : PUDDLE_ALLEY_MOODS.light[0]);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-    if (revealRadius < 3.5) {
+    if (revealRadius < 3.5 || revealOutside) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
@@ -479,6 +484,7 @@ export class PuddleWebGLEngine {
     gl.uniform1f(renderUniforms.revealRadius, revealRadius);
     gl.uniform2f(renderUniforms.revealOrigin, revealOriginU, revealOriginV);
     gl.uniform1f(renderUniforms.impactFlash, impactFlash);
+    gl.uniform1f(renderUniforms.revealOutside, revealOutside ? 1 : 0);
     gl.uniform3fv(renderUniforms.moodWarm, mood.warmLight);
     gl.uniform3fv(renderUniforms.moodCool, mood.coolLight);
     gl.uniform3fv(renderUniforms.moodAccent, mood.accentLight);

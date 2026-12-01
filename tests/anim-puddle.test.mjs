@@ -42,6 +42,8 @@ const {
   getPuddleOriginFromFrame,
   getPuddleProfile,
   getPuddleRevealProgress,
+  getPuddleHorizon,
+  PUDDLE_HORIZON_MARGIN_PX,
   getPuddleRevealRadiusNorm,
   getPuddleSimSize,
   getPuddleTheme,
@@ -263,4 +265,29 @@ test('スクロール連動の路地ムード補間は 4 区間で滑らかに�
       assert.ok(mood.wireStrength >= 0 && mood.wireStrength <= 1);
     }
   }
+});
+
+test('getPuddleHorizon は，空の弧と同じ中心の円の外側を水面にし，スクロールで下から満ちる', () => {
+  const W = 1440, H = 900, R = 1150;
+  // 円の中心が画面の上にあり，画面がすべて円の内側：まだ空だけ
+  assert.equal(getPuddleHorizon(W / 2, 200, R, W, H).state, 'none');
+  // 縁が画面の中を通る：中心と半径を高さ単位で返す（v は画面の上外で 1 を超える）
+  const mid = getPuddleHorizon(W / 2, -600, R, W, H);
+  assert.equal(mid.state, 'partial');
+  assert.ok(Math.abs(mid.centerU - 0.5) < 1e-9);
+  assert.ok(Math.abs(mid.centerV - (1 + 600 / H)) < 1e-9);
+  assert.ok(Math.abs(mid.radius - R / H) < 1e-9);
+  // 円が画面の上へ抜けきった：水面だけ
+  assert.equal(getPuddleHorizon(W / 2, -(R + PUDDLE_HORIZON_MARGIN_PX + 1), R, W, H).state, 'full');
+  // スクロールが進む（中心が上へ動く）ほど，縁は下から上がり，none → partial → full の順に一方向へ進む
+  const order = { none: 0, partial: 1, full: 2 };
+  let previous = 0;
+  for (let cy = 200; cy >= -1500; cy -= 50) {
+    const rank = order[getPuddleHorizon(W / 2, cy, R, W, H).state];
+    assert.ok(rank >= previous);
+    previous = rank;
+  }
+  // 不正な値は水面を出す側へ倒す（背景が消えない）
+  assert.equal(getPuddleHorizon(Number.NaN, 0, R, W, H).state, 'full');
+  assert.equal(getPuddleHorizon(W / 2, 0, R, 0, H).state, 'full');
 });

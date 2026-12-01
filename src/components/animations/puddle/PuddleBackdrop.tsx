@@ -3,15 +3,11 @@
 import { useEffect, useRef } from 'react';
 import { FEATURES } from '../../../config/features';
 import { subscribeToScroll } from '../../../lib/scrollObserver';
-import { getSharedPlanet } from '../../../lib/sharedPlanet';
 import {
   PUDDLE_FIXED_STEP_SEC,
   PUDDLE_FULL_REVEAL_RADIUS,
-  PUDDLE_IMPACT_FLASH_DURATION_MS,
-  PUDDLE_IMPACT_RESET_THRESHOLD,
-  PUDDLE_IMPACT_THRESHOLD,
+  PUDDLE_HORIZON_OFFSET_PX,
   PUDDLE_MAX_SUBSTEPS,
-  createImpactDrop,
   createPointerDrop,
   createRaindrop,
   getAlleyMoodAtScroll,
@@ -19,15 +15,15 @@ import {
   getNextRaindropIntervalMs,
   getPuddleCanvasSize,
   getPuddleDeltaMs,
-  getPuddleOriginFromFrame,
   getPuddleProfile,
   getPuddleRevealProgress,
-  getPuddleRevealRadiusNorm,
+  getPuddleHorizon,
   getPuddleSimSize,
   getPuddleTheme,
   nextPuddleRandom,
   shouldRenderPuddleFrame,
   type PuddleDrop,
+  type PuddleHorizon,
   type PuddleSectionAnchors,
 } from '../../../lib/animations/puddle';
 import { PuddleWebGLEngine, drawPuddleFallback2D, type PuddleRenderExtras } from './puddleEngine';
@@ -41,14 +37,13 @@ const VISIBILITY_THRESHOLD = 0.02;
 const INITIAL_RAIN_SEED_PAGE = 20261201;
 const INITIAL_RAIN_SEED_BAND = 20261130;
 const INITIAL_RAIN_SEED_CONTACT = 904217;
-// 波紋リング展開のホイール刻みを 60fps へ滑らかに慣らす時定数（ミリ秒）
-const REVEAL_SMOOTH_TAU_MS = 45;
-const REVEAL_SNAP_EPSILON = 0.002;
 const POINTER_MIN_REVEAL_PROGRESS = 0.35;
+// 空の弧の円が見つからないとき（Hero のないページ）の水面
+const HORIZON_FALLBACK: PuddleHorizon = { state: 'full', centerU: 0.5, centerV: 1, radius: 0 };
 
 // 写真のようにリアルな水溜まりの背景（素の WebGL2・非対応時は Canvas 2D の静止 1 枚）．
 // variant="page" では Hero 直下〜Contact まで 1 本の固定 WebGL2 として動作し，
-// 惑星の中心から落ちる一滴と波打ち際リングで Hero から滑らかに反転展開する．
+// Hero の空の弧と同じ中心の円の外側として，スクロールに合わせて画面の下から水面が満ちてくる．
 // useCanvasLoop.ts の約束（画面内かつタブ表示中だけ描画・DPR と fps に上限・休止後の時間を消化しない・
 // prefers-reduced-motion は静止 1 枚）に従い，スクロールは subscribeToScroll のみで監視する．
 export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
@@ -85,10 +80,9 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
     let targetReveal = isPage ? 0 : 1;
     let displayReveal = isPage ? 0 : 1;
-    let revealOriginU = 0.78;
-    let revealOriginV = 0.54;
-    let impactFired = false;
-    let impactFlashRemainingMs = 0;
+    // 空の弧の円（文書の座標）．Hero の .skyBridge から測る（data-sky-bridge）
+    let skyCircle: { centerX: number; centerTopDoc: number; radius: number } | null = null;
+    let horizon: PuddleHorizon = HORIZON_FALLBACK;
     let footerClipPx = 0;
 
     let engine: PuddleWebGLEngine | null = PuddleWebGLEngine.create(canvas);
@@ -115,23 +109,17 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, mood };
       }
       if (forStatic) {
-        return {
-          revealRadius: targetReveal > 0.001 ? PUDDLE_FULL_REVEAL_RADIUS : 0,
-          revealOriginU,
-          revealOriginV,
-          impactFlash: 0,
-          mood,
-        };
+        return { revealRadius: targetReveal > 0.001 ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood };
       }
-      const aspect = cssWidth / Math.max(1, cssHeight);
-      const revealRadius = getPuddleRevealRadiusNorm(displayReveal, revealOriginU, revealOriginV, aspect);
-      const flashRatio = impactFlashRemainingMs / PUDDLE_IMPACT_FLASH_DURATION_MS;
-      const impactFlash = flashRatio > 0 ? Math.pow(flashRatio, 1.6) : 0;
+      if (horizon.state !== 'partial') {
+        return { revealRadius: horizon.state === 'full' ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood };
+      }
+      // 空の弧と同じ中心の円の外側を水面にする
       return {
-        revealRadius,
-        revealOriginU,
-        revealOriginV,
-        impactFlash,
+        revealRadius: horizon.radius,
+        revealOriginU: horizon.centerU,
+        revealOriginV: horizon.centerV,
+        revealOutside: true,
         mood,
       };
     };
@@ -142,11 +130,25 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (reduced || fallback2D) {
         host.style.opacity = footerClipPx >= cssHeight && cssHeight > 0 ? '0' : targetReveal.toFixed(3);
       } else {
-        const active =
-          (displayReveal > 0.001 || targetReveal > 0.001 || impactFlashRemainingMs > 0) &&
-          (cssHeight <= 0 || footerClipPx < cssHeight);
+        const active = horizon.state !== 'none' && (cssHeight <= 0 || footerClipPx < cssHeight);
         host.style.opacity = active ? '1' : '0';
       }
+    };
+
+    // Hero の空の弧の円を測る：中心はヒーローの上端の中央（帯の上端から --stage-h だけ上），半径は --sky-r0．
+    // CSS の calc（hypot を含む）をそのまま解かせるため，帯の中へ見えない測り棒を置いて幅と高さを読む
+    const measureSkyCircle = (sy: number) => {
+      const bridge = document.querySelector<HTMLElement>('[data-sky-bridge]');
+      if (!bridge) return null;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;width:var(--sky-r0);height:var(--stage-h)';
+      bridge.appendChild(probe);
+      const radius = probe.offsetWidth;
+      const stageHeight = probe.offsetHeight;
+      probe.remove();
+      if (radius <= 0 || stageHeight <= 0) return null;
+      const rect = bridge.getBoundingClientRect();
+      return { centerX: rect.left + rect.width / 2, centerTopDoc: rect.top + sy - stageHeight, radius };
     };
 
     const measurePageAnchors = () => {
@@ -158,6 +160,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       const skillsEl = document.getElementById('skills');
       const contactEl = document.getElementById('contact');
       if (heroEl) heroBottomPx = heroEl.getBoundingClientRect().bottom + sy;
+      skyCircle = measureSkyCircle(sy);
       sectionAnchors = {
         aboutTop: aboutEl ? aboutEl.getBoundingClientRect().top + sy : sectionAnchors.aboutTop,
         projectsTop: projectsEl ? projectsEl.getBoundingClientRect().top + sy : sectionAnchors.projectsTop,
@@ -166,7 +169,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       };
     };
 
-    const updatePageScrollState = (initial: boolean) => {
+    const updatePageScrollState = () => {
       scrollY = window.scrollY;
       if (!isPage) return;
 
@@ -181,39 +184,25 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         cssHeight || window.innerHeight,
       );
 
-      // 着水直前までは惑星のライブ座標を追尾し，着水後はその座標を波紋原点として固定する
-      if (!impactFired || nextReveal <= PUDDLE_IMPACT_RESET_THRESHOLD) {
-        const planetFrame = getSharedPlanet()?.getFrame() ?? null;
-        const origin = getPuddleOriginFromFrame(
-          planetFrame,
-          cssWidth || window.innerWidth,
-          cssHeight || window.innerHeight,
-        );
-        revealOriginU = origin.u;
-        revealOriginV = origin.v;
-      }
+      // 進み具合は，雨の降り始め・押した波紋・静止表示の濃さにだけ使う（水面の縁はスクロールに 1:1）
+      targetReveal = nextReveal;
+      displayReveal = nextReveal;
 
-      if (initial) {
-        targetReveal = nextReveal;
-        displayReveal = nextReveal;
-        impactFired = nextReveal >= PUDDLE_IMPACT_THRESHOLD;
-      } else {
-        targetReveal = nextReveal;
-        if (reduced || fallback2D) {
-          displayReveal = nextReveal;
-        }
-        if (!impactFired && nextReveal >= PUDDLE_IMPACT_THRESHOLD && nextReveal < 0.85) {
-          impactFired = true;
-          impactFlashRemainingMs = PUDDLE_IMPACT_FLASH_DURATION_MS;
-          pendingDrops.push(createImpactDrop(revealOriginU, revealOriginV, 3));
-        } else if (impactFired && nextReveal <= PUDDLE_IMPACT_RESET_THRESHOLD) {
-          impactFired = false;
-        }
-      }
+      const viewportWidth = cssWidth || window.innerWidth;
+      const viewportHeight = cssHeight || window.innerHeight;
+      horizon = skyCircle
+        ? getPuddleHorizon(
+            skyCircle.centerX,
+            skyCircle.centerTopDoc - scrollY,
+            skyCircle.radius + PUDDLE_HORIZON_OFFSET_PX,
+            viewportWidth,
+            viewportHeight,
+          )
+        : nextReveal > 0.001
+          ? HORIZON_FALLBACK
+          : { ...HORIZON_FALLBACK, state: 'none' };
 
-      inView =
-        (targetReveal > 0.001 || displayReveal > 0.001 || impactFlashRemainingMs > 0) &&
-        (cssHeight <= 0 || footerClipPx < cssHeight);
+      inView = horizon.state !== 'none' && (cssHeight <= 0 || footerClipPx < cssHeight);
       syncHostPresentation();
     };
 
@@ -234,7 +223,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (cssWidth <= 0 || cssHeight <= 0) return;
 
       measurePageAnchors();
-      updatePageScrollState(false);
+      updatePageScrollState();
 
       profile = getPuddleProfile(window.innerWidth, coarseMedia.matches);
       const canvasSize = getPuddleCanvasSize(cssWidth, cssHeight, window.devicePixelRatio || 1, profile.maxDpr);
@@ -287,18 +276,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       elapsedSec += deltaMs / 1000;
 
       if (isPage) {
-        if (impactFlashRemainingMs > 0) {
-          impactFlashRemainingMs = Math.max(0, impactFlashRemainingMs - deltaMs);
-        }
-        const diff = targetReveal - displayReveal;
-        if (Math.abs(diff) <= REVEAL_SNAP_EPSILON) {
-          displayReveal = targetReveal;
-        } else {
-          const factor = deltaMs > 0 ? 1 - Math.exp(-deltaMs / REVEAL_SMOOTH_TAU_MS) : 0.25;
-          displayReveal += diff * factor;
-        }
-        if (displayReveal <= 0.001 && targetReveal <= 0.001 && impactFlashRemainingMs <= 0) {
-          displayReveal = 0;
+        if (horizon.state === 'none') {
           inView = false;
           syncHostPresentation();
           stopLoop();
@@ -332,7 +310,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         simAccumulatorSec = 0;
       }
 
-      // クリック直後や着水直後など，サブステップが回らなかったフレームでも波紋を即座に注入する
+      // クリック直後など，サブステップが回らなかったフレームでも波紋を即座に注入する
       if (pendingDrops.length > 0) {
         engine.stepSimulation(pendingDrops);
         pendingDrops.length = 0;
@@ -377,7 +355,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       scrollY = window.scrollY;
       rectCache = canvas.getBoundingClientRect();
       if (isPage) {
-        updatePageScrollState(false);
+        updatePageScrollState();
         updatePlayback();
       }
       if (inView && (reduced || fallback2D)) {
@@ -420,10 +398,6 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     const onVisibilityChange = () => updatePlayback();
     const onMotionChange = () => {
       reduced = reducedMedia.matches;
-      if (reduced) {
-        displayReveal = targetReveal;
-        impactFlashRemainingMs = 0;
-      }
       syncHostPresentation();
       updatePlayback();
     };
@@ -440,7 +414,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
 
     measurePageAnchors();
-    updatePageScrollState(true);
+    updatePageScrollState();
     syncSize();
     updatePlayback();
 

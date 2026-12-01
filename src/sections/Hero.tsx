@@ -150,7 +150,7 @@ export function Hero() {
       ))}
     </nav>
     {/* 同じ点描の惑星が、右側から中央の展示へ移るための宇宙の続き。 */}
-    <div className={styles.skyBridge} aria-hidden="true" />
+    <div className={styles.skyBridge} data-sky-bridge aria-hidden="true" />
     </>
   );
 }

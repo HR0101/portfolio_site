@@ -163,6 +163,8 @@ uniform float uWorldReflAlpha;
 uniform float uRevealRadius;
 uniform vec2 uRevealOrigin;
 uniform float uImpactFlash;
+// 1 のとき円の外側を水面にする（Hero の空の弧と同じ中心の円．下から満ちる水面の縁）
+uniform float uRevealOutside;
 
 // スクロール連動の東京裏路地ムード（About 暖色提灯 → Apps/Works 青白 → Skills ティール → Contact 玄関灯）
 uniform vec3 uMoodWarm;
@@ -555,7 +557,8 @@ void main() {
   float flashGlow = 0.0;
   vec2 shorelineSlope = vec2(0.0);
 
-  if (uRevealRadius < 3.5) {
+  bool revealOutside = uRevealOutside > 0.5;
+  if (uRevealRadius < 3.5 || revealOutside) {
     vec2 delta = (vUv - uRevealOrigin) * vec2(aspect, 1.0);
     float dist = length(delta);
 
@@ -566,14 +569,15 @@ void main() {
       flashGlow = (core * 1.15 + halo * 0.42) * uImpactFlash;
     }
 
-    if (uRevealRadius <= 0.001 && flashGlow <= 0.002) {
+    if (!revealOutside && uRevealRadius <= 0.001 && flashGlow <= 0.002) {
       fragColor = vec4(0.0);
       return;
     }
 
     // 展開リングの縁に微細な水のゆらぎを足し，機械的な正円ではなく有機的な「波打ち際」にする
     float wobble = (fbm2(delta * 5.2 + vec2(uTimeSec * 0.42, -uTimeSec * 0.31)) - 0.5) * 0.026 * smoothstep(0.0, 0.14, uRevealRadius);
-    float signedDist = dist - (uRevealRadius + wobble);
+    // 内側を開くとき：縁より内が負．外側を開くとき（満ちる水面）：縁より外が負
+    float signedDist = revealOutside ? (uRevealRadius + wobble) - dist : dist - (uRevealRadius + wobble);
     revealAlpha = 1.0 - smoothstep(-0.032, 0.022, signedDist);
 
     if (revealAlpha <= 0.002 && flashGlow <= 0.002) {
@@ -585,7 +589,7 @@ void main() {
     float ringBand = exp(-(signedDist * signedDist) / 0.00085) * smoothstep(0.0, 0.06, uRevealRadius);
     float trailRing = exp(-((signedDist + 0.055) * (signedDist + 0.055)) / 0.0011) * 0.55 * smoothstep(0.04, 0.16, uRevealRadius);
     ringCrest = ringBand + trailRing;
-    vec2 radialDir = dist > 1e-4 ? (delta / dist) : vec2(0.0, 1.0);
+    vec2 radialDir = (dist > 1e-4 ? (delta / dist) : vec2(0.0, 1.0)) * (revealOutside ? -1.0 : 1.0);
     float waveProfile = -sin(clamp(signedDist * 38.0, -PI, PI)) * ringBand + sin(clamp((signedDist + 0.055) * 32.0, -PI, PI)) * trailRing * 0.6;
     shorelineSlope = radialDir * waveProfile * 0.28;
   }

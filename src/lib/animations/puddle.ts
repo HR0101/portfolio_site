@@ -607,6 +607,64 @@ export function getPuddleOriginFromFrame(
   };
 }
 
+// ===== Hero の空の弧 → 下から満ちる水面（2026-12-01．ユーザー指定「惑星からの波紋は突拍子もない」）=====
+// 水面の縁は，Hero の空の黒い円（中心はヒーローの上端の中央，半径は --sky-r0）と同じ中心の円で，
+// 半径だけ空の弧より外側へ広げる．スクロールに 1:1 で連動し（時間では進めない），空の弧と一緒に下から上がってくる．
+// 空の弧の紫〜青の帯（半径 +70〜+270px）は水面の上に残し，その先の明るい帯から水に替わる．
+export const PUDDLE_HORIZON_OFFSET_PX = 240;
+// 縁のゆらぎと縁取りのぼかしが画面へはみ出さないための余白（px）
+export const PUDDLE_HORIZON_MARGIN_PX = 48;
+
+export type PuddleHorizonState = 'none' | 'partial' | 'full';
+
+export interface PuddleHorizon {
+  state: PuddleHorizonState;
+  // 円の中心の WebGL 正規化座標（u: 左→右, v: 下→上．v は画面の上外で 1 を超える）
+  centerU: number;
+  centerV: number;
+  // 半径（画面の高さを 1 とした単位）
+  radius: number;
+}
+
+// 画面上の円（中心は画面の座標 px，上→下）から，水面の出し方を決める．
+// none：画面がすべて円の内側（空だけ），full：画面がすべて円の外側（水面だけ），partial：縁が画面の中にある
+export function getPuddleHorizon(
+  centerXPx: number,
+  centerYPx: number,
+  radiusPx: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  marginPx: number = PUDDLE_HORIZON_MARGIN_PX,
+): PuddleHorizon {
+  const full: PuddleHorizon = { state: 'full', centerU: 0.5, centerV: 1, radius: 0 };
+  if (
+    ![centerXPx, centerYPx, radiusPx, viewportWidth, viewportHeight, marginPx].every(Number.isFinite) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0 ||
+    radiusPx <= 0
+  ) {
+    return full;
+  }
+  // 円の中心から最も近い画面の点・最も遠い画面の隅までの距離
+  const nearestX = clamp(centerXPx, 0, viewportWidth);
+  const nearestY = clamp(centerYPx, 0, viewportHeight);
+  const nearest = Math.hypot(centerXPx - nearestX, centerYPx - nearestY);
+  const farthest = Math.hypot(
+    Math.max(Math.abs(centerXPx), Math.abs(viewportWidth - centerXPx)),
+    Math.max(Math.abs(centerYPx), Math.abs(viewportHeight - centerYPx)),
+  );
+  if (nearest > radiusPx + marginPx) return full;
+  if (farthest < radiusPx - marginPx) {
+    return { state: 'none', centerU: 0.5, centerV: 1, radius: 0 };
+  }
+  return {
+    state: 'partial',
+    centerU: centerXPx / viewportWidth,
+    centerV: 1 - centerYPx / viewportHeight,
+    radius: radiusPx / viewportHeight,
+  };
+}
+
 // 展開進捗（0〜1）から，原点を中心に画面の最も遠い隅まで覆い切るアスペクト補正済み半径を返す
 export function getPuddleRevealRadiusNorm(
   progress: number,
