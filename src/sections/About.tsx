@@ -287,8 +287,8 @@ function StillFigure({ figure, kind, isDark }: { figure: AboutFigure; kind: Abou
 export function About() {
   const [active, setActive] = useState(0);
   const [pinned, setPinned] = useState(false);
-  const [isDark, setIsDark] = useState(false);
-  const isDarkRef = useRef(false);
+  const [isDark, setIsDark] = useState(true);  // 既定はダーク（SSR の初期描画をダークにそろえる．描画後に html.dark で確定）
+  const isDarkRef = useRef(true);
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const copies = useRef<(HTMLElement | null)[]>([]);
@@ -945,7 +945,7 @@ export function About() {
       {/* 見出しと 4 つの章（文字ブロックは SurfaceCard で包み，3D の脳だけが水溜まりの上へ直接浮かぶ）*/}
       <div className={styles.flow}>
         <div className={styles.intro}>
-          <SurfaceCard padding="lg" className={styles.introCard}>
+          <SurfaceCard variant="float" className={styles.introCard}>
             <SectionHeading label="01. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
           </SurfaceCard>
         </div>
@@ -953,7 +953,7 @@ export function About() {
         <div className={styles.chapters}>
           <article ref={node => { copies.current[0] = node; }} className={`${styles.chapter} ${styles.summary}`} data-align="left" data-active="true" style={chapterStyle(currentLook.accents[0])}>
             {pinned ? null : <StillFigure figure={stillFigure} kind="learn" isDark={isDark} />}
-            <SurfaceCard padding="lg" className={styles.copy}>
+            <SurfaceCard variant="float" className={styles.copy}>
               <ul className={styles.points}>
                 {ABOUT_CHAPTERS.map((chapter, index) => <li key={chapter.kind} className={styles.point} style={chapterStyle(currentLook.accents[index])}>
                   <p className={styles.meta}><span className={styles.label}>{chapter.label}</span></p>

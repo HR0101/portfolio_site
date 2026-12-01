@@ -1,5 +1,5 @@
 /* 自己紹介：連続する水溜まり背景の上で，3D ワイヤーフレームの「脳」を直接浮かべ，
-   文字ブロック（見出し・4 項目の紹介）は共通カード部品 SurfaceCard で包んでライト／ダークとも視認性を保つ．
+   文字ブロック（見出し・4 項目の紹介）は SurfaceCard の float（枠なし．文字に淡いにじみ）で水の上へ直接浮かべる．
    広い画面（固定表示）では，全画面の透明な舞台を固定し，脳を右側に，紹介カード 1 枚を左側に置く．
    それ以外（小さい画面・動きを減らす設定）は，動かない脳つきのカード表示になる． */
 
@@ -11,11 +11,12 @@
 /* 説明は左の狭い幅に収める（右半分へ飛んでくる大きな惑星と重ならないように） */
 .intro :global(.portfolio-section-description) { max-width:420px; margin-top:14px; font-size:13px; line-height:1.85; }
 .chunk { color:var(--site-ink); }
+/* 浮かぶ文字の中では，SurfaceCard の float が濃くした補足の灰色を使う（--about-muted は .section で解決済みのため掛け直す） */
+.introCard, .copy { --about-muted:var(--site-muted); --about-faint:var(--site-muted); }
 
 /* テーマトークン（ライト・ダークとも水溜まり上の SurfaceCard に追従） */
 .section {
   --about-bg:var(--site-surface-raised);
-  --about-card:var(--site-surface-raised);
   --about-ink:var(--site-ink);
   --about-muted:var(--site-muted);
   --about-faint:var(--site-muted);
@@ -61,14 +62,12 @@
 .flow { padding-bottom:32px; }
 .chapters { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; max-width:1200px; margin-inline:auto; padding-inline:max(24px, 4vw); }
 .chapter {
-  display:flex; flex-direction:column; overflow:hidden; border-radius:24px; border:1px solid var(--about-line);
-  background:var(--about-card);
+  display:flex; flex-direction:column; overflow:visible;
   -webkit-font-smoothing:antialiased;
 }
-.stillFigure { display:block; width:100%; height:240px; background:radial-gradient(ellipse at center, #eef2f8, #f7f8fb 72%); }
-:global(.dark) .stillFigure { background:radial-gradient(ellipse at center, #171214, #080709 72%); }
-/* モバイル・非固定表示では外側の .chapter がカード面を持つため，内側 .copy の二重枠を外す */
-.copy { padding:0 32px 32px; border:0; border-radius:0; background:transparent; }
+/* 動かない脳も，枠や面を持たずに水の上へ直接置く */
+.stillFigure { display:block; width:100%; height:240px; background:transparent; }
+.copy { padding:0; }
 /* 4 つの紹介を 1 枚にまとめる（普通の表示では 1 列，固定表示では脳の反対側に 2 列） */
 .summary { grid-column:1 / -1; }
 .points { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px 32px; margin:0 0 24px; padding:24px 0 0; list-style:none; }
@@ -105,23 +104,11 @@
   [data-pin] .chapter[data-align=right] { justify-content:flex-end; }
   [data-pin] .summary { min-height:100svh; padding-block:10svh; }
   [data-pin] .points { gap:clamp(24px, 3.6svh, 36px) clamp(24px, 2.8vw, 40px); padding-top:0; margin-bottom:clamp(20px, 3.6svh, 32px); }
-  [data-pin] .summary .copy {
-    width:min(46rem, 52%);
-    padding:32px;
-    border:1px solid var(--site-line);
-    border-radius:var(--site-radius-card);
-    background:var(--site-surface-raised);
-  }
+  [data-pin] .summary .copy { width:min(46rem, 52%); padding:0; }
   [data-pin] .summary .title { margin-bottom:10px; font-size:clamp(1.5rem, 2.1vw, 2.2rem); line-height:1.25; letter-spacing:-.03em; opacity:clamp(0, calc((var(--r) - .2) * 1.35), 1); }
   [data-pin] .summary .description { max-width:none; margin-bottom:0; font-size:clamp(.9rem, 1vw, 1.02rem); line-height:1.85; }
   [data-pin] .summary .meta { margin-bottom:10px; font-size:12px; }
-  [data-pin] .copy {
-    width:min(36rem, 44%); padding:32px;
-    border:1px solid var(--site-line);
-    border-radius:var(--site-radius-card);
-    background:var(--site-surface-raised);
-    text-shadow:none;
-  }
+  [data-pin] .copy { width:min(36rem, 44%); padding:0; }
   [data-pin] .meta, [data-pin] .description, [data-pin] .cta {
     opacity:clamp(0, calc((var(--r) - .2) * 1.35), 1);
     transform:translateY(calc(var(--side) * (1 - var(--r)) * 28px));

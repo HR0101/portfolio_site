@@ -32,7 +32,7 @@ export function Profile() {
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
         <div className={styles.layout}>
           <div className={styles.identityColumn}>
-            <SurfaceCard padding="lg" className="lg:sticky lg:top-28">
+            <SurfaceCard variant="float" className="lg:sticky lg:top-28">
               <SectionHeading
                 label="01. Profile"
                 title="プロフィール"
@@ -65,7 +65,7 @@ export function Profile() {
           </div>
 
           <div className={styles.content}>
-            <SurfaceCard padding="lg">
+            <SurfaceCard variant="float">
               <div ref={specsEntrance.ref} data-entered={specsEntrance.isInView}>
                 <dl className={styles.specs} data-testid="profile-specs">
                   {specs.map(({ label, value, href }, index) => (
@@ -100,7 +100,7 @@ export function Profile() {
 
             {profile.origin && (
               <Reveal variant="up">
-                <SurfaceCard padding="lg">
+                <SurfaceCard variant="float">
                   <div className={styles.narrative} data-testid="profile-origin">
                     <h3>原点</h3>
                     <p>{profile.origin}</p>
@@ -109,7 +109,7 @@ export function Profile() {
               </Reveal>
             )}
 
-            <SurfaceCard padding="lg" className={styles.timeline}>
+            <SurfaceCard variant="float" className={styles.timeline}>
               <Reveal variant="up">
                 <h3>開発の軌跡</h3>
                 <p className={styles.timelineDescription}>スクロールに合わせて，これまでにつくってきたアプリの流れをたどれます．</p>
@@ -119,7 +119,7 @@ export function Profile() {
 
             {profile.nextStep && (
               <Reveal variant="up">
-                <SurfaceCard padding="lg">
+                <SurfaceCard variant="float">
                   <div className={styles.narrative} data-testid="profile-next-step">
                     <h3>これから</h3>
                     <p>{profile.nextStep}</p>

@@ -68,19 +68,19 @@ function revealThemeChange(commit: () => void, origin?: ThemeRevealOrigin): void
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // 白を基調とするため，デフォルトは light
-  const [theme, setTheme] = useState<Theme>('light');
+  // デフォルトは dark（2026-12-01．ユーザー指定．layout.tsx のちらつき防止スクリプトと同じ判定）
+  const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
-    // 明示的に dark が保存されている場合のみダークモードで初期化する
-    let initialTheme: Theme = 'light';
+    // 明示的に light が保存されている場合のみライトモードで初期化する
+    let initialTheme: Theme = 'dark';
     try {
       const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'dark') {
-        initialTheme = 'dark';
+      if (savedTheme === 'light') {
+        initialTheme = 'light';
       }
     } catch {
-      // localStorage が使えない環境ではデフォルト（ライト）のまま
+      // localStorage が使えない環境ではデフォルト（ダーク）のまま
     }
     setTheme(initialTheme);
   }, []);

@@ -54,7 +54,8 @@
 
 .content {
   display: grid;
-  gap: 48px;
+  /* 枠がないので，まとまりの間は余白を広めに取って分ける */
+  gap: 80px;
 }
 
 .specs {

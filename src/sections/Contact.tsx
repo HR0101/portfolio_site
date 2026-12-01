@@ -175,7 +175,7 @@ export function Contact() {
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
       <div className="max-w-6xl mx-auto px-6 relative z-[1]">
-        <SurfaceCard padding="lg" className="mb-10">
+        <SurfaceCard variant="float" className="mb-16">
           <SectionHeading
             label="06. Contact"
             title="お問い合わせ"
@@ -184,7 +184,7 @@ export function Contact() {
         </SurfaceCard>
 
         {FEATURES.contactIntro && (
-        <SurfaceCard padding="lg" className="mb-10">
+        <SurfaceCard variant="float" className="mb-16">
           <div className={introStyles.intro} data-testid="contact-entry">
             <h3>相談できること</h3>
             <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
@@ -197,7 +197,7 @@ export function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* 左カラム：直接の連絡先リンク（大きな画面ではフォームを読み進める間も横に留まる） */}
-          <SurfaceCard padding="lg" className="contact-links space-y-6 lg:sticky lg:top-28 self-start">
+          <SurfaceCard variant="float" className="contact-links space-y-6 lg:sticky lg:top-28 self-start">
             <AvailabilityBadge availability={profile.availability} />
             <p className="text-subtle dark:text-night-subtle leading-relaxed">
               フォームからのお問い合わせのほか，メールや GitHub から

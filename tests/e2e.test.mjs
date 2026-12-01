@@ -840,10 +840,11 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
 });
 
 describe('テーマとマニフェスト', () => {
-  it('既定は白基調（dark クラスが付いていない）', () => {
-    // 初期表示のちらつき防止スクリプトは，dark が保存されているときだけ .dark を付ける
-    assert.ok(!/<html[^>]*class="[^"]*\bdark\b/.test(homePageHtml));
+  it('既定はダーク（html に最初から dark クラスが付いている）', () => {
+    // 初期表示のちらつき防止スクリプトは，light が保存されているときだけ .dark を外す
+    assert.ok(/<html[^>]*class="[^"]*\bdark\b/.test(homePageHtml));
     assert.ok(homePageHtml.includes("localStorage.getItem('theme')"));
+    assert.ok(homePageHtml.includes("saved === 'light'"));
   });
 
   it('Web アプリマニフェストが配信される', async () => {

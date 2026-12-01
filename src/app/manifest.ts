@@ -12,8 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description: siteConfig.description,
     start_url: '/',
     display: 'standalone',
-    background_color: '#fbfaf9',
-    theme_color: '#fbfaf9',
+    // 既定はダークなので，ダークのページ背景にそろえる
+    background_color: '#000000',
+    theme_color: '#000000',
     lang: 'ja',
     icons: [
       {

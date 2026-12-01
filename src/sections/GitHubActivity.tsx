@@ -227,7 +227,7 @@ export function GitHubActivity() {
       className="tinted scroll-mt-24 py-24 md:py-32"
     >
       <div className="max-w-6xl mx-auto px-6">
-        <SurfaceCard padding="lg" className={devLogStyles.logOpening}>
+        <SurfaceCard variant="float" className={devLogStyles.logOpening}>
           <SectionHeading
             label="05. GitHub"
             title="GitHub"
@@ -263,7 +263,7 @@ export function GitHubActivity() {
 
         {/* Contribution Graph（草） */}
         <div ref={contributionRef} className={`${devLogStyles.contributions} mt-8`} data-graph-visible={contributionVisible && !isLoading} data-loading={isLoading}>
-          <SurfaceCard padding="lg">
+          <SurfaceCard variant="float">
             <h3 className="flex items-center gap-2 font-semibold mb-4">
               <Activity className="w-4 h-4 text-ink dark:text-night-ink" />
               Contributions

@@ -58,3 +58,55 @@
     padding: 20px;
   }
 }
+
+/* ===== 浮かぶ文字（variant="float"）=====
+   面・線・余白を持たず，文字だけを背景（水溜まり）の上に置く．
+   読みやすさは，背景の床の色の淡いにじみ（text-shadow）で守り，
+   見出しと大きな文字には少し下へずらした淡い落ち影を足して，水面から浮いた高さを出す．
+   落ち影は「影は製品の画像だけ」の約束の例外（2026-12-01．ユーザー指定）． */
+.float {
+  /* にじみの色（床の色）と落ち影の色．ライトは白い床，ダークは夜の路面に合わせる */
+  --float-halo-rgb: 244 245 247;
+  --float-drop-rgb: 24 30 44;
+  --float-drop-alpha: .2;
+  /* 補足の灰色を少し濃くする（水面の一番明るい所に対して本文 4.5:1 以上） */
+  --float-muted: #56565b;
+  --float-halo:
+    0 0 1px rgb(var(--float-halo-rgb) / .95),
+    0 0 4px rgb(var(--float-halo-rgb) / .85),
+    0 0 12px rgb(var(--float-halo-rgb) / .7),
+    0 0 24px rgb(var(--float-halo-rgb) / .45);
+  --float-lift:
+    var(--float-halo),
+    0 10px 22px rgb(var(--float-drop-rgb) / var(--float-drop-alpha));
+  --site-muted: var(--float-muted);
+  --color-subtle: var(--float-muted);
+  --color-night-subtle: var(--float-muted);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--site-ink);
+  text-shadow: var(--float-halo);
+}
+
+:global(.dark) .float {
+  --float-halo-rgb: 6 7 10;
+  --float-drop-rgb: 0 0 0;
+  --float-drop-alpha: .65;
+  --float-muted: #c2c2c7;
+}
+
+/* 見出しと大きな文字だけに落ち影（小さな本文はぼやけるので付けない） */
+.float :is(h1, h2, h3) {
+  text-shadow: var(--float-lift);
+}
+
+/* カード内に入れた SectionHeading と同じく，下余白は外側へ委ねる */
+.float :global(.portfolio-section-heading) {
+  margin-bottom: 0;
+}
+
+/* ボタン・入力欄は自前の面を持つので，にじみを付けない（押した状態の白い文字がぼやけるため） */
+.float :is(button, input, textarea, select) {
+  text-shadow: none;
+}

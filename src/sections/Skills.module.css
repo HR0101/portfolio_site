@@ -1,98 +1,89 @@
-.section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-surface: var(--site-surface-raised); --skill-line: var(--site-line); color: var(--skill-ink); }
+/* Skills：枠のない行で技術を 1 つずつ並べる（2026-12-01．ユーザー指定「カードを無くして，表示の仕方も変える」）．
+   左に番号・分類と大きな技術名（自己紹介の章の題名と同じ太さ 400・字間 -0.045em），右に説明・作品・小さな絵．
+   面も線も持たず，文字は SurfaceCard の float（淡いにじみ）で水の上に浮かべる．行の間は余白だけで分ける． */
+.section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-line: var(--site-line); color: var(--skill-ink); }
 .headingCard { margin-bottom: 20px; }
-.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; color: var(--skill-muted); font-size: 10px; letter-spacing: .12em; }
+.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(48px, 7vw, 88px); color: var(--skill-muted); font-size: 10px; letter-spacing: .12em; }
 .section .sectionLabel span:last-child { letter-spacing: .02em; }
-.grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 24px; }
-.nativeSlot { grid-row: span 2; }
-.webSlot { grid-column: span 2; }
-/* 各カードの色は，世界の色（--world-*．design-tokens.css）．アプリ＝アプリの紫，Web＝信頼の青，自動化＝学ぶの金，組込み＝組込みの緑青 */
-.card { --skill-accent: var(--world-trust); position: relative; isolation: isolate; height: 100%; padding: 24px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--skill-line) 75%, transparent); border-radius: var(--site-radius-card); background: var(--skill-surface); box-shadow:var(--site-shadow-card); transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-fast) ease; }
-.card::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0; opacity: 0; background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), color-mix(in srgb, var(--skill-accent) 10%, transparent), transparent 65%); transition: opacity var(--dur-fast) ease; }
-.cardTop { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
-.icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; color: var(--skill-accent); background: color-mix(in srgb, var(--skill-accent) 10%, transparent); transition: transform var(--dur-fast) var(--ease-out); }
-.category { color: var(--skill-muted); font-size: 10px; font-weight: 600; letter-spacing: .1em; }
-.primaryBadge { margin-left: auto; font-size: 9px; white-space: nowrap; color: var(--skill-accent); background: color-mix(in srgb, var(--skill-accent) 10%, transparent); padding: 4px 8px; border-radius: 20px; }
-.card h3 { margin: 0; font-size: clamp(23px, 2.3vw, 30px); font-weight: 650; line-height: 1.3; letter-spacing: -.045em; }
-.card h3 > span { color: var(--skill-muted); font-weight: 450; }
-.description { margin: 12px 0 0; font-size: 14px; line-height: 1.8; }
-.evidence { margin: 16px 0 0; color: var(--skill-muted); font-size: 12px; line-height: 1.8; }
-.textLink { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 8px; font-size: 12px; color: var(--skill-accent); }
+.rows { display: grid; gap: clamp(80px, 11vw, 136px); }
+/* 各行の色は，世界の色（--world-*．design-tokens.css）．アプリ＝アプリの紫，Web＝信頼の青，自動化＝学ぶの金，組込み＝組込みの緑青．
+   --skill-muted は .section で解決済みなので，float が濃くした灰色を掛け直す */
+.card { --skill-accent: var(--world-trust); --skill-muted: var(--site-muted); position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; }
+.lead, .body { min-width: 0; }
+.cardTop { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.index { color: var(--skill-accent); font: 400 12px/1 var(--font-mono); }
+.icon { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--skill-accent); transition: transform var(--dur-fast) var(--ease-out); }
+.category { color: var(--skill-muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; }
+.primaryBadge { font-size: 10px; white-space: nowrap; color: var(--skill-accent); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); border-radius: 20px; }
+.card h3 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); font-weight: 400; line-height: 1.05; letter-spacing: -.045em; }
+.nameMain { display: block; }
+.nameSub { display: block; margin-top: .16em; color: var(--skill-muted); font-size: .46em; letter-spacing: -.03em; }
+.description { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.75; }
+.evidence { margin: 16px 0 0; color: var(--skill-muted); font-size: 13px; line-height: 1.8; }
+.textLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-size: 13px; color: var(--skill-accent); }
 .labLink { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; padding:8px 0; margin-top:8px; color:var(--site-accent); font-size:13px; }
 .section .labLink:focus-visible { outline-color:var(--site-focus); }
 .textLink svg, .cardFooter a svg, .processLink svg, .labLink svg { transition: transform var(--dur-fast) var(--ease-out); }
-.native { --skill-accent: var(--world-apps); display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--skill-accent) 9%, transparent) 0%, transparent 65%), var(--skill-surface); }
-:global(.dark) .native { background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--skill-accent) 16%, transparent), transparent 65%), var(--skill-surface); }
-.native h3 { font-size: clamp(28px, 2.8vw, 36px); }
-.native .description { font-size: 16px; }
-.nativeVisual { position: relative; display: grid; place-items: center; min-height: 190px; flex: 1; }
-.orbit { position: absolute; width: 175px; height: 175px; border: 1px solid color-mix(in srgb, var(--skill-accent) 15%, transparent); border-radius: 50%; }
-.orbit::before, .orbit::after { content: ''; position: absolute; border: 1px dashed color-mix(in srgb, var(--skill-accent) 13%, transparent); border-radius: 50%; inset: -24px; }
+.native { --skill-accent: var(--world-apps); }
+.nativeVisual { position: relative; display: grid; place-items: center; max-width: 440px; min-height: 230px; margin-top: 16px; }
+.orbit { position: absolute; width: 175px; height: 175px; border: 1px solid color-mix(in srgb, var(--skill-accent) 22%, transparent); border-radius: 50%; }
+.orbit::before, .orbit::after { content: ''; position: absolute; border: 1px dashed color-mix(in srgb, var(--skill-accent) 18%, transparent); border-radius: 50%; inset: -24px; }
 .orbit::after { inset: 24px; border-style: solid; }
 .appShelf { display: flex; align-items: center; justify-content: center; gap: 16px; position: relative; z-index: 1; }
-.app { display: flex; min-width: 0; font-size: 9px; color: var(--skill-muted); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
+.app { display: flex; min-width: 0; font-size: 10px; color: var(--skill-muted); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
 .appArrival { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.app img { width: 66px; height: 66px; border-radius: 23%; box-shadow: 0 10px 24px #77411a20; }
+/* アイコンは製品の画像なので，製品の影だけを付ける */
+.app img { width: 66px; height: 66px; border-radius: 23%; box-shadow: var(--site-shadow-product); }
 .app:nth-child(2) img { width: 82px; height: 82px; }
-.platform { position: absolute; font-size: 9px; letter-spacing: .04em; color: var(--skill-accent); }
+.platform { position: absolute; font-size: 10px; letter-spacing: .04em; color: var(--skill-accent); }
 .ios { top: 20px; left: 28px; }
 .macos { right: 20px; bottom: 23px; }
-.stats { display: flex; gap: 32px; padding-top: 20px; border-top: 1px solid var(--skill-line); }
+.stats { display: flex; gap: 40px; margin: 16px 0 0; }
 .stats > div { display: flex; flex-direction: column-reverse; gap: 4px; }
-.stats dt { font-size: 10px; color: var(--skill-muted); }
-.stats dd { font-size: 33px; font-weight: 600; letter-spacing: -.04em; line-height: 1.15; }
-.stats dd > span:last-child { margin-left: 8px; font-size: 9px; font-weight: 400; color: var(--skill-muted); letter-spacing: 0; }
-.cardFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 24px; font-size: 10px; color: var(--skill-muted); }
-.cardFooter a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--skill-ink); }
-.web { display: flex; align-items: center; gap: 16px; min-height: 238px; }
-.webCopy { position: relative; z-index: 1; flex: 1; }
-.web h3 { font-size: 25px; }
-.web h3 span { display: block; margin-top: 4px; }
-.web .cardTop { margin-bottom: 16px; }
-.browserVisual { flex: 0 0 43%; border: 1px solid #678bc22b; border-radius: 12px; background: #f5f8fe; box-shadow: 0 16px 24px #24498409; transform: perspective(600px) rotateY(0); overflow: hidden; }
-:global(.dark) .browserVisual { background: #111b2e; }
-.browserBar { height: 27px; display: flex; align-items: center; gap: 4px; padding-inline: 12px; border-bottom: 1px solid #678bc21a; }
-.browserBar i { width: 5px; height: 5px; border-radius: 50%; background: #9cafc8; }
-.browserBar i:first-child { background: #e0a094; }
-.browserBar span { margin-left: 12px; font: 8px monospace; color: var(--skill-muted); }
-.code { display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; font: 9px/1.5 monospace; white-space: pre; color: #8897b1; }
+.stats dt { font-size: 11px; color: var(--skill-muted); }
+.stats dd { font-size: 36px; font-weight: 400; letter-spacing: -.04em; line-height: 1.15; }
+.stats dd > span:last-child { margin-left: 8px; font-size: 10px; font-weight: 400; color: var(--skill-muted); letter-spacing: 0; }
+.cardFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 16px; font-size: 11px; color: var(--skill-muted); }
+.cardFooter a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; color: var(--skill-accent); }
+/* Web：右に，面を持たない線だけのブラウザの模型 */
+.web .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 32px; align-items: center; }
+.webCopy { min-width: 0; }
+.browserVisual { border: 1px solid color-mix(in srgb, var(--skill-accent) 32%, transparent); border-radius: 12px; background: transparent; transform: perspective(600px) rotateY(0); overflow: hidden; }
+.browserBar { height: 27px; display: flex; align-items: center; gap: 4px; padding-inline: 12px; border-bottom: 1px solid color-mix(in srgb, var(--skill-accent) 22%, transparent); }
+.browserBar i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--skill-accent) 50%, transparent); }
+.browserBar span { margin-left: 12px; font: 9px monospace; color: var(--skill-muted); }
+.code { display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; font: 10px/1.5 monospace; white-space: pre; color: var(--skill-muted); }
 .code b { color: var(--skill-accent); font-weight: 600; }
-.code em { color: #8c9f74; font-style: normal; }
+.code em { color: var(--world-hardware); font-style: normal; }
 .caret { display: inline-block; height: 10px; width: 4px; margin-left: 4px; background: var(--skill-accent); animation: cursor-blink 1.2s steps(2, jump-none) infinite; }
 .browserPreview { display: flex; gap: 8px; padding: 0 12px 16px; }
-.browserPreview span { height: 32px; flex: 1; border-radius: 5px; background: #6b8aca12; }
-.browserPreview span:first-child { flex: 1.6; background: #6b8aca25; }
+.browserPreview span { height: 32px; flex: 1; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--skill-accent) 22%, transparent); }
+.browserPreview span:first-child { flex: 1.6; border-color: color-mix(in srgb, var(--skill-accent) 38%, transparent); }
 .python { --skill-accent: var(--world-learn); }
-.pipeline { display: flex; align-items: center; gap: 8px; margin-top: 20px; color: var(--skill-accent); }
-.pipeline > span > span { display: block; font: 9px monospace; background: color-mix(in srgb, var(--skill-accent) 5%, transparent); border: 1px solid color-mix(in srgb, var(--skill-accent) 10%, transparent); padding: 8px; border-radius: 6px; }
-.dataLink { position: relative; flex: 0 0 22px; height: 1px; color: var(--skill-accent); }
-.dataLink > i { display: block; width: 100%; height: 100%; background: color-mix(in srgb, currentColor 32%, transparent); transform-origin: left center; }
+.pipeline { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: var(--skill-accent); }
+.pipeline > span > span { display: block; font: 10px monospace; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); padding: 8px 10px; border-radius: 6px; }
+.dataLink { position: relative; flex: 0 0 28px; height: 1px; color: var(--skill-accent); }
+.dataLink > i { display: block; width: 100%; height: 100%; background: color-mix(in srgb, currentColor 45%, transparent); transform-origin: left center; }
 .dataLink::after { content: ''; position: absolute; right: 0; top: -2px; width: 5px; height: 5px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); opacity: .6; }
 .hardware { --skill-accent: var(--world-hardware); }
-.hardware h3 { font-size: 25px; }
-.circuit { display: flex; align-items: center; gap: 6px; margin-top: 16px; height: 37px; color: var(--skill-accent); }
-.circuit span { flex: 1; height: 1px; background: color-mix(in srgb, var(--skill-accent) 25%, transparent); position: relative; }
-.circuit span::after { content: ''; width: 4px; height: 4px; border: 1px solid color-mix(in srgb, var(--skill-accent) 50%, transparent); border-radius: 50%; position: absolute; top: -1.5px; }
+.circuit { display: flex; align-items: center; gap: 6px; max-width: 360px; margin-top: 24px; height: 37px; color: var(--skill-accent); }
+.circuit span { flex: 1; height: 1px; background: color-mix(in srgb, var(--skill-accent) 40%, transparent); position: relative; }
+.circuit span::after { content: ''; width: 4px; height: 4px; border: 1px solid color-mix(in srgb, var(--skill-accent) 60%, transparent); border-radius: 50%; position: absolute; top: -1.5px; }
 .circuit span:nth-last-child(-n+2)::after { right: 0; }
 .section a:focus-visible { outline: 2px solid var(--skill-accent); outline-offset: 5px; border-radius: 5px; }
 @keyframes cursor-blink { to { opacity: 0; } }
+/* 狭い画面では，技術名の下に説明が続く 1 列 */
 @media (max-width: 1023px) {
-  .grid { grid-template-columns: 1fr 1fr; }
-  .nativeSlot { grid-row: span 1; }
-  .webSlot { grid-column: span 1; }
-  .web { flex-direction: column; align-items: stretch; }
-  .browserVisual { flex-basis: auto; max-width: 220px; width: 100%; align-self: flex-end; }
-  .web h3 span { display: inline; }
+  .card { grid-template-columns: 1fr; }
+  .web .body { grid-template-columns: 1fr; }
+  .browserVisual { max-width: 280px; width: 100%; }
 }
 @media (max-width: 600px) {
-  .grid { grid-template-columns: 1fr; gap: 24px; }
-  .card { padding: 24px; border-radius: 22px; transform: none; }
   .sectionLabel { font-size: 9px; }
   .sectionLabel span:last-child { display: none; }
+  .card h3 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
   .nativeVisual { min-height: 220px; }
-  .native h3 { font-size: 33px; }
-  .web { min-height: 0; gap: 24px; }
-  .web h3 { font-size: 27px; }
-  .browserVisual { align-self: center; max-width: 100%; transform: none; }
+  .browserVisual { max-width: 100%; transform: none; }
   .code { font-size: 11px; padding: 20px; }
   .browserPreview span { height: 40px; }
 }
@@ -100,12 +91,11 @@
 /* 外の Reveal が着地した合図で，内側だけを視線の順に出す． */
 .card { --stagger-step: 60ms; }
 .cardTop { --i: 0; }
-.card h3 { --i: 1; }
 .description { --i: 2; }
 .linkEntrance { display: inline-flex; }
 .evidence, .linkEntrance, .stats, .cardFooter { --i: 4; --part-extra: 20ms; }
-.cardTop, .card h3, .description, .evidence, .linkEntrance, .stats, .cardFooter { opacity: 0; }
-.card[data-entered=true] :is(.cardTop, h3, .description, .evidence, .linkEntrance, .stats, .cardFooter) {
+.cardTop, .description, .evidence, .linkEntrance, .stats, .cardFooter { opacity: 0; }
+.card[data-entered=true] :is(.cardTop, .description, .evidence, .linkEntrance, .stats, .cardFooter) {
   animation: skill-copy-arrive var(--dur-base) var(--ease-out) both;
   animation-delay: min(480ms, calc(var(--i) * var(--stagger-step) + var(--part-extra, 0ms)));
 }
@@ -174,8 +164,6 @@
 
 .textLink:focus-visible svg, .cardFooter a:focus-visible svg, .processLink:focus-visible svg, .labLink:focus-visible svg { transform: translate(2px, -2px); }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover::before { opacity: 1; }
-  .card:hover { border-color: color-mix(in srgb, var(--skill-accent) 25%, transparent); }
   .card:hover .icon { transform: rotate(-4deg); }
   .app:hover { transform: translateY(-4px); color: var(--skill-ink); }
   .appShelf:has(.app:hover) .app:not(:hover) { transform: translateX(-3px); }

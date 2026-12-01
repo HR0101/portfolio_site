@@ -95,7 +95,7 @@ export function Works() {
     <section id="works" data-testid="works-section" className="scroll-mt-24 pt-24 md:pt-32 pb-16">
       <div className="max-w-6xl mx-auto px-6">
         <div className={styles.routeOpening}>
-          <SurfaceCard padding="lg" className={styles.headingCard}>
+          <SurfaceCard variant="float" className={styles.headingCard}>
             <SectionHeading
               label="03. Web Service"
               title="Web サービス"

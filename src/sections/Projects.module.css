@@ -301,8 +301,9 @@
 .others { max-width:1104px; margin:clamp(48px,6vw,80px) auto 0; padding-inline:24px; }
 .othersCard { display:block; }
 .othersTitle { font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--site-muted); margin-bottom:16px; }
-.othersList { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%, 240px),1fr)); border-top:1px solid var(--site-line); border-left:1px solid var(--site-line); border-radius:20px; overflow:hidden; background:var(--site-surface); }
-.othersItem { display:grid; grid-template-columns:1fr auto; grid-template-areas:"name link" "meta meta" "tagline tagline"; gap:4px 12px; padding:16px 18px; background:var(--site-surface); box-shadow:inset -1px -1px 0 var(--site-line); }
+/* 枠も面も持たず，水の上に文字だけを並べる（まとまりは余白で分ける） */
+.othersList { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%, 240px),1fr)); gap:28px 32px; }
+.othersItem { display:grid; grid-template-columns:1fr auto; grid-template-areas:"name link" "meta meta" "tagline tagline"; gap:4px 12px; }
 .othersName { grid-area:name; font-size:15px; font-weight:600; }
 .othersMeta { grid-area:meta; font-size:11px; color:var(--site-muted); }
 .othersTagline { grid-area:tagline; font-size:13px; line-height:1.7; color:var(--site-ink); }

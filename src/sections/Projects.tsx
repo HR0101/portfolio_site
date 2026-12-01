@@ -604,7 +604,7 @@ export function Projects() {
     <section ref={section} id="projects" data-testid="projects-section" data-scroll-actor className={styles.section}>
       <div ref={track} data-app-track className={styles.track} style={{ '--stops': STOPS } as CSSProperties}>
         <div ref={stage} className={styles.stage}>
-          <SurfaceCard padding="md" className={styles.headerCard}>
+          <SurfaceCard variant="float" className={styles.headerCard}>
             <div className={styles.heading}>
               <SectionHeading
                 label="02. Apps"
@@ -678,7 +678,7 @@ export function Projects() {
 
       {/* アイコンの素材がないアプリも，トップで名前と 1 行の説明だけを並べて見せる（詳しくは別ページ・GitHub へ） */}
       <div className={styles.others} data-testid="other-apps-list">
-        <SurfaceCard padding="md" className={styles.othersCard}>
+        <SurfaceCard variant="float" className={styles.othersCard}>
           <h3 className={styles.othersTitle}>そのほかの {OTHER_APPS.length} 本</h3>
           <ul className={styles.othersList}>
             {OTHER_APPS.map(app => {

@@ -61,7 +61,7 @@ export function SkillExamples() {
   };
 
   return (
-    <SurfaceCard padding="lg" className={styles.root}>
+    <SurfaceCard variant="float" className={styles.root}>
       <div className={styles.heading}>
         <h3 id={headingId}>技術と、使った場面</h3>
         <p>技術名を選ぶと、作品の使用例が切り替わります。</p>
