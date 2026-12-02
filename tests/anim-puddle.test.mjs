@@ -44,6 +44,11 @@ const {
   getPuddleRevealProgress,
   getPuddleHorizon,
   getPuddleTimeLook,
+  getPuddleSceneState,
+  isUnderUmbrella,
+  createUmbrellaDrip,
+  PUDDLE_UMBRELLA_RADIUS_PX,
+  PUDDLE_SCENE_COUNT,
   PUDDLE_TIME_LOOKS,
   PUDDLE_HORIZON_MARGIN_PX,
   getPuddleRevealRadiusNorm,
@@ -312,4 +317,55 @@ test('getPuddleTimeLook は時間帯の見え方を混ぜ，明るさを保っ�
   assert.ok(Math.abs(half.lights - (look.day.lights + look.night.lights) / 2) < 1e-9);
   assert.deepEqual(getPuddleTimeLook(null), PUDDLE_TIME_LOOKS.night);
   assert.deepEqual(getPuddleTimeLook({ dawn: Number.NaN, day: -1, dusk: 0, night: 0 }), PUDDLE_TIME_LOOKS.night);
+});
+
+test('getPuddleSceneState は，章ごとの景色を選び，境目で混ぜ，景色を下へ流し，境目の目印を上から下へ通す', () => {
+  const H = 900;
+  const anchors = { starts: [2000, 4000, 6000, 8000, 10000, 12000] };
+  // 章の中ほどでは 1 つの景色だけ
+  const middle = getPuddleSceneState(4500 - H / 2 + 400, H, anchors);
+  assert.equal(middle.sceneA, 1);
+  assert.equal(middle.mix, 0);
+  // 境目ちょうど（画面の中央が次の章の始まり）では半分ずつ
+  const edge = getPuddleSceneState(6000 - H / 2, H, anchors);
+  assert.equal(edge.sceneA, 1);
+  assert.equal(edge.sceneB, 2);
+  assert.ok(Math.abs(edge.mix - 0.5) < 1e-9);
+  // 境目のまわりで混ぜ具合は単調に増える
+  let previous = -1;
+  for (let y = 6000 - H / 2 - 400; y <= 6000 - H / 2 + 300; y += 20) {
+    const state = getPuddleSceneState(y, H, anchors);
+    const progress = state.sceneB === 2 ? state.mix + (state.sceneA === 2 ? 1 : 0) : 0;
+    assert.ok(progress >= previous - 1e-9);
+    previous = progress;
+  }
+  // 流れはスクロールに比例して増える（景色は下へ動く）
+  assert.ok(getPuddleSceneState(5000, H, anchors).flow > getPuddleSceneState(4000, H, anchors).flow);
+  // 境目の目印：境目が画面の中央に来たとき中央（0.5），スクロールが進むと下（v が小さく）へ
+  assert.ok(Math.abs(edge.markV - 0.5) < 1e-9);
+  assert.ok(getPuddleSceneState(6000 - H / 2 + 200, H, anchors).markV < 0.5);
+  // 景色の番号は 0〜PUDDLE_SCENE_COUNT-1
+  for (let y = 0; y < 14000; y += 500) {
+    const state = getPuddleSceneState(y, H, anchors);
+    for (const id of [state.sceneA, state.sceneB]) assert.ok(id >= 0 && id < PUDDLE_SCENE_COUNT);
+  }
+  // 章が無いときは景色 0 のまま
+  assert.equal(getPuddleSceneState(100, H, { starts: [] }).sceneA, 0);
+});
+
+test('見えない傘：マウスのまわりの円の中の雨粒は立てず，縁の外に小さな滴りを落とす', () => {
+  const W = 1440, H = 900;
+  const pointer = { x: 700, y: 400 };
+  const inside = { u: 700 / W, v: 1 - 420 / H, radiusPx: 10, strength: 1, accentIndex: 0 };
+  const outside = { u: 700 / W, v: 1 - (400 + PUDDLE_UMBRELLA_RADIUS_PX + 10) / H, radiusPx: 10, strength: 1, accentIndex: 0 };
+  assert.equal(isUnderUmbrella(inside, pointer, W, H), true);
+  assert.equal(isUnderUmbrella(outside, pointer, W, H), false);
+  assert.equal(isUnderUmbrella(inside, null, W, H), false);
+  const drip = createUmbrellaDrip(pointer, Math.PI / 2, W, H);
+  assert.ok(drip);
+  const dy = (1 - drip.v) * H - pointer.y;
+  assert.ok(dy > PUDDLE_UMBRELLA_RADIUS_PX && dy < PUDDLE_UMBRELLA_RADIUS_PX + 10);
+  assert.equal(isUnderUmbrella(drip, pointer, W, H), false);
+  // 画面の外になる滴りは作らない
+  assert.equal(createUmbrellaDrip({ x: 10, y: 10 }, Math.PI, W, H), null);
 });

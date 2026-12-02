@@ -17,15 +17,36 @@ import {
   type PuddleAlleyMood,
   type PuddleDrop,
   type PuddleThemePalette,
+  type PuddleSceneState,
   type PuddleTimeLook,
 } from '../../../lib/animations/puddle';
 import {
   PUDDLE_RENDER_FRAGMENT_SHADER,
+  PUDDLE_SCENE_FRAGMENT_SHADER,
   PUDDLE_SIM_FRAGMENT_SHADER,
   PUDDLE_VERTEX_SHADER,
 } from './puddleShaders';
 
 const MAX_DROPS_PER_STEP = 4;
+// 章ごとの景色のテクスチャの解像度（画面の CSS 幅に対する割合と，幅の上限・下限）．
+// 深い水溜まりでは窓の中身や看板の字までくっきり映すので，画面の 0.65 倍まで上げる（浅い所はぼかして使う）
+const SCENE_TEXTURE_SCALE = 0.65;
+const SCENE_TEXTURE_MAX_WIDTH = 1000;
+const SCENE_TEXTURE_MIN_SIZE = 32;
+
+interface SceneTarget {
+  texture: WebGLTexture;
+  framebuffer: WebGLFramebuffer;
+  width: number;
+  height: number;
+}
+
+interface SceneUniforms {
+  scene: WebGLUniformLocation | null;
+  timeSec: WebGLUniformLocation | null;
+  viewportSize: WebGLUniformLocation | null;
+  pixel: WebGLUniformLocation | null;
+}
 const STATIC_WARMUP_STEPS = 42;
 
 interface SimTarget {
@@ -62,6 +83,13 @@ interface RenderUniforms {
   skyZenith: WebGLUniformLocation | null;
   skyHorizon: WebGLUniformLocation | null;
   lightsOn: WebGLUniformLocation | null;
+  scene: WebGLUniformLocation | null;
+  sceneTex: WebGLUniformLocation | null;
+  mark: WebGLUniformLocation | null;
+  rects: WebGLUniformLocation | null;
+  rectKinds: WebGLUniformLocation | null;
+  rectCount: WebGLUniformLocation | null;
+  footerEdge: WebGLUniformLocation | null;
   specularColor: WebGLUniformLocation | null;
   distantWarm: WebGLUniformLocation | null;
   distantCool: WebGLUniformLocation | null;
@@ -97,7 +125,16 @@ export interface PuddleRenderExtras {
   mood?: PuddleAlleyMood;
   // 日本の今の時刻で変わる見え方（空の映り込みの色と路地の明かり．無ければ今までの夜の見え方）
   timeLook?: PuddleTimeLook;
+  // 章ごとに映る景色と，章の境目の路面の目印（無ければ描かない）
+  scene?: PuddleSceneState;
+  // 文字と部品の矩形（CSS px．x0, 上, x1, 下 の順に最大 16 個）と種類（0 = 文字，1 = 濡れたガラスの部品）
+  rects?: { boxes: Float32Array; kinds: Float32Array; count: number };
+  // フッターの上端の v 座標（下→上）．無ければ -1
+  footerEdge?: number;
 }
+
+// 文字と部品の矩形の最大数（シェーダーの uRects[16] とそろえる）
+export const PUDDLE_MAX_RECTS = 16;
 
 function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
@@ -190,6 +227,35 @@ function createTarget(
   return { texture, framebuffer };
 }
 
+// 章ごとの景色を描くテクスチャ（RGBA8．ぼかして映すためにミップマップを使う）．作れなければ null（景色なしで描く）
+function createSceneTarget(gl: WebGL2RenderingContext, width: number, height: number): SceneTarget | null {
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  if (!texture || !framebuffer) {
+    if (texture) gl.deleteTexture(texture);
+    if (framebuffer) gl.deleteFramebuffer(framebuffer);
+    return null;
+  }
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  if (status !== gl.FRAMEBUFFER_COMPLETE) {
+    gl.deleteFramebuffer(framebuffer);
+    gl.deleteTexture(texture);
+    return null;
+  }
+  return { texture, framebuffer, width, height };
+}
+
 export class PuddleWebGLEngine {
   private readonly gl: WebGL2RenderingContext;
   private readonly vao: WebGLVertexArrayObject;
@@ -197,6 +263,10 @@ export class PuddleWebGLEngine {
   private readonly renderProgram: WebGLProgram;
   private readonly simUniforms: SimUniforms;
   private readonly renderUniforms: RenderUniforms;
+  // 章ごとの景色を描くプログラムとテクスチャ（無ければ景色なし）
+  private readonly sceneProgram: WebGLProgram | null;
+  private readonly sceneUniforms: SceneUniforms | null;
+  private sceneTarget: SceneTarget | null = null;
   private useFloat: boolean;
   private readonly linearFilter: boolean;
 
@@ -219,6 +289,7 @@ export class PuddleWebGLEngine {
     vao: WebGLVertexArrayObject,
     simProgram: WebGLProgram,
     renderProgram: WebGLProgram,
+    sceneProgram: WebGLProgram | null,
     useFloat: boolean,
     linearFilter: boolean,
   ) {
@@ -226,6 +297,15 @@ export class PuddleWebGLEngine {
     this.vao = vao;
     this.simProgram = simProgram;
     this.renderProgram = renderProgram;
+    this.sceneProgram = sceneProgram;
+    this.sceneUniforms = sceneProgram
+      ? {
+          scene: gl.getUniformLocation(sceneProgram, 'uScene'),
+          timeSec: gl.getUniformLocation(sceneProgram, 'uTimeSec'),
+          viewportSize: gl.getUniformLocation(sceneProgram, 'uViewportSize'),
+          pixel: gl.getUniformLocation(sceneProgram, 'uPixel'),
+        }
+      : null;
     this.useFloat = useFloat;
     this.linearFilter = linearFilter;
 
@@ -258,6 +338,13 @@ export class PuddleWebGLEngine {
       skyZenith: gl.getUniformLocation(renderProgram, 'uSkyZenith'),
       skyHorizon: gl.getUniformLocation(renderProgram, 'uSkyHorizon'),
       lightsOn: gl.getUniformLocation(renderProgram, 'uLightsOn'),
+      scene: gl.getUniformLocation(renderProgram, 'uScene'),
+      sceneTex: gl.getUniformLocation(renderProgram, 'uSceneTex'),
+      mark: gl.getUniformLocation(renderProgram, 'uMark'),
+      rects: gl.getUniformLocation(renderProgram, 'uRects'),
+      rectKinds: gl.getUniformLocation(renderProgram, 'uRectKind'),
+      rectCount: gl.getUniformLocation(renderProgram, 'uRectCount'),
+      footerEdge: gl.getUniformLocation(renderProgram, 'uFooterEdge'),
       specularColor: gl.getUniformLocation(renderProgram, 'uSpecularColor'),
       distantWarm: gl.getUniformLocation(renderProgram, 'uDistantWarm'),
       distantCool: gl.getUniformLocation(renderProgram, 'uDistantCool'),
@@ -317,7 +404,10 @@ export class PuddleWebGLEngine {
     // WebGL2 では HALF_FLOAT の線形補間は標準対応だが，念のため確認する
     const linearFilter = hasFloatFbo ? true : Boolean(gl.getExtension('OES_texture_float_linear') || true);
 
-    return new PuddleWebGLEngine(gl, vao, simProgram, renderProgram, hasFloatFbo, linearFilter);
+    // 章ごとの景色のプログラム．失敗しても水溜まりは描けるので，景色なしで続ける
+    const sceneProgram = linkProgram(gl, PUDDLE_VERTEX_SHADER, PUDDLE_SCENE_FRAGMENT_SHADER);
+
+    return new PuddleWebGLEngine(gl, vao, simProgram, renderProgram, sceneProgram, hasFloatFbo, linearFilter);
   }
 
   resize(
@@ -336,6 +426,8 @@ export class PuddleWebGLEngine {
       gl.canvas.width = canvasWidth;
       gl.canvas.height = canvasHeight;
     }
+
+    this.resizeSceneTarget();
 
     if (this.targets && this.simWidth === simWidth && this.simHeight === simHeight) {
       return false;
@@ -446,6 +538,9 @@ export class PuddleWebGLEngine {
     const revealOutside = extras?.revealOutside === true;
     const mood = extras?.mood ?? (theme.name === 'dark' ? PUDDLE_ALLEY_MOODS.dark[0] : PUDDLE_ALLEY_MOODS.light[0]);
 
+    const scene = extras?.scene;
+    const sceneReady = this.renderScene(scene, timeSec);
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     if (revealRadius < 3.5 || revealOutside) {
@@ -503,6 +598,23 @@ export class PuddleWebGLEngine {
     this.skyBuffer[2] = theme.skyHorizon[2] * tint[2];
     gl.uniform3fv(renderUniforms.skyHorizon, this.skyBuffer);
     gl.uniform1f(renderUniforms.lightsOn, extras?.timeLook?.lights ?? 1);
+    // 章ごとの景色・路面の目印・文字と部品の矩形・フッターの水際（景色のテクスチャが無いときは景色を描かない）
+    gl.uniform4f(renderUniforms.scene, sceneReady ? scene?.sceneA ?? -1 : -1, scene?.sceneB ?? 0, scene?.mix ?? 0, scene?.flow ?? 0);
+    if (sceneReady && this.sceneTarget) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.sceneTarget.texture);
+      gl.uniform1i(renderUniforms.sceneTex, 1);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    gl.uniform2f(renderUniforms.mark, scene?.markV ?? -1, scene?.markKind ?? 0);
+    const rects = extras?.rects;
+    const rectCount = rects ? Math.min(PUDDLE_MAX_RECTS, rects.count) : 0;
+    if (rects && rectCount > 0) {
+      gl.uniform4fv(renderUniforms.rects, rects.boxes, 0, PUDDLE_MAX_RECTS * 4);
+      gl.uniform1fv(renderUniforms.rectKinds, rects.kinds, 0, PUDDLE_MAX_RECTS);
+    }
+    gl.uniform1i(renderUniforms.rectCount, rectCount);
+    gl.uniform1f(renderUniforms.footerEdge, extras?.footerEdge ?? -1);
     gl.uniform3fv(renderUniforms.moodWarm, mood.warmLight);
     gl.uniform3fv(renderUniforms.moodCool, mood.coolLight);
     gl.uniform3fv(renderUniforms.moodAccent, mood.accentLight);
@@ -511,6 +623,42 @@ export class PuddleWebGLEngine {
     gl.uniform1f(renderUniforms.neonGlow, mood.neonGlow);
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // 景色のテクスチャの大きさを画面に合わせる（大きさが変わったときだけ作り直す）
+  private resizeSceneTarget(): void {
+    if (!this.sceneProgram) return;
+    const width = Math.max(SCENE_TEXTURE_MIN_SIZE, Math.min(SCENE_TEXTURE_MAX_WIDTH, Math.round(this.viewportWidth * SCENE_TEXTURE_SCALE)));
+    const height = Math.max(SCENE_TEXTURE_MIN_SIZE, Math.round((width * this.viewportHeight) / this.viewportWidth));
+    if (this.sceneTarget && this.sceneTarget.width === width && this.sceneTarget.height === height) return;
+    this.destroySceneTarget();
+    this.sceneTarget = createSceneTarget(this.gl, width, height);
+  }
+
+  // 章ごとの景色をテクスチャへ描き，ぼかし用のミップマップを作る．描けたら true
+  private renderScene(scene: PuddleSceneState | undefined, timeSec: number): boolean {
+    const { gl, sceneProgram, sceneUniforms, sceneTarget } = this;
+    if (!scene || scene.sceneA < 0 || !sceneProgram || !sceneUniforms || !sceneTarget) return false;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sceneTarget.framebuffer);
+    gl.viewport(0, 0, sceneTarget.width, sceneTarget.height);
+    gl.useProgram(sceneProgram);
+    gl.bindVertexArray(this.vao);
+    gl.uniform4f(sceneUniforms.scene, scene.sceneA, scene.sceneB, scene.mix, scene.flow);
+    gl.uniform1f(sceneUniforms.timeSec, timeSec);
+    gl.uniform2f(sceneUniforms.viewportSize, this.viewportWidth, this.viewportHeight);
+    gl.uniform1f(sceneUniforms.pixel, 1 / sceneTarget.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTarget.texture);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    return true;
+  }
+
+  private destroySceneTarget(): void {
+    if (!this.sceneTarget) return;
+    this.gl.deleteFramebuffer(this.sceneTarget.framebuffer);
+    this.gl.deleteTexture(this.sceneTarget.texture);
+    this.sceneTarget = null;
   }
 
   private deleteTarget(target: SimTarget): void {
@@ -527,6 +675,8 @@ export class PuddleWebGLEngine {
 
   dispose(): void {
     this.destroyTargets();
+    this.destroySceneTarget();
+    if (this.sceneProgram) this.gl.deleteProgram(this.sceneProgram);
     this.gl.deleteProgram(this.simProgram);
     this.gl.deleteProgram(this.renderProgram);
     this.gl.deleteVertexArray(this.vao);

@@ -660,6 +660,119 @@ export function getPuddleTimeLook(weights: PuddleTimeWeights | null | undefined)
   return { skyTint: tint, lights: clamp(lights, 0, 1), rain: Math.max(PUDDLE_TIME_MIN_RAIN, rain) };
 }
 
+// ===== 章ごとに水溜まりへ映る景色（2026-12-02．ユーザー指定「惑星以外の作り込みが何もない」）=====
+// 建物は描かず，水溜まりに映る光と影だけで，路地を歩いていく景色を見せる．スクロールで景色は画面の上から下へ流れ（歩いて通り過ぎる），
+// 章の境目には，路面の目印（横断歩道の白線・マンホール）が上から下へ通る．
+// 景色の番号：0 = 赤提灯と格子窓（自己紹介・Profile），1 = 自販機（Apps），2 = 高架下と電車の窓（Web サービス），
+// 3 = 電器屋のネオン（Skills），4 = ビルの窓明かり（GitHub），5 = 郵便ポストと玄関灯（Contact）
+export const PUDDLE_SCENE_COUNT = 6;
+// 景色が流れる速さ（1 画面分スクロールしたときに，景色が動く画面の高さ）
+export const PUDDLE_SCENE_FLOW_PER_SCREEN = 0.55;
+// 章の境目で景色が入れ替わる幅（画面の高さに対する割合．境目の前後それぞれ）
+export const PUDDLE_SCENE_BLEND_SCREENS = 0.35;
+// 路面の目印が画面を通り過ぎる速さ（1 画面分スクロールしたときに動く画面の高さ）
+export const PUDDLE_MARK_SPEED = 0.9;
+
+// 景色が始まる位置（文書の座標 px）．順番は景色の番号と同じ（自己紹介から Contact まで）
+export interface PuddleSceneAnchors {
+  starts: readonly number[];
+}
+
+export interface PuddleSceneState {
+  // いま見えている 2 つの景色と，その混ぜ具合（0 = a だけ，1 = b だけ）
+  sceneA: number;
+  sceneB: number;
+  mix: number;
+  // 景色の流れ（画面の高さ単位．増えるほど景色は下へ動く）
+  flow: number;
+  // 路面の目印の位置（WebGL の v 座標．下→上．画面の外なら -1）と，種類（0 = 横断歩道，1 = マンホール）
+  markV: number;
+  markKind: number;
+}
+
+// スクロール位置（画面の中央の文書の座標）から，映る景色・流れ・路面の目印を決める
+export function getPuddleSceneState(
+  scrollY: number,
+  viewportHeight: number,
+  anchors: PuddleSceneAnchors,
+): PuddleSceneState {
+  const height = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 900;
+  const scroll = Number.isFinite(scrollY) ? scrollY : 0;
+  const starts = anchors.starts.filter((value) => Number.isFinite(value));
+  const flow = (scroll / height) * PUDDLE_SCENE_FLOW_PER_SCREEN;
+  if (starts.length === 0) return { sceneA: 0, sceneB: 0, mix: 0, flow, markV: -1, markKind: 0 };
+  const center = scroll + height / 2;
+  // いまいる章（最後に始まった章）
+  let index = 0;
+  for (let i = 0; i < starts.length; i += 1) {
+    if (center >= starts[i]) index = i;
+  }
+  index = Math.min(index, PUDDLE_SCENE_COUNT - 1);
+  // 次の章の境目へ近づくと混ぜる．前の章の境目を過ぎた直後も混ぜる（どちらも境目を中心に前後 PUDDLE_SCENE_BLEND_SCREENS）
+  const blend = height * PUDDLE_SCENE_BLEND_SCREENS;
+  let sceneA = index, sceneB = index, mix = 0;
+  const next = starts[index + 1];
+  const current = starts[index];
+  if (next !== undefined && center > next - blend) {
+    sceneA = index; sceneB = Math.min(index + 1, PUDDLE_SCENE_COUNT - 1);
+    mix = smoothstep01((center - (next - blend)) / (blend * 2));
+  } else if (index > 0 && center < current + blend) {
+    sceneA = index - 1; sceneB = index;
+    mix = smoothstep01((center - (current - blend)) / (blend * 2));
+  }
+  // 路面の目印：いちばん近い境目が，画面の上から下へ通る（境目が画面の中央に来たとき，目印も中央）
+  let nearest = -1, nearestDistance = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < starts.length; i += 1) {
+    const distance = Math.abs(center - starts[i]);
+    if (distance < nearestDistance) { nearestDistance = distance; nearest = i; }
+  }
+  let markV = -1, markKind = 0;
+  if (nearest > 0) {
+    const v = 0.5 - ((center - starts[nearest]) / height) * PUDDLE_MARK_SPEED;
+    if (v > -0.25 && v < 1.25) { markV = v; markKind = nearest % 2; }
+  }
+  return { sceneA, sceneB, mix, flow, markV, markKind };
+}
+
+// ===== 見えない傘（2026-12-02．ユーザー指定）=====
+// PC のマウスのまわりの円には雨の波紋が立たず，円の縁に，傘から滴るような小さな波紋が立つ
+export const PUDDLE_UMBRELLA_RADIUS_PX = 120;
+// 縁から滴る間隔（ミリ秒）と，滴りの波紋の大きさ・強さ
+export const PUDDLE_UMBRELLA_DRIP_MS = 380;
+export const PUDDLE_UMBRELLA_DRIP_RADIUS_PX = 7;
+export const PUDDLE_UMBRELLA_DRIP_STRENGTH = 0.42;
+
+// 雨粒が傘の下（マウスのまわりの円の中）か．pointer は画面の座標 px（上→下），drop は正規化座標（v は下→上）
+export function isUnderUmbrella(
+  drop: PuddleDrop,
+  pointer: { x: number; y: number } | null,
+  viewportWidth: number,
+  viewportHeight: number,
+  radiusPx: number = PUDDLE_UMBRELLA_RADIUS_PX,
+): boolean {
+  if (!pointer || !Number.isFinite(pointer.x) || !Number.isFinite(pointer.y) || viewportWidth <= 0 || viewportHeight <= 0) return false;
+  const dx = drop.u * viewportWidth - pointer.x;
+  const dy = (1 - drop.v) * viewportHeight - pointer.y;
+  return dx * dx + dy * dy < radiusPx * radiusPx;
+}
+
+// 傘の縁から滴る小さな波紋（angle は縁の上の角度．円の外へ少しはみ出た所に落ちる）
+export function createUmbrellaDrip(
+  pointer: { x: number; y: number },
+  angle: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  radiusPx: number = PUDDLE_UMBRELLA_RADIUS_PX,
+): PuddleDrop | null {
+  if (!Number.isFinite(angle) || viewportWidth <= 0 || viewportHeight <= 0) return null;
+  const x = pointer.x + Math.cos(angle) * (radiusPx + 4);
+  const y = pointer.y + Math.sin(angle) * (radiusPx + 4);
+  const u = x / viewportWidth;
+  const v = 1 - y / viewportHeight;
+  if (!Number.isFinite(u) || !Number.isFinite(v) || u < 0 || u > 1 || v < 0 || v > 1) return null;
+  return { u, v, radiusPx: PUDDLE_UMBRELLA_DRIP_RADIUS_PX, strength: PUDDLE_UMBRELLA_DRIP_STRENGTH, accentIndex: 3 };
+}
+
 // ===== Hero の空の弧 → 下から満ちる水面（2026-12-01．ユーザー指定「惑星からの波紋は突拍子もない」）=====
 // 水面の縁は，Hero の空の黒い円（中心はヒーローの上端の中央，半径は --sky-r0）と同じ中心の円で，
 // 半径だけ空の弧より外側へ広げる．スクロールに 1:1 で連動し（時間では進めない），空の弧と一緒に下から上がってくる．

@@ -1,4 +1,15 @@
 .site-footer { overflow:clip; background:var(--site-surface-soft); color:var(--site-ink); padding:64px 24px 32px; }
+/* 路地の終わり（2026-12-02）：フッターは雨の当たらない軒下の乾いた地面．上の水際から少しだけ湿りが残り，
+   上から玄関灯の暖かい光が落ちる（水溜まりの水際の波は PuddleBackdrop が描く） */
+.site-footer {
+  --footer-lamp:rgb(255 196 128 / .1);
+  --footer-damp:rgb(0 0 0 / .1);
+  background:
+    radial-gradient(60% 220px at 50% 0, var(--footer-lamp), transparent 70%),
+    linear-gradient(to bottom, var(--footer-damp), transparent 48px),
+    var(--site-surface-soft);
+}
+.dark .site-footer { --footer-lamp:rgb(255 176 96 / .12); --footer-damp:rgb(0 0 0 / .35); }
 .site-footer-inner { max-width:1120px; margin:auto; }
 .site-footer-top { display:flex; justify-content:space-between; align-items:start; gap:32px; padding-bottom:48px; }
 .site-footer-brand > a { display:inline-block; font-size:24px; font-weight:700; letter-spacing:-.055em; }

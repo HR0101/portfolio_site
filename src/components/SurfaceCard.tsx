@@ -62,8 +62,9 @@ export function SurfaceCard({
     .filter(Boolean)
     .join(' ');
 
+  // data-surface：水溜まりが，文字と部品のまわりだけ映る景色を弱めるための目印（PuddleBackdrop が読む）
   return (
-    <Tag className={classes} {...rest}>
+    <Tag className={classes} data-surface={variant} {...rest}>
       {children}
     </Tag>
   );

@@ -10,6 +10,7 @@ import { Profile } from '../sections/Profile';
 import { NotesTeaser } from '../sections/NotesTeaser';
 import { LabTeaser } from '../sections/LabTeaser';
 import { PuddleBackdrop } from '../components/animations/puddle/PuddleBackdrop';
+import { GlassRainSplash } from '../components/animations/puddle/GlassRainSplash';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { buildRepositoryUrl, PLATFORM_LABELS, SWIFT_APPS } from '../data/apps';
@@ -83,6 +84,8 @@ export default function HomePage() {
       <Hero />
       {/* Hero 直下の波紋リング展開から Contact まで，1 本の連続した WebGL2 水溜まり背景を描く */}
       <PuddleBackdrop variant="page" />
+      {/* 濡れたガラスの部品に，ときどき雨粒が当たって弾ける */}
+      <GlassRainSplash />
       {/* 点描の惑星（ページ全体で 1 つ）を，ヒーローから自己紹介の脳まで運ぶ */}
       <PlanetCarrier />
       <div className="puddle-content-flow">

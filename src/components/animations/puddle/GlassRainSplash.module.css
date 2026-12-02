@@ -1,0 +1,19 @@
+/* 濡れたガラスの部品に当たって弾ける雨粒（GlassRainSplash.tsx）．画面に固定した重ね層の上に，小さな輪を一瞬だけ広げる */
+.layer { position:fixed; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+.drop {
+  position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
+  border:1px solid rgb(255 255 255 / .75);
+  box-shadow:0 0 0 1px rgb(255 255 255 / .12);
+  animation:splash 700ms cubic-bezier(.2, .7, .3, 1) forwards;
+}
+/* 当たった瞬間の小さな粒と，広がって消える輪 */
+.drop::after {
+  content:''; position:absolute; left:50%; top:50%; width:3px; height:3px; margin:-1.5px 0 0 -1.5px; border-radius:50%;
+  background:rgb(255 255 255 / .9);
+  animation:splash-dot 420ms ease-out forwards;
+}
+:global(html:not(.dark)) .drop { border-color:rgb(40 60 90 / .45); box-shadow:none; }
+:global(html:not(.dark)) .drop::after { background:rgb(40 60 90 / .55); }
+@keyframes splash { from { opacity:1; transform:scale(.3); } to { opacity:0; transform:scale(2.4); } }
+@keyframes splash-dot { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .drop, .drop::after { animation:none; display:none; } }
