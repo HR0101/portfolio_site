@@ -1,6 +1,137 @@
 {
-  "generatedAt": "2026-11-09T14:37:56.363Z",
+  "generatedAt": "2026-12-03T13:07:03.806Z",
   "repos": [
+    {
+      "id": 1078327712,
+      "name": "ArkServer",
+      "htmlUrl": "https://github.com/HR0101/ArkServer",
+      "description": "自宅の Mac を個人用メディアサーバーにする SwiftUI 製 macOS アプリ",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-02T17:06:28Z",
+      "topics": [
+        "bonjour",
+        "macos",
+        "media-server",
+        "swiftui"
+      ]
+    },
+    {
+      "id": 1473414254,
+      "name": "gh-ci-bootstrap",
+      "htmlUrl": "https://github.com/HR0101/gh-ci-bootstrap",
+      "description": "新規リポジトリ作成時・初回 push 時に汎用 GitHub Actions CI と基本設定を自動生成するツール",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-03T10:04:20Z",
+      "topics": []
+    },
+    {
+      "id": 1468476225,
+      "name": "homebrew-tap",
+      "htmlUrl": "https://github.com/HR0101/homebrew-tap",
+      "description": "Homebrew tap for HR0101/AttendanceSystem (brew install HR0101/tap/attendance)",
+      "language": "Ruby",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-27T03:11:17Z",
+      "topics": []
+    },
+    {
+      "id": 1465293253,
+      "name": "QuickMemo",
+      "htmlUrl": "https://github.com/HR0101/QuickMemo",
+      "description": "Per-tab temporary floating memo window for AI CLI workflows (!memo / !m) on macOS",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-30T09:08:28Z",
+      "topics": [
+        "claude-code",
+        "codex-cli",
+        "ghostty",
+        "macos",
+        "scratchpad",
+        "swift",
+        "terminal"
+      ]
+    },
+    {
+      "id": 1461736713,
+      "name": "obsidian-enhanced-search",
+      "htmlUrl": "https://github.com/HR0101/obsidian-enhanced-search",
+      "description": "Paragraph-level search for Obsidian with unordered AND, exclusions, phrases, and NFKC normalization",
+      "language": "TypeScript",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-17T17:21:58Z",
+      "topics": []
+    },
+    {
+      "id": 1461699636,
+      "name": "MarkPocket",
+      "htmlUrl": "https://github.com/HR0101/MarkPocket",
+      "description": "MarkPocket iOS/iPadOS Markdown reader & MarkPocketSync macOS iCloud Drive sync app",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-17T16:49:31Z",
+      "topics": []
+    },
+    {
+      "id": 1461681968,
+      "name": "ios-elastic-motion",
+      "htmlUrl": "https://github.com/HR0101/ios-elastic-motion",
+      "description": "Tactile elastic & liquid motion skill and iOS SwiftUI showcase app (9 patterns)",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-17T16:37:56Z",
+      "topics": []
+    },
+    {
+      "id": 1455289668,
+      "name": "prompt-untangle",
+      "htmlUrl": "https://github.com/HR0101/prompt-untangle",
+      "description": "開発完全特化型 要件定義＆AI指示生成スキル（AI指示の型100選 準拠）| Claude, Codex, Gemini対応",
+      "language": "Shell",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-12T13:22:27Z",
+      "topics": []
+    },
+    {
+      "id": 1455300561,
+      "name": "sec-unleak",
+      "htmlUrl": "https://github.com/HR0101/sec-unleak",
+      "description": "AI & Web App Security Checklist 100 Toolkit - Deterministic Local Scanner & AI Agent Guardian",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-14T15:14:41Z",
+      "topics": []
+    },
+    {
+      "id": 1455096500,
+      "name": "Hide-the-key",
+      "htmlUrl": "https://github.com/HR0101/Hide-the-key",
+      "description": "Autonomous Secret & API Key Leak Auditor, .gitignore Enforcer, and CI/CD Security Gate",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-12T12:01:08Z",
+      "topics": [
+        "api-key-leak",
+        "cli",
+        "github-actions",
+        "gitignore",
+        "python",
+        "secrets-scanner",
+        "security"
+      ]
+    },
     {
       "id": 1355510522,
       "name": "portfolio_site",
@@ -9,29 +140,7 @@
       "language": "TypeScript",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-06T10:17:05Z",
-      "topics": []
-    },
-    {
-      "id": 1447884502,
-      "name": "ghostty-config",
-      "htmlUrl": "https://github.com/HR0101/ghostty-config",
-      "description": "Ghostty terminal configuration files for macOS",
-      "language": "Other",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-11-06T06:17:46Z",
-      "topics": []
-    },
-    {
-      "id": 1447902927,
-      "name": "claude-statusline",
-      "htmlUrl": "https://github.com/HR0101/claude-statusline",
-      "description": "Custom 2-line statusline for Claude Code with RunCat Neo integration",
-      "language": "Shell",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-11-06T06:16:04Z",
+      "updatedAt": "2026-11-26T06:00:09Z",
       "topics": []
     },
     {
@@ -42,145 +151,57 @@
       "language": "Python",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-06T04:56:05Z",
+      "updatedAt": "2026-11-29T18:42:12Z",
       "topics": [
         "agent-skills",
         "claude-code",
         "japanese",
         "seminar"
       ]
-    },
-    {
-      "id": 1078327712,
-      "name": "ArkServer",
-      "htmlUrl": "https://github.com/HR0101/ArkServer",
-      "description": "",
-      "language": "Swift",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-11-06T04:20:39Z",
-      "topics": []
-    },
-    {
-      "id": 1260587004,
-      "name": "EkiHub",
-      "htmlUrl": "https://github.com/HR0101/EkiHub",
-      "description": "",
-      "language": "TypeScript",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-11-05T13:07:33Z",
-      "topics": []
-    },
-    {
-      "id": 1270316376,
-      "name": "HR0101",
-      "htmlUrl": "https://github.com/HR0101/HR0101",
-      "description": "",
-      "language": "Other",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-11-01T12:29:12Z",
-      "topics": []
-    },
-    {
-      "id": 1266863827,
-      "name": "CIT-Campus-3D",
-      "htmlUrl": "https://github.com/HR0101/CIT-Campus-3D",
-      "description": "",
-      "language": "Swift",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-10-26T08:36:29Z",
-      "topics": []
-    },
-    {
-      "id": 1398986893,
-      "name": "AttendanceSystem",
-      "htmlUrl": "https://github.com/HR0101/AttendanceSystem",
-      "description": "macOS 用の出席画面確認・登録ツール。手動実行と LaunchAgent による予定実行に対応。",
-      "language": "Python",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-10-20T04:54:34Z",
-      "topics": []
-    },
-    {
-      "id": 1425156087,
-      "name": "obsidian-numbered-session-notes",
-      "htmlUrl": "https://github.com/HR0101/obsidian-numbered-session-notes",
-      "description": "Create the next numbered session note, such as a seminar or meeting log, from a template with one click in the ribbon.",
-      "language": "TypeScript",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-10-19T05:52:53Z",
-      "topics": []
-    },
-    {
-      "id": 1330055945,
-      "name": "BusTimeApp",
-      "htmlUrl": "https://github.com/HR0101/BusTimeApp",
-      "description": "ポートフォリオサイトでも紹介してします",
-      "language": "Swift",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-10-15T12:02:59Z",
-      "topics": []
-    },
-    {
-      "id": 1409974759,
-      "name": "maten",
-      "htmlUrl": "https://github.com/HR0101/maten",
-      "description": "",
-      "language": "Python",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-10-08T08:15:00Z",
-      "topics": []
     }
   ],
   "events": [
     {
-      "id": "26481598809",
+      "id": "22118135167",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T10:04:18Z"
+    },
+    {
+      "id": "22115392633",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T09:36:00Z"
+    },
+    {
+      "id": "22114599943",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T09:27:08Z"
+    },
+    {
+      "id": "29004004060",
       "type": "PushEvent",
-      "repoName": "HR0101/portfolio_site",
-      "summary": "portfolio_site に1件のコミットをプッシュ",
-      "createdAt": "2026-11-06T10:11:24Z"
+      "repoName": "HR0101/ArkServer",
+      "summary": "ArkServer に1件のコミットをプッシュ",
+      "createdAt": "2026-12-02T01:07:54Z"
     },
     {
-      "id": "26459981599",
-      "type": "CreateEvent",
-      "repoName": "HR0101/portfolio_site",
-      "summary": "portfolio_site にブランチを作成",
-      "createdAt": "2026-11-06T08:17:24Z"
+      "id": "22111186133",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T08:51:55Z"
     },
     {
-      "id": "26453572455",
-      "type": "PushEvent",
-      "repoName": "HR0101/portfolio_site",
-      "summary": "portfolio_site に1件のコミットをプッシュ",
-      "createdAt": "2026-11-06T05:04:58Z"
-    },
-    {
-      "id": "26435588955",
-      "type": "CreateEvent",
-      "repoName": "HR0101/portfolio_site",
-      "summary": "portfolio_site にブランチを作成",
-      "createdAt": "2026-11-06T03:33:35Z"
-    },
-    {
-      "id": "26404121778",
-      "type": "PushEvent",
-      "repoName": "HR0101/portfolio_site",
-      "summary": "portfolio_site に1件のコミットをプッシュ",
-      "createdAt": "2026-11-06T05:04:40Z"
-    },
-    {
-      "id": "26397190125",
-      "type": "CreateEvent",
-      "repoName": "HR0101/portfolio_site",
-      "summary": "portfolio_site にブランチを作成",
-      "createdAt": "2026-11-06T03:33:35Z"
+      "id": "22028389615",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/ArkServer",
+      "summary": "ArkServer のプルリクエストを更新",
+      "createdAt": "2026-12-02T16:52:03Z"
     }
   ],
   "calendar": null

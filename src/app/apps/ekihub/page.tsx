@@ -20,8 +20,11 @@ import { SplitTextReveal } from '../../../components/SplitTextReveal';
 import { ScrollZoom } from '../../../components/ScrollZoom';
 import { GitHubIcon } from '../../../components/icons/GitHubIcon';
 import { siteConfig } from '../../../config/site';
+import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram';
+import { EKIHUB_ARCH_DIAGRAM } from '../../../data/architectureDiagrams';
 import { buildRepositoryUrl } from '../../../data/apps';
 import { PipelineSteps } from './pipeline-steps';
+import { HubConvergence } from '../../../sections/HubConvergence';
 import { ScreenTour } from './screen-tour';
 import styles from './product.module.css';
 
@@ -199,6 +202,10 @@ export default function EkiHubPage() {
           </h2>
         </Reveal>
         <PipelineSteps />
+        {/* 3 つの駅から集合駅へ向かう説明用の路線図（もとはトップの Works にあった） */}
+        <div className={styles.routeExhibit}>
+          <HubConvergence />
+        </div>
       </section>
 
       <section className={styles.themes}>
@@ -306,6 +313,15 @@ export default function EkiHubPage() {
             </Reveal>
           ))}
         </dl>
+        <ArchitectureDiagram
+          spec={EKIHUB_ARCH_DIAGRAM}
+          paper="var(--bg)"
+          surface="var(--surface)"
+          accent="var(--teal, #14b8a6)"
+          ink="var(--ink, var(--site-ink))"
+          muted="var(--muted, var(--site-muted))"
+          line="var(--line, var(--site-line))"
+        />
       </section>
 
       <section className={styles.closing}>

@@ -14,7 +14,7 @@ function DurationDemo() {
   return <>
     <div className={styles.durationDial} style={{ background: `conic-gradient(var(--teal-ink) ${minutes * 12}deg, var(--line) 0)` }}><b>{minutes}<small>分</small></b></div>
     <MotionTabs activeKey={minutes} className={styles.demoButtons} role="group" aria-label="合計再生時間">{[5, 10, 15, 30].map(value => <button key={value} type="button" aria-pressed={minutes === value} onClick={() => setMinutes(value)}>{value}分</button>)}</MotionTabs>
-    <div className={styles.durationTrack} aria-hidden="true"><i style={{ width: `${minutes / 30 * 100}%` }} /></div>
+    <div className={styles.durationTrack} aria-hidden="true"><i style={{ transform: `scaleX(${minutes / 30})` }} /></div>
     <p role="status">最後の区間を調整して，合計 {minutes} 分に．</p>
   </>;
 }

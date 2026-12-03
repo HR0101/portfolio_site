@@ -1,0 +1,180 @@
+.figure {
+  --diagram-paper: var(--site-surface, #ffffff);
+  --diagram-surface: var(--site-surface-soft, #f5f5f7);
+  --diagram-ink: var(--site-ink, #1d1d1f);
+  --diagram-muted: var(--site-muted, #6e6e73);
+  --diagram-line: var(--site-line, #d2d2d7);
+  --diagram-accent: var(--site-accent, #0066cc);
+  margin: 40px auto 0;
+  width: 100%;
+  max-width: 820px;
+  text-align: left;
+}
+
+:global(.dark) .figure {
+  --diagram-paper: var(--site-surface, #000000);
+  --diagram-surface: var(--site-surface-soft, #1d1d1f);
+  --diagram-ink: var(--site-ink, #f5f5f7);
+  --diagram-muted: var(--site-muted, #aeaeb2);
+  --diagram-line: var(--site-line, #38383a);
+  --diagram-accent: var(--site-accent, #2997ff);
+}
+
+.compact {
+  --diagram-paper: transparent;
+  --diagram-surface: transparent;
+  margin: 0;
+  max-width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.eyebrow {
+  margin: 0;
+  font: 600 11px/1.4 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--diagram-accent);
+}
+
+.heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--diagram-ink);
+}
+
+.scrollWrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--diagram-line);
+  border-radius: 12px;
+  background: var(--diagram-paper);
+  padding: 16px;
+}
+
+.compact .scrollWrap {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--diagram-muted);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--diagram-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.edgeAccent {
+  stroke: var(--diagram-accent);
+  stroke-width: 1.75;
+}
+
+.edgeDashed {
+  stroke-dasharray: 5 4;
+}
+
+.nodeMask {
+  fill: var(--diagram-paper);
+}
+
+.nodeBox {
+  fill: var(--diagram-surface);
+  stroke: var(--diagram-line);
+  stroke-width: 1.25;
+}
+
+.compact .nodeBox {
+  fill: color-mix(in srgb, var(--diagram-accent) 4%, transparent);
+  stroke: color-mix(in srgb, var(--diagram-accent) 32%, transparent);
+}
+
+.nodeFocal {
+  fill: color-mix(in srgb, var(--diagram-accent) 10%, var(--diagram-surface));
+  stroke: var(--diagram-accent);
+  stroke-width: 1.75;
+}
+
+.compact .nodeFocal {
+  fill: color-mix(in srgb, var(--diagram-accent) 14%, transparent);
+  stroke: var(--diagram-accent);
+}
+
+.nodeDashed {
+  stroke-dasharray: 5 4;
+}
+
+.tagBox {
+  fill: color-mix(in srgb, var(--diagram-muted) 12%, transparent);
+}
+
+.tagBoxFocal {
+  fill: color-mix(in srgb, var(--diagram-accent) 18%, transparent);
+}
+
+.tagText {
+  fill: var(--diagram-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.tagTextFocal {
+  fill: var(--diagram-accent);
+}
+
+.nodeTitle {
+  fill: var(--diagram-ink);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.compact .nodeTitle {
+  font-size: 12px;
+}
+
+.nodeSub {
+  fill: var(--diagram-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+}
+
+.compact .nodeSub {
+  font-size: 10px;
+}
+
+.edgeLabelMask {
+  fill: var(--diagram-paper);
+}
+
+.edgeLabel {
+  fill: var(--diagram-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}

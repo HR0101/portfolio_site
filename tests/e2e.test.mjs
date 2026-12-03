@@ -400,6 +400,17 @@ describe('アプリ専用ページ', () => {
   it('BusTimeApp の紹介ページが配信される', () => {
     assert.match(busTimeHtml, /次のバスへ/);
     assert.ok(busTimeHtml.includes('/projects/bustimeapp-screens/morning.webp'));
+    assert.ok(busTimeHtml.includes('/apps/bustimeapp/app'));
+  });
+
+  it('BusTimeApp Web アプリが配信される', async () => {
+    const res = await fetch(`${BASE_URL}/apps/bustimeapp/app`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    for (const expected of ['コロンブスシティ', 'つぎのバス', 'ホーム', '時刻表']) {
+      assert.ok(html.includes(expected), `/apps/bustimeapp/app に "${expected}" が含まれません`);
+    }
+    assert.ok(!html.includes('aria-label="次のプロダクト"'), '次のプロダクトリンクが含まれてはいけません');
   });
 
   it('Tsumugi の紹介ページが配信される', () => {
@@ -463,7 +474,7 @@ describe('アプリ専用ページ', () => {
 
   it('sitemap にすべてのアプリページが登録される', async () => {
     const xml = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
-    for (const path of ['/apps/bustimeapp', '/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver', '/apps/others', '/games']) {
+    for (const path of ['/apps/bustimeapp', '/apps/bustimeapp/app', '/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver', '/apps/others', '/games']) {
       assert.ok(xml.includes(path), `${path} が sitemap にありません`);
     }
   });
@@ -575,6 +586,11 @@ describe('Web サービスとゲーム', () => {
   before(async () => {
     ekihubHtml = await (await fetch(`${BASE_URL}/apps/ekihub`)).text();
     gamesHtml = await (await fetch(`${BASE_URL}/games`)).text();
+  });
+
+  it('EkiHub の紹介ページにも，路線図と単純化の注記がある', () => {
+    assert.ok(ekihubHtml.includes('data-testid="ekihub-route-exhibit"'));
+    assert.ok(ekihubHtml.includes('説明用に単純化した例です．'));
   });
 
   it('トップページには Web サービス（EkiHub）のセクションがあり，ゲームは別ページへ案内している', () => {
@@ -708,6 +724,7 @@ describe('Pages Functions と Apple Music の配信準備', () => {
     const response = await fetch(BASE_URL);
     const nextCsp = response.headers.get('content-security-policy');
     assert.equal(nextCsp, pagesCsp);
+    assert.match(pagesCsp, /connect-src[^;]*https:\/\/api\.open-meteo\.com/);
     assert.match(pagesCsp, /img-src[^;]*https:\/\/\*\.mzstatic\.com/);
     const config = await readFile(new URL('../next.config.mjs', import.meta.url), 'utf8');
     assert.match(config, /img-src[^\n]*https:\/\/\*\.mzstatic\.com/);
