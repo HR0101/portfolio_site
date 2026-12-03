@@ -11,15 +11,28 @@ const CONFETTI_LIFETIME_MS = 1100;
 // 紙吹雪1片の状態
 interface ConfettiPiece {
   id: number;
-  emoji: string;
+  color: string;
+  shape: 'pill' | 'dot' | 'diamond';
   offsetX: number;
   offsetY: number;
   rotate: number;
   delayMs: number;
 }
 
-// 飛び散る絵文字（サイトで扱っているアプリの世界観に合わせたもの）
-const CONFETTI_EMOJIS = ['🍎', '📱', '💻', '⚡️', '🚀', '✨', '🛠️', '🎉'];
+// サイトの世界観（4色）に合わせた紙吹雪の配色と形
+const CONFETTI_COLORS = [
+  'var(--world-learn)',
+  'var(--world-apps)',
+  'var(--world-hardware)',
+  'var(--world-trust)',
+] as const;
+const CONFETTI_SHAPES: readonly ConfettiPiece['shape'][] = ['pill', 'dot', 'diamond'];
+
+const CONFETTI_SHAPE_CLASSES: Record<ConfettiPiece['shape'], string> = {
+  pill: 'w-2.5 h-1 rounded-full',
+  dot: 'w-1.5 h-1.5 rounded-full',
+  diamond: 'w-2 h-2 rounded-[2px]',
+};
 
 interface ConfettiButtonProps {
   children: React.ReactNode;
@@ -54,7 +67,8 @@ export function ConfettiButton({
       nextIdRef.current += 1;
       return {
         id: nextIdRef.current,
-        emoji: CONFETTI_EMOJIS[Math.floor(Math.random() * CONFETTI_EMOJIS.length)],
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        shape: CONFETTI_SHAPES[Math.floor(Math.random() * CONFETTI_SHAPES.length)],
         offsetX: Math.cos(angle) * distance,
         offsetY: Math.sin(angle) * distance - 30,
         rotate: (Math.random() - 0.5) * 720,
@@ -84,18 +98,17 @@ export function ConfettiButton({
         {pieces.map((piece) => (
           <span
             key={piece.id}
-            className="confetti-piece absolute left-1/2 top-1/2 text-sm select-none"
+            className={`confetti-piece absolute left-1/2 top-1/2 select-none ${CONFETTI_SHAPE_CLASSES[piece.shape]}`}
             style={
               {
+                backgroundColor: piece.color,
                 '--confetti-x': `${piece.offsetX}px`,
                 '--confetti-y': `${piece.offsetY}px`,
                 '--confetti-rotate': `${piece.rotate}deg`,
                 animationDelay: `${piece.delayMs}ms`,
               } as React.CSSProperties
             }
-          >
-            {piece.emoji}
-          </span>
+          />
         ))}
       </span>
     </button>

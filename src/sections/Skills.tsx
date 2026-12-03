@@ -45,13 +45,9 @@ function SkillCard({ children, className = '' }: { children: ReactNode; classNam
     const begin = () => {
       if (scheduled || !reveal.classList.contains('reveal-visible')) return;
       scheduled = true;
-      // Reveal の移動が着地してから，中身だけを動かす．共通の時間は複製しない．
+      // Reveal が画面に入った直後に内側の登場も重ねて開始し，アイコンが薄く待たされないようにする
       frame = requestAnimationFrame(() => {
-        const arrival = reveal.getAnimations?.().filter(animation =>
-          typeof CSSTransition !== 'undefined' && animation instanceof CSSTransition && animation.transitionProperty === 'transform') ?? [];
-        void Promise.allSettled(arrival.map(animation => animation.finished)).then(() => {
-          if (!disposed) setEntered(true);
-        });
+        if (!disposed) setEntered(true);
       });
     };
     const observer = new MutationObserver(begin);
@@ -103,12 +99,12 @@ export function Skills() {
           <SectionHeading
             label="04. Skills"
             title="使っている技術"
-            description="作品で使った言語とフレームワークです．カードから，その技術でつくった作品へ進めます．"
+            description="作品で使った言語とフレームワークです．一覧から，その技術でつくった作品へ進めます．"
           />
         </SurfaceCard>
         <SurfaceCard variant="float" className={styles.sectionLabel}>
           <span>MY DEVELOPMENT TOOLKIT</span>
-          <span>技術と、それでつくったもの</span>
+          <span>技術と，それでつくったもの</span>
         </SurfaceCard>
         <SurfaceCard variant="float" className={styles.rows}>
           <Reveal>

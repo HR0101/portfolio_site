@@ -44,7 +44,7 @@ export function Profile() {
                     {profile.japaneseName.reading && <span>（{profile.japaneseName.reading}）</span>}
                   </p>
                 )}
-                <h3>
+                <p className={styles.displayName}>
                   <span className="sr-only">{siteConfig.displayName}</span>
                   <span aria-hidden="true">
                     {siteConfig.displayName.split(' ').map((word, index) => (
@@ -54,7 +54,7 @@ export function Profile() {
                       </span>
                     ))}
                   </span>
-                </h3>
+                </p>
                 <a className={`${styles.textLink} ${styles.handle} press-effect`} href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer">
                   <span className={styles.handleText}>@{siteConfig.githubUsername}</span>
                 </a>

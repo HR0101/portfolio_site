@@ -365,12 +365,6 @@ footer { border-top: 1px solid #86868b26; }
   backdrop-filter: none;
 }
 
-/* 問い合わせの便箋：ガラスの border の指定で消える封筒の縁の帯（世界の 4 色）を戻す */
-:root .contact-form.glass-dense {
-  border-top: 5px solid transparent;
-  border-image: repeating-linear-gradient(120deg, var(--world-learn) 0 12px, transparent 12px 22px, var(--world-apps) 22px 34px, transparent 34px 44px, var(--world-hardware) 44px 56px, transparent 56px 66px, var(--world-trust) 66px 78px, transparent 78px 88px) 1 0 0;
-}
-
 /* 軽い表示：透明度を下げる設定と，ぼかしに対応しないブラウザでは，ぼかしなしの濃い半透明 */
 @media (prefers-reduced-transparency: reduce) {
   :root :is(.glass, .glass-dense) { --glass-fill: var(--glass-fill-dense); -webkit-backdrop-filter: none; backdrop-filter: none; }

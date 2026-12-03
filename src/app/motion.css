@@ -193,7 +193,7 @@ html.is-section-switching #hero[data-section-landing] [data-hero-intro] {
   filter: none !important;
 }
 html.is-section-switching #hero[data-section-landing] :is([data-hero-title], [data-hero-universe], [data-orbit-depth]) { transform: none !important; }
-html.is-section-switching #hero[data-section-landing] :is([data-hero-blue], [data-hero-cue]) { opacity: 1 !important; }
+html.is-section-switching #hero[data-section-landing] [data-hero-blue] { opacity: 1 !important; }
 html.is-section-switching #hero[data-section-landing] [data-hero-peach] { opacity: 0 !important; }
 html.is-section-switching::view-transition-old(root) {
   animation: section-viewport-out var(--dur-base) var(--ease-out) both;

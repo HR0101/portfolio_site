@@ -29,7 +29,7 @@ const TERMINAL_LINES: TerminalLine[] = [
 // 存在しない URL を開いたときに表示するページ
 export default function NotFound() {
   return (
-    <section className="not-found min-h-[78vh] flex items-center justify-center px-6 pt-32 pb-24">
+    <section className="not-found min-h-[78dvh] flex items-center justify-center px-6 pt-32 pb-24">
       <div className="max-w-xl w-full text-center">
         {/* 404 の各桁がスロットのリールのように回って止まる */}
         <p className="not-found-code" aria-hidden="true">
@@ -72,7 +72,7 @@ export default function NotFound() {
         <div className="hero-enter mt-8 flex flex-col sm:flex-row items-center justify-center gap-3" style={{ animationDelay: '0.9s' }}>
           <Link
             href="/"
-            className="press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft hover:shadow-soft-lg transition-all duration-300"
+            className="press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft hover:shadow-soft-lg transition-[box-shadow,transform] duration-200"
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             トップへ戻る

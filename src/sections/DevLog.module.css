@@ -119,7 +119,18 @@
 .notice { margin-bottom:32px; opacity:0; transform:translateY(-4px); transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
 .noticeSlot[data-open='true'] .notice { opacity:1; transform:none; }
 .contributions { min-block-size:244px; --contrib-empty-line:rgb(27 31 36 / .16); }
+.contributions[data-fallback-empty='true'] { min-block-size:0; }
 :global(.dark) .contributions { --contrib-empty-line:rgb(255 255 255 / .16); }
+/* 狭い画面では 52 週のグラフが横スクロール可能であることを伝える */
+.scrollHint { color:var(--site-muted); font-size:11px; letter-spacing:.02em; }
+.scrollChartWrap { scrollbar-width:thin; }
+@media (max-width:767px) {
+  .scrollChartWrap {
+    -webkit-mask-image:linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    mask-image:linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  }
+}
+.fallbackNotice { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding-block:8px; }
 /* 枠を外したので，貢献が 0 の日のマスには淡い 1px の縁を付け，水の上でも格子の形を見せる */
 .contributions :global(.contrib-0) { box-shadow:inset 0 0 0 1px var(--contrib-empty-line); }
 /* 草の面（.tile）も外し，マスと文字だけを水の上へ置く */

@@ -52,6 +52,9 @@ html {
   scroll-behavior: smooth;
   /* 固定ヘッダーの高さぶん，スクロール位置を調整する */
   scroll-padding-top: 5rem;
+  /* sticky を壊さずに横方向のはみ出しを防ぐ */
+  overflow-x: clip;
+  scrollbar-color: var(--site-line) transparent;
 }
 
 body {
@@ -61,6 +64,7 @@ body {
   letter-spacing: 0.01em;
   line-height: 1.8;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 /* 見出しは行間を詰め，改行位置を自然にする */
@@ -946,22 +950,22 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    カーソル・クリックまわりの演出
    ───────────────────────────────────── */
 
-/* クリック地点から静かに広がる波紋 */
+/* クリック地点から静かに広がる波紋（GPU の transform のみで拡大） */
 @keyframes rippleSpread {
   0% {
     opacity: 0.5;
-    width: 0;
-    height: 0;
+    transform: translate(-50%, -50%) scale(0);
   }
   100% {
     opacity: 0;
-    width: 260px;
-    height: 260px;
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
 .click-ripple {
-  transform: translate(-50%, -50%);
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%) scale(0);
   animation: rippleSpread 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 

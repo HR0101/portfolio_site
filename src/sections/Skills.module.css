@@ -3,7 +3,7 @@
    面も線も持たず，文字は SurfaceCard の float（淡いにじみ）で水の上に浮かべる．行の間は余白だけで分ける． */
 .section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-line: var(--site-line); color: var(--skill-ink); }
 .headingCard { margin-bottom: 20px; }
-.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(48px, 7vw, 88px); color: var(--skill-muted); font-size: 10px; letter-spacing: .12em; }
+.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(48px, 7vw, 88px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
 .section .sectionLabel span:last-child { letter-spacing: .02em; }
 .rows { display: grid; gap: clamp(80px, 11vw, 136px); }
 /* 各行の色は，世界の色（--world-*．design-tokens.css）．アプリ＝アプリの紫，Web＝信頼の青，自動化＝学ぶの金，組込み＝組込みの緑青．
@@ -14,7 +14,7 @@
 .index { color: var(--skill-accent); font: 400 12px/1 var(--font-mono); }
 .icon { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--skill-accent); transition: transform var(--dur-fast) var(--ease-out); }
 .category { color: var(--skill-muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; }
-.primaryBadge { font-size: 10px; white-space: nowrap; color: var(--skill-accent); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); border-radius: 20px; }
+.primaryBadge { font-size: 11px; white-space: nowrap; color: var(--skill-accent); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); border-radius: 20px; }
 .card h3 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); font-weight: 400; line-height: 1.05; letter-spacing: -.045em; }
 .nameMain { display: block; }
 .nameSub { display: block; margin-top: .16em; color: var(--skill-muted); font-size: .46em; letter-spacing: -.03em; }
@@ -30,19 +30,19 @@
 .orbit::before, .orbit::after { content: ''; position: absolute; border: 1px dashed color-mix(in srgb, var(--skill-accent) 18%, transparent); border-radius: 50%; inset: -24px; }
 .orbit::after { inset: 24px; border-style: solid; }
 .appShelf { display: flex; align-items: center; justify-content: center; gap: 16px; position: relative; z-index: 1; }
-.app { display: flex; min-width: 0; font-size: 10px; color: var(--skill-muted); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
+.app { display: flex; min-width: 0; font-size: 11px; color: var(--skill-muted); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
 .appArrival { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 /* アイコンは製品の画像なので，製品の影だけを付ける */
 .app img { width: 66px; height: 66px; border-radius: 23%; box-shadow: var(--site-shadow-product); }
 .app:nth-child(2) img { width: 82px; height: 82px; }
-.platform { position: absolute; font-size: 10px; letter-spacing: .04em; color: var(--skill-accent); }
+.platform { position: absolute; font-size: 11px; letter-spacing: .04em; color: var(--skill-accent); }
 .ios { top: 20px; left: 28px; }
 .macos { right: 20px; bottom: 23px; }
 .stats { display: flex; gap: 40px; margin: 16px 0 0; }
 .stats > div { display: flex; flex-direction: column-reverse; gap: 4px; }
 .stats dt { font-size: 11px; color: var(--skill-muted); }
-.stats dd { font-size: 36px; font-weight: 400; letter-spacing: -.04em; line-height: 1.15; }
-.stats dd > span:last-child { margin-left: 8px; font-size: 10px; font-weight: 400; color: var(--skill-muted); letter-spacing: 0; }
+.stats dd { font-size: 36px; font-weight: 400; letter-spacing: -.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stats dd > span:last-child { margin-left: 8px; font-size: 11px; font-weight: 400; color: var(--skill-muted); letter-spacing: 0; }
 .cardFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 16px; font-size: 11px; color: var(--skill-muted); }
 .cardFooter a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; color: var(--skill-accent); }
 /* Web：右に，面を持たない線だけのブラウザの模型 */
@@ -51,8 +51,8 @@
 .browserVisual { border: 1px solid color-mix(in srgb, var(--skill-accent) 32%, transparent); border-radius: 12px; background: transparent; transform: perspective(600px) rotateY(0); overflow: hidden; }
 .browserBar { height: 27px; display: flex; align-items: center; gap: 4px; padding-inline: 12px; border-bottom: 1px solid color-mix(in srgb, var(--skill-accent) 22%, transparent); }
 .browserBar i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--skill-accent) 50%, transparent); }
-.browserBar span { margin-left: 12px; font: 9px monospace; color: var(--skill-muted); }
-.code { display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; font: 10px/1.5 monospace; white-space: pre; color: var(--skill-muted); }
+.browserBar span { margin-left: 12px; font: 11px monospace; color: var(--skill-muted); }
+.code { display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; font: 11px/1.5 monospace; white-space: pre; color: var(--skill-muted); }
 .code b { color: var(--skill-accent); font-weight: 600; }
 .code em { color: var(--world-hardware); font-style: normal; }
 .caret { display: inline-block; height: 10px; width: 4px; margin-left: 4px; background: var(--skill-accent); animation: cursor-blink 1.2s steps(2, jump-none) infinite; }
@@ -61,7 +61,7 @@
 .browserPreview span:first-child { flex: 1.6; border-color: color-mix(in srgb, var(--skill-accent) 38%, transparent); }
 .python { --skill-accent: var(--world-learn); }
 .pipeline { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: var(--skill-accent); }
-.pipeline > span > span { display: block; font: 10px monospace; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); padding: 8px 10px; border-radius: 6px; }
+.pipeline > span > span { display: block; font: 11px monospace; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); padding: 8px 10px; border-radius: 6px; }
 .dataLink { position: relative; flex: 0 0 28px; height: 1px; color: var(--skill-accent); }
 .dataLink > i { display: block; width: 100%; height: 100%; background: color-mix(in srgb, currentColor 45%, transparent); transform-origin: left center; }
 .dataLink::after { content: ''; position: absolute; right: 0; top: -2px; width: 5px; height: 5px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); opacity: .6; }
@@ -79,7 +79,7 @@
   .browserVisual { max-width: 280px; width: 100%; }
 }
 @media (max-width: 600px) {
-  .sectionLabel { font-size: 9px; }
+  .sectionLabel { font-size: 11px; }
   .sectionLabel span:last-child { display: none; }
   .card h3 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
   .nativeVisual { min-height: 220px; }
@@ -108,8 +108,8 @@
 .app:nth-child(2) { --app-order: 2; --app-from-x: 0px; --app-scale: 1.03; }
 .app:nth-child(3) { --app-order: 1; --app-from-x: 10px; }
 .appArrival, .platform, .orbit { opacity: 0; }
-.card[data-entered=true] .appArrival { animation: skill-app-arrive var(--dur-slow) var(--ease-out) both; animation-delay: calc(180ms + var(--app-order) * 40ms); }
-.card[data-entered=true] :is(.platform, .orbit) { animation: skill-fade var(--dur-base) ease 180ms both; }
+.card[data-entered=true] .appArrival { animation: skill-app-arrive var(--dur-base) var(--ease-out) both; animation-delay: calc(60ms + var(--app-order) * 40ms); }
+.card[data-entered=true] :is(.platform, .orbit) { animation: skill-fade var(--dur-base) ease 60ms both; }
 @keyframes skill-app-arrive { from { opacity: 0; transform: translate(var(--app-from-x), 14px) scale(.96); } to { opacity: 1; transform: scale(var(--app-scale)); } }
 @keyframes skill-fade { from { opacity: 0; } to { opacity: 1; } }
 .app:focus-visible { transform: translateY(-4px); color: var(--skill-ink); }
@@ -119,7 +119,7 @@
 
 /* ブラウザの面と，中の行・ブロックは別々の transform を持つ． */
 .browserVisual { opacity: 0; }
-.card[data-entered=true] .browserVisual { animation: skill-browser-arrive var(--dur-slow) var(--ease-out) 180ms both; }
+.card[data-entered=true] .browserVisual { animation: skill-browser-arrive var(--dur-base) var(--ease-out) 60ms both; }
 @keyframes skill-browser-arrive { from { opacity: 0; transform: perspective(600px) translateX(8%) rotateY(10deg); } to { opacity: 1; transform: perspective(600px) rotateY(0); } }
 .code > span, .browserPreview > span { opacity: 0; transform-origin: left center; }
 .code > :nth-child(1) { --i: 0; }
@@ -129,8 +129,8 @@
 .browserPreview > :nth-child(1) { --i: 4; }
 .browserPreview > :nth-child(2) { --i: 5; }
 .browserPreview > :nth-child(3) { --i: 6; }
-.card[data-entered=true] .code > span { animation: skill-code-arrive var(--dur-base) var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 30ms); }
-.card[data-entered=true] .browserPreview > span { animation: skill-line-draw var(--dur-base) var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 30ms); }
+.card[data-entered=true] .code > span { animation: skill-code-arrive var(--dur-base) var(--ease-out) both; animation-delay: calc(60ms + var(--i) * 30ms); }
+.card[data-entered=true] .browserPreview > span { animation: skill-line-draw var(--dur-base) var(--ease-out) both; animation-delay: calc(60ms + var(--i) * 30ms); }
 @keyframes skill-code-arrive { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 @keyframes skill-line-draw { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
 
@@ -141,9 +141,9 @@
 .pipeline > :nth-child(4) { --i: 3; }
 .pipeline > :nth-child(5) { --i: 4; }
 .pipeline > * { opacity: 0; transform-origin: left center; }
-.card[data-entered=true] .pipeline > span { animation: skill-step-arrive var(--dur-base) var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 35ms); }
-.card[data-entered=true] .pipeline > i { animation: skill-line-draw var(--dur-base) var(--ease-out) both; animation-delay: calc(180ms + var(--i) * 35ms); }
-.card[data-entered=true] .pipeline:not([data-replay]) > span:last-child > span { animation: skill-done-lift var(--dur-press) var(--ease-out) 440ms 2 alternate; }
+.card[data-entered=true] .pipeline > span { animation: skill-step-arrive var(--dur-base) var(--ease-out) both; animation-delay: calc(60ms + var(--i) * 35ms); }
+.card[data-entered=true] .pipeline > i { animation: skill-line-draw var(--dur-base) var(--ease-out) both; animation-delay: calc(60ms + var(--i) * 35ms); }
+.card[data-entered=true] .pipeline:not([data-replay]) > span:last-child > span { animation: skill-done-lift var(--dur-press) var(--ease-out) 300ms 2 alternate; }
 @keyframes skill-step-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes skill-done-lift { from { transform: scale(1); } to { transform: scale(1.04); } }
 .pipeline > span > span, .dataLink > i { transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
@@ -156,10 +156,10 @@
 .circuit > * { opacity: 0; }
 .circuit > span { transform-origin: left center; }
 .circuit > span:nth-last-child(-n+2) { transform-origin: right center; }
-.circuit > span:nth-child(1), .circuit > span:nth-child(5) { --wire-delay: 180ms; }
-.circuit > span:nth-child(2), .circuit > span:nth-child(4) { --wire-delay: 220ms; }
+.circuit > span:nth-child(1), .circuit > span:nth-child(5) { --wire-delay: 60ms; }
+.circuit > span:nth-child(2), .circuit > span:nth-child(4) { --wire-delay: 100ms; }
 .card[data-entered=true] .circuit > span { animation: skill-line-draw var(--dur-base) var(--ease-out) var(--wire-delay) both; }
-.card[data-entered=true] .circuit > svg { animation: skill-chip-arrive var(--dur-base) var(--ease-out) 360ms both; }
+.card[data-entered=true] .circuit > svg { animation: skill-chip-arrive var(--dur-base) var(--ease-out) 220ms both; }
 @keyframes skill-chip-arrive { from { opacity: .35; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
 
 .textLink:focus-visible svg, .cardFooter a:focus-visible svg, .processLink:focus-visible svg, .labLink:focus-visible svg { transform: translate(2px, -2px); }

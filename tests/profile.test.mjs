@@ -206,3 +206,11 @@ test('音楽の取得前は Profile に曲名・説明・空の枠を描画し�
   const html = renderProfile({});
   assert.doesNotMatch(html, /data-testid="recent-music"|最近聴いた曲|テスト曲|Apple Music の再生履歴/);
 });
+
+test('RecentMusic が監視するセレクタは Profile の描画要素に実在する', async () => {
+  const recentMusicSource = await readFile(new URL('../src/sections/RecentMusic.tsx', import.meta.url), 'utf8');
+  const match = recentMusicSource.match(/RECENT_MUSIC_OBSERVER_SELECTOR\s*=\s*'\[data-testid="([^"]+)"\]'/);
+  assert.ok(match, 'RECENT_MUSIC_OBSERVER_SELECTOR が data-testid セレクタとして定義されていること');
+  const html = renderProfile({});
+  assert.match(html, new RegExp(`data-testid="${match[1]}"`));
+});

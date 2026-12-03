@@ -41,14 +41,14 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub プロフィールを開く"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:-rotate-6 transition-all duration-300"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:-rotate-6 transition-[color,background-color,transform] duration-200"
           >
             <GitHubIcon className="w-5 h-5" />
           </a>
           <a
             href={`mailto:${siteConfig.email}`}
             aria-label="メールを送る"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:rotate-6 transition-all duration-300"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:rotate-6 transition-[color,background-color,transform] duration-200"
           >
             <Mail className="w-5 h-5" />
           </a>

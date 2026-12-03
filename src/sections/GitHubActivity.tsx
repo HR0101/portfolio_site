@@ -145,6 +145,7 @@ export function GitHubActivity() {
   const [codeLanguages, setCodeLanguages] = useState<GitHubLanguage[] | null>(null);
   const [languagesAt, setLanguagesAt] = useState<string | undefined>(undefined);
   const [calendar, setCalendar] = useState<ContributionCalendar | null>(null);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
   const [apiStatus, setApiStatus] = useState<ApiStatus | 'loading'>('loading');
 
   // リポジトリ（言語の割合）と草データをまとめて読み込む
@@ -262,12 +263,23 @@ export function GitHubActivity() {
         </div>
 
         {/* Contribution Graph（草） */}
-        <div ref={contributionRef} className={`${devLogStyles.contributions} mt-8`} data-graph-visible={contributionVisible && !isLoading} data-loading={isLoading}>
+        <div
+          ref={contributionRef}
+          className={`${devLogStyles.contributions} mt-8`}
+          data-graph-visible={contributionVisible && !isLoading}
+          data-loading={isLoading}
+          data-fallback-empty={!calendar && fallbackFailed ? 'true' : undefined}
+        >
           <SurfaceCard variant="float">
-            <h3 className="flex items-center gap-2 font-semibold mb-4">
-              <Activity className="w-4 h-4 text-ink dark:text-night-ink" />
-              Contributions
-            </h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+              <h3 className="flex items-center gap-2 font-semibold">
+                <Activity className="w-4 h-4 text-ink dark:text-night-ink" aria-hidden="true" />
+                Contributions
+              </h3>
+              {(calendar || !fallbackFailed) && (
+                <span className={`${devLogStyles.scrollHint} md:hidden`}>横にスクロールできます →</span>
+              )}
+            </div>
             <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
           {calendar ? (
             <div ref={contributionTileRef} className={`${devLogStyles.graphTile} tile relative p-5`}>
@@ -280,7 +292,7 @@ export function GitHubActivity() {
                 />{' '}
                 contributions
               </p>
-              <div className="overflow-x-auto pb-2">
+              <div className={`${devLogStyles.scrollChartWrap} overflow-x-auto pb-2`}>
                 <div
                   className="w-max"
                   role="img"
@@ -344,10 +356,24 @@ export function GitHubActivity() {
                 </div>
               </div>
             </div>
+          ) : fallbackFailed ? (
+            <div className={devLogStyles.fallbackNotice}>
+              <p className="text-sm text-subtle dark:text-night-subtle leading-relaxed">
+                Contribution Graph の画像を取得できませんでした．直近の活動は GitHub のプロフィールページで確認できます．
+              </p>
+              <a
+                href={siteConfig.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-medium text-accent dark:text-accent-dark underline underline-offset-4"
+              >
+                GitHub プロフィールを開く <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
           ) : (
-            // GITHUB_TOKEN 未設定時は外部サービスの画像で代替表示する
+            // GITHUB_TOKEN 未設定時は外部サービスの画像で代替表示する（ImageReveal の待機で消えないよう eager 読み込み）
             <div
-              className={`${devLogStyles.graphTile} tile p-5 overflow-x-auto`}
+              className={`${devLogStyles.graphTile} ${devLogStyles.scrollChartWrap} tile p-5 overflow-x-auto`}
             >
               <div>
                 <img
@@ -358,9 +384,9 @@ export function GitHubActivity() {
                   // 読み込み前も高さを確保し，表示のずれを防ぐ
                   width={880}
                   height={128}
-                  loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
+                  onError={() => setFallbackFailed(true)}
                 />
               </div>
             </div>
@@ -402,7 +428,7 @@ export function GitHubActivity() {
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="press-effect glass-tinted inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full font-semibold"
+            className="press-effect glass-tinted inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 text-[13px] sm:text-base text-center rounded-full font-semibold"
           >
             GitHub で{repos.length > 0 && apiStatus === 'success' ? `${repos.length}の公開リポジトリ` : 'リポジトリ'}を見る <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>

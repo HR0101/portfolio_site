@@ -164,7 +164,6 @@ export function Hero() {
           <div className={styles.universe} data-hero-universe data-planet-start aria-hidden="true" />
         </div>
         <div className={styles.bottom}>
-          <a className={styles.scrollCue} href="#showcase" data-hero-cue><span>SCROLL TO EXPLORE</span><i aria-hidden="true" /></a>
           <dl className={styles.stats}>
             <div><dt>公開アプリ</dt><dd><RollingNumber value={SWIFT_APPS.length} /></dd></div>
             <div><dt>Web・ゲーム</dt><dd><RollingNumber value={ALL_WORKS.length} /></dd></div>

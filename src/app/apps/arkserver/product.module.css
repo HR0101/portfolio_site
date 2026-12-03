@@ -1871,7 +1871,7 @@
 .resizeFeed { flex: 1; min-width: 0; overflow: hidden; padding: 16px; }
 .resizeFeed strong { display: block; margin-bottom: 10px; }
 .resizeFeed p { font-size: 11px; margin: 6px 0 12px; }
-.resizeThumbnail { display: grid; place-items: center; height: 155px; border-radius: 10px; color: white; background: radial-gradient(ellipse at 70% 40%, #78c8bc, transparent 60%), linear-gradient(140deg,#172b56,#5753a1); }
+.resizeThumbnail { display: grid; place-items: center; height: 155px; border-radius: 10px; color: white; background: radial-gradient(ellipse at 70% 40%, #78c8bc, transparent 60%), linear-gradient(140deg, #163042, #265963); }
 .resizeThumbnail[data-second] { background: linear-gradient(60deg, #2d5368, #aa9870); }
 .resizeWindow[data-compact='true'] .resizeBody { flex-direction: column-reverse; }
 .resizeWindow[data-compact='true'] .resizeNav { width: 100%; flex-direction: row; gap: 0; justify-content: space-around; border-right: 0; border-top: 1px solid var(--line); padding: 8px 2px; }
@@ -1916,7 +1916,7 @@
 .durationDial b { display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: var(--surface); font-size: 20px; }
 .durationDial small { font-size: 10px; }
 .durationTrack { height: 12px; border-radius: 5px; background: var(--line); overflow: hidden; }
-.durationTrack i { display: block; height: 100%; background: var(--teal-ink); transition: width .4s; }
+.durationTrack i { display: block; width: 100%; height: 100%; background: var(--teal-ink); transform-origin: left center; transition: transform .4s; }
 .demoTv, .proxyScreen { display: grid; place-items: center; min-height: 100px; border: 5px solid #253040; border-radius: 12px; color: white; background: linear-gradient(120deg,#123745,#4975b4); text-align: center; font-size: 14px; margin-bottom: 10px; }
 .demoTv[data-channel='1'] { background: linear-gradient(120deg,#294e31,#bd9b73); }
 .demoTv[data-channel='2'] { background: repeating-linear-gradient(45deg,#354453 0 10px,#6a5482 10px 20px); }
@@ -1929,7 +1929,7 @@
 .proxyScreen[data-playing='true'] { background: linear-gradient(120deg,#12594d,#4975b4); }
 .featureBack progress { width: 100%; accent-color: var(--teal-ink); }
 @keyframes featureEnter { from { opacity: .6; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .featureBack, .demoTv strong { animation: none; } .durationTrack i, .duplicateFiles span { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .featureBack, .demoTv strong { animation: none; } .durationTrack i { transition: none; } .duplicateFiles span { transition: none; transform: none; } }
 
 
 /* =====================================================================
@@ -2797,7 +2797,8 @@
 /* Decorative motion is removed; functional playback/analysis/progress demos retain theirs. */
 .page :is(.heroWindow,.heroPhone,.roomIcon,.careHead,.moreTiles li,.featureBack,.demoTv strong,.tourPanel,.tourPanel .stage,.tourPanel .tourStep,.tourPanel .tourCopy h3,.tourPanel .tourCopy > p,.tourPanel .tourPoints li,.moreLead,.careCard svg *,.tourShot figcaption) { animation: none; }
 .page .tourPanel:not([hidden]) :is(.stage,.tourStep,.tourCopy h3,.tourCopy > p,.tourPoints li) { animation: none; }
-.page :is(.featureCardIcon,.careHead,.durationTrack i) { transition: background-color 160ms ease-out,color 160ms ease-out; }
+.page :is(.featureCardIcon,.careHead) { transition: background-color 160ms ease-out,color 160ms ease-out; }
+.page .durationTrack i { transition: transform .4s ease-out, background-color 160ms ease-out; }
 .page button:active { transform: scale(.98); }
 @media (prefers-reduced-motion: no-preference) { .heroInner { animation: refinedEnter 400ms cubic-bezier(.22,1,.36,1) both; } @keyframes refinedEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } }
 .page .moreFilter button svg { color: inherit; }

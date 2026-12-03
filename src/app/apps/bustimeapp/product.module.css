@@ -85,7 +85,7 @@
 .reelPlay { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; pointer-events: none; opacity: var(--reel-play, 0); }
 .reelPlayIcon { display: grid; place-items: center; width: 64px; height: 64px; padding-left: 3px; border: 1px solid #ffffff59; border-radius: 50%; background: #0d1b28a6; color: #fff; }
 .reelPlayLabel { padding: 6px 14px; border-radius: 999px; background: #0d1b28a6; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
-.demoPlayback { margin-top: 20px; padding: 8px 12px; border: 0; border-radius: 999px; background: none; color: #0066cc; font-size: 12px; cursor: pointer; }
+.demoPlayback { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; padding: 8px 12px; border: 0; border-radius: 999px; background: none; color: #0066cc; font-size: 12px; cursor: pointer; }
 .demoPlayback:hover { text-decoration: underline; }
 .videoFigure figcaption { font-size: 10px; color: var(--muted); margin-top: 14px; text-align: center; }
 /* 枠を大きくした分，枠の下の進行バー・ボタン・注記は詰めて置く（合わせて 88px）。ボタンは 44px の高さにする */

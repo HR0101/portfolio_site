@@ -794,7 +794,9 @@ void main() {
     color += scene.rgb * mirrorDark * sceneStrength * 0.8;
     color += mix(vec3(0.9, 0.93, 1.0), uWorldAccents[3], 0.2) * glassGlow * 0.06 * mirrorDark;
     vec3 glints = evalSpecularGlints(N, V, uSpecularRoughness);
-    color += glints * (0.38 + 0.82 * slopeEnergy);
+    color += glints * (0.38 + 0.82 * slopeEnergy) * (1.0 - 0.55 * textMask);
+    // 枠のない文字の後ろだけ水面を静かに沈め，反射の光と文字がぶつからないようにする
+    color = mix(color, vec3(0.032, 0.036, 0.048), textMask * 0.28);
 
     if (uUseFloat > 0.5 && cState.z > 0.02) {
       int idx = int(clamp(floor(cState.w * 4.0), 0.0, 3.0));
@@ -856,9 +858,11 @@ void main() {
 
     // ダークと同じ鋭い GGX 鏡面ハイライト：濡れた微細石肌の繊細なきらめき＋波の肩の純白ハイライト
     vec3 glints = evalSpecularGlints(N, V, uSpecularRoughness);
-    color += glints * (0.34 + 1.02 * slopeEnergy);
+    color += glints * (0.34 + 1.02 * slopeEnergy) * (1.0 - 0.55 * textMask);
     // 急な波面の屈折縁に澄んだ涼色の立体差をごく繊細に添え，白基調でも同心円波紋がくっきり読めるようにする
     color = mix(color, color * vec3(0.92, 0.945, 0.98), trough * 0.22);
+    // 枠のない文字の後ろだけ反射と陰影を淡く和らげ，白地寄りの可読性を保つ
+    color = mix(color, vec3(0.935, 0.942, 0.958), textMask * 0.36);
 
     // 雨粒着水時のほのかな世界色＋純白フラッシュ（ダークと同一の 4 色パレット挙動）
     if (uUseFloat > 0.5 && cState.z > 0.02) {

@@ -70,12 +70,12 @@
   --float-drop-rgb: 24 30 44;
   --float-drop-alpha: .2;
   /* 補足の灰色を少し濃くする（水面の一番明るい所に対して本文 4.5:1 以上） */
-  --float-muted: #56565b;
+  --float-muted: #4b4b52;
   --float-halo:
-    0 0 1px rgb(var(--float-halo-rgb) / .95),
-    0 0 4px rgb(var(--float-halo-rgb) / .85),
-    0 0 12px rgb(var(--float-halo-rgb) / .7),
-    0 0 24px rgb(var(--float-halo-rgb) / .45);
+    0 0 1px rgb(var(--float-halo-rgb) / .96),
+    0 0 5px rgb(var(--float-halo-rgb) / .88),
+    0 0 16px rgb(var(--float-halo-rgb) / .76),
+    0 0 30px rgb(var(--float-halo-rgb) / .52);
   --float-lift:
     var(--float-halo),
     0 10px 22px rgb(var(--float-drop-rgb) / var(--float-drop-alpha));
@@ -93,7 +93,7 @@
   --float-halo-rgb: 6 7 10;
   --float-drop-rgb: 0 0 0;
   --float-drop-alpha: .65;
-  --float-muted: #c2c2c7;
+  --float-muted: #c8c8ce;
 }
 
 /* 見出しと大きな文字だけに落ち影（小さな本文はぼやけるので付けない） */

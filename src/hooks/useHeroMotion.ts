@@ -47,8 +47,8 @@ export function useHeroMotion() {
       const sharedPlanet = universe.hasAttribute('data-planet-start');
       const blue = hero.querySelector<HTMLElement>('[data-hero-blue]')!;
       const peach = hero.querySelector<HTMLElement>('[data-hero-peach]')!;
-      const cue = hero.querySelector<HTMLElement>('[data-hero-cue]')!;
-      const modified = [title, universe, blue, peach, cue];
+      const cue = hero.querySelector<HTMLElement>('[data-hero-cue]');
+      const modified = [title, universe, blue, peach, cue].filter((element): element is HTMLElement => element !== null);
       const previousStyles = modified.map(element => element.getAttribute('style'));
       let frame = 0, previousTime = 0, progress = 0, target = 0;
       const request = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); };
@@ -61,7 +61,7 @@ export function useHeroMotion() {
         if (!sharedPlanet) universe.style.transform = `translate3d(0,${-progress * 150}px,0) rotateZ(${progress * 18}deg)`;
         blue.style.opacity = String(1 - progress * .7);
         peach.style.opacity = String(progress);
-        cue.style.opacity = String(1 - progress);
+        if (cue) cue.style.opacity = String(1 - progress);
         if (Math.abs(target - progress) > .0003) request();
         else previousTime = 0;
       }

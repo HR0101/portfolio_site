@@ -18,7 +18,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <section className="min-h-[70vh] flex items-center justify-center px-6 py-24">
+    <section className="min-h-[70dvh] flex items-center justify-center px-6 py-24">
       <div className="max-w-md text-center">
         {/* つながりが途切れた雲が，ふわりと漂う */}
         <span className="error-cloud" aria-hidden="true">
@@ -38,7 +38,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           <button
             type="button"
             onClick={reset}
-            className="group press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft hover:shadow-soft-lg transition-all duration-300"
+            className="group press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft hover:shadow-soft-lg transition-[box-shadow,transform] duration-200"
           >
             <RefreshCw className="w-4 h-4 transition-transform duration-700 group-hover:rotate-180" aria-hidden="true" />
             もう一度読み込む

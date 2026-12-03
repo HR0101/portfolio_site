@@ -170,7 +170,7 @@ export function Contact() {
     }`;
 
   const inputClassName =
-    'contact-input w-full px-4 py-3 rounded-2xl bg-black/[.04] dark:bg-black/35 border border-black/10 dark:border-white/10 text-ink dark:text-night-ink placeholder:text-subtle dark:placeholder:text-night-subtle';
+    'contact-input w-full px-4 py-3 rounded-2xl bg-black/[.04] dark:bg-black/35 border border-black/50 dark:border-white/45 text-ink dark:text-night-ink placeholder:text-subtle dark:placeholder:text-night-subtle';
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
