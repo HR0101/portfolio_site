@@ -15,8 +15,8 @@ const scriptSrc = isDevelopment
 
 // 開発時は HMR の WebSocket 接続を許可する
 const connectSrc = isDevelopment
-  ? "connect-src 'self' https://api.github.com ws: wss:"
-  : "connect-src 'self' https://api.github.com";
+  ? "connect-src 'self' https://api.github.com https://api.open-meteo.com ws: wss:"
+  : "connect-src 'self' https://api.github.com https://api.open-meteo.com";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -42,10 +42,10 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   // 外部サイトへ送るリファラを最小限にする
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  // 使用しない端末機能を明示的に無効化する
+  // 使用しない端末機能を明示的に無効化する（geolocation は BusTimeApp の現在地合わせで使用）
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+    value: 'camera=(), microphone=(), geolocation=(self), interest-cohort=()',
   },
 ];
 

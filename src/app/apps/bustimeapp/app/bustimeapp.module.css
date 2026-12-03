@@ -1,0 +1,1930 @@
+/* ── BusTimeApp Web Shell & Design System ── */
+.appRoot {
+  --bustime-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans',
+    'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic', sans-serif;
+  --bustime-font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont,
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --bt-scale: 1;
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  font-family: var(--bustime-font-sans);
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--sky-ink);
+  cursor: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.appRoot[data-large-text='true'] {
+  --bt-scale: 1.24;
+}
+
+.appRoot * {
+  box-sizing: border-box;
+  letter-spacing: inherit;
+}
+
+.appRoot button,
+.appRoot a,
+.appRoot input,
+.appRoot select {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.appRoot button,
+.appRoot a,
+.appRoot [role='button'],
+.appRoot [role='tab'],
+.appRoot [role='switch'],
+.appRoot select {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.appRoot :is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+.appRoot button:disabled {
+  cursor: default;
+}
+
+/* Prevent browser pull-to-refresh / outer bounce while BusTimeApp Web manages scroll */
+:global(html):has(.appRoot),
+:global(body):has(.appRoot) {
+  overscroll-behavior: none;
+}
+
+/* Hide portfolio chrome while running BusTimeApp Web */
+:global(body):has(.appRoot) :global(.site-navbar),
+:global(body):has(.appRoot) :global(.site-footer),
+:global(body):has(.appRoot) :global(.scroll-progress-bar),
+:global(body):has(.appRoot) :global([data-testid='scroll-progress']),
+:global(body):has(.appRoot) :global(.back-to-top),
+:global(body):has(.appRoot) :global(.cursor-ring) {
+  display: none !important;
+}
+
+:global(html[data-dot-cursor]):has(.appRoot),
+:global(html[data-dot-cursor]):has(.appRoot) * {
+  cursor: auto !important;
+}
+
+.bgLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.appShell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Slim top utility bar (desktop floats left, narrow screens split left/right around notch) ── */
+.utilityBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
+  z-index: 30;
+  flex-shrink: 0;
+}
+
+.utilityPillGroup {
+  display: contents;
+}
+
+.utilityPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sky-surface-border);
+  background: var(--sky-card-bg);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  color: var(--sky-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.14s ease-out, background-color 0.35s ease-out, color 0.35s ease-out, border-color 0.35s ease-out;
+}
+
+.utilityPill:active {
+  transform: scale(0.97);
+}
+
+@media (min-width: 960px) {
+  .utilityBar {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: auto;
+    padding: 0;
+  }
+
+  .utilityPillGroup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .appRoot[data-has-live-activity='true'] .scrollContent {
+    padding-top: 56px;
+  }
+}
+
+/* ── Main scrollable column ── */
+.scrollArea {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollContent {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 20px 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.appRoot[data-large-text='true'] .scrollContent {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.scrollContentTimetable {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* ── Cards & Shared Surfaces (SkyMetrics + 350ms palette ease) ── */
+.skyCard {
+  border-radius: 20px;
+  padding: 20px;
+  background-color: var(--sky-card-bg);
+  border: 1px solid var(--sky-surface-border);
+  transition: background-color 0.35s ease-out, border-color 0.35s ease-out, color 0.35s ease-out;
+}
+
+.skyCardCompact {
+  padding: 16px;
+}
+
+.skyCardDense {
+  padding: 0;
+  background-color: var(--sky-card-dense-bg);
+  overflow: hidden;
+}
+
+.skyNoticeSurface {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background-color: var(--sky-card-bg);
+  border: 1px solid var(--sky-surface-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background-color 0.35s ease-out, border-color 0.35s ease-out, color 0.35s ease-out;
+}
+
+.sectionLabel {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(13px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink-secondary);
+  margin: 0;
+  transition: color 0.35s ease-out;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--sky-ink-faint);
+  transition: background-color 0.35s ease-out;
+}
+
+.noticeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: calc(12px * var(--bt-scale));
+  line-height: 1.45;
+  color: var(--sky-ink-secondary);
+}
+
+.noticeRowWarning {
+  color: var(--sky-ink);
+}
+
+.noticeIcon {
+  margin-top: 2px;
+  color: var(--sky-ink-secondary);
+  display: flex;
+}
+
+.noticeIconWarning {
+  color: var(--sky-warning);
+}
+
+/* ── Buttons ── */
+.pressBtn {
+  transition: transform 0.14s ease-out, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pressBtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--sky-card-bg);
+  border: 1px solid var(--sky-outline-normal);
+  color: var(--sky-ink);
+  padding: 0;
+}
+
+.appRoot[data-button-shapes='true'] .iconBtn {
+  border-color: var(--sky-outline-emphasized);
+}
+
+.iconBtnHighlighted {
+  background-color: var(--sky-accent);
+  border-color: transparent;
+  color: var(--sky-accent-ink);
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 0;
+  background-color: var(--sky-accent);
+  color: var(--sky-accent-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(15px * var(--bt-scale));
+  font-weight: 600;
+}
+
+.primaryBtnFull {
+  width: 100%;
+  min-height: 48px;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background-color: transparent;
+  border: 1px solid var(--sky-outline-normal);
+  color: var(--sky-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(15px * var(--bt-scale));
+  font-weight: 600;
+}
+
+.appRoot[data-button-shapes='true'] .secondaryBtn {
+  border-color: var(--sky-outline-emphasized);
+}
+
+/* ── Home Header ── */
+.headerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brandCapsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background-color: var(--sky-surface-opaque);
+  color: var(--sky-ink);
+  flex: 1 1 auto;
+  min-width: 0;
+  transition: background-color 0.35s ease-out;
+}
+
+.brandTexts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brandName {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(16px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.serviceName {
+  font-size: calc(11px * var(--bt-scale));
+  font-weight: 500;
+  color: var(--sky-ink-secondary);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── NextDepartureHero ── */
+.heroStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.countdownRow {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.countdownPrefix {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(16px * var(--bt-scale));
+  font-weight: 500;
+  color: var(--sky-ink-secondary);
+  margin-right: 2px;
+}
+
+.countdownNumber {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(76px * var(--bt-scale));
+  line-height: 1.02;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink);
+}
+
+.countdownUnit {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(24px * var(--bt-scale));
+  font-weight: 500;
+  color: var(--sky-ink);
+}
+
+.countdownPhrase {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(32px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink);
+  line-height: 1.15;
+}
+
+.heroTimesBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heroTimeRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.heroDepTime {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(28px * var(--bt-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink);
+}
+
+.heroArrTime {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(20px * var(--bt-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink-secondary);
+}
+
+.heroTimeSuffix {
+  font-size: calc(12px * var(--bt-scale));
+  font-weight: 500;
+  color: var(--sky-ink-secondary);
+}
+
+.heroRouteSub {
+  font-size: calc(13px * var(--bt-scale));
+  color: var(--sky-ink-secondary);
+  margin: 0;
+}
+
+.heroNoteText {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(12px * var(--bt-scale));
+  font-weight: 500;
+  color: var(--sky-accent-readable);
+  margin: 0;
+}
+
+/* ── RouteHeaderCard ── */
+.routeCardInner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.routeRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.routeRowAccessibility {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.routeAccessTop,
+.routeAccessBottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.routeAccessTop {
+  justify-content: space-between;
+}
+
+.stopMenuWrapper {
+  position: relative;
+}
+
+.stopMenuTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink);
+}
+
+.stopNameBox {
+  position: relative;
+  display: grid;
+  text-align: left;
+}
+
+.stopNamePhantom {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(17px * var(--bt-scale));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stopNameVisible {
+  grid-area: 1 / 1;
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(17px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink);
+  white-space: nowrap;
+}
+
+.stopPopover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 210px;
+  max-width: calc(100vw - 48px);
+  z-index: 40;
+  border-radius: 14px;
+  padding: 6px;
+  background-color: var(--sky-surface-opaque);
+  border: 1px solid var(--sky-surface-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top left;
+  animation: popoverIn 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stopPopoverEnd {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.stopPopoverItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 140ms ease-out;
+}
+
+.swapBtn {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink-secondary);
+}
+
+.swapBtn:disabled {
+  color: var(--sky-ink-faint);
+}
+
+.decisionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: var(--sky-surface-opaque);
+  flex-wrap: wrap;
+}
+
+.decisionInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 160px;
+  font-size: calc(12px * var(--bt-scale));
+  color: var(--sky-ink-secondary);
+}
+
+.outlineActionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--sky-outline-normal);
+  color: var(--sky-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(12px * var(--bt-scale));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.appRoot[data-button-shapes='true'] .outlineActionBtn {
+  border-color: var(--sky-outline-emphasized);
+}
+
+.textActionBtn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--sky-accent-readable);
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(13px * var(--bt-scale));
+  font-weight: 500;
+  text-align: left;
+}
+
+/* ── ServiceDayTimeCard ── */
+.whenInner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.segmentTrack {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: var(--sky-card-dense-bg);
+  border: 1px solid var(--sky-outline-normal);
+}
+
+.appRoot[data-large-text='true'] .segmentTrack {
+  flex-direction: column;
+}
+
+.appRoot[data-button-shapes='true'] .segmentTrack {
+  border-color: var(--sky-outline-emphasized);
+}
+
+.segmentChip {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sky-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(14px * var(--bt-scale));
+  font-weight: 500;
+  text-align: center;
+}
+
+.appRoot[data-button-shapes='true'] .segmentChip {
+  border-color: var(--sky-outline-emphasized);
+}
+
+.segmentChipSelected {
+  font-weight: 600;
+  background-color: var(--sky-chip-selected-bg);
+  border-color: var(--sky-chip-selected-outline) !important;
+}
+
+.timeRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.timePickerWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeFieldTitle {
+  font-size: calc(12px * var(--bt-scale));
+  font-weight: 500;
+  color: var(--sky-ink-secondary);
+}
+
+.timeTriggerBtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 0;
+  background-color: var(--sky-surface-opaque);
+  color: var(--sky-ink);
+  font-size: calc(17px * var(--bt-scale));
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+}
+
+.resultSummaryBox {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: var(--sky-surface-opaque);
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(13px * var(--bt-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink);
+}
+
+/* ── Following Departures ── */
+.followingStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.followingRow {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--sky-ink);
+  text-align: left;
+  min-height: 44px;
+}
+
+.followingRowTimes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.followingRowTop {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.followingDep {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(20px * var(--bt-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink);
+}
+
+.followingArr {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(16px * var(--bt-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink-secondary);
+}
+
+.followingNote {
+  font-size: calc(12px * var(--bt-scale));
+  color: var(--sky-ink-secondary);
+}
+
+.followingRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.followingCountdown {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(13px * var(--bt-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink-secondary);
+}
+
+/* ── NoticeCard & Footer ── */
+.noticeCardInner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.noticeCardTitle {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(17px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink);
+  margin: 0 0 4px;
+}
+
+.noticeCardMsg {
+  font-size: calc(13px * var(--bt-scale));
+  color: var(--sky-ink-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.serviceFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+  font-size: calc(12px * var(--bt-scale));
+  color: var(--sky-ink-secondary);
+}
+
+.footerDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--sky-positive);
+}
+
+/* ── Timetable Tab ── */
+.ttHeaderTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ttRouteTitle {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(20px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink);
+  margin: 0;
+}
+
+.ttCount {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(13px * var(--bt-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink-secondary);
+}
+
+.ttHourRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.ttHourRowCurrent {
+  background-color: var(--sky-accent-soft);
+}
+
+.ttHourLabel {
+  width: 24px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(16px * var(--bt-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sky-ink-secondary);
+  flex-shrink: 0;
+}
+
+.ttHourLabelCurrent {
+  color: var(--sky-accent-readable);
+}
+
+.ttMinuteGrid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.appRoot[data-large-text='true'] .ttMinuteGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ttCell {
+  position: relative;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sky-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.appRoot[data-button-shapes='true'] .ttCell {
+  border-color: var(--sky-outline-emphasized);
+}
+
+.ttCellRecommended {
+  border: 2px solid var(--sky-accent) !important;
+}
+
+.appRoot[data-diff-color='true'] .ttCellRecommended {
+  border-style: dashed !important;
+}
+
+.ttCellScheduled {
+  background-color: var(--sky-accent) !important;
+  color: var(--sky-accent-ink) !important;
+  border-color: transparent !important;
+}
+
+.ttCellDeparted {
+  opacity: 0.45;
+}
+
+.ttMinuteNum {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(16px * var(--bt-scale));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ttNoteDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  margin-top: 2px;
+  background-color: currentColor;
+}
+
+.ttNoteDotHidden {
+  opacity: 0;
+}
+
+.ttCellBellMark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+}
+
+.ttLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── iOS 26/27 Floating Liquid Glass Tab Bar ── */
+.tabBarWrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.tabBarGlass {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  min-width: 240px;
+  max-width: 310px;
+  width: 100%;
+  border-radius: 999px;
+  background-color: var(--sky-tabbar-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--sky-surface-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.tabBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease-out;
+}
+
+.tabBtnActive {
+  background-color: var(--sky-tabbar-active-pill);
+  color: var(--sky-tab-active-color);
+}
+
+.tabBtnLabel {
+  font-family: var(--bustime-font-rounded);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ── Sheets (iOS Modal Sheet with SkyBackground inside) ── */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.22s ease-out;
+}
+
+.sheetPanel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: min(92dvh, 840px);
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+  animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheetPanelCompact {
+  height: auto;
+  max-height: 75dvh;
+}
+
+@media (min-width: 680px) {
+  .sheetBackdrop {
+    align-items: center;
+    padding: 20px;
+  }
+  .sheetPanel {
+    border-radius: 24px;
+    height: min(88dvh, 780px);
+  }
+  .sheetPanelCompact {
+    height: auto;
+  }
+  .sheetGrabber {
+    display: none;
+  }
+}
+
+.sheetBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sheetGrabber {
+  position: relative;
+  z-index: 2;
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--sky-ink-faint);
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+
+.sheetNavBar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 16px 10px;
+  flex-shrink: 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--sky-ink-faint);
+}
+
+.sheetNavTitle {
+  grid-column: 2;
+  margin: 0;
+  font-family: var(--bustime-font-rounded);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sky-ink);
+  text-align: center;
+}
+
+.sheetNavDone {
+  grid-column: 3;
+  justify-self: end;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--sky-surface-border);
+  background-color: var(--sky-card-bg);
+  color: var(--sky-accent-readable);
+  font-family: var(--bustime-font-rounded);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sheetScroll {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 12px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sheetScroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Notification Options / Management / Settings Specifics ── */
+.optionRowBtn {
+  width: 100%;
+  border-radius: 16px;
+  padding: 16px;
+  background-color: var(--sky-card-bg);
+  border: 1px solid var(--sky-surface-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--sky-ink);
+}
+
+.optionRowContent {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.optionRowTitle {
+  font-family: var(--bustime-font-rounded);
+  font-size: calc(15px * var(--bt-scale));
+  font-weight: 600;
+  color: var(--sky-ink);
+}
+
+.optionRowSub {
+  font-size: calc(12px * var(--bt-scale));
+  color: var(--sky-ink-secondary);
+}
+
+.optionRowDisabled {
+  opacity: 0.48;
+}
+
+.previewStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.previewItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.previewThumb {
+  width: 100%;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--sky-surface-border);
+}
+
+.previewLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sky-ink-secondary);
+}
+
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sky-ink-secondary);
+}
+
+.skySlider {
+  flex: 1 1 auto;
+  height: 6px;
+  accent-color: var(--sky-accent);
+}
+
+.selectWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+
+.modeSelect {
+  appearance: none;
+  border: 1px solid var(--sky-outline-normal);
+  border-radius: 10px;
+  background: var(--sky-surface-opaque);
+  padding: 7px 28px 7px 12px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--sky-accent-readable);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.iosSwitch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 0;
+  padding: 2px;
+  background: rgba(120, 120, 128, 0.34);
+  transition: background-color 0.2s ease;
+}
+
+.iosSwitch[aria-checked='true'] {
+  background: var(--sky-accent);
+}
+
+.iosSwitchThumb {
+  display: block;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.iosSwitch[aria-checked='true'] .iosSwitchThumb {
+  transform: translateX(20px);
+}
+
+.legalLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sky-accent-readable);
+  text-decoration: none;
+}
+
+/* ── Time Picker Wheel & Desktop Controls ── */
+.timeControlsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 8px 12px;
+  border-bottom: 1px solid var(--sky-ink-faint);
+}
+
+.timeDirectInput {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--sky-outline-normal);
+  background: var(--sky-surface-opaque);
+  color: var(--sky-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeStepGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.timeStepBtn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--sky-outline-normal);
+  background: var(--sky-surface-opaque);
+  color: var(--sky-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wheelWrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  height: 220px;
+  padding: 0 20px;
+  margin: 8px 0 8px;
+}
+
+.wheelColon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -52%);
+  z-index: 2;
+  font-family: var(--bustime-font-rounded);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--sky-ink-secondary);
+  pointer-events: none;
+}
+
+.wheelHighlight {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  height: 40px;
+  transform: translateY(-50%);
+  border-radius: 10px;
+  background-color: var(--sky-chip-selected-bg);
+  pointer-events: none;
+}
+
+.wheelColumn {
+  position: relative;
+  z-index: 1;
+  height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: 90px 0;
+}
+
+.wheelColumn::-webkit-scrollbar {
+  display: none;
+}
+
+.wheelOption {
+  width: 100%;
+  height: 40px;
+  scroll-snap-align: center;
+  border: 0;
+  background: transparent;
+  color: var(--sky-ink-secondary);
+  font-family: var(--bustime-font-rounded);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheelOptionActive {
+  color: var(--sky-ink);
+  font-weight: 600;
+}
+
+/* ── Tutorial ── */
+.tutorialHeader {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 0;
+}
+
+.tutorialBody {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 32px;
+  gap: 20px;
+}
+
+.tutorialTitle {
+  font-family: var(--bustime-font-rounded);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--sky-ink);
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.3;
+}
+
+.tutorialDesc {
+  font-size: 15px;
+  color: var(--sky-ink-secondary);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.tutorialDots {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tutorialDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--sky-ink-faint);
+}
+
+.tutorialDotActive {
+  background: var(--sky-ink);
+  transform: scale(1.15);
+}
+
+.tutorialFooter {
+  position: relative;
+  z-index: 2;
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.tutorialAdvanceBtn {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 0;
+  background-color: var(--sky-accent);
+  color: var(--sky-accent-ink);
+  font-family: var(--bustime-font-rounded);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── iOS Alert ── */
+.alertBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.alertBox {
+  width: 100%;
+  max-width: 300px;
+  border-radius: 16px;
+  background: var(--sky-surface-opaque);
+  border: 1px solid var(--sky-surface-border);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  text-align: center;
+}
+
+.alertBody {
+  padding: 20px 18px 16px;
+}
+
+.alertTitle {
+  font-family: var(--bustime-font-rounded);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--sky-ink);
+  margin: 0 0 6px;
+}
+
+.alertMessage {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sky-ink-secondary);
+  white-space: pre-line;
+  margin: 0;
+}
+
+.alertActions {
+  border-top: 1px solid var(--sky-ink-faint);
+  display: flex;
+}
+
+.alertActionBtn {
+  flex: 1 1 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--sky-accent-readable);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.alertActionBtn + .alertActionBtn {
+  border-left: 1px solid var(--sky-ink-faint);
+}
+
+/* ── Dynamic Island & Push Notification Banner ── */
+.islandDock {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+
+.islandCompact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 148px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.islandCountdown {
+  color: #2680bf;
+  font-variant-numeric: tabular-nums;
+}
+
+.islandExpanded {
+  width: min(356px, calc(100vw - 24px));
+  border-radius: 30px;
+  background: #000;
+  color: #fff;
+  padding: 16px 18px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.islandExpandedTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.islandExpandedTime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.islandExpandedCountdown {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2680bf;
+  font-variant-numeric: tabular-nums;
+}
+
+.islandExpandedRoute {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.islandExpandedActions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.islandMiniBtn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 4px 10px;
+  min-height: 28px;
+}
+
+.pushBanner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(390px, calc(100vw - 24px));
+  z-index: 80;
+  border-radius: 22px;
+  padding: 12px 16px;
+  background: var(--sky-surface-opaque);
+  border: 1px solid var(--sky-surface-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* ── Simulation / Environment Test Drawer ── */
+.simDrawer {
+  position: fixed;
+  top: calc(58px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  left: auto;
+  z-index: 60;
+  width: min(350px, calc(100vw - 32px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  padding: 16px;
+  background: var(--sky-surface-opaque);
+  border: 1px solid var(--sky-surface-border);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--sky-ink);
+  font-size: 12px;
+  transform-origin: top right;
+  animation: popoverIn 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (min-width: 960px) {
+  .simDrawer {
+    top: 58px;
+    left: 16px;
+    right: auto;
+    transform-origin: top left;
+  }
+}
+
+.simHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.simGroupTitle {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sky-ink-secondary);
+}
+
+.simChipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.simChip {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--sky-outline-normal);
+  background: transparent;
+  color: var(--sky-ink);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.simChipActive {
+  background: var(--sky-accent);
+  color: var(--sky-accent-ink);
+  border-color: transparent;
+}
+
+.simToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.simSwitch {
+  width: 42px;
+  height: 25px;
+  padding: 2px;
+}
+
+.simSwitchThumb {
+  width: 21px;
+  height: 21px;
+}
+
+.simSwitch[aria-checked='true'] .simSwitchThumb {
+  transform: translateX(17px);
+}
+
+/* ── Widget Preview Cards ── */
+.widgetCard {
+  border-radius: 18px;
+  padding: 12px 14px;
+  background: var(--sky-card-bg);
+  border: 1px solid var(--sky-surface-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  color: var(--sky-ink);
+  width: 100%;
+}
+
+.widgetSmallBox {
+  width: 158px;
+  min-height: 148px;
+  justify-content: space-between;
+}
+
+.widgetLockBox {
+  background: rgba(18, 22, 32, 0.85);
+  color: #f2f6fb;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Desktop-only hover affordances & subtle thin scrollbars (never sticky on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .scrollArea,
+  .sheetScroll,
+  .simDrawer {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sky-ink-faint) transparent;
+  }
+
+  .scrollArea::-webkit-scrollbar,
+  .sheetScroll::-webkit-scrollbar,
+  .simDrawer::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+  }
+
+  .scrollArea::-webkit-scrollbar-thumb,
+  .sheetScroll::-webkit-scrollbar-thumb,
+  .simDrawer::-webkit-scrollbar-thumb {
+    background: var(--sky-ink-faint);
+    border-radius: 999px;
+  }
+
+  .stopPopoverItem:hover {
+    background-color: var(--sky-chip-selected-bg);
+  }
+
+  .utilityPill:hover,
+  .iconBtn:hover:not(:disabled),
+  .sheetNavDone:hover {
+    border-color: var(--sky-outline-emphasized);
+    background-color: var(--sky-surface-opaque);
+  }
+
+  .primaryBtn:hover:not(:disabled),
+  .tutorialAdvanceBtn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .secondaryBtn:hover:not(:disabled),
+  .outlineActionBtn:hover:not(:disabled),
+  .timeTriggerBtn:hover:not(:disabled),
+  .timeStepBtn:hover:not(:disabled),
+  .simChip:hover:not(:disabled),
+  .modeSelect:hover {
+    border-color: var(--sky-outline-emphasized);
+    background-color: var(--sky-chip-selected-bg);
+  }
+
+  .segmentChip:hover:not(:disabled) {
+    background-color: var(--sky-chip-selected-bg);
+  }
+
+  .stopMenuTrigger:hover:not(:disabled),
+  .swapBtn:hover:not(:disabled),
+  .textActionBtn:hover:not(:disabled),
+  .legalLink:hover {
+    opacity: 0.78;
+  }
+
+  .followingRow:hover:not(:disabled),
+  .ttCell:hover:not(:disabled),
+  .optionRowBtn:hover:not(:disabled),
+  .tabBtn:hover {
+    background-color: var(--sky-chip-selected-bg);
+  }
+
+  .widgetCard:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appRoot *,
+  .appRoot *::before,
+  .appRoot *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.appRoot[data-reduced-motion='true'] *,
+.appRoot[data-reduced-motion='true'] *::before,
+.appRoot[data-reduced-motion='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

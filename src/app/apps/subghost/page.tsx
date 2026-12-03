@@ -15,6 +15,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { siteConfig } from '../../../config/site';
+import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram';
+import { SUBGHOST_ARCH_DIAGRAM } from '../../../data/architectureDiagrams';
 import { HookFlow } from './hook-flow';
 import { NotchStage } from './notch-stage';
 import { PixelGhost } from './pixel-ghost';
@@ -370,6 +372,15 @@ done`}</code>
             <span className={styles.tech}>SwiftUI · macOS 14+ · UserNotifications</span>
           </div>
         </div>
+        <ArchitectureDiagram
+          spec={SUBGHOST_ARCH_DIAGRAM}
+          paper="var(--surface-deep)"
+          surface="var(--surface)"
+          accent="var(--cyan, #22d3ee)"
+          ink="var(--ink, var(--site-ink))"
+          muted="var(--muted, var(--site-muted))"
+          line="var(--line, var(--site-line))"
+        />
       </section>
 
       <section className={styles.closing} aria-labelledby="subghost-end-heading">

@@ -1013,7 +1013,7 @@
 .durationDial b { display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: var(--surface); font-size: 20px; }
 .durationDial small { font-size: 10px; }
 .durationTrack { height: 12px; border-radius: 5px; background: var(--line); overflow: hidden; }
-.durationTrack i { display: block; height: 100%; background: var(--teal-ink); }
+.durationTrack i { display: block; width: 100%; height: 100%; background: var(--teal-ink); transform-origin: left center; }
 .demoTv, .proxyScreen { display: grid; place-items: center; min-height: 100px; border: 5px solid #253040; border-radius: 12px; color: white; background: linear-gradient(120deg,#123745,#4975b4); text-align: center; font-size: 14px; margin-bottom: 10px; }
 .demoTv[data-channel='1'] { background: linear-gradient(120deg,#294e31,#bd9b73); }
 .demoTv[data-channel='2'] { background: repeating-linear-gradient(45deg,#354453 0 10px,#6a5482 10px 20px); }
@@ -1025,7 +1025,7 @@
 .proxyScreen[data-playing='true'] { background: linear-gradient(120deg,#12594d,#4975b4); }
 .featureBack progress { width: 100%; accent-color: var(--teal-ink); }
 @media (prefers-reduced-motion: reduce) { .featureBack, .channelDemo { min-width: 0; }
-.demoTv strong { animation: none; } .durationTrack i, .duplicateFiles span { transition: none; transform: none; } }
+.demoTv strong { animation: none; } .durationTrack i { transition: none; } .duplicateFiles span { transition: none; transform: none; } }
 
 /* Controls and diagrams use the same neutral surfaces and blue selection states. */
 .flowScene { grid-template-columns: minmax(150px, 1fr) minmax(80px, 1.3fr) minmax(150px, 1fr); }

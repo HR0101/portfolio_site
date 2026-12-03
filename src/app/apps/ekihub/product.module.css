@@ -901,3 +901,6 @@
   .localNav a { transition: none; }
   .localNav a:first-child:hover, .localNav a:last-child:hover { translate: none; }
 }
+
+/* トップから移した路線図（HubConvergence）．仕組みの図の下に置く */
+.routeExhibit { max-width:1080px; margin:clamp(48px, 6vw, 80px) auto 0; padding-inline:24px; }

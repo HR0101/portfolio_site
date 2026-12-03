@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpDown, Play } from 'lucide-react';
 import { FEATURES } from '../../../config/features';
 import { subscribeToScroll } from '../../../lib/scrollObserver';
 import {
@@ -261,7 +262,7 @@ export function DemoScene() {
           settleFrame();
           setManual(!manual);
           if (!manual) void videoRef.current?.play().catch(() => undefined);
-        }}>{manual ? 'スクロールで見る' : '動画として再生する'}<span aria-hidden="true"> {manual ? '↕' : '▶'}</span></button>}
+        }}>{manual ? 'スクロールで見る' : '動画として再生する'}{manual ? <ArrowUpDown size={14} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}</button>}
         <figcaption>実際のアプリの操作映像。日時・便は撮影時のものです。</figcaption>
       </figure>
     </div>

@@ -10,6 +10,8 @@ import {
   Timer,
 } from 'lucide-react';
 import { siteConfig } from '../../../config/site';
+import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram';
+import { TSUMUGI_ARCH_DIAGRAM } from '../../../data/architectureDiagrams';
 import { DiagnosisGallery } from './diagnosis-gallery';
 import { HalfLifeChart } from './half-life-chart';
 import { WeaveLoom } from './weave-loom';
@@ -289,6 +291,15 @@ export default function TsumugiPage() {
             </div>
           ))}
         </div>
+        <ArchitectureDiagram
+          spec={TSUMUGI_ARCH_DIAGRAM}
+          paper="var(--paper)"
+          surface="var(--paper-deep)"
+          accent="var(--indigo, var(--site-accent))"
+          ink="var(--ink, var(--site-ink))"
+          muted="var(--muted, var(--site-muted))"
+          line="var(--line, var(--site-line))"
+        />
       </section>
 
       <section className={styles.closing} aria-labelledby="tsumugi-end-heading">

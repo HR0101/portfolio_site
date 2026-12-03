@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { CARD_ENTRANCE_DURATION_MS, CARD_ENTRANCE_EASING, cardEntranceFrames, type CardDirection } from '../lib/cardMotion';
+import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 
 // 詳細ページの静的な見出しやカードを、一度だけスクロールに合わせて現す。
 // 既存の Reveal や操作デモとは別の要素を動かし、JS 無効時も内容を隠さない。
@@ -37,7 +38,7 @@ export function ProductMotion() {
       observer?.disconnect();
       animations.forEach((animation) => animation.cancel());
       animations.clear();
-      if (motion.matches) return;
+      if (motion.matches || isMotionPaused()) return;
 
       observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -71,11 +72,13 @@ export function ProductMotion() {
 
     configure();
     motion.addEventListener('change', configure);
+    const unsubscribeMotion = subscribeMotionPreference(configure);
     return () => {
       observer?.disconnect();
       animations.forEach((animation) => animation.cancel());
       markedCards.forEach(element => { delete element.dataset.cardReveal; });
       motion.removeEventListener('change', configure);
+      unsubscribeMotion();
     };
   }, []);
 
