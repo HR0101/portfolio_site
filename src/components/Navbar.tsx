@@ -27,6 +27,9 @@ type NavItem = {
   feature: { title: string; description: string; href: string; image: string; icon?: boolean };
 };
 
+// メガメニュー右側カードの登場遅延（ミリ秒）．リンク群のあと待たせすぎないよう 80ms に抑える
+const MEGA_FEATURE_DELAY_MS = 80;
+
 const appLinks = SWIFT_APPS.filter((app) => app.detailHref).map((app) => ({
   label: app.name, href: app.detailHref!, description: app.platform === 'macos' ? 'macOS アプリ' : 'iPhone アプリ',
 }));
@@ -289,11 +292,11 @@ export function Navbar() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub プロフィールを開く" className="group inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft transition-colors">
+          <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub プロフィールを開く" className="press-effect group inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft transition-colors">
             <GitHubIcon className="w-5 h-5" />
           </a>
           <ThemeToggle />
-          <button ref={menuButtonRef} type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle md:hidden" aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMenuOpen((value) => !value); setOpenId(null); }}>
+          <button ref={menuButtonRef} type="button" className="press-effect inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle md:hidden" aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMenuOpen((value) => !value); setOpenId(null); }}>
             {/* 開閉が変わるたびに作り直し，回りながら三本線と×が入れ替わる */}
             <span key={isMenuOpen ? 'close' : 'open'} className="icon-swap" aria-hidden="true">
               {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -308,7 +311,7 @@ export function Navbar() {
         ref={(node) => { if (node) node.inert = !openId || isMenuOpen; }}
       >
         <div className="nav-collapse-inner">
-          <nav key={displayedId} id={`mega-panel-${displayedId}`} className="mega-layout max-w-6xl mx-auto px-6" data-switching={isSwitching} style={{ '--feature-delay': `${navLinkDelay(displayedItem.groups.reduce((count, group) => count + group.links.length, 0) - 1) + NAV_MOTION.linkStepMs}ms` } as CSSProperties} aria-label={`${displayedItem.label} の詳細`}>
+          <nav key={displayedId} id={`mega-panel-${displayedId}`} className="mega-layout max-w-6xl mx-auto px-6" data-switching={isSwitching} style={{ '--feature-delay': `${MEGA_FEATURE_DELAY_MS}ms` } as CSSProperties} aria-label={`${displayedItem.label} の詳細`}>
             {renderDetails(displayedItem)}
           </nav>
         </div>

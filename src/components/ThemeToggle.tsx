@@ -19,15 +19,16 @@ export function ThemeToggle() {
       id="theme-toggle"
       data-testid="theme-toggle"
       aria-label={theme === 'light' ? 'ダークモードに切り替える' : 'ライトモードに切り替える'}
-      className="group inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-mist dark:hover:bg-night-soft transition-colors"
+      className="press-effect group inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-mist dark:hover:bg-night-soft transition-colors"
     >
-      {/* テーマが変わるたびに作り直し，回りながら入れ替わる */}
-      <span key={theme} className="theme-toggle-icon" aria-hidden="true">
-        {theme === 'light' ? (
-          <Moon className="w-5 h-5 text-slate-800 group-hover:-rotate-[24deg] group-hover:scale-110 transition-transform duration-500" />
-        ) : (
-          <Sun className="w-5 h-5 text-yellow-400 group-hover:rotate-90 group-hover:scale-110 transition-transform duration-500" />
-        )}
+      {/* 月と太陽を両方 DOM に残し，scale + blur + opacity のクロスフェードで途中反転にも対応する */}
+      <span className="icon-crossfade" aria-hidden="true">
+        <span className="icon-crossfade-layer" data-active={theme === 'light'}>
+          <Moon className="w-5 h-5 text-slate-800 group-hover:-rotate-[24deg] group-hover:scale-110 transition-transform duration-300" />
+        </span>
+        <span className="icon-crossfade-layer" data-active={theme === 'dark'}>
+          <Sun className="w-5 h-5 text-yellow-400 group-hover:rotate-90 group-hover:scale-110 transition-transform duration-300" />
+        </span>
       </span>
     </button>
   );

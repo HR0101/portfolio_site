@@ -13,13 +13,13 @@
   --color-body: #333336;         /* 本文の文字（apple.com で最も多く使われている色） */
   --color-subtle: #6e6e73;       /* 補足・メタ情報の文字 */
 
-  /* ダーク（切り替え時） */
-  --color-night: #000000;        /* ページ背景（純黒） */
-  --color-night-soft: #1d1d1f;   /* カード背景 */
+  /* ダーク（既定テーマ） */
+  --color-night: #000000;        /* ページ背景（純黒：Apple.com / Hero 天頂と統一） */
+  --color-night-soft: #1d1d1f;   /* 補助面・フッター */
   --color-night-border: #424245; /* 区切り線 */
-  --color-night-ink: #f5f5f7;    /* 見出しの文字 */
+  --color-night-ink: #f5f5f7;    /* 見出し・本文の文字 */
   --color-night-body: #e8e8ed;   /* 本文の文字 */
-  --color-night-subtle: #86868b; /* 副次的な文字 */
+  --color-night-subtle: #aeaeb2; /* 副次的な文字（--site-muted と統一） */
 
   /* アクセント（Apple の青） */
   --color-accent: #0066cc;        /* リンク・ラベルなどの文字 */
@@ -279,6 +279,34 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 .icon-swap {
   display: inline-flex;
   animation: themeIconIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 状態切替アイコンのクロスフェード（両アイコンを DOM に残し，連打時の途中反転も滑らかに戻す） */
+.icon-crossfade {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.icon-crossfade-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+  pointer-events: none;
+  transition:
+    opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+    transform 300ms cubic-bezier(0.2, 0, 0, 1),
+    filter 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.icon-crossfade-layer[data-active='true'] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
 }
 
 /* ─────────────────────────────────────
@@ -731,6 +759,12 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   .tilt-card {
     transform: none !important;
     transition: none;
+  }
+
+  .icon-crossfade-layer {
+    transform: none;
+    filter: none;
+    transition: opacity var(--dur-press) ease;
   }
 
   .cursor-glow {
@@ -1609,9 +1643,13 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 
 /* ===== ⌘K の操作パネル ===== */
 
-/* 背景は静かに暗くなる */
+/* 背景とパネル本体は高頻度操作向けに短く開く（行スタガーは入れない） */
 .command-palette-backdrop {
-  animation: paletteBackdropIn 0.25s ease both;
+  animation: paletteBackdropIn 150ms ease-out both;
+}
+
+.command-palette-panel {
+  animation: palettePanelIn 150ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes paletteBackdropIn {
@@ -1620,14 +1658,25 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   }
 }
 
-/* 閉じるときは，パネルが少し縮みながら上へ抜け，背景も明るく戻る */
+@keyframes palettePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 閉じるときは開きよりさらに短く（120ms），わずかに縮みながら抜ける */
 .command-palette-backdrop.is-closing {
   pointer-events: none;
-  animation: paletteBackdropOut 0.18s ease both;
+  animation: paletteBackdropOut 120ms ease-out both;
 }
 
 .command-palette-backdrop.is-closing .command-palette-panel {
-  animation: palettePanelOut 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: palettePanelOut 120ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes paletteBackdropOut {
@@ -1639,7 +1688,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 @keyframes palettePanelOut {
   to {
     opacity: 0;
-    transform: translateY(-8px) scale(0.96);
+    transform: translateY(-4px) scale(0.99);
   }
 }
 
@@ -1658,32 +1707,19 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   background: var(--color-mist);
   pointer-events: none;
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.24s cubic-bezier(0.2, 0, 0, 1),
+    height 0.24s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark .command-palette-highlight {
   background: var(--color-night);
 }
 
-/* 開いた直後，候補が上から順に浮かぶ */
-.command-palette-item {
-  animation: paletteItemIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--item-index, 0) * 24ms + 60ms);
-}
-
-@keyframes paletteItemIn {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-
 /* 選んでいる行のアイコンだけ，少し前へ出る */
 .command-palette-icon {
   transition:
-    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.2s;
+    translate 0.2s cubic-bezier(0.2, 0, 0, 1),
+    color 0.15s;
 }
 
 [data-active='true'] > .command-palette-icon {
@@ -1697,9 +1733,9 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 
 @media (prefers-reduced-motion: reduce) {
   .command-palette-backdrop,
+  .command-palette-panel,
   .command-palette-backdrop.is-closing,
-  .command-palette-backdrop.is-closing .command-palette-panel,
-  .command-palette-item {
+  .command-palette-backdrop.is-closing .command-palette-panel {
     animation: none;
   }
 
@@ -1711,4 +1747,24 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   [data-active='true'] > .command-palette-icon {
     translate: none;
   }
+}
+
+/* サイト内「動きを止める」スイッチ（WCAG 2.2.2）：連続アニメーションを一括で一時停止する */
+html[data-motion-paused='true'] *,
+html[data-motion-paused='true'] *::before,
+html[data-motion-paused='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+html[data-motion-paused='true'] .reveal,
+html[data-motion-paused='true'] .reveal-line {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+html[data-motion-paused='true'] .icon-crossfade-layer {
+  transform: none;
+  filter: none;
+  transition: opacity var(--dur-press) ease;
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { FEATURES } from '../../../config/features';
 import { subscribeToScroll } from '../../../lib/scrollObserver';
 import { getWorldTime, subscribeWorldTime } from '../../../lib/world/worldClock';
+import { isMotionPaused, subscribeMotionPreference } from '../../../lib/motionPreference';
 import {
   PUDDLE_FIXED_STEP_SEC,
   PUDDLE_FULL_REVEAL_RADIUS,
@@ -79,7 +80,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
     let disposed = false;
     let inView = isPage;
-    let reduced = reducedMedia.matches;
+    let reduced = reducedMedia.matches || isMotionPaused();
     let isDark = document.documentElement.classList.contains('dark');
     let profile = getPuddleProfile(window.innerWidth, coarseMedia.matches);
     let cssWidth = 0;
@@ -508,7 +509,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
     const onVisibilityChange = () => updatePlayback();
     const onMotionChange = () => {
-      reduced = reducedMedia.matches;
+      reduced = reducedMedia.matches || isMotionPaused();
       syncHostPresentation();
       updatePlayback();
     };
@@ -533,6 +534,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
     reducedMedia.addEventListener('change', onMotionChange);
+    const unsubscribeMotion = subscribeMotionPreference(onMotionChange);
     coarseMedia.addEventListener('change', onPointerMediaChange);
     canvas.addEventListener('webglcontextlost', onContextLost);
 
@@ -541,6 +543,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       stopLoop();
       unsubscribeScroll();
       unsubscribeWorldTime();
+      unsubscribeMotion();
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();
       themeObserver.disconnect();

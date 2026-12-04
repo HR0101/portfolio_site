@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { FEATURES } from '../../../config/features';
+import { isMotionPaused } from '../../../lib/motionPreference';
 import styles from './GlassRainSplash.module.css';
 
 // 濡れたガラスの部品に，ときどき小さな雨粒が当たって弾ける（2026-12-02．ユーザー指定「部品が雨を受ける」）．
@@ -38,7 +39,7 @@ export function GlassRainSplash() {
     // 画面に見えている部品を 1 つ選び，上の縁の近くに輪を出す
     const splash = () => {
       try {
-        if (!document.hidden && !reduced.matches) {
+        if (!document.hidden && !reduced.matches && !isMotionPaused()) {
           const targets = Array.from(document.querySelectorAll<HTMLElement>(SPLASH_TARGET_SELECTOR)).filter((element) => {
             const box = element.getBoundingClientRect();
             return box.width > 60 && box.height > 32 && box.top > 64 && box.bottom < window.innerHeight && box.left >= 0 && box.right <= window.innerWidth;

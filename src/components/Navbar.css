@@ -130,7 +130,7 @@
   transition-duration:var(--dur-fast);
 }
 .mega-panel.is-open .mega-link { transition-delay:var(--link-delay, 0ms), var(--link-delay, 0ms), 0ms; }
-.mega-panel.is-open .mega-feature { transition-delay:var(--feature-delay, 200ms); }
+.mega-panel.is-open .mega-feature { transition-delay:var(--feature-delay, 80ms); }
 /* 閉じた状態で内容が切り替わってから開く場合も，同じ初期値から始めます． */
 @starting-style {
   .mega-panel.is-open :is(.mega-link, .mega-group-title) { opacity:0; transform:translateY(4px); }

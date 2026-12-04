@@ -1,5 +1,5 @@
 /* ライトは白地・黒文字、ダークは黒地・白文字。色のある空の帯は両テーマで保つ。 */
-.runway { height:160svh; --hero-blue:#1d1d1f; --hero-muted:rgb(0 0 0 / .64); --hero-terminal:#f0f0f2; --hero-prompt:var(--world-hardware); color:#171719; }
+.runway { height:125svh; --hero-blue:#1d1d1f; --hero-muted:rgb(0 0 0 / .64); --hero-terminal:#f0f0f2; --hero-prompt:var(--world-hardware); color:#171719; }
 /* ===== 空 =====
    参考：unitedcarriers.com の序盤の構成（色と構成の考え方のみ）．最初は真っ黒な画面で，下へ移るときに，
    黒い円の縁が下から現れ，紫 → 青 → 水色と変わって白になり，次のセクションへつながる．
@@ -14,17 +14,16 @@
   --stage-h:max(100svh,720px);
   /* 黒い円の半径：ヒーローの下の隅までの距離から少し引く */
   --sky-r0:calc(hypot(50vw,var(--stage-h)) - 40px);
-  /* 円の縁の色．位置は黒い円の半径からの距離．黒から青まではすばやく，水色から白へは長くゆったり
-     （参考サイトは，水色の帯が厚く，白へゆっくり抜ける）．縁の厚みは約 580px：
-     読める情報のない移動区間を長くしないため，参考の帯より薄く詰めてある．
+  /* 円の縁の色．位置は黒い円の半径からの距離．縁の厚みを 380px へ圧縮し，
+     青い円弧の余韻を残しつつテンポよく水溜まり＆About へ着地させる．
      白のあと，次の面（暗い章）へは灰色を経由せず，青の縁（--sky-limb）を挟んで沈める */
   --sky-stops:
     var(--sky-zenith) 0, var(--sky-zenith) var(--sky-r0),
-    var(--sky-indigo) calc(var(--sky-r0) + 70px), var(--sky-violet) calc(var(--sky-r0) + 135px),
-    var(--sky-blue) calc(var(--sky-r0) + 200px), var(--sky-blue-light) calc(var(--sky-r0) + 270px),
-    var(--sky-light) calc(var(--sky-r0) + 345px), var(--sky-pale) calc(var(--sky-r0) + 420px),
-    var(--sky-haze) calc(var(--sky-r0) + 480px), var(--sky-limb) calc(var(--sky-r0) + 530px),
-    var(--sky-end) calc(var(--sky-r0) + 590px);
+    var(--sky-indigo) calc(var(--sky-r0) + 45px), var(--sky-violet) calc(var(--sky-r0) + 88px),
+    var(--sky-blue) calc(var(--sky-r0) + 130px), var(--sky-blue-light) calc(var(--sky-r0) + 175px),
+    var(--sky-light) calc(var(--sky-r0) + 225px), var(--sky-pale) calc(var(--sky-r0) + 272px),
+    var(--sky-haze) calc(var(--sky-r0) + 310px), var(--sky-limb) calc(var(--sky-r0) + 345px),
+    var(--sky-end) calc(var(--sky-r0) + 380px);
 }
 @supports not (width:hypot(1px,1px)) { .runway, .skyBridge { --sky-r0:1100px; } }
 @media(min-width:761px) and (max-height:820px) { .runway, .skyBridge { --stage-h:820px; } }
@@ -36,11 +35,11 @@
   background:radial-gradient(circle at 50% 0, var(--sky-stops));
 }
 /* ヒーローの直後に置く，空の続き．円の中心は，ヒーローの上端の中央（＝帯の上端から --stage-h だけ上）．
-   高さは，円の縁が次の面の色になるまで（黒い円の半径 + 縁の厚み 590px - ヒーローの高さ）に少し足した分 */
+   高さは，円の縁が次の面の色になるまで（黒い円の半径 + 縁の厚み 380px - ヒーローの高さ）に少し足した分 */
 .skyBridge {
   --sky-end:#fff;
   position:relative; z-index:0; pointer-events:none;
-  height:max(480px,calc(var(--sky-r0) + 620px - var(--stage-h)));
+  height:max(320px,calc(var(--sky-r0) + 400px - var(--stage-h)));
   background:radial-gradient(circle at 50% calc(-1 * var(--stage-h)), var(--sky-stops));
 }
 .wash { position:absolute; z-index:-2; inset:-15%; pointer-events:none; }

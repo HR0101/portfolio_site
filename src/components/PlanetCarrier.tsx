@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { DotPlanet, type DotPlanetHandle } from './DotPlanet';
 import { subscribeToScroll } from '../lib/scrollObserver';
 import { getHeroPlanetFrame } from '../lib/planetJourney';
+import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 import { registerSharedPlanet } from '../lib/sharedPlanet';
 import './PlanetCarrier.css';
 
@@ -37,7 +38,7 @@ export function PlanetCarrier() {
       handle.setDetail(1);
       handle.setTone(1);
       handle.setHeroVisibility(Number(sourceBounds.bottom > 0));
-      handle.setAutoRotate(!reduced.matches);
+      handle.setAutoRotate(!reduced.matches && !isMotionPaused());
       handle.setFrame({ ...startFrame, top: startFrame.top - window.scrollY });
       handle.setProgress(0);
     };
@@ -46,12 +47,14 @@ export function PlanetCarrier() {
     const resize = new ResizeObserver(measure);
     resize.observe(source); resize.observe(hero);
     reduced.addEventListener('change', measure);
+    const unsubscribeMotion = subscribeMotionPreference(measure);
     window.addEventListener('pageshow', measure);
     measure();
     return () => {
       registerSharedPlanet(null);
       unsubscribe(); resize.disconnect();
       reduced.removeEventListener('change', measure);
+      unsubscribeMotion();
       window.removeEventListener('pageshow', measure);
     };
   }, []);

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, Bell, LocateFixed, Layers, MoonStar, CloudRain, Waves, Wind, Snowflake, Sparkles } from 'lucide-react';
 import { siteConfig } from '../../../config/site';
+import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram';
+import { BUSTIME_ARCH_DIAGRAM } from '../../../data/architectureDiagrams';
 import { DemoScene } from './demo-scene';
 import { SkyGallery } from './sky-gallery';
 import { AppIconCube } from './app-icon-cube';
@@ -95,6 +97,7 @@ export default function BusTimeAppPage() {
           <div data-product-enter><span className={styles.number}>02 / READABILITY</span><h3>風景が変わっても、読みやすく。</h3><p>空の明るさに合わせ、文字やカードの配色も調整。夕方に文字と背景が似た明るさになることを避け、必要な情報が埋もれないようにしています。</p><span className={styles.tech}>SwiftUI · 時刻連動パレット</span></div>
           <div data-product-enter><span className={styles.number}>03 / COMFORT</span><h3>動きを減らしても、伝わる。</h3><p>「視差効果を減らす」に対応。波や星のアニメーションを静止させ、雨や雪は静止した表現として残します。見た目の楽しさと負担の少なさを両立させます。</p><span className={styles.tech}>Canvas · アクセシビリティ</span></div>
         </div>
+        <ArchitectureDiagram spec={BUSTIME_ARCH_DIAGRAM} />
       </section>
 
       <section className={styles.closing} aria-labelledby="bustime-end-heading">

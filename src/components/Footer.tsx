@@ -3,7 +3,7 @@ import { GitHubIcon } from './icons/GitHubIcon';
 import { siteConfig } from '../config/site';
 import { SWIFT_APPS } from '../data/apps';
 import { ALL_WORKS } from '../data/works';
-import { FooterWordmark, JapanClock } from './FooterMotion';
+import { FooterWordmark, JapanClock, MotionPauseButton } from './FooterMotion';
 import { RollLabel } from './RollLabel';
 import './Footer.css';
 
@@ -35,20 +35,21 @@ export function Footer() {
             <p><kbd>⌘K</kbd> でどこへでも移動できます．</p>
           </div>
           <div className="site-footer-social">
+          <MotionPauseButton />
           <JapanClock />
           <a
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub プロフィールを開く"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:-rotate-6 transition-[color,background-color,transform] duration-200"
+            className="press-effect inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:-rotate-6 transition-[color,background-color,transform] duration-200"
           >
             <GitHubIcon className="w-5 h-5" />
           </a>
           <a
             href={`mailto:${siteConfig.email}`}
             aria-label="メールを送る"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:rotate-6 transition-[color,background-color,transform] duration-200"
+            className="press-effect inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:rotate-6 transition-[color,background-color,transform] duration-200"
           >
             <Mail className="w-5 h-5" />
           </a>

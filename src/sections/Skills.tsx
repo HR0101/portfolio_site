@@ -9,7 +9,9 @@ import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { RollingNumber } from '../components/RollingNumber';
 import { SplitTextReveal } from '../components/SplitTextReveal';
+import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
 import { SWIFT_APPS } from '../data/apps';
+import { SKILLS_PYTHON_DIAGRAM, SKILLS_WEB_DIAGRAM } from '../data/architectureDiagrams';
 import { siteConfig } from '../config/site';
 import { SkillExamples } from './SkillExamples';
 import { SkillLab, type SkillLabId } from './skillLab/SkillLab';
@@ -18,8 +20,6 @@ import styles from './Skills.module.css';
 
 const SHOWCASE_APPS = ['Subghost', 'BusTimeApp', 'Tsumugi'].map((name) => SWIFT_APPS.find((app) => app.name === name)!);
 const REPOSITORY_COUNT = SWIFT_APPS.reduce((total, app) => total + app.repositories.length, 0);
-const PIPELINE_RESET_MS = 120;
-const PIPELINE_SETTLE_MS = 440;
 const CardEnteredContext = createContext(false);
 
 // 技術名（大きな文字）．本名と補足（/ SwiftUI など）を，それぞれ 1 文字ずつ起き上がらせる
@@ -34,7 +34,6 @@ function SkillName({ name, sub }: { name: string; sub?: string }) {
 function SkillCard({ children, className = '' }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
-  const replayTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => {
     const card = ref.current;
     const reveal = card?.closest<HTMLElement>('.reveal');
@@ -57,24 +56,10 @@ function SkillCard({ children, className = '' }: { children: ReactNode; classNam
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      replayTimers.current.forEach(clearTimeout);
     };
   }, [ref]);
-  const replayPipeline = () => {
-    const pipeline = ref.current?.querySelector<HTMLElement>('[data-pipeline]');
-    if (!pipeline || !entered || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    replayTimers.current.forEach(clearTimeout);
-    pipeline.dataset.replay = 'reset';
-    replayTimers.current = [
-      setTimeout(() => { pipeline.dataset.replay = 'play'; }, PIPELINE_RESET_MS),
-      setTimeout(() => { pipeline.dataset.replay = 'settle'; }, PIPELINE_RESET_MS + PIPELINE_SETTLE_MS),
-    ];
-  };
   return <CardEnteredContext.Provider value={entered}>
-    <div ref={ref} className={`${styles.card} ${className}`} data-entered={entered}
-      onPointerEnter={event => {
-        if (event.pointerType !== 'touch' && matchMedia('(hover: hover) and (pointer: fine)').matches) replayPipeline();
-      }} onFocusCapture={replayPipeline}>{children}</div>
+    <div ref={ref} className={`${styles.card} ${className}`} data-entered={entered}>{children}</div>
   </CardEnteredContext.Provider>;
 }
 
@@ -150,10 +135,8 @@ export function Skills() {
                   <p className={styles.evidence}>EkiHub・このポートフォリオサイト</p>
                   <span className={styles.linkEntrance}><Link className={`${styles.textLink} press-effect`} href="#works">Web サービスへ <ArrowUpRight size={16} aria-hidden="true" /></Link></span>
                 </div>
-                <div className={styles.browserVisual} aria-hidden="true">
-                  <div className={styles.browserBar}><i /><i /><i /><span>localhost</span></div>
-                  <div className={styles.code}><span>&lt;<b>Idea</b></span><span>   language=<em>"TypeScript"</em></span><span>   framework=<em>"Next.js"</em></span><span>   /&gt;<i className={styles.caret} /></span></div>
-                  <div className={styles.browserPreview}><span /><span /><span /></div>
+                <div className={styles.diagramVisual}>
+                  <ArchitectureDiagram spec={SKILLS_WEB_DIAGRAM} accent="var(--world-trust)" compact />
                 </div>
               </div>
             </SkillCard>
@@ -166,7 +149,9 @@ export function Skills() {
               </div>
               <div className={styles.body}>
                 <p className={styles.description}>動画をターミナルの文字で再生する CLI などをつくっています．</p>
-                <div className={styles.pipeline} data-pipeline aria-hidden="true"><span><span>Data</span></span><i className={styles.dataLink}><i /></i><span><span>Script</span></span><i className={styles.dataLink}><i /></i><span><span>Done</span></span></div>
+                <div className={styles.diagramVisual}>
+                  <ArchitectureDiagram spec={SKILLS_PYTHON_DIAGRAM} accent="var(--world-learn)" compact />
+                </div>
                 <p className={styles.evidence}>データ処理・自動化・機械学習</p>
                 <span className={styles.linkEntrance}><a className={`${styles.textLink} press-effect`} href={`${siteConfig.githubUrl}?tab=repositories&language=python`}>AeroPath / FraTerm など <ArrowUpRight size={15} aria-hidden="true" /></a></span>
                 {FEATURES.skillLab && <a className={`${styles.labLink} press-effect`} href="#skill-lab" onClick={() => openLab('python')}>展示を見る <ArrowUpRight size={15} aria-hidden="true" /></a>}

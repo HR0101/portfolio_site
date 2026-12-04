@@ -1,9 +1,10 @@
 "use client";
 
-import { SunMoon } from 'lucide-react';
+import { Pause, Play, SunMoon } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useInView } from '../hooks/useInView';
 import { createParticleWordmark, WORDMARK_PARTICLE_PADDING } from '../lib/particleWordmarkCanvas';
+import { isMotionPaused, subscribeMotionPreference, toggleMotionPaused } from '../lib/motionPreference';
 import { getJapanHour, getTimeBandAt, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
 import { cycleWorldTimeTrial, getWorldTime } from '../lib/world/worldClock';
 
@@ -123,5 +124,38 @@ export function JapanClock() {
         </span>
       </button>
     </p>
+  );
+}
+
+// 背景の水溜まり・惑星・3D粒子・連続 CSS アニメを一時停止／再開するスイッチ（WCAG 2.2.2）
+export function MotionPauseButton() {
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setPaused(isMotionPaused());
+    sync();
+    return subscribeMotionPreference(sync);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className="footer-motion-button press-effect"
+      onClick={() => setPaused(toggleMotionPaused())}
+      aria-pressed={paused}
+      aria-label={paused ? '背景の動きを再開する' : '背景の動きを一時停止する'}
+      data-motion-paused={paused ? 'true' : undefined}
+      data-testid="motion-pause-button"
+    >
+      <span className="icon-crossfade" aria-hidden="true">
+        <span className="icon-crossfade-layer" data-active={!paused}>
+          <Pause size={13} strokeWidth={1.6} />
+        </span>
+        <span className="icon-crossfade-layer" data-active={paused}>
+          <Play size={13} strokeWidth={1.6} />
+        </span>
+      </span>
+      <span>{paused ? '動きを再開' : '動きを止める'}</span>
+    </button>
   );
 }

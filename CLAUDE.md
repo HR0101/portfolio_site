@@ -127,21 +127,21 @@ Contribution Graph は2段構え: `GITHUB_TOKEN` 設定時は GraphQL で取得�
 - **Apple Music「最近聴いた曲」**（`RecentMusic.tsx`・`RecentMusic.module.css`・`musicService.ts`．Profile セクションの基本情報カードと年表の間）：Developer Token（ES256 の JWT）を WebCrypto で署名し，`GET /v1/me/recent/played/tracks?limit=10&offset=0&types=songs,library-songs,music-videos,library-music-videos`（10 件埋まったときは `offset=10&limit=5` で続きを取得し最大 15 件・MV 含む）を Music User Token つきで呼ぶ．UI は大きなレコード盤つきジャケット（チルト・ホバー回転・`resizeArtworkUrl` で 360px 取得）＋横 3 列 × 縦 5 行の曲切替一覧で，水溜まり背景上でも視認性を保つようデータ取得後のみ `SurfaceCard`（`overflow: clip`）で包む．`useInView` の監視対象は `[data-testid="profile-specs"]`（`RECENT_MUSIC_OBSERVER_SELECTOR`．`tests/profile.test.mjs` で実在を検証）．**出すのは曲名・アーティスト・アルバム・ジャケット（`*.mzstatic.com` の https だけ）・Apple Music の URL だけで，再生日時・ID は出さない**．本番で取れなかったとき（`success` 以外・空）は**何も描画しない**（エラー文・空の枠・ダミーを出さない．ローカル `NODE_ENV === 'development'` かつ `APPLE_MUSIC_USER_TOKEN` 未設定時のみ UI 確認用の見本 15 曲を返す）．ジャケットのため CSP の `img-src` に `https://*.mzstatic.com`（`next.config.mjs` と `public/_headers` の両方）．Music User Token は約 6 か月で失効（`token_expired`）するので，`node scripts/apple-music-user-token.mjs`（ローカルのみ．`127.0.0.1:8787`．トークンはファイルにもログにも出さず画面に表示する）で取り直して Secret を更新する．
 - テスト：`tests/edge-github.test.mjs`・`tests/edge-apple-music.test.mjs`（`fetch`・時刻・WebCrypto を注入して，署名の検証・整形・apiStatus・Secret が応答に出ないこと・キャッシュの TTL を確かめる）．
 
-### テーマ（既定はダーク．ライトは白基調・やわらかいトーン）
+### テーマとデザインシステム（正本：`DESIGN.md`）
 
 **デフォルトはダーク**（2026-12-01．ユーザー指定）．`<html>` に最初から `.dark` を付けて配信し（JS が無効でもダーク），localStorage に明示的に `light` が保存されている場合のみライト表示（`layout.tsx` のフラッシュ防止スクリプトと `ThemeProvider.tsx` の両方に同じロジックがあり，変更時は両方を同期させること．E2E が html の `dark` クラスを確かめる）．ブラウザの UI 色（`viewport.themeColor`）とマニフェストの色もダークの背景 `#000000`．共有カード（OGP 画像）は白のまま．Tailwind v4 の `@variant dark` + `.dark` クラス方式．
 
-配色トークンは `globals.css` の `@theme` に集約している．
+デザイン規約・カラー役割・タイポグラフィ・Wet Glass・動きの正本はリポジトリ直下の **`DESIGN.md`** に集約している．プリミティブは `src/app/globals.css`（`@theme`），役割別変数は `src/app/design-tokens.css`（`@theme` を参照して一本化），Canvas/WebGL 用世界色は `src/lib/world/palette.ts` で同期する．
 
-| トークン | 用途 |
-| --- | --- |
-| `cream` (#fbfaf9) | ページ背景（わずかに温かみのある白） |
-| `mist` (#f3f4f7) | セクションやタグの淡い面 |
-| `soft` (#ebedf3) | ボーダー（線を目立たせない） |
-| `ink` (#313a4b) | 本文の文字色（真っ黒を避ける） |
-| `night` / `night-soft` / `night-border` | ダークモードの背景・カード・ボーダー |
+| トークン | Dark | Light | 用途 |
+| --- | --- | --- | --- |
+| `--site-surface` (`night` / `cream`) | `#000000` | `#ffffff` | ページ基準背景（純黒は Hero 天頂・Apple 展示文法と統一） |
+| `--site-surface-soft` (`night-soft` / `mist`) | `#1d1d1f` | `#f5f5f7` | フッターの乾いた軒下・補助面 |
+| `--site-ink` (`night-ink` / `ink`) | `#f5f5f7` | `#1d1d1f` | 見出し・本文の文字 |
+| `--site-muted` (`night-subtle` / `subtle`) | `#aeaeb2` | `#6e6e73` | 補足・メタ情報の文字 |
+| `--site-accent` (`accent-dark` / `accent`) | `#2997ff` | `#0066cc` | 操作できるリンク・選択状態（Action Blue） |
 
-**やわらかい印象を保つための約束事**: 面は `bg-white` / `bg-mist`，線は `border-soft`，影は `shadow-soft` / `shadow-soft-lg`（広く淡い影．`shadow-sky-500/25` のような色付きの強い影は使わない），角丸は `rounded-3xl`（小さな要素は `rounded-2xl`），アイコンチップやカードヘッダーのグラデーションは **300〜400 番台**で組む（500〜600 番台は使わない），見出しは `font-semibold`（Hero の h1 のみ `font-bold`）．
+**品質の約束事**: カードに影は付けず 1px 罫線と面の差で分ける（影は製品画像・アプリアイコンのみ）．角丸は `--site-radius-card`（`28px`），タッチターゲット最小 `44px`，`transition: all` 禁止，入力枠コントラスト 3:1 以上．各アプリ紹介ページ（`src/app/apps/*`）固有の配色はモジュール内で完結させる．
 
 ### エラー時の画面
 

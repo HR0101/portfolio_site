@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Copy,
   ExternalLink,
   Moon,
+  Pause,
+  Play,
+  Presentation,
   Search,
   Sparkles,
   Sun,
@@ -18,6 +21,7 @@ import { ALL_WORKS, GAMES_PATH } from '../data/works';
 import { LAB_PATH } from '../data/lab';
 import { NOTES_PATH } from '../data/notes';
 import { FEATURES } from '../config/features';
+import { isMotionPaused, subscribeMotionPreference, toggleMotionPaused } from '../lib/motionPreference';
 import { PRELOADING_CLASS } from '../lib/preloader';
 import { navigateToSection } from '../lib/sectionNavigation';
 import { navigateToPage } from '../lib/transitionEffects';
@@ -54,10 +58,8 @@ interface HighlightBox {
   height: number;
 }
 
-// 開いた直後に候補を順に並べるとき，遅らせる行数の上限
-const MAX_STAGGERED_ITEMS = 8;
-// 閉じる動きにかける時間（ミリ秒）．この間はパネルを残し，縮みながら消えるところを見せる
-const CLOSE_ANIMATION_MS = 180;
+// 閉じる動きにかける時間（ミリ秒）．開き（150ms）より短い 120ms で静かに抜ける
+const CLOSE_ANIMATION_MS = 120;
 
 // macOS の Spotlight のように ⌘K で開く操作パネル．
 // キーボードだけでセクション移動・テーマ切替・連絡先のコピーができる．
@@ -75,6 +77,13 @@ export function CommandPalette() {
   const listRef = useRef<HTMLUListElement | null>(null);
   const [highlight, setHighlight] = useState<HighlightBox | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const [motionPaused, setMotionPausedState] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setMotionPausedState(isMotionPaused());
+    sync();
+    return subscribeMotionPreference(sync);
+  }, []);
 
   const closePalette = useCallback(() => {
     // すでに閉じかけているときは何もしない
@@ -231,6 +240,30 @@ export function CommandPalette() {
         },
       },
       {
+        id: 'toggle-motion',
+        label: motionPaused ? '背景の動きを再開する' : '背景の動きを一時停止する',
+        hint: '表示',
+        icon: motionPaused ? Play : Pause,
+        keywords: 'motion animation pause reduce 動き アニメーション 停止 再開',
+        run: () => {
+          const next = toggleMotionPaused();
+          setMotionPausedState(next);
+          setStatusMessage(next ? '背景の動きを一時停止しました' : '背景の動きを再開しました');
+          closePalette();
+        },
+      },
+      {
+        id: 'open-pitch-deck',
+        label: '16:9 紹介スライドを開く',
+        hint: 'スライド',
+        icon: Presentation,
+        keywords: 'deck slide pitch presentation スライド 発表 自己紹介 16:9',
+        run: () => {
+          closePalette();
+          window.open('/deck.html', '_blank', 'noopener,noreferrer');
+        },
+      },
+      {
         id: 'copy-email',
         label: 'メールアドレスをコピー',
         hint: siteConfig.email,
@@ -256,7 +289,7 @@ export function CommandPalette() {
         },
       },
     ];
-  }, [theme, toggleTheme, scrollToSection, closePalette]);
+  }, [theme, toggleTheme, motionPaused, scrollToSection, closePalette]);
 
   // 入力に一致する項目だけに絞り込む
   const filteredActions = useMemo(() => {
@@ -355,7 +388,7 @@ export function CommandPalette() {
           data-testid="command-palette"
         >
           <div
-            className="command-palette-panel animate-pop-in w-full max-w-lg rounded-3xl bg-white dark:bg-night-soft border border-soft dark:border-night-border shadow-soft-lg overflow-hidden"
+            className="command-palette-panel w-full max-w-lg rounded-3xl bg-white dark:bg-night-soft border border-soft dark:border-night-border shadow-soft-lg overflow-hidden"
             onClick={(event) => event.stopPropagation()}
           >
             {/* 検索欄 */}
@@ -403,7 +436,6 @@ export function CommandPalette() {
                     key={action.id}
                     data-palette-item
                     className="command-palette-item"
-                    style={{ '--item-index': Math.min(index, MAX_STAGGERED_ITEMS) } as CSSProperties}
                   >
                     <button
                       type="button"

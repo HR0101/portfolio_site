@@ -776,8 +776,8 @@ export function createUmbrellaDrip(
 // ===== Hero の空の弧 → 下から満ちる水面（2026-12-01．ユーザー指定「惑星からの波紋は突拍子もない」）=====
 // 水面の縁は，Hero の空の黒い円（中心はヒーローの上端の中央，半径は --sky-r0）と同じ中心の円で，
 // 半径だけ空の弧より外側へ広げる．スクロールに 1:1 で連動し（時間では進めない），空の弧と一緒に下から上がってくる．
-// 空の弧の紫〜青の帯（半径 +70〜+270px）は水面の上に残し，その先の明るい帯から水に替わる．
-export const PUDDLE_HORIZON_OFFSET_PX = 240;
+// 空の弧の紫〜青の帯（半径 +45〜+175px）は水面の上に残し，その先の明るい帯から水に替わる．
+export const PUDDLE_HORIZON_OFFSET_PX = 160;
 // 縁のゆらぎと縁取りのぼかしが画面へはみ出さないための余白（px）
 export const PUDDLE_HORIZON_MARGIN_PX = 48;
 

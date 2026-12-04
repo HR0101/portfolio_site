@@ -45,12 +45,19 @@
 .contact-send-flight { animation: contact-send-flight var(--dur-base) var(--ease-out) both; }
 .copy-email-button { transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
 .copy-email-button:focus-visible { color: var(--site-ink); background: var(--site-surface-soft); }
-.copy-icons { display: inline-grid; }
-.copy-icons .icon-swap { grid-area: 1 / 1; animation: none; transition: opacity var(--dur-fast) ease, transform var(--dur-base) var(--ease-out); }
-.copy-idle { opacity: 1; transform: rotate(0); }
-.copy-done { opacity: 0; transform: rotate(-90deg); }
-.copy-email[data-copied='true'] .copy-idle { opacity: 0; transform: rotate(90deg); }
-.copy-email[data-copied='true'] .copy-done { opacity: 1; transform: rotate(0); }
+.copy-icons { display: inline-grid; place-items: center; }
+.copy-icons .icon-swap {
+  grid-area: 1 / 1;
+  animation: none;
+  transition:
+    opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+    transform 300ms cubic-bezier(0.2, 0, 0, 1),
+    filter 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+.copy-idle { opacity: 1; transform: scale(1); filter: blur(0px); }
+.copy-done { opacity: 0; transform: scale(0.25); filter: blur(4px); }
+.copy-email[data-copied='true'] .copy-idle { opacity: 0; transform: scale(0.25); filter: blur(4px); }
+.copy-email[data-copied='true'] .copy-done { opacity: 1; transform: scale(1); filter: blur(0px); }
 .copy-feedback { display: grid; pointer-events: none; }
 .copy-message { grid-area: 1 / 1; opacity: 0; transform: translateY(4px); transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
 .copy-message[data-visible='true'] { opacity: 1; transform: translateY(0); }
@@ -78,7 +85,7 @@
   .contact-submit:focus-visible svg { transform: none; }
   .contact-send-flight { animation: none; }
   .copy-icons .icon-swap,
-  .copy-email[data-copied='true'] .icon-swap { transform: none; transition: opacity var(--dur-press) ease; }
+  .copy-email[data-copied='true'] .icon-swap { transform: none; filter: none; transition: opacity var(--dur-press) ease; }
   .copy-message { transform: none; transition: opacity var(--dur-press) ease; }
   @starting-style { .contact-character-count > span { transform: none; } }
 }

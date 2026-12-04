@@ -1,23 +1,15 @@
 "use client";
 
-import React, { createContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import {
+  ThemeContext,
+  type Theme,
+  type ThemeContextType,
+  type ThemeRevealOrigin,
+} from '../lib/themeContext';
 
-export type Theme = 'light' | 'dark';
-
-// 新しい配色を広げ始める画面上の位置（ビューポート座標）
-export interface ThemeRevealOrigin {
-  x: number;
-  y: number;
-}
-
-export interface ThemeContextType {
-  theme: Theme;
-  // origin を渡すと，その位置から新しい配色が円形に広がる（省略時は画面の中央から）
-  toggleTheme: (origin?: ThemeRevealOrigin) => void;
-}
-
-export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+export { ThemeContext, type Theme, type ThemeContextType, type ThemeRevealOrigin };
 
 // 円が画面の端まで広がりきる時間（ミリ秒）
 const THEME_REVEAL_DURATION_MS = 1080;

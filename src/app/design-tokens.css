@@ -1,14 +1,15 @@
-/* サイト共通の役割別トークン。作品固有の色は各作品内で定義する。 */
+/* サイト共通の役割別トークン（正本：DESIGN.md．基準色は globals.css の @theme から参照する）．
+   作品固有の色は各作品（src/app/apps/*）内で完結して定義する． */
 :root {
-  --site-surface: #fff;
-  --site-surface-raised: #fff;
-  --site-surface-soft: #f5f5f7;
-  --site-ink: #1d1d1f;
-  --site-muted: #6e6e73;
+  --site-surface: var(--color-cream);
+  --site-surface-raised: var(--color-cream);
+  --site-surface-soft: var(--color-mist);
+  --site-ink: var(--color-ink);
+  --site-muted: var(--color-subtle);
   --site-line: #e0e0e0;
   /* 操作できるものは，この 1 色の青だけ（Action Blue）．キーボードの輪郭だけ少し明るい青 */
-  --site-accent: #0066cc;
-  --site-focus: #0071e3;
+  --site-accent: var(--color-accent);
+  --site-focus: var(--color-accent-strong);
   --site-accent-soft: #e9f0fa;
   /* 世界の色（lib/world/palette.ts の WORLD_LOOKS と同じ値）．飾りにだけ使う（操作の色は --site-accent の青のまま） */
   --world-ink: #16161a;
@@ -39,19 +40,19 @@
 }
 
 .dark {
-  --site-surface: #000;
+  --site-surface: var(--color-night);
   --site-surface-raised: #272729;
-  --site-surface-soft: #1d1d1f;
-  --site-ink: #f5f5f7;
-  --site-muted: #aeaeb2;
+  --site-surface-soft: var(--color-night-soft);
+  --site-ink: var(--color-night-ink);
+  --site-muted: var(--color-night-subtle);
   --site-line: #38383a;
-  --site-accent: #2997ff;
+  --site-accent: var(--color-accent-dark);
   --world-ink: #f7f4ee;
   --world-learn: #ffb829;
   --world-apps: #9b6bff;
   --world-hardware: #24d4ac;
   --world-trust: #6db2ff;
-  --site-focus: #2997ff;
+  --site-focus: var(--color-accent-dark);
   --site-accent-soft: #182d47;
   --site-shadow-card: none;
   --site-shadow-raised: 0 22px 45px -28px rgb(0 0 0 / 75%);

@@ -24,7 +24,7 @@
 .site-footer-meta { color:var(--site-muted); font-size:11px; line-height:1.8; }
 .site-footer-meta p + p { margin-top:4px; }
 .site-footer-meta kbd { padding:2px 5px; border:1px solid var(--site-line); border-radius:5px; font:inherit; }
-.site-footer-social { display:flex; align-items:center; gap:2px; }
+.site-footer-social { display:flex; flex-wrap:wrap; align-items:center; gap:8px 4px; }
 /* 上の段（名前・ひとこと・リンク）は，画面に入るところで順に浮かび上がる */
 @supports (animation-timeline: view()) {
   .site-footer-brand > *, .site-footer-nav a { animation:footer-rise linear both; animation-timeline:view(); animation-range:entry 10% entry 90%; }
@@ -51,7 +51,13 @@
 .footer-clock-band { display:inline-flex; align-items:center; gap:4px; padding-left:8px; border-left:1px solid var(--site-line); color:var(--site-ink); font-size:11px; }
 .footer-clock-button[data-time-trial] { border-color:var(--site-accent); }
 .footer-clock-button[data-time-trial] :is(.footer-clock-time, .footer-clock-band) { color:var(--site-accent); }
-@media (hover:hover) and (pointer:fine) { .footer-clock-button:hover { border-color:var(--site-muted); background:color-mix(in srgb, var(--site-ink) 5%, transparent); } }
+/* 背景の動きを一時停止するボタン：時計ボタンと高さ・線・押し心地をそろえる（見える枠 32px・押せる範囲 44px） */
+.footer-motion-button { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:32px; margin-right:8px; padding:4px 10px; border:1px solid var(--site-line); border-radius:8px; background:none; color:var(--site-muted); font-size:11px; white-space:nowrap; cursor:pointer; transition:border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.footer-motion-button::before { content:''; position:absolute; inset:-6px 0; }
+.footer-motion-button[data-motion-paused='true'] { border-color:var(--site-accent); color:var(--site-accent); }
+@media (hover:hover) and (pointer:fine) {
+  .footer-clock-button:hover, .footer-motion-button:hover { border-color:var(--site-muted); background:color-mix(in srgb, var(--site-ink) 5%, transparent); color:var(--site-ink); }
+}
 .footer-clock-time { display:inline-flex; color:var(--site-ink); font:400 12px/1 var(--font-mono); font-variant-numeric:tabular-nums; }
 .footer-clock-digits { display:inline-block; animation:footer-clock-tick .6s var(--site-ease) both; }
 .footer-clock-colon { animation:footer-clock-blink 2s steps(1, end) infinite; }
