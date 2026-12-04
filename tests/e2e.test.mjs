@@ -200,9 +200,9 @@ describe('トップページの基本構造', () => {
     assert.equal(h1Count, 1);
   });
 
-  it('自己紹介の4枚のカードが，初期のHTMLにすべて置かれ，点描の惑星はページ全体で1つだけ（共有）ある', () => {
-    const planetCount = (homePageHtml.match(/data-testid="showcase-dot-planet"/g) ?? []).length;
-    assert.equal(planetCount, 1);
+  it('Hero の作品ショーケース・東京天気/時間帯コントロールと，自己紹介の 4 領域カードが初期の HTML に含まれる', () => {
+    assert.ok(homePageHtml.includes('data-testid="hero-live-showcase"'), 'Hero に代表作品ショーケースがありません');
+    assert.ok(homePageHtml.includes('data-testid="world-atmosphere-controls"'), 'Hero に時間帯・雨量コントロールがありません');
     for (const title of ['情報系の学生', 'iOS / macOSアプリ開発', '組込み・電子工作', 'Web とゲーム']) {
       assert.ok(homePageHtml.includes(title), `自己紹介のカード「${title}」が初期のHTMLにありません`);
     }

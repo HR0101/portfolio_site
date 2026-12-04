@@ -16,7 +16,7 @@
 .heading {
   margin: 0 0 20px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ===== 大きな場面（5 曲ぶんを同じ場所に重ね，選んだ 1 曲だけを出す） ===== */
@@ -92,7 +92,7 @@
   z-index: 2;
   width: var(--sleeve);
   height: var(--sleeve);
-  border-radius: 10px;
+  border-radius: 2px;
   overflow: hidden;
   background: var(--site-surface-soft);
   box-shadow: var(--site-shadow-product);
@@ -217,7 +217,7 @@
   color: var(--site-muted);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
@@ -226,7 +226,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
   -webkit-box-orient: vertical;
@@ -236,7 +236,7 @@
 .trackArtist {
   margin: 6px 0 0;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -246,7 +246,7 @@
   overflow: hidden;
   color: var(--site-muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -288,7 +288,7 @@
   min-height: 56px;
   padding: 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -315,7 +315,7 @@
 .rowArtwork {
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 2px;
   object-fit: cover;
   opacity: 0.7;
   transition: opacity var(--dur-fast) ease;
@@ -340,14 +340,14 @@
 
 .rowTitle {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
 }
 
 .rowMeta {
   color: var(--site-muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -355,7 +355,7 @@
   margin: 12px 0 0;
   color: var(--site-muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
 }
 

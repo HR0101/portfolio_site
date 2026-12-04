@@ -242,7 +242,7 @@ export function Navbar() {
       }}
     >
       <div className="navbar-bar max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/#hero" data-magnetic onClick={closeMenu} aria-label="ホームへ戻る" className="inline-flex min-h-11 items-center font-semibold text-lg tracking-tight text-ink dark:text-night-ink">
+        <Link href="/#hero" data-magnetic onClick={closeMenu} aria-label="ホームへ戻る" className="inline-flex min-h-11 items-center font-bold text-lg tracking-tight text-ink dark:text-night-ink">
           {siteConfig.displayName}<span className="text-subtle">.</span>
         </Link>
         <nav className="relative hidden md:flex items-center gap-1" aria-label="メインナビゲーション">
@@ -292,11 +292,11 @@ export function Navbar() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub プロフィールを開く" className="press-effect group inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft transition-colors">
+          <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub プロフィールを開く" className="press-effect group inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft transition-colors">
             <GitHubIcon className="w-5 h-5" />
           </a>
           <ThemeToggle />
-          <button ref={menuButtonRef} type="button" className="press-effect inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle md:hidden" aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMenuOpen((value) => !value); setOpenId(null); }}>
+          <button ref={menuButtonRef} type="button" className="press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle md:hidden" aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMenuOpen((value) => !value); setOpenId(null); }}>
             {/* 開閉が変わるたびに作り直し，回りながら三本線と×が入れ替わる */}
             <span key={isMenuOpen ? 'close' : 'open'} className="icon-swap" aria-hidden="true">
               {isMenuOpen ? <X size={20} /> : <Menu size={20} />}

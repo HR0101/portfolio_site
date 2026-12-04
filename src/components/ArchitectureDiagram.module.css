@@ -4,7 +4,10 @@
   --diagram-ink: var(--site-ink, #1d1d1f);
   --diagram-muted: var(--site-muted, #6e6e73);
   --diagram-line: var(--site-line, #d2d2d7);
-  --diagram-accent: var(--site-accent, #0066cc);
+  /* 強調の色を渡さないとき（製品の紹介ページ）は，以前の青のまま．
+     ホームは白と黒だけ（2026-12-04）なので，ホームでは accent に墨色を必ず渡す */
+  --diagram-action-blue: #0066cc;
+  --diagram-accent: var(--diagram-action-blue);
   margin: 40px auto 0;
   width: 100%;
   max-width: 820px;
@@ -17,7 +20,8 @@
   --diagram-ink: var(--site-ink, #f5f5f7);
   --diagram-muted: var(--site-muted, #aeaeb2);
   --diagram-line: var(--site-line, #38383a);
-  --diagram-accent: var(--site-accent, #2997ff);
+  --diagram-action-blue: #2997ff;
+  --diagram-accent: var(--diagram-action-blue);
 }
 
 .compact {
@@ -58,6 +62,16 @@
   border-radius: 12px;
   background: var(--diagram-paper);
   padding: 16px;
+}
+
+/* ホームに置く小さな図（compact）は，サイトのカードと同じ角丸 20px（製品の紹介ページの図は 12px のまま） */
+.compact .scrollWrap {
+  border-radius: var(--site-radius-card);
+}
+
+/* ホームの図の文字は，サイトの題名と同じ 700（2026-12-04．製品の紹介ページの図は 600 のまま） */
+.compact :is(.eyebrow, .heading, .tagText, .nodeTitle) {
+  font-weight: 700;
 }
 
 .compact .scrollWrap {

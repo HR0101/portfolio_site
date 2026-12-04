@@ -116,7 +116,7 @@ export default function RootLayout({
           {/* キーボード操作でヘッダーを読み飛ばすためのリンク */}
           <a
             href="#main-content"
-            className="skip-link inline-flex min-h-11 items-center px-4 rounded-full bg-white dark:bg-night-soft border border-soft dark:border-night-border text-sm font-semibold shadow-soft"
+            className="skip-link inline-flex min-h-11 items-center px-4 rounded bg-white dark:bg-night-soft border border-soft dark:border-night-border text-sm font-bold shadow-soft"
           >
             本文へスキップ
           </a>

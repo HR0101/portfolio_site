@@ -46,12 +46,12 @@ function GamePanel({ work, children }: { work: Work; children?: React.ReactNode 
             <img src={work.iconSrc} alt="" width={40} height={40} className="w-10 h-10 rounded-xl" loading="lazy" />
             <div>
               <p className="text-[11px] tracking-[0.18em] text-subtle dark:text-night-subtle">{work.latinName}</p>
-              <h3 className={`${styles.title} text-2xl md:text-3xl font-semibold tracking-tight text-ink dark:text-night-ink`}>
+              <h3 className={`${styles.title} text-2xl md:text-3xl font-bold tracking-tight text-ink dark:text-night-ink`}>
                 <RollTitle text={work.name} />
               </h3>
             </div>
           </div>
-          <p className="text-base font-semibold text-ink dark:text-night-ink leading-relaxed">{work.tagline}</p>
+          <p className="text-base font-bold text-ink dark:text-night-ink leading-relaxed">{work.tagline}</p>
           <p className="text-sm leading-7 text-body dark:text-night-body">{work.description}</p>
           {work.notice && (
             <p className="self-start rounded-full bg-mist dark:bg-night px-3 py-1 text-xs text-subtle dark:text-night-subtle">
@@ -84,7 +84,7 @@ function GamesIntroPanel() {
           <Gamepad2 size={15} aria-hidden="true" />
           <ScrambleText text="GAMES" />
         </p>
-        <h3 className="mt-5 text-4xl md:text-6xl font-semibold leading-[1.15] tracking-tight text-white">
+        <h3 className="mt-5 text-4xl md:text-6xl font-bold leading-[1.15] tracking-tight text-white">
           <SplitTextReveal text="遊べる，" />
           <br />
           <SplitTextReveal text="ちいさな世界．" />
@@ -96,15 +96,15 @@ function GamesIntroPanel() {
       <dl className="grid grid-cols-3 gap-4 text-white">
         <div>
           <dt className="text-xs text-white/60">タイトル</dt>
-          <dd className="mt-1 text-3xl font-semibold tabular-nums">{GAME_WORKS.length}</dd>
+          <dd className="mt-1 text-3xl font-bold tabular-nums">{GAME_WORKS.length}</dd>
         </div>
         <div>
           <dt className="text-xs text-white/60">ミニゲーム</dt>
-          <dd className="mt-1 text-3xl font-semibold tabular-nums">{PITTO_MART_JOBS.length}</dd>
+          <dd className="mt-1 text-3xl font-bold tabular-nums">{PITTO_MART_JOBS.length}</dd>
         </div>
         <div>
           <dt className="text-xs text-white/60">エンディング</dt>
-          <dd className="mt-1 text-3xl font-semibold tabular-nums">5</dd>
+          <dd className="mt-1 text-3xl font-bold tabular-nums">5</dd>
         </div>
       </dl>
     </div>

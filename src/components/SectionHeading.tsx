@@ -51,21 +51,10 @@ function HeadingCount({ count, delayMs }: HeadingCountProps) {
   );
 }
 
-// 章の番号ごとの世界の色（番号と罫線に使う）．自己紹介の 4 つの章の色を，セクションの順に巡らせる
-const HEADING_WORLD_COLORS: Record<string, string> = {
-  '01': 'var(--world-learn)',
-  '02': 'var(--world-apps)',
-  '03': 'var(--world-learn)',
-  '04': 'var(--world-hardware)',
-  '05': 'var(--world-hardware)',
-  '06': 'var(--world-trust)',
-};
-
 export function SectionHeading({ figure, label, title, description, descriptionContent, count, size = 'default' }: SectionHeadingProps) {
   const sectionNumber = label.match(/^(\d+)\./)?.[1];
   const timing = headingTiming(Array.from(title).length);
   const motionStyle = {
-    '--heading-accent': (sectionNumber && HEADING_WORLD_COLORS[sectionNumber]) || undefined,
     '--heading-label-delay': `${HEADING_MOTION.labelMs}ms`,
     '--heading-line-delay': `${HEADING_MOTION.lineMs}ms`,
     '--heading-title-delay': `${HEADING_MOTION.titleMs}ms`,

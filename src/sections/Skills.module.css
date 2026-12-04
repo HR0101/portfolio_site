@@ -3,19 +3,20 @@
    面も線も持たず，文字は SurfaceCard の float（淡いにじみ）で水の上に浮かべる．行の間は余白だけで分ける． */
 .section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-line: var(--site-line); color: var(--skill-ink); }
 .headingCard { margin-bottom: 20px; }
-.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(48px, 7vw, 88px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
+.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(24px, 4vw, 36px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
 .section .sectionLabel span:last-child { letter-spacing: .02em; }
-.rows { display: grid; gap: clamp(80px, 11vw, 136px); }
-/* 各行の色は，世界の色（--world-*．design-tokens.css）．アプリ＝アプリの紫，Web＝信頼の青，自動化＝学ぶの金，組込み＝組込みの緑青．
+.rows { display: grid; gap: clamp(36px, 5vw, 56px); }
+.rows > :not(:first-child) .card { padding-top: clamp(32px, 4.5vw, 48px); border-top: 1px solid var(--site-line); }
+/* 各行の強調は墨色（2026-12-04．ユーザー指定「白と黒だけ」．以前は行ごとに世界の色）．
    --skill-muted は .section で解決済みなので，float が濃くした灰色を掛け直す */
-.card { --skill-accent: var(--world-trust); --skill-muted: var(--site-muted); position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; }
+.card { --skill-accent: var(--site-ink); --skill-muted: var(--site-muted); position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; }
 .lead, .body { min-width: 0; }
 .cardTop { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.index { color: var(--skill-accent); font: 400 12px/1 var(--font-mono); }
+.index { color: var(--skill-accent); font: 600 12px/1 var(--font-mono); }
 .icon { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--skill-accent); transition: transform var(--dur-fast) var(--ease-out); }
-.category { color: var(--skill-muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; }
-.primaryBadge { font-size: 11px; white-space: nowrap; color: var(--skill-accent); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); border-radius: 20px; }
-.card h3 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); font-weight: 400; line-height: 1.05; letter-spacing: -.045em; }
+.category { color: var(--skill-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+.primaryBadge { font-size: 11px; white-space: nowrap; color: var(--skill-accent); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); border-radius: var(--site-radius-tag); }
+.card h3 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); font-weight: 600; line-height: 1.05; letter-spacing: -.045em; }
 .nameMain { display: block; }
 .nameSub { display: block; margin-top: .16em; color: var(--skill-muted); font-size: .46em; letter-spacing: -.03em; }
 .description { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.75; }
@@ -24,7 +25,6 @@
 .labLink { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; padding:8px 0; margin-top:8px; color:var(--site-accent); font-size:13px; }
 .section .labLink:focus-visible { outline-color:var(--site-focus); }
 .textLink svg, .cardFooter a svg, .processLink svg, .labLink svg { transition: transform var(--dur-fast) var(--ease-out); }
-.native { --skill-accent: var(--world-apps); }
 .nativeVisual { position: relative; display: grid; place-items: center; max-width: 440px; min-height: 230px; margin-top: 16px; }
 .orbit { position: absolute; width: 175px; height: 175px; border: 1px solid color-mix(in srgb, var(--skill-accent) 22%, transparent); border-radius: 50%; }
 .orbit::before, .orbit::after { content: ''; position: absolute; border: 1px dashed color-mix(in srgb, var(--skill-accent) 18%, transparent); border-radius: 50%; inset: -24px; }
@@ -41,8 +41,8 @@
 .stats { display: flex; gap: 40px; margin: 16px 0 0; }
 .stats > div { display: flex; flex-direction: column-reverse; gap: 4px; }
 .stats dt { font-size: 11px; color: var(--skill-muted); }
-.stats dd { font-size: 36px; font-weight: 400; letter-spacing: -.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.stats dd > span:last-child { margin-left: 8px; font-size: 11px; font-weight: 400; color: var(--skill-muted); letter-spacing: 0; }
+.stats dd { font-size: 36px; font-weight: 600; letter-spacing: -.04em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stats dd > span:last-child { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--skill-muted); letter-spacing: 0; }
 .cardFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 16px; font-size: 11px; color: var(--skill-muted); }
 .cardFooter a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; color: var(--skill-accent); }
 /* Web・Python：実作品に基づくエディトリアル SVG 構成図（枠を持たない線だけの表現） */
@@ -50,8 +50,6 @@
 .webCopy { min-width: 0; }
 .diagramVisual { margin-top: 8px; max-width: 460px; opacity: 0; }
 .card[data-entered=true] .diagramVisual { animation: skill-copy-arrive var(--dur-base) var(--ease-out) 60ms both; }
-.python { --skill-accent: var(--world-learn); }
-.hardware { --skill-accent: var(--world-hardware); }
 .circuit { display: flex; align-items: center; gap: 6px; max-width: 360px; margin-top: 24px; height: 37px; color: var(--skill-accent); }
 .circuit span { flex: 1; height: 1px; background: color-mix(in srgb, var(--skill-accent) 40%, transparent); position: relative; }
 .circuit span::after { content: ''; width: 4px; height: 4px; border: 1px solid color-mix(in srgb, var(--skill-accent) 60%, transparent); border-radius: 50%; position: absolute; top: -1.5px; }
@@ -121,16 +119,16 @@
 /* 制作工程は，止めた状態でも入力から結果まで読める． */
 .process { display:grid; grid-template-columns:1fr 1.25fr; gap:32px; margin-top:32px; padding:32px; border:1px solid var(--site-line); border-radius:var(--site-radius-card); background:var(--site-surface); color:var(--site-ink); }
 .processLabel { margin:0 0 12px; color:var(--site-muted); font-size:12px; }
-.processCopy h3 { margin:0 0 16px; font-size:24px; font-weight:600; line-height:1.5; }
+.processCopy h3 { margin:0 0 16px; font-size:24px; font-weight:700; line-height:1.5; }
 .processCopy > p:not(.processLabel) { margin:12px 0; font-size:13px; line-height:1.9; color:var(--site-muted); }
 .processLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--site-accent); font-size:13px; }
 .processFigure { min-width:0; margin:0; }
 .processFlow { display:grid; gap:12px; margin:0; padding:0; list-style:none; }
-.processFlow li { position:relative; padding:16px 20px; border:1px solid var(--site-line); border-radius:16px; background:var(--site-surface-soft); }
+.processFlow li { position:relative; padding:16px 20px; border:1px solid var(--site-line); border-radius:4px; background:var(--site-surface-soft); }
 .processFlow li::before { content:''; position:absolute; inset:8px auto 8px 0; width:3px; border-radius:2px; background:var(--site-accent); opacity:0; transition:opacity var(--dur-fast) ease; }
 .processFlow li[data-active=true]::before { opacity:1; }
 .processFlow li > span { display:block; margin-bottom:8px; font-size:11px; color:var(--site-muted); }
-.processFlow strong { font-size:16px; font-weight:600; }
+.processFlow strong { font-size:16px; font-weight:700; }
 .processFlow .processResult { font-size:28px; font-variant-numeric:tabular-nums; }
 .processResponse { opacity:0; transform:translateY(8px); transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
 .process[data-phase='2'] .processResponse { opacity:1; transform:translateY(0); }
@@ -138,19 +136,19 @@
 .processFlow p { margin:4px 0 0; font-size:12px; color:var(--site-muted); }
 .processControls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:16px; }
 .processControls > div { display:flex; gap:4px; }
-.processControls button { min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:12px; background:var(--site-surface); color:var(--site-accent); font-size:12px; cursor:pointer; }
+.processControls button { min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:4px; background:var(--site-surface); color:var(--site-accent); font-size:12px; cursor:pointer; }
 .processControls button[aria-pressed=true] { background:var(--site-accent-soft); }
 .processControls button:disabled { color:var(--site-muted); cursor:default; }
 .processFigure figcaption { margin-top:12px; font-size:11px; line-height:1.8; color:var(--site-muted); }
 .comparison { margin:20px 0 0; padding-top:16px; border-top:1px solid var(--site-line); }
-.comparisonTitle { margin:0; font-size:14px; font-weight:600; }
+.comparisonTitle { margin:0; font-size:14px; font-weight:700; }
 .comparisonLabels { margin:8px 0; color:var(--site-muted); font-size:11px; line-height:1.8; }
-.comparisonFrame { position:relative; aspect-ratio:4 / 3; overflow:hidden; border:1px solid var(--site-line); border-radius:12px; background:var(--site-surface-soft); }
+.comparisonFrame { position:relative; aspect-ratio:4 / 3; overflow:hidden; border:1px solid var(--site-line); border-radius:4px; background:var(--site-surface-soft); }
 .comparisonImage { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; opacity:0; animation:none; transition:opacity var(--dur-fast) ease; }
 .comparisonImage[data-active=true] { opacity:1; }
 .comparison[data-instant=true] .comparisonImage { transition:none; }
 .comparisonControls { display:flex; flex-wrap:wrap; gap:4px; margin-top:12px; }
-.comparisonControls button { min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:12px; background:var(--site-surface); color:var(--site-accent); font-size:12px; cursor:pointer; }
+.comparisonControls button { min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:4px; background:var(--site-surface); color:var(--site-accent); font-size:12px; cursor:pointer; }
 .comparisonControls button[aria-pressed=true] { background:var(--site-accent-soft); }
 .comparison figcaption { margin-top:12px; color:var(--site-muted); font-size:11px; line-height:1.8; }
 .process :global(.press-effect) { transition:transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease; }

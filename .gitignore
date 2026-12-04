@@ -48,3 +48,6 @@ AuthKey_*.p8
 
 # HideTheKey が出力する監査レポート（生成物）
 hide-the-key-report.html
+
+# 宇宙から東京の路地裏へ降りるポートフォリオ統合企画ドキュメント
+plans/space-to-tokyo-alley-portfolio.md

@@ -20,7 +20,7 @@
 }
 
 .radiusBar {
-  border-radius: 20px;
+  border-radius: var(--site-radius-card);
 }
 
 /* 内側余白はすべて 4px 格子 */
@@ -37,12 +37,19 @@
 }
 
 .padLg {
-  padding: 24px 28px;
+  padding: 32px;
 }
 
 /* カード内に入れた SectionHeading は，下余白をカード外側へ委ねる */
 .card :global(.portfolio-section-heading) {
   margin-bottom: 0;
+}
+
+/* 「静かな一枚」の余白：1024px 以上は 32px，それより狭いと 28px，スマホは 24px（24px より詰めない） */
+@media (max-width: 1023px) {
+  .padLg {
+    padding: 28px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -55,7 +62,7 @@
   }
 
   .padLg {
-    padding: 20px;
+    padding: 24px;
   }
 }
 
@@ -106,7 +113,8 @@
   margin-bottom: 0;
 }
 
-/* ボタン・入力欄は自前の面を持つので，にじみを付けない（押した状態の白い文字がぼやけるため） */
-.float :is(button, input, textarea, select) {
+/* ボタン・入力欄・硬いカード（.glass 系）は自前の面を持つので，にじみを付けない（反転した文字がぼやけるため） */
+.float :is(button, input, textarea, select, :global(.glass), :global(.glass-dense), :global(.glass-tinted), :global(.glass-flat)),
+.float :is(:global(.glass), :global(.glass-dense), :global(.glass-tinted), :global(.glass-flat)) * {
   text-shadow: none;
 }

@@ -16,7 +16,7 @@
 /* 各セクションの既存の指定（例：.heading .portfolio-section-heading h2 = 0,2,1）より強くするため，クラスを重ねている */
 .display:global(.portfolio-section-heading) .title {
   font-size: var(--heading-display-size);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.045em;
 }
@@ -53,7 +53,7 @@
   font-family: var(--font-mono);
   font-size: clamp(0.875rem, 1.5vw, 1.375rem);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
   /* 見出しの文字の登場が終わるころ（--count-delay．SectionHeading.tsx が計算）に，下から少し浮かんで現れる */
@@ -124,7 +124,7 @@
 .chapter > :global(.reveal-line) { display: none; }
 .chapter:global(.portfolio-section-heading) h2 {
   font-size: clamp(32px, 4.8vw, 72px);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.16;
   letter-spacing: -.045em;
   text-wrap: balance;

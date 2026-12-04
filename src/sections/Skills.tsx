@@ -91,7 +91,7 @@ export function Skills() {
           <span>MY DEVELOPMENT TOOLKIT</span>
           <span>技術と，それでつくったもの</span>
         </SurfaceCard>
-        <SurfaceCard variant="float" className={styles.rows}>
+        <SurfaceCard padding="lg" className={styles.rows}>
           <Reveal>
             <SkillCard className={styles.native}>
               <div className={styles.lead}>
@@ -136,7 +136,7 @@ export function Skills() {
                   <span className={styles.linkEntrance}><Link className={`${styles.textLink} press-effect`} href="#works">Web サービスへ <ArrowUpRight size={16} aria-hidden="true" /></Link></span>
                 </div>
                 <div className={styles.diagramVisual}>
-                  <ArchitectureDiagram spec={SKILLS_WEB_DIAGRAM} accent="var(--world-trust)" compact />
+                  <ArchitectureDiagram spec={SKILLS_WEB_DIAGRAM} accent="var(--site-ink)" compact />
                 </div>
               </div>
             </SkillCard>
@@ -150,7 +150,7 @@ export function Skills() {
               <div className={styles.body}>
                 <p className={styles.description}>動画をターミナルの文字で再生する CLI などをつくっています．</p>
                 <div className={styles.diagramVisual}>
-                  <ArchitectureDiagram spec={SKILLS_PYTHON_DIAGRAM} accent="var(--world-learn)" compact />
+                  <ArchitectureDiagram spec={SKILLS_PYTHON_DIAGRAM} accent="var(--site-ink)" compact />
                 </div>
                 <p className={styles.evidence}>データ処理・自動化・機械学習</p>
                 <span className={styles.linkEntrance}><a className={`${styles.textLink} press-effect`} href={`${siteConfig.githubUrl}?tab=repositories&language=python`}>AeroPath / FraTerm など <ArrowUpRight size={15} aria-hidden="true" /></a></span>

@@ -170,7 +170,7 @@ export function Contact() {
     }`;
 
   const inputClassName =
-    'contact-input w-full px-4 py-3 rounded-2xl bg-black/[.04] dark:bg-black/35 border border-black/50 dark:border-white/45 text-ink dark:text-night-ink placeholder:text-subtle dark:placeholder:text-night-subtle';
+    'contact-input w-full px-4 py-3 rounded bg-black/[.04] dark:bg-black/35 border border-black/50 dark:border-white/45 text-ink dark:text-night-ink placeholder:text-subtle dark:placeholder:text-night-subtle';
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
@@ -184,7 +184,7 @@ export function Contact() {
         </SurfaceCard>
 
         {FEATURES.contactIntro && (
-        <SurfaceCard variant="float" className="mb-16">
+        <SurfaceCard padding="lg" className="mb-12">
           <div className={introStyles.intro} data-testid="contact-entry">
             <h3>相談できること</h3>
             <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
@@ -205,16 +205,16 @@ export function Contact() {
             </p>
             <div className="space-y-4">
               <Reveal variant="left" delayMs={0}>
-                <div className="contact-tile glass rounded-[28px] group flex items-center gap-4 p-4">
+                <div className="contact-tile glass group flex items-center gap-4 p-4">
                   <a
                     href={`mailto:${siteConfig.email}`}
                     className="line-sweep-host flex items-center gap-4 min-w-0 flex-grow"
                   >
-                    <span className="w-10 h-10 rounded-full bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5 text-ink dark:text-night-ink" />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-semibold transition-colors">
+                      <p className="font-bold transition-colors">
                         <span className="line-sweep">Email</span>
                       </p>
                       <p className="text-sm text-subtle dark:text-night-subtle truncate">
@@ -230,13 +230,13 @@ export function Contact() {
                   href={siteConfig.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-tile line-sweep-host glass rounded-[28px] group flex items-center gap-4 p-4"
+                  className="contact-tile line-sweep-host glass group flex items-center gap-4 p-4"
                 >
-                  <span className="w-10 h-10 rounded-full bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
                     <GitHubIcon className="w-5 h-5 text-ink dark:text-night-ink" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-semibold transition-colors">
+                    <p className="font-bold transition-colors">
                       <span className="line-sweep">GitHub</span>
                     </p>
                     <p className="text-sm text-subtle dark:text-night-subtle truncate">
@@ -251,13 +251,13 @@ export function Contact() {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-tile line-sweep-host glass rounded-[28px] group flex items-center gap-4 p-4"
+                  className="contact-tile line-sweep-host glass group flex items-center gap-4 p-4"
                 >
-                  <span className="w-10 h-10 rounded-full bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded bg-black/[.05] dark:bg-white/10 flex items-center justify-center shrink-0">
                     <ExternalLink className="w-5 h-5 text-ink dark:text-night-ink" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-semibold"><span className="line-sweep">{link.name}</span></p>
+                    <p className="font-bold"><span className="line-sweep">{link.name}</span></p>
                     <p className="text-sm text-subtle dark:text-night-subtle truncate">{link.url}</p>
                   </div>
                 </a>
@@ -273,7 +273,7 @@ export function Contact() {
                 <i aria-hidden="true"><TetraGlyph /></i>
               </div>
               <div className="contact-field">
-                <label htmlFor="contact-name" className="block text-sm font-semibold mb-2">
+                <label htmlFor="contact-name" className="block text-sm font-bold mb-2">
                   お名前
                 </label>
                 <input
@@ -293,7 +293,7 @@ export function Contact() {
                 <FieldError id="contact-name-error" message={formErrors.name} />
               </div>
               <div className="contact-field">
-                <label htmlFor="contact-email" className="block text-sm font-semibold mb-2">
+                <label htmlFor="contact-email" className="block text-sm font-bold mb-2">
                   メールアドレス
                 </label>
                 <input
@@ -314,7 +314,7 @@ export function Contact() {
                 <FieldError id="contact-email-error" message={formErrors.email} />
               </div>
               <div className="contact-field">
-                <label htmlFor="contact-message" className="block text-sm font-semibold mb-2">
+                <label htmlFor="contact-message" className="block text-sm font-bold mb-2">
                   メッセージ
                 </label>
                 <textarea
@@ -353,7 +353,7 @@ export function Contact() {
                 className={`contact-status text-sm leading-relaxed ${
                   Object.keys(formErrors).length > 0
                     ? 'text-red-600 dark:text-red-400'
-                    : 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-ink dark:text-night-ink'
                 }`}
               >
                 {/* 読み上げ領域を保ったまま，前の文と新しい文を交差させます． */}
@@ -368,10 +368,10 @@ export function Contact() {
               <button
                 type="submit"
                 data-attract
-                className="contact-submit world-wipe glass-tinted press-effect group relative overflow-hidden inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold"
+                className="contact-submit world-wipe glass-tinted press-effect group relative overflow-hidden inline-flex items-center gap-2 px-6 py-3 font-bold"
               >
                 <span className="world-wipe-fill" aria-hidden="true" />
-                <span className="shimmer-sweep absolute inset-0 overflow-hidden rounded-full" aria-hidden="true" />
+                <span className="shimmer-sweep absolute inset-0 overflow-hidden rounded" aria-hidden="true" />
                 <span className="relative">メールソフトで確認する</span>
                 {/* 送るたびに作り直し，右上へ飛び去ってから左下から戻ってくる */}
                 <span key={sendCount} className={`relative inline-flex ${sendCount > 0 ? 'contact-send-flight' : ''}`} aria-hidden="true">

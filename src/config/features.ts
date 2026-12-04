@@ -13,9 +13,9 @@ export const FEATURES = {
   // 制作の姿勢の「EVIDENCE」
   evidence: false,
   // GitHub の「最近の制作記録」
-  devLog: false,
+  devLog: true,
   // Contact の「相談できること」
-  contactIntro: false,
+  contactIntro: true,
   // Apps の「順に見る／一覧で見る」の切り替えを，粘って移る流体タブにする（false なら，面が滑る今の表示）
   liquidTabs: true,
   // Apps の壁のパネルの実画面を，Z 方向の 4 層へ離す「分解」ボタン（false なら，今の画面のまま）

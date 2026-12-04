@@ -17,16 +17,18 @@ colors:
   inverse-on-surface: '#1d1d1f'
   outline: '#76767a'
   outline-variant: '#38383a'
-  primary: '#2997ff'
-  on-primary: '#0d0d10'
-  primary-container: '#182d47'
-  on-primary-container: '#6db2ff'
-  secondary: '#0066cc'
+  primary: '#f5f5f7'
+  on-primary: '#1d1d1f'
+  primary-container: '#2c2c2e'
+  on-primary-container: '#f5f5f7'
+  secondary: '#1d1d1f'
   on-secondary: '#ffffff'
-  secondary-container: '#e9f0fa'
-  on-secondary-container: '#0066cc'
-  tertiary: '#24d4ac'
-  on-tertiary: '#0d0d10'
+  secondary-container: '#ececee'
+  on-secondary-container: '#1d1d1f'
+  card-dark: 'rgb(15 15 18 / 0.86)'
+  card-line-dark: 'rgb(255 255 255 / 0.14)'
+  card-light: 'rgb(252 252 254 / 0.89)'
+  card-line-light: 'rgb(29 29 31 / 0.18)'
   world-learn-dark: '#ffb829'
   world-apps-dark: '#9b6bff'
   world-hardware-dark: '#24d4ac'
@@ -46,39 +48,37 @@ typography:
   display-hero:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
     fontSize: 76px
-    fontWeight: '650'
+    fontWeight: '700'
     lineHeight: 1.26
     letterSpacing: -0.065em
   display-section:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
     fontSize: 48px
-    fontWeight: '400'
+    fontWeight: '600'
     lineHeight: 1.15
     letterSpacing: -0.045em
   headline-md:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
     fontSize: 24px
-    fontWeight: '600'
+    fontWeight: '700'
     lineHeight: 1.4
     letterSpacing: -0.02em
   body-base:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
     fontSize: 15px
-    fontWeight: '400'
+    fontWeight: '500'
     lineHeight: 1.8
     letterSpacing: 0.01em
   mono-technical:
     fontFamily: "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, monospace"
     fontSize: 12px
-    fontWeight: '400'
+    fontWeight: '500'
     lineHeight: 1.5
     letterSpacing: 0.02em
 rounded:
-  sm: 6px
-  md: 12px
-  lg: 20px
-  card: 28px
-  panel: 36px
+  tag: 2px
+  card: 2px
+  panel: 2px
   full: 9999px
 spacing:
   unit: 4px
@@ -115,21 +115,27 @@ spacing:
 |---|---|---|---|---|
 | **Cosmos Black / Pure White** | `#000000` | `#ffffff` | `--site-surface` / `--color-night` / `--color-cream` | ページ基準背景・Hero 天頂の連続面 |
 | **Graphite / Mist Soft** | `#1d1d1f` | `#f5f5f7` | `--site-surface-soft` / `--color-night-soft` / `--color-mist` | フッターの乾いた軒下・補助パネル |
-| **Elevated Slate / White** | `#272729` | `#ffffff` | `--site-surface-raised` | 不透明カード（`SurfaceCard variant="card"`） |
+| **Elevated Slate / White** | `#272729` | `#ffffff` | `--site-surface-raised` | 補助パネルの基準面 |
 | **Hairline Rule** | `#38383a` | `#e0e0e0` | `--site-line` | 1px の構造区切り線（影の代わり） |
 | **Input Control Border** | `rgb(255 255 255 / 0.45)` | `rgb(0 0 0 / 0.50)` | `.contact-input` | フォーム入力枠（WCAG 1.4.11 準拠：周囲比 3.9〜4.5:1） |
 
-### Accent & Interactive（操作の色）
+### Accent & Interactive（操作の色．2026-12-04 から白と黒だけ）
+
+ユーザー指定「色を使いすぎているのでシンプルに」「白と黒だけ（青も外す）」により，UI（文字・カード・ボタン・選択状態・見出しの番号）から色をなくした．操作は**下線**と**白黒の反転**で示す．背景の演出（水溜まりに映る路地・地面に広く当たる 4 色のネオンの光（形は映さない．ピンク `#ff3d9a`・シアン `#2de2ff`・アンバー `#ffa63a`・紫 `#9d6bff`）・点描の惑星・自己紹介の脳・読み込み画面の地図・フッターの灯り）は色を残す．問い合わせの入力の誤りの赤も残す（機能の色）．
 
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
-| **Action Blue** | `#2997ff` | `#0066cc` | `--site-accent` / `--color-accent-dark` / `--color-accent` | 押せるテキストリンク・ナビ現在地マーカー・選択状態 |
-| **Primary Fill / Focus Ring** | `#2997ff` | `#0071e3` | `--site-focus` / `--color-accent-strong` | プライマリボタン塗り・フォーカスリング |
-| **Soft Selection Tint** | `#182d47` | `#e9f0fa` | `--site-accent-soft` | 押下中・選択中タブの淡い面 |
+| **Ink Accent** | `#f5f5f7` | `#1d1d1f` | `--site-accent` | 以前の青の受け口．いまは本文と同じ墨色．文の中のリンクは下線で見分ける |
+| **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px） |
+| **Soft Selection Tint** | `#2c2c2e` | `#ececee` | `--site-accent-soft` | 押下中・候補のホバーの淡い面 |
+| **Card / Card Line** | `#141416` / `rgb(255 255 255 / 0.10)` | `#ffffff` / `rgb(29 29 31 / 0.09)` | `--site-card` / `--site-card-line` | 静かな一枚の不透明の面と髪の毛の線 |
+| **Card Text** | `rgb(245 245 247 / 0.86)` / `0.60` | `rgb(29 29 31 / 0.86)` / `0.60` | `--site-card-ink` / `--site-card-muted` | カードの中の説明（濃い墨）と，ラベル・補足 |
 
-### 4 World Colors（章・装飾専用．`lib/world/palette.ts` と完全同期）
+製品の紹介ページ（`[data-product-page]`）では `--site-accent` などを以前の青へ戻している（`globals.css`）．
 
-| Chapter | Dark | Light | CSS Token | 担当セクション |
+### 4 World Colors（背景の演出専用．`lib/world/palette.ts` と完全同期．UI には使わない）
+
+| Chapter | Dark | Light | CSS Token | 以前の担当（2026-12-04 から UI では使わない） |
 |---|---|---|---|---|
 | **Learn（学ぶ・金）** | `#ffb829` | `#a85d00` | `--world-learn` | About / Profile / Works / Python |
 | **Apps（アプリ・紫）** | `#9b6bff` | `#6938d8` | `--world-apps` | Projects（Apps）/ Swift |
@@ -153,33 +159,40 @@ spacing:
 - **フォントファミリー（外部 Web フォント不使用・OS 純正）**:
   - **Sans (`--font-sans`)**: `-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif`
   - **Mono (`--font-mono`)**: `ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Courier New', monospace`
-- **サイズ・太さ階層**:
-  - **Hero H1**: `clamp(42px, 5.1vw, 76px)` / `weight: 650` / `letter-spacing: -0.065em`
-  - **Section H2**: `weight: 400` / `letter-spacing: -0.045em`（About の章題と統一した静かな佇まい）
-  - **Sub-heading H3**: `24px` / `weight: 600`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
-  - **Body**: `14px–16px` / `line-height: 1.8` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
+- **サイズ・太さ階層**（2026-12-04．ユーザー指定「文字をもっと太く」「しっかり太く」．以前の「500 は使わない」決まりはやめた）:
+  - **Hero H1**: `clamp(42px, 5.1vw, 76px)` / `weight: 700` / `letter-spacing: -0.065em`
+  - **Section H2**: `weight: 600` / `letter-spacing: -0.045em`
+  - **Sub-heading H3・カードの題名**: `24px` / `weight: 700`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
+  - **小さなラベル・ボタン**: `weight: 600`（以前は 400 / 500）
+  - **Body**: `14px–16px` / `weight: 500`（`body` の既定）/ `line-height: 1.8` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
+  - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）は以前の太さ（本文 400）のまま．
   - **最小文字サイズ下限**: 実画面の可読文字は原則 **`11px` 以上**．数値・時計・件数は **`font-variant-numeric: tabular-nums`** を必須とする．
 
 ---
 
 ## 4. Component Stylings
 
-### Surfaces（2 つの面 + 枠なし float）
-1. **Wet Glass (`.glass` / `.glass-dense` / `.glass-tinted`)** — [src/app/refinements.css](src/app/refinements.css):
-   - 濡れたガラスの質感（`backdrop-filter: blur(14px–22px) saturate(150%–170%)`，1px の繊細な縁と白リム光，ホバー／フォーカス時のみ章の色で灯る）．
-   - 影は原則付けず（`--site-shadow-card: none`），**製品画像・アプリアイコンのみ** `--site-shadow-product` を許可する．
-2. **Opaque Card (`SurfaceCard variant="card"`)** — [src/components/SurfaceCard.module.css](src/components/SurfaceCard.module.css):
-   - 角丸 `--site-radius-card`（`28px`），1px 罫線 `--site-line`，情報密度の高い再生履歴や CTA バーに使用．
-3. **Frameless Float (`SurfaceCard variant="float"`)**:
+### Surfaces（静かな一枚 + 枠なし float．2026-12-05 から）
+1. **Quiet Card (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css):
+   - ユーザー指定「A 静かな一枚」（taste-skill の cards.md の考え方）．**ページから一段だけ浮く不透明の面**（`--site-card`．ダーク `#141416`／ライト `#ffffff`）＋ **髪の毛の線 `1px`**（`--site-card-line`）＋ **角丸 `20px`**（`--site-radius-card`）．ダークだけ上の縁の内側に薄い光 `1px`（`--site-card-highlight`）．ぼかし・グラデーション・縁の光（ポインタ追従）は使わない．
+   - **角丸は入れ子の深さで決める**：カード `20px` → その中の操作・枠（ボタン・入力欄・切替・EkiHub の画面の枠．`.glass`）`12px`（`--site-radius-panel`）→ 小さな札 `6px`（`--site-radius-tag`）．Apps の壁のタイルは，小さいときはアイコンの角丸で，育つにつれて `20px` へ移る（`Projects.tsx` の `PANEL_RADIUS`）．
+   - 余白は `32px`（1024px 未満 `28px`，スマホ `24px`．`SurfaceCard` の `padding="lg"`）．
+   - リンクを持つカードはホバーで `2px` 浮き，線が締まる．キーボードのフォーカスで線が締まり，選ばれている状態（`aria-pressed`・`aria-checked`・`aria-current`）は白黒を反転する．
+   - 落ち影は付けず（`--site-shadow-card: none`），**製品画像・アプリアイコンのみ** `--site-shadow-product` を許可する．
+2. **カードの中の文字の組み方**：番号とラベルは本文の書体の `13px`・`600`・普通の書き方（`Learning` のように．字間をあけた大文字にしない）．飾りの点は置かない．題名 `24px`・`700`．説明は小さな灰色にせず `15px` の濃い墨（`--site-card-ink`）．補足の 2 項目は「・」でつながず行を分ける．
+3. **Primary Button (`.glass-tinted`)**: 白黒を反転したピル（ライトは墨色の面に白い文字，ダークは白い面に黒い文字）．
+4. **SurfaceCard `variant="card"`** — [src/components/SurfaceCard.module.css](src/components/SurfaceCard.module.css): 上の静かな一枚で包む．`radius="bar"` は `.glass` の `12px`．
+5. **小さなタグ・札**: 角丸 `--site-radius-tag`（`6px`）．点・丸い印・アプリのアイコンの角丸・端末の枠は丸いまま．
+6. **Frameless Float (`SurfaceCard variant="float"`)**:
    - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．
 
 ### Buttons & Controls
-- プライマリ CTA はピル型（`rounded-full`），最小タッチターゲット **`44×44px`**（フッターナビ含む）．
+- プライマリ CTA は白黒を反転したピルのボタン（`.glass-tinted`），最小タッチターゲット **`44×44px`**（フッターナビ含む）．
 - 押下時は `.press-effect` で `scale(0.95)`・`120ms`．`transition: all` は禁止し，遷移プロパティを明示する．
 
 ### Navigation & Forms
 - **Navbar**: 固定高 `64px`，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
-- **Contact フォーム**: 28px 角丸＋`overflow: clip` 内に収めた `::before` 4 色エアメール帯．入力欄は `16px` 相当のズーム防止サイズ＋周囲比 3.9〜4.5:1 の明確な境界線．
+- **Contact フォーム**: 鋭角 2px＋`overflow: clip` 内に収めた `::before` の墨色の斜線の帯（以前は 4 色のエアメール帯）．入力欄は `16px` 相当のズーム防止サイズ＋周囲比 3.9〜4.5:1 の明確な境界線．
 
 ### Technical Diagrams（エディトリアル SVG 図解）
 - 最大 7 ノード・直交コネクタ（`rx=6`・角丸エルボー `r=8`）・影なし・焦点色 1〜2 色・`role="img"` + `<title>` / `<desc>` 必須・4px 格子整合．
@@ -201,8 +214,8 @@ spacing:
 ## 6. Design System Notes for Stitch & AI Agents
 
 ### Language to Use
-- *"Pure cosmos black (`#000000`) descending into a rain-slicked Tokyo night alley with soft reflections, frosted wet-glass panels (`28px` radius, hairline borders, zero drop shadows), and Apple system Japanese typography (`Hiragino Sans` + `SF Pro`)."*
-- *"Editorial restraint: no marketing slogans, no generic gradient cards, no glowing cyan/purple SaaS clichés. Color appears only as Action Blue (`#2997ff` / `#0066cc`) for controls and the 4 subtle World Accents for chapter markers."*
+- *"Pure cosmos black (`#000000`) descending into a rain-slicked Tokyo night alley with soft reflections, quiet opaque cards one step off the page (`#141416` on black / white on light, `1px` hairline, `20px` radius, `32px` padding, no blur or glow), and Apple system Japanese typography (`Hiragino Sans` + `SF Pro`)."*
+- *"Editorial restraint: no marketing slogans, no generic gradient cards, no glowing cyan/purple SaaS clichés. The interface is strictly black and white: links are underlined, primary buttons invert ink and paper, and color lives only in the background scenes (puddle reflections, dot planet, brain)."*
 
 ### Guardrails for Future Changes
 1. 新しい色・余白・動きを足す前に必ず [src/app/globals.css](src/app/globals.css) と [src/app/design-tokens.css](src/app/design-tokens.css) の既存トークンを再利用すること．

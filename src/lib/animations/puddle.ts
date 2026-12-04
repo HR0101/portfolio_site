@@ -56,6 +56,22 @@ export const PUDDLE_RAIN_STRENGTH_MAX = 0.66;
 export const PUDDLE_POINTER_RADIUS_PX = 13;
 export const PUDDLE_POINTER_STRENGTH = 0.68;
 
+// マウスの動き・リンクホバー・スクロールで水面に走る連続航跡（以前の FluidCursor の振る舞いを水溜まりの波で再現）
+export const PUDDLE_STROKE_MIN_MOVE_PX = 1.5;
+export const PUDDLE_STROKE_MAX_JUMP_PX = 700;
+export const PUDDLE_STROKE_GAP_MS = 200;
+export const PUDDLE_STROKE_RADIUS_MIN_PX = 12;
+export const PUDDLE_STROKE_RADIUS_MAX_PX = 34;
+export const PUDDLE_STROKE_STRENGTH_MIN = 0.14;
+export const PUDDLE_STROKE_STRENGTH_MAX = 0.44;
+export const PUDDLE_STROKE_SPEED_FOR_MAX_PX_PER_SEC = 1600;
+export const PUDDLE_TOUCH_COOLDOWN_MS = 160;
+export const PUDDLE_TOUCH_RADIUS_PX = 9;
+export const PUDDLE_TOUCH_STRENGTH = 0.42;
+export const PUDDLE_SCROLL_POINTER_FRESH_MS = 4000;
+export const PUDDLE_SCROLL_MIN_DELTA_PX = 8;
+export const PUDDLE_SCROLL_MAX_WAKE_PX = 52;
+
 // スクロール視差の係数（ページスクロール px あたりの底面移動比率）
 export const PUDDLE_SCROLL_PARALLAX = 0.32;
 
@@ -125,6 +141,19 @@ export interface PuddleDrop {
 export interface PuddleStaticDrop extends PuddleDrop {
   // 静止フレームで既に広がっている経過秒数
   ageSec: number;
+}
+
+export interface PuddleStroke {
+  // 始点・終点の正規化座標（0〜1．u は左→右，v は下→上）
+  fromU: number;
+  fromV: number;
+  toU: number;
+  toV: number;
+  // 航跡の半径（CSS px）と強さ
+  radiusPx: number;
+  strength: number;
+  // 世界の色（0〜3）
+  accentIndex: number;
 }
 
 export interface PuddleThemePalette {
@@ -660,124 +689,11 @@ export function getPuddleTimeLook(weights: PuddleTimeWeights | null | undefined)
   return { skyTint: tint, lights: clamp(lights, 0, 1), rain: Math.max(PUDDLE_TIME_MIN_RAIN, rain) };
 }
 
-// ===== 章ごとに水溜まりへ映る景色（2026-12-02．ユーザー指定「惑星以外の作り込みが何もない」）=====
-// 建物は描かず，水溜まりに映る光と影だけで，路地を歩いていく景色を見せる．スクロールで景色は画面の上から下へ流れ（歩いて通り過ぎる），
-// 章の境目には，路面の目印（横断歩道の白線・マンホール）が上から下へ通る．
-// 景色の番号：0 = 赤提灯と格子窓（自己紹介・Profile），1 = 自販機（Apps），2 = 高架下と電車の窓（Web サービス），
-// 3 = 電器屋のネオン（Skills），4 = ビルの窓明かり（GitHub），5 = 郵便ポストと玄関灯（Contact）
-export const PUDDLE_SCENE_COUNT = 6;
-// 景色が流れる速さ（1 画面分スクロールしたときに，景色が動く画面の高さ）
-export const PUDDLE_SCENE_FLOW_PER_SCREEN = 0.55;
-// 章の境目で景色が入れ替わる幅（画面の高さに対する割合．境目の前後それぞれ）
-export const PUDDLE_SCENE_BLEND_SCREENS = 0.35;
-// 路面の目印が画面を通り過ぎる速さ（1 画面分スクロールしたときに動く画面の高さ）
-export const PUDDLE_MARK_SPEED = 0.9;
-
-// 景色が始まる位置（文書の座標 px）．順番は景色の番号と同じ（自己紹介から Contact まで）
-export interface PuddleSceneAnchors {
-  starts: readonly number[];
-}
-
-export interface PuddleSceneState {
-  // いま見えている 2 つの景色と，その混ぜ具合（0 = a だけ，1 = b だけ）
-  sceneA: number;
-  sceneB: number;
-  mix: number;
-  // 景色の流れ（画面の高さ単位．増えるほど景色は下へ動く）
-  flow: number;
-  // 路面の目印の位置（WebGL の v 座標．下→上．画面の外なら -1）と，種類（0 = 横断歩道，1 = マンホール）
-  markV: number;
-  markKind: number;
-}
-
-// スクロール位置（画面の中央の文書の座標）から，映る景色・流れ・路面の目印を決める
-export function getPuddleSceneState(
-  scrollY: number,
-  viewportHeight: number,
-  anchors: PuddleSceneAnchors,
-): PuddleSceneState {
-  const height = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 900;
-  const scroll = Number.isFinite(scrollY) ? scrollY : 0;
-  const starts = anchors.starts.filter((value) => Number.isFinite(value));
-  const flow = (scroll / height) * PUDDLE_SCENE_FLOW_PER_SCREEN;
-  if (starts.length === 0) return { sceneA: 0, sceneB: 0, mix: 0, flow, markV: -1, markKind: 0 };
-  const center = scroll + height / 2;
-  // いまいる章（最後に始まった章）
-  let index = 0;
-  for (let i = 0; i < starts.length; i += 1) {
-    if (center >= starts[i]) index = i;
-  }
-  index = Math.min(index, PUDDLE_SCENE_COUNT - 1);
-  // 次の章の境目へ近づくと混ぜる．前の章の境目を過ぎた直後も混ぜる（どちらも境目を中心に前後 PUDDLE_SCENE_BLEND_SCREENS）
-  const blend = height * PUDDLE_SCENE_BLEND_SCREENS;
-  let sceneA = index, sceneB = index, mix = 0;
-  const next = starts[index + 1];
-  const current = starts[index];
-  if (next !== undefined && center > next - blend) {
-    sceneA = index; sceneB = Math.min(index + 1, PUDDLE_SCENE_COUNT - 1);
-    mix = smoothstep01((center - (next - blend)) / (blend * 2));
-  } else if (index > 0 && center < current + blend) {
-    sceneA = index - 1; sceneB = index;
-    mix = smoothstep01((center - (current - blend)) / (blend * 2));
-  }
-  // 路面の目印：いちばん近い境目が，画面の上から下へ通る（境目が画面の中央に来たとき，目印も中央）
-  let nearest = -1, nearestDistance = Number.POSITIVE_INFINITY;
-  for (let i = 1; i < starts.length; i += 1) {
-    const distance = Math.abs(center - starts[i]);
-    if (distance < nearestDistance) { nearestDistance = distance; nearest = i; }
-  }
-  let markV = -1, markKind = 0;
-  if (nearest > 0) {
-    const v = 0.5 - ((center - starts[nearest]) / height) * PUDDLE_MARK_SPEED;
-    if (v > -0.25 && v < 1.25) { markV = v; markKind = nearest % 2; }
-  }
-  return { sceneA, sceneB, mix, flow, markV, markKind };
-}
-
-// ===== 見えない傘（2026-12-02．ユーザー指定）=====
-// PC のマウスのまわりの円には雨の波紋が立たず，円の縁に，傘から滴るような小さな波紋が立つ
-export const PUDDLE_UMBRELLA_RADIUS_PX = 120;
-// 縁から滴る間隔（ミリ秒）と，滴りの波紋の大きさ・強さ
-export const PUDDLE_UMBRELLA_DRIP_MS = 380;
-export const PUDDLE_UMBRELLA_DRIP_RADIUS_PX = 7;
-export const PUDDLE_UMBRELLA_DRIP_STRENGTH = 0.42;
-
-// 雨粒が傘の下（マウスのまわりの円の中）か．pointer は画面の座標 px（上→下），drop は正規化座標（v は下→上）
-export function isUnderUmbrella(
-  drop: PuddleDrop,
-  pointer: { x: number; y: number } | null,
-  viewportWidth: number,
-  viewportHeight: number,
-  radiusPx: number = PUDDLE_UMBRELLA_RADIUS_PX,
-): boolean {
-  if (!pointer || !Number.isFinite(pointer.x) || !Number.isFinite(pointer.y) || viewportWidth <= 0 || viewportHeight <= 0) return false;
-  const dx = drop.u * viewportWidth - pointer.x;
-  const dy = (1 - drop.v) * viewportHeight - pointer.y;
-  return dx * dx + dy * dy < radiusPx * radiusPx;
-}
-
-// 傘の縁から滴る小さな波紋（angle は縁の上の角度．円の外へ少しはみ出た所に落ちる）
-export function createUmbrellaDrip(
-  pointer: { x: number; y: number },
-  angle: number,
-  viewportWidth: number,
-  viewportHeight: number,
-  radiusPx: number = PUDDLE_UMBRELLA_RADIUS_PX,
-): PuddleDrop | null {
-  if (!Number.isFinite(angle) || viewportWidth <= 0 || viewportHeight <= 0) return null;
-  const x = pointer.x + Math.cos(angle) * (radiusPx + 4);
-  const y = pointer.y + Math.sin(angle) * (radiusPx + 4);
-  const u = x / viewportWidth;
-  const v = 1 - y / viewportHeight;
-  if (!Number.isFinite(u) || !Number.isFinite(v) || u < 0 || u > 1 || v < 0 || v > 1) return null;
-  return { u, v, radiusPx: PUDDLE_UMBRELLA_DRIP_RADIUS_PX, strength: PUDDLE_UMBRELLA_DRIP_STRENGTH, accentIndex: 3 };
-}
-
 // ===== Hero の空の弧 → 下から満ちる水面（2026-12-01．ユーザー指定「惑星からの波紋は突拍子もない」）=====
 // 水面の縁は，Hero の空の黒い円（中心はヒーローの上端の中央，半径は --sky-r0）と同じ中心の円で，
 // 半径だけ空の弧より外側へ広げる．スクロールに 1:1 で連動し（時間では進めない），空の弧と一緒に下から上がってくる．
-// 空の弧の紫〜青の帯（半径 +45〜+175px）は水面の上に残し，その先の明るい帯から水に替わる．
-export const PUDDLE_HORIZON_OFFSET_PX = 160;
+// 空の弧の紫〜青の帯（半径 +70〜+270px）は水面の上に残し，その先の明るい帯から水に替わる．
+export const PUDDLE_HORIZON_OFFSET_PX = 240;
 // 縁のゆらぎと縁取りのぼかしが画面へはみ出さないための余白（px）
 export const PUDDLE_HORIZON_MARGIN_PX = 48;
 
@@ -917,4 +833,252 @@ export function getFooterBottomClipPx(footerTopPx: number | null, viewportHeight
     return 0;
   }
   return Math.max(0, Math.min(viewportHeight, Math.ceil(viewportHeight - footerTopPx)));
+}
+
+// ===== ポインタ軌跡・リンク接触・スクロール引きずりによる連続航跡計算 =====
+
+// 連続する 2 点のポインタ座標（CSS px）から水面のカプセル航跡データを作る．
+// 停止・画面外からのワープ・長時間の空白は null を返す．
+export function createPuddleStroke(
+  fromPx: { x: number; y: number },
+  toPx: { x: number; y: number },
+  dtMs: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  accentIndex: number = 0,
+): PuddleStroke | null {
+  if (
+    !Number.isFinite(fromPx.x) ||
+    !Number.isFinite(fromPx.y) ||
+    !Number.isFinite(toPx.x) ||
+    !Number.isFinite(toPx.y) ||
+    !Number.isFinite(dtMs) ||
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0 ||
+    dtMs > PUDDLE_STROKE_GAP_MS
+  ) {
+    return null;
+  }
+
+  const dx = toPx.x - fromPx.x;
+  const dy = toPx.y - fromPx.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < PUDDLE_STROKE_MIN_MOVE_PX || dist > PUDDLE_STROKE_MAX_JUMP_PX) {
+    return null;
+  }
+
+  const safeSec = Math.max(dtMs / 1000, 1 / 240);
+  const speedRatio = clamp((dist / safeSec) / PUDDLE_STROKE_SPEED_FOR_MAX_PX_PER_SEC, 0, 1);
+  const eased = Math.sqrt(speedRatio);
+
+  const toU = (x: number) => clamp(x / viewportWidth, 0, 1);
+  const toV = (y: number) => clamp(1 - y / viewportHeight, 0, 1);
+  const safeAccent = Math.abs(Math.floor(Number.isFinite(accentIndex) ? accentIndex : 0)) % 4;
+
+  return {
+    fromU: toU(fromPx.x),
+    fromV: toV(fromPx.y),
+    toU: toU(toPx.x),
+    toV: toV(toPx.y),
+    radiusPx: PUDDLE_STROKE_RADIUS_MIN_PX + (PUDDLE_STROKE_RADIUS_MAX_PX - PUDDLE_STROKE_RADIUS_MIN_PX) * eased,
+    strength: PUDDLE_STROKE_STRENGTH_MIN + (PUDDLE_STROKE_STRENGTH_MAX - PUDDLE_STROKE_STRENGTH_MIN) * eased,
+    accentIndex: safeAccent,
+  };
+}
+
+// ボタンやリンクに触れた瞬間の控えめな小波紋データを返す．
+export function createPuddleTouchDrop(
+  u: number,
+  v: number,
+  accentIndex: number = 0,
+): PuddleDrop | null {
+  if (!Number.isFinite(u) || !Number.isFinite(v) || u < 0 || u > 1 || v < 0 || v > 1) {
+    return null;
+  }
+  const safeAccent = Math.abs(Math.floor(Number.isFinite(accentIndex) ? accentIndex : 0)) % 4;
+  return {
+    u: clamp(u, 0.02, 0.98),
+    v: clamp(v, 0.02, 0.98),
+    radiusPx: PUDDLE_TOUCH_RADIUS_PX,
+    strength: PUDDLE_TOUCH_STRENGTH,
+    accentIndex: safeAccent,
+  };
+}
+
+// スクロール時にアクティブなカーソル位置からページ送り方向と逆向きに引く短い航跡データを作る．
+export function createPuddleScrollStroke(
+  pointerPx: { x: number; y: number },
+  scrollDeltaY: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  accentIndex: number = 0,
+): PuddleStroke | null {
+  if (
+    !Number.isFinite(pointerPx.x) ||
+    !Number.isFinite(pointerPx.y) ||
+    !Number.isFinite(scrollDeltaY) ||
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0 ||
+    Math.abs(scrollDeltaY) < PUDDLE_SCROLL_MIN_DELTA_PX
+  ) {
+    return null;
+  }
+  if (pointerPx.x < 0 || pointerPx.x > viewportWidth || pointerPx.y < 0 || pointerPx.y > viewportHeight) {
+    return null;
+  }
+
+  const offsetY = clamp(-scrollDeltaY * 0.35, -PUDDLE_SCROLL_MAX_WAKE_PX, PUDDLE_SCROLL_MAX_WAKE_PX);
+  const ratio = Math.abs(offsetY) / PUDDLE_SCROLL_MAX_WAKE_PX;
+  const safeAccent = Math.abs(Math.floor(Number.isFinite(accentIndex) ? accentIndex : 0)) % 4;
+
+  return {
+    fromU: clamp(pointerPx.x / viewportWidth, 0, 1),
+    fromV: clamp(1 - pointerPx.y / viewportHeight, 0, 1),
+    toU: clamp(pointerPx.x / viewportWidth, 0, 1),
+    toV: clamp(1 - (pointerPx.y + offsetY) / viewportHeight, 0, 1),
+    radiusPx: 12 + ratio * 10,
+    strength: 0.12 + ratio * 0.16,
+    accentIndex: safeAccent,
+  };
+}
+
+// ===== 地面に当たるネオンの光（2026-12-04．ユーザー指定「地面に 4 種類くらいだけネオンっぽい光を反射させて，水っぽさを演出」）=====
+// 4 色だけ：ピンク・シアン・アンバー・紫．画面の端の外にある看板の光が，濡れた路面に広く当たる．
+// 2026-12-05 にユーザーが「形がいらない．もっと広く当たるようにして」と指定したので，管の形は映さない（シェーダーの applyNeonLight）．
+// 光はスクロールに合わせて画面の上から下へ流れる（路地を歩いて通り過ぎる．ユーザー指定）．
+// 路面の流れ（PUDDLE_GROUND_SCROLL_SPEED）より少し遅いのは，光の元の看板が路面より奥にあるように見せるため．
+
+export interface PuddleNeonSign {
+  // ネオンの色（0〜1）
+  color: RgbTuple;
+  // 画面の幅に対する光の中心の横の位置（0 = 左端，1 = 右端）．文字の列を避けて画面の端に置く
+  xRatio: number;
+}
+
+// 東京のネオン 4 色（ユーザー指定）：ピンク #ff3d9a・シアン #2de2ff・アンバー #ffa63a・紫 #9d6bff
+export const PUDDLE_NEON_SIGNS: readonly PuddleNeonSign[] = [
+  { color: [1, 0.239, 0.604], xRatio: 0.07 },
+  { color: [0.176, 0.886, 1], xRatio: 0.92 },
+  { color: [1, 0.651, 0.227], xRatio: 0.08 },
+  { color: [0.616, 0.42, 1], xRatio: 0.92 },
+];
+
+// 路面の模様がスクロールで流れる速さ（シェーダーの worldP と同じ値．スクロール 1px あたり画面上で何 px 流れるか）
+export const PUDDLE_GROUND_SCROLL_SPEED = 0.32;
+// ネオンの光が流れる速さ（路面より少し遅い）
+export const PUDDLE_NEON_SCROLL_SPEED = 0.26;
+// 次の光が流れてくるまでの間隔（画面の高さの倍数）．4 つで 1 巡する．光が画面に入っている間に折り返さないよう，これより長くなることがある
+export const PUDDLE_NEON_SPACING_VH = 0.8;
+// 光が中心から上・下へ届く距離（大きさ 1 のときの CSS px）．
+// シェーダーの NEON_LIGHT_RADIUS_UP（240）・NEON_LIGHT_RADIUS_DOWN（480）× √NEON_LIGHT_CUTOFF（√4.5）とそろえる
+export const PUDDLE_NEON_LIGHT_REACH_ABOVE_PX = 510;
+export const PUDDLE_NEON_LIGHT_REACH_BELOW_PX = 1020;
+// 大きさ：画面の幅 ÷ この値（狭い画面では小さく，広い画面では少し大きく）
+export const PUDDLE_NEON_SCALE_BASE_PX = 1200;
+export const PUDDLE_NEON_MIN_SCALE = 0.62;
+export const PUDDLE_NEON_MAX_SCALE = 1.15;
+
+export interface PuddleNeonPlacement {
+  // 光の中心（CSS px．画面の左上が 0）
+  x: number;
+  y: number;
+  // 大きさの倍率
+  scale: number;
+}
+
+export function getPuddleNeonScale(viewportWidth: number): number {
+  if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return PUDDLE_NEON_MIN_SCALE;
+  return clamp(viewportWidth / PUDDLE_NEON_SCALE_BASE_PX, PUDDLE_NEON_MIN_SCALE, PUDDLE_NEON_MAX_SCALE);
+}
+
+// スクロール位置から，4 つのネオンの光の置き場所を決める．下へスクロールすると，光は画面の下へ流れる．
+// 光が画面に入るのは中心が画面の上端から光の届く距離だけ上にあるときからなので，折り返し（画面の外）で光が急に現れたり消えたりしない
+export function getPuddleNeonPlacements(
+  scrollY: number,
+  viewportWidth: number,
+  viewportHeight: number,
+): PuddleNeonPlacement[] {
+  const width = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : 1;
+  const height = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 1;
+  const scroll = Number.isFinite(scrollY) ? Math.max(0, scrollY) : 0;
+  const scale = getPuddleNeonScale(width);
+  const reachAbove = PUDDLE_NEON_LIGHT_REACH_ABOVE_PX * scale;
+  const reachBelow = PUDDLE_NEON_LIGHT_REACH_BELOW_PX * scale;
+  const spacing = Math.max(
+    PUDDLE_NEON_SPACING_VH * height,
+    (reachBelow + height + reachAbove) / PUDDLE_NEON_SIGNS.length,
+  );
+  const cycle = spacing * PUDDLE_NEON_SIGNS.length;
+  const travel = scroll * PUDDLE_NEON_SCROLL_SPEED;
+
+  return PUDDLE_NEON_SIGNS.map((sign, index) => {
+    const position = (((travel + index * spacing) % cycle) + cycle) % cycle;
+    return {
+      x: sign.xRatio * width,
+      y: position - reachBelow,
+      scale,
+    };
+  });
+}
+
+// ネオンのちらつき（0〜1 の明るさ）．紫だけ管が古く，数秒ごとに路面の光が短く瞬く．ほかはごくまれに一瞬だけ落ちる．
+// 動きを減らす設定では，ちらつかせない（いつも 1）
+const NEON_FLICKER_PERIODS_SEC = [23, 31, 37, 6.5] as const;
+const NEON_FLICKER_BURST_SEC = [0.12, 0.1, 0.14, 0.5] as const;
+const NEON_FLICKER_STEPS_PER_SEC = 22;
+const NEON_FLICKER_LOW = 0.28;
+
+export function getPuddleNeonFlicker(index: number, timeSec: number, reduced: boolean): number {
+  if (reduced || !Number.isFinite(timeSec)) return 1;
+  const safeIndex = Math.abs(Math.floor(Number.isFinite(index) ? index : 0)) % NEON_FLICKER_PERIODS_SEC.length;
+  const period = NEON_FLICKER_PERIODS_SEC[safeIndex];
+  const phase = (((timeSec + safeIndex * 2.3) % period) + period) % period;
+  if (phase >= NEON_FLICKER_BURST_SEC[safeIndex]) return 1;
+  // 瞬きの間は，消える・点くを細かく繰り返す（3 段に 1 段だけ暗い）
+  return Math.floor(phase * NEON_FLICKER_STEPS_PER_SEC) % 3 === 1 ? NEON_FLICKER_LOW : 0.9;
+}
+
+// 浮かぶ文字のかたまり（矩形）を，シェーダーへ渡す配列に詰める．画面に見えているものだけを，見えている面積の大きい順に入れる．
+// 文字の後ろではネオンの映り込みを弱めて，読みやすさを守る（ユーザー指定）
+export const PUDDLE_TEXT_RECT_MAX = 12;
+
+export interface PuddleTextRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export function packPuddleTextRects(
+  rects: readonly PuddleTextRect[],
+  viewportWidth: number,
+  viewportHeight: number,
+  out: Float32Array,
+): number {
+  if (!(viewportWidth > 0) || !(viewportHeight > 0)) return 0;
+  const visible: { rect: PuddleTextRect; area: number }[] = [];
+  for (const rect of rects) {
+    if (![rect.left, rect.top, rect.right, rect.bottom].every(Number.isFinite)) continue;
+    const left = clamp(rect.left, 0, viewportWidth);
+    const right = clamp(rect.right, 0, viewportWidth);
+    const top = clamp(rect.top, 0, viewportHeight);
+    const bottom = clamp(rect.bottom, 0, viewportHeight);
+    const area = (right - left) * (bottom - top);
+    if (area <= 0) continue;
+    visible.push({ rect: { left, top, right, bottom }, area });
+  }
+  visible.sort((a, b) => b.area - a.area);
+  const count = Math.min(visible.length, PUDDLE_TEXT_RECT_MAX, Math.floor(out.length / 4));
+  for (let index = 0; index < count; index += 1) {
+    const { rect } = visible[index];
+    out[index * 4] = rect.left;
+    out[index * 4 + 1] = rect.top;
+    out[index * 4 + 2] = rect.right;
+    out[index * 4 + 3] = rect.bottom;
+  }
+  return count;
 }

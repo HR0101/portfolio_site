@@ -1,0 +1,53 @@
+.page {
+  --surface: #f5f6f7;
+  --line: #dfe3e7;
+  --text: #18232e;
+  --muted: #536170;
+  --bg: #fff;
+  --teal-ink: var(--text);
+  --blue-ink: var(--text);
+  --gold-ink: var(--text);
+  --teal: var(--muted);
+  --gold: var(--muted);
+  width: min(1160px, 90%);
+  margin-inline: auto;
+  padding-block: 64px 72px;
+  color: var(--text);
+}
+:global(.dark) .page {
+  --surface: #121922;
+  --line: #384352;
+  --text: #edf0f3;
+  --muted: #b4bec9;
+  --bg: #101722;
+}
+.page p { color: var(--muted); line-height: 1.85; }
+.nav, .name, .links, .links a { display: flex; align-items: center; }
+.nav { justify-content: space-between; padding-block: 14px; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.hero { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: clamp(24px, 4vw, 64px); padding-block: clamp(48px, 8vw, 110px); }
+.name { gap: 10px; font-weight: 650; }
+.name small { font-weight: 400; }
+.hero h1 { font-size: clamp(32px, 3.9vw, 60px); font-weight: 650; line-height: 1.24; letter-spacing: -.05em; margin-block: 22px; }
+.hero figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.links { flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.links a { gap: 8px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; font-weight: 550; }
+.links a:first-child { background: var(--text); color: var(--bg); }
+.page a:hover { text-decoration: underline; text-underline-offset: .22em; }
+.page > section { padding-block: clamp(36px, 5vw, 72px); border-top: 1px solid var(--line); }
+.page [id] { scroll-margin-top: 82px; }
+.page h2 { margin-bottom: 24px; font-size: clamp(24px, 3vw, 38px); font-weight: 650; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.steps { list-style: decimal; }
+.steps li { margin-inline-start: 1.5em; }
+.steps p { margin-top: 8px; }
+.note { margin-top: 24px; max-width: 72ch; }
+.deviceNav { display: flex; gap: 24px; text-decoration: underline; text-underline-offset: 4px; }
+.device { margin-top: clamp(32px, 5vw, 64px); }
+.device > h3 { font-size: clamp(20px, 2.3vw, 30px); font-weight: 650; }
+.device > p { margin-block: 8px 24px; max-width: 72ch; }
+.device > details { margin-top: 12px; border-top: 1px solid var(--line); }
+.device > details > summary { cursor: pointer; padding-block: 14px; font-weight: 550; }
+.browserShot { width: min(100%, 840px); height: auto; border: 1px solid var(--line); border-radius: 12px; }
+@media (max-width: 760px) {
+  .hero, .steps { grid-template-columns: 1fr; }
+}

@@ -1,4 +1,4 @@
-.page { --paper: #f5f9fd; --ink: #20374c; --muted: #506579; --link: #17609a; --line: #d2dfea; background: var(--paper); color: var(--ink); min-height: 100vh; padding: 88px 22px 72px; }
+.page { font-weight: 400; --paper: #f5f9fd; --ink: #20374c; --muted: #506579; --link: #17609a; --line: #d2dfea; background: var(--paper); color: var(--ink); min-height: 100vh; padding: 88px 22px 72px; }
 :global(.dark) .page { --paper: #111f2c; --ink: #e3edf6; --muted: #adbfce; --link: #90c9fa; --line: #344b5e; }
 .container { max-width: 760px; margin: 0 auto; }
 .page a { color: var(--link); text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }

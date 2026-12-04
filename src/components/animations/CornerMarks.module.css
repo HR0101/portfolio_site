@@ -50,7 +50,7 @@
   top: calc(100% + var(--mark-side) * var(--mark-gap));
   padding-left: 0.16em;
   color: var(--mark-color);
-  font: 400 11px/1 var(--font-mono);
+  font: 600 11px/1 var(--font-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;

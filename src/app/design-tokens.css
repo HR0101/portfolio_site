@@ -7,18 +7,33 @@
   --site-ink: var(--color-ink);
   --site-muted: var(--color-subtle);
   --site-line: #e0e0e0;
-  /* 操作できるものは，この 1 色の青だけ（Action Blue）．キーボードの輪郭だけ少し明るい青 */
-  --site-accent: var(--color-accent);
-  --site-focus: var(--color-accent-strong);
-  --site-accent-soft: #e9f0fa;
-  /* 世界の色（lib/world/palette.ts の WORLD_LOOKS と同じ値）．飾りにだけ使う（操作の色は --site-accent の青のまま） */
+  /* 白と黒だけ（2026-12-04．ユーザー指定「色を使いすぎているのでシンプルに．青も外す」）．
+     操作できるものも墨色にし，文の中のリンクは下線，主なボタンは白黒の反転で見分ける．
+     キーボードの輪郭も墨色の 2px．選んだ状態の淡い面は中立の灰 */
+  --site-accent: var(--color-ink);
+  --site-focus: var(--color-ink);
+  --site-accent-soft: #ececee;
+  /* 静かな一枚（2026-12-05．ユーザー指定「A 静かな一枚」）：ページから一段だけ浮く不透明の面と髪の毛の線．
+     ぼかし・縁の光・グラデーションは使わない．上の縁の薄い光（--site-card-highlight）はダークだけ */
+  --site-card: #ffffff;
+  --site-card-line: rgb(29 29 31 / 0.09);
+  --site-card-line-hover: rgb(29 29 31 / 0.32);
+  --site-card-highlight: transparent;
+  /* カードの中の文字：説明は濃い墨（84%），ラベルと補足は 58% */
+  --site-card-ink: rgb(29 29 31 / 0.86);
+  --site-card-muted: rgb(29 29 31 / 0.6);
+  /* 世界の色（lib/world/palette.ts の WORLD_LOOKS と同じ値）．背景の演出（水溜まり・惑星・脳）にだけ使う．
+     2026-12-04 から，文字・カード・ボタンには使わない（白と黒だけ） */
   --world-ink: #16161a;
   --world-learn: #a85d00;
   --world-apps: #6938d8;
   --world-hardware: #0b8468;
   --world-trust: #1466d6;
-  --site-radius-card: 28px;
-  --site-radius-panel: 36px;
+  /* 角丸は入れ子の深さで決める（2026-12-05）：カード 20px，その中の操作（ボタン・入力欄・切替）12px，小さな札 6px．
+     一番押してほしいボタン（.glass-tinted）だけはピル */
+  --site-radius-card: 20px;
+  --site-radius-panel: 12px;
+  --site-radius-tag: 6px;
   /* カードに影は付けない（面の色の差と 1px の細い線で分ける）．影は製品の画像が面に置かれているときだけ，この 1 つ */
   --site-shadow-card: none;
   --site-shadow-raised: 0 22px 45px -28px rgb(24 39 67 / 30%);
@@ -46,14 +61,20 @@
   --site-ink: var(--color-night-ink);
   --site-muted: var(--color-night-subtle);
   --site-line: #38383a;
-  --site-accent: var(--color-accent-dark);
+  --site-accent: var(--color-night-ink);
+  --site-card: #141416;
+  --site-card-line: rgb(255 255 255 / 0.1);
+  --site-card-line-hover: rgb(255 255 255 / 0.3);
+  --site-card-highlight: rgb(255 255 255 / 0.06);
+  --site-card-ink: rgb(245 245 247 / 0.86);
+  --site-card-muted: rgb(245 245 247 / 0.6);
   --world-ink: #f7f4ee;
   --world-learn: #ffb829;
   --world-apps: #9b6bff;
   --world-hardware: #24d4ac;
   --world-trust: #6db2ff;
-  --site-focus: var(--color-accent-dark);
-  --site-accent-soft: #182d47;
+  --site-focus: var(--color-night-ink);
+  --site-accent-soft: #2c2c2e;
   --site-shadow-card: none;
   --site-shadow-raised: 0 22px 45px -28px rgb(0 0 0 / 75%);
 }

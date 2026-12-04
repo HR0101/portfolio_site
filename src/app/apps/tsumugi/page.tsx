@@ -295,7 +295,7 @@ export default function TsumugiPage() {
           spec={TSUMUGI_ARCH_DIAGRAM}
           paper="var(--paper)"
           surface="var(--paper-deep)"
-          accent="var(--indigo, var(--site-accent))"
+          accent="var(--indigo, var(--diagram-action-blue))"
           ink="var(--ink, var(--site-ink))"
           muted="var(--muted, var(--site-muted))"
           line="var(--line, var(--site-line))"

@@ -18,6 +18,7 @@ import { SurfaceCard } from '../components/SurfaceCard';
 import { siteConfig } from '../config/site';
 import {
   LANGUAGE_DOT_COUNT,
+  OTHER_LANGUAGE_NAME,
   allocateLanguageDots,
   countRepositoryLanguages,
   expandLanguageDots,
@@ -83,6 +84,19 @@ function aggregateApiStatus(statuses: ApiStatus[]): ApiStatus {
 
 
 
+// 言語の点の濃さ（墨色の割合）．多い言語ほど濃い．「その他」はいちばん淡い．
+// 2026-12-04．ユーザー指定「白と黒だけ」で，GitHub の言語の色をやめて灰の階調にした（言語の区別は凡例の名前と割合で伝える）
+const LANGUAGE_SHADES = [100, 74, 52, 36, 24] as const;
+const OTHER_LANGUAGE_SHADE = 14;
+
+// 何番目の言語か（多い順）から，点と凡例の色を決める
+function getLanguageShade(index: number, name: string): string {
+  const share = name === OTHER_LANGUAGE_NAME
+    ? OTHER_LANGUAGE_SHADE
+    : LANGUAGE_SHADES[Math.min(index, LANGUAGE_SHADES.length - 1)];
+  return `color-mix(in srgb, var(--site-ink) ${share}%, transparent)`;
+}
+
 // 言語の割合を 100 個の点で見せる．点は列ごとに上から埋めるので，1 つの言語が左から右へ続く塊になる．
 // コード量（バイト数）が取れないときは，掲載リポジトリの件数で割合を出す．
 function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; basis: 'bytes' | 'repos'; asOf?: string }) {
@@ -112,7 +126,7 @@ function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; bas
               key={index}
               data-active={active === groupIndex}
               style={{
-                '--dot-color': group?.color ?? 'var(--site-line)',
+                '--dot-color': group && groupIndex !== undefined ? getLanguageShade(groupIndex, group.name) : 'var(--site-line)',
                 '--dot-delay': `${languageDotDelay(index)}ms`,
               } as CSSProperties}
             />
@@ -127,7 +141,7 @@ function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; bas
             onPointerEnter={(event) => highlight(event, index)}
             onPointerLeave={() => setActive(null)}
           >
-            <span className={devLogStyles.languageSwatch} style={{ '--dot-color': group.color } as CSSProperties} aria-hidden="true" />
+            <span className={devLogStyles.languageSwatch} style={{ '--dot-color': getLanguageShade(index, group.name) } as CSSProperties} aria-hidden="true" />
             <span className={devLogStyles.languageName}>{group.name}</span>
             <span className={devLogStyles.languageShare}>
               {group.dots}%
@@ -248,7 +262,7 @@ export function GitHubActivity() {
           <div>
             {noticeStatus && (
               <div
-                className={`${devLogStyles.notice} glass-dense flex items-start gap-3 p-4 rounded-2xl text-subtle dark:text-night-subtle`}
+                className={`${devLogStyles.notice} glass-dense flex items-start gap-3 p-4 text-subtle dark:text-night-subtle`}
                 role="status"
               >
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -270,9 +284,9 @@ export function GitHubActivity() {
           data-loading={isLoading}
           data-fallback-empty={!calendar && fallbackFailed ? 'true' : undefined}
         >
-          <SurfaceCard variant="float">
+          <SurfaceCard padding="lg">
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-              <h3 className="flex items-center gap-2 font-semibold">
+              <h3 className="flex items-center gap-2 font-bold">
                 <Activity className="w-4 h-4 text-ink dark:text-night-ink" aria-hidden="true" />
                 Contributions
               </h3>
@@ -288,7 +302,7 @@ export function GitHubActivity() {
                 直近1年間で{' '}
                 <RollingNumber
                   value={calendar.totalContributions}
-                  className="font-semibold text-ink dark:text-night-ink tabular-nums"
+                  className="font-bold text-ink dark:text-night-ink tabular-nums"
                 />{' '}
                 contributions
               </p>
@@ -365,7 +379,7 @@ export function GitHubActivity() {
                 href={siteConfig.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-medium text-accent dark:text-accent-dark underline underline-offset-4"
+                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-ink dark:text-night-ink underline underline-offset-4"
               >
                 GitHub プロフィールを開く <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
@@ -377,8 +391,8 @@ export function GitHubActivity() {
             >
               <div>
                 <img
-                  // 色は，世界の色（組込みの緑青 --world-hardware のライトの値）．自前で描く草（globals.css の .contrib-*）とそろえる
-                  src={`https://ghchart.rshah.org/0b8468/${siteConfig.githubUsername}`}
+                  // 色は墨色の階調（2026-12-04．白と黒だけ）．自前で描く草（globals.css の .contrib-*）とそろえる
+                  src={`https://ghchart.rshah.org/1d1d1f/${siteConfig.githubUsername}`}
                   alt={`${siteConfig.githubUsername} の GitHub Contribution Graph`}
                   className="w-full min-w-[640px] h-auto"
                   // 読み込み前も高さを確保し，表示のずれを防ぐ
@@ -397,7 +411,7 @@ export function GitHubActivity() {
 
         {/* 手動の制作記録は API の取得状態にかかわらず表示する． */}
         {FEATURES.devLog && (
-        <section className={devLogStyles.section} aria-labelledby="dev-log-heading" data-testid="dev-log">
+        <SurfaceCard as="section" padding="lg" className={devLogStyles.section} aria-labelledby="dev-log-heading" data-testid="dev-log">
           <header className={devLogStyles.heading}>
             <h3 id="dev-log-heading">最近の制作記録</h3>
             <p>手動で更新しています</p>
@@ -419,7 +433,7 @@ export function GitHubActivity() {
               </li>
             ))}
           </ol>
-        </section>
+        </SurfaceCard>
         )}
 
         {/* GitHub のプロフィールへ（リポジトリの一覧と活動は GitHub で見てもらう．トップでは草と言語の割合だけにまとめる） */}
@@ -428,7 +442,7 @@ export function GitHubActivity() {
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="press-effect glass-tinted inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 text-[13px] sm:text-base text-center rounded-full font-semibold"
+            className="press-effect glass-tinted inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 text-[13px] sm:text-base text-center font-bold"
           >
             GitHub で{repos.length > 0 && apiStatus === 'success' ? `${repos.length}の公開リポジトリ` : 'リポジトリ'}を見る <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>

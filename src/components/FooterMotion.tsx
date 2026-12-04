@@ -6,7 +6,7 @@ import { useInView } from '../hooks/useInView';
 import { createParticleWordmark, WORDMARK_PARTICLE_PADDING } from '../lib/particleWordmarkCanvas';
 import { isMotionPaused, subscribeMotionPreference, toggleMotionPaused } from '../lib/motionPreference';
 import { getJapanHour, getTimeBandAt, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
-import { cycleWorldTimeTrial, getWorldTime } from '../lib/world/worldClock';
+import { cycleWorldTimeTrial, getWorldTime, subscribeWorldTime } from '../lib/world/worldClock';
 
 // ワードマークが画面にこの割合だけ入ったら文字を起こし始める
 const WORDMARK_IN_VIEW_THRESHOLD = 0.35;
@@ -89,10 +89,18 @@ export function JapanClock() {
       timeoutId = window.setTimeout(tick, untilNextMinute + CLOCK_TICK_MARGIN_MS);
     };
     tick();
-    // ほかのページで試していた時間帯があれば，それを引き継いで表示する
-    const world = getWorldTime();
-    if (world.trialBand) setTrial({ band: world.trialBand, text: world.clockText });
-    return () => window.clearTimeout(timeoutId);
+    // ほかの部品・ページで試していた時間帯があれば，リアルタイムに同期する
+    const syncWorld = () => {
+      const world = getWorldTime();
+      setTrial(world.trialBand ? { band: world.trialBand, text: world.clockText } : null);
+      setBandLabel(TIME_BAND_LABELS[world.trialBand ?? getTimeBandAt(getJapanHour(new Date()))]);
+    };
+    syncWorld();
+    const unsubscribeWorld = subscribeWorldTime(syncWorld);
+    return () => {
+      window.clearTimeout(timeoutId);
+      unsubscribeWorld();
+    };
   }, []);
 
   const onPress = () => {

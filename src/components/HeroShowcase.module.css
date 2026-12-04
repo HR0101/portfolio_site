@@ -1,0 +1,333 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+}
+
+.atmosphereCard {
+  /* 背の低い札なので，カードより 1 段小さい角丸 */
+  border-radius: var(--site-radius-panel);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.atmosphereTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--site-muted);
+}
+
+.tokyoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.clockValue {
+  color: var(--site-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandText {
+  color: var(--site-muted);
+  font-family: var(--font-sans);
+}
+
+.weatherSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--site-accent);
+  font-weight: 700;
+}
+
+.controlRows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pillGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.controlPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--site-radius-tag);
+  border: 1px solid var(--site-line);
+  background: transparent;
+  color: var(--site-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+/* 見た目のコンパクトさを保ちつつタップ判定を上端 40px 近くへ広げる */
+.controlPill::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.controlPill[aria-pressed='true'] {
+  border-color: var(--site-accent);
+  background: color-mix(in srgb, var(--site-accent) 14%, transparent);
+  color: var(--site-ink);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .controlPill:hover {
+    border-color: var(--site-muted);
+    color: var(--site-ink);
+  }
+}
+
+.showcaseCard {
+  border-radius: var(--site-radius-card);
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tabBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 4px;
+  border: 1px solid var(--site-line);
+  background: color-mix(in srgb, var(--site-ink) 4%, transparent);
+}
+
+.tabButton {
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--site-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.tabButton[aria-selected='true'] {
+  background: var(--site-surface-raised);
+  border-color: var(--site-line);
+  color: var(--site-ink);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabButton:hover:not([aria-selected='true']) {
+    color: var(--site-ink);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.productHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.productIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.25);
+}
+
+.productTitleGroup {
+  min-width: 0;
+  flex: 1;
+}
+
+.productMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.platformBadge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--showcase-accent, var(--site-accent));
+}
+
+.stackText {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--site-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.productName {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--site-ink);
+}
+
+.productTagline {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--site-muted);
+  text-wrap: pretty;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 236px;
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--site-line);
+  background: color-mix(in srgb, var(--site-surface-soft) 72%, transparent);
+  overflow: hidden;
+}
+
+.phoneFrame {
+  width: 124px;
+  border-radius: 20px;
+  padding: 3px;
+  background: #1d1d1f;
+  box-shadow: var(--site-shadow-product);
+  overflow: hidden;
+}
+
+.browserFrame {
+  width: min(100%, 288px);
+  border-radius: 4px;
+  box-shadow: var(--site-shadow-product);
+  overflow: hidden;
+}
+
+.shotImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 214px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: inherit;
+}
+
+.diagramBox {
+  width: 100%;
+  min-width: 0;
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--site-muted);
+  font-size: 13px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secondaryLink:hover {
+    color: var(--site-ink);
+  }
+}
+
+.controlPill:focus-visible,
+.tabButton:focus-visible,
+.detailLink:focus-visible,
+.secondaryLink:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .tabBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .showcaseCard {
+    padding: 14px 16px 16px;
+  }
+
+  .stage {
+    min-height: 204px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controlPill,
+  .tabButton {
+    transition: none;
+  }
+}

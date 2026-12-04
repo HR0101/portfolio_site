@@ -1,161 +1,206 @@
-/* 自己紹介：連続する水溜まり背景の上で，3D ワイヤーフレームの「脳」を直接浮かべ，
-   文字ブロック（見出し・4 項目の紹介）は SurfaceCard の float（枠なし．文字に淡いにじみ）で水の上へ直接浮かべる．
-   広い画面（固定表示）では，全画面の透明な舞台を固定し，脳を右側に，紹介カード 1 枚を左側に置く．
-   それ以外（小さい画面・動きを減らす設定）は，動かない脳つきのカード表示になる． */
+/* 自己紹介：水溜まり背景の上に「静かな一枚」のカードを 4 枚，幅を 5:7 と 7:5 で互い違いに並べる（色は白と黒だけ）．
+   2026-12-05．ユーザー指定「A 静かな一枚・L2 互い違い」 */
 
-.section { background:transparent; color:var(--site-ink); scroll-margin-top:64px; }
-.intro { max-width:1200px; margin:auto; padding:80px max(24px, 4vw) 40px; }
-.introCard { max-width:min(36rem, 100%); }
-.intro :global(.portfolio-section-heading) { margin-bottom:0; }
-.intro :global(.portfolio-section-heading h2) { margin-top:12px; font-size:clamp(28px, 3vw, 40px); }
-/* 説明は左の狭い幅に収める（右半分へ飛んでくる大きな惑星と重ならないように） */
-.intro :global(.portfolio-section-description) { max-width:420px; margin-top:14px; font-size:13px; line-height:1.85; }
-.chunk { color:var(--site-ink); }
-/* 浮かぶ文字の中では，SurfaceCard の float が濃くした補足の灰色を使う（--about-muted は .section で解決済みのため掛け直す） */
-.introCard, .copy { --about-muted:var(--site-muted); --about-faint:var(--site-muted); }
-
-/* テーマトークン（ライト・ダークとも水溜まり上の SurfaceCard に追従） */
 .section {
-  --about-bg:var(--site-surface-raised);
-  --about-ink:var(--site-ink);
-  --about-muted:var(--site-muted);
-  --about-faint:var(--site-muted);
-  --about-line:var(--site-line);
-  --about-on-accent:#ffffff;
-  --about-ease:cubic-bezier(.5, 1, .89, 1);
-  --about-dur:500ms;
-  --about-ease-quick:cubic-bezier(.25, 1, .5, 1);
-  --about-dur-quick:300ms;
-}
-:global(.dark) .section {
-  --about-on-accent:#100c10;
+  background: transparent;
+  color: var(--site-ink);
 }
 
-/* ===== 文章の部品（普通の表示と固定表示で共通）===== */
-.meta { display:flex; align-items:center; gap:12px; margin:0 0 12px; font-size:12px; line-height:1; }
-.count { color:var(--about-faint); font:400 11px/1 var(--font-mono); }
-.label { padding-left:12px; border-left:1px solid var(--about-line); color:var(--about-accent); font-weight:600; letter-spacing:.03em; }
-.title { margin:0 0 12px; color:var(--about-ink); font-size:26px; line-height:1.25; font-weight:600; letter-spacing:-.02em; }
-.titleLine { display:block; }
-.titlePart { display:inline-block; white-space:nowrap; }
-.space { display:inline-block; width:.28em; }
-.charMask { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.1em; }
-.char { display:inline-block; }
-.description { max-width:34em; margin:0; text-wrap:pretty; color:var(--about-muted); font-size:15px; font-weight:300; line-height:1.95; }
-
-/* 丸いボタン：章の色で染めた濡れたガラス（refinements.css の .glass-tinted）．
-   ホバーで，下から淡い面が水のように満ちる（文字が読みやすくなる向き） */
-.cta {
-  --glass-accent:var(--about-accent);
-  position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center;
-  min-height:46px; margin-left:auto; padding:0 24px; border-radius:999px;
-  font-size:14px; font-weight:600; white-space:nowrap;
+.introCard {
+  max-width: min(38rem, 100%);
+  margin-bottom: clamp(32px, 4.5vw, 52px);
 }
-.ctaFill {
-  position:absolute; inset:0; pointer-events:none; background:var(--glass-tint-wipe);
-  clip-path:ellipse(120% 180% at 50% 310%);
-  transition:clip-path var(--about-dur) var(--about-ease);
-}
-.ctaLabel { position:relative; z-index:1; display:inline-flex; align-items:center; gap:8px; transition:color var(--about-dur-quick) var(--about-ease-quick); }
 
-/* ===== 普通の表示（小さい画面・動きを減らす設定）：動かない図形つきのカードを並べる ===== */
-.stage, .backdrop, .figure { display:none; }
-.flow { padding-bottom:32px; }
-.chapters { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; max-width:1200px; margin-inline:auto; padding-inline:max(24px, 4vw); }
-.chapter {
-  display:flex; flex-direction:column; overflow:visible;
-  -webkit-font-smoothing:antialiased;
+.introCard :global(.portfolio-section-description) {
+  max-width: 440px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.85;
 }
-/* 動かない脳も，枠や面を持たずに水の上へ直接置く */
-.stillFigure { display:block; width:100%; height:240px; background:transparent; }
-.copy { padding:0; }
-/* 4 つの紹介を 1 枚にまとめる（普通の表示では 1 列，固定表示では脳の反対側に 2 列） */
-.summary { grid-column:1 / -1; }
-.points { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px 32px; margin:0 0 24px; padding:24px 0 0; list-style:none; }
-.point { min-width:0; }
-.footer { display:flex; align-items:center; justify-content:flex-end; max-width:1200px; margin:24px auto 0; padding-inline:max(24px, 4vw); }
-.footerCard { display:inline-flex; align-items:center; }
 
-/* ===== 背景固定表示＋交互縦スクロール（PC） ===== */
-@media(min-width:1000px) and (min-height:760px) and (prefers-reduced-motion:no-preference) {
-  .track[data-pin] { position:relative; --pad-x:clamp(48px, 8.5vw, 144px); }
-  [data-pin] .stage { display:block; position:absolute; inset:0; z-index:0; pointer-events:none; }
-  [data-pin] .backdrop {
-    display:block; position:sticky; top:0; width:100%; height:100svh;
-    overflow:hidden; background:transparent; -webkit-font-smoothing:antialiased;
+.chunk {
+  color: var(--site-ink);
+}
+
+/* 12 列の格子に，1・4 枚目は 5 列，2・3 枚目は 7 列で置く（行ごとに高さはそろう） */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.grid > :nth-child(4n + 1),
+.grid > :nth-child(4n + 4) {
+  grid-column: span 5;
+}
+
+.grid > :nth-child(4n + 2),
+.grid > :nth-child(4n + 3) {
+  grid-column: span 7;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease;
+}
+
+/* リンクを持つカードは，ホバーで 2px 浮き，線が締まる */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--site-card-line-hover);
   }
-  /* 透明 canvas：線の三角錐でできた脳だけが連続水溜まりの上へ直接浮かぶ */
-  [data-pin] .figure { display:block; position:absolute; inset:0; width:100%; height:100%; background:transparent; }
-  [data-pin] .flow { position:relative; z-index:2; padding-bottom:0; }
-  [data-pin] .intro {
-    display:flex; align-items:center; max-width:none; min-height:74svh;
-    padding:clamp(108px, 15svh, 152px) var(--pad-x) 6svh;
-  }
-  [data-pin] .introCard { width:min(36rem, 44%); }
-  [data-pin] .intro :global(.portfolio-section-heading) { max-width:none; }
-
-  /* 章の文章：見出しに続いて，脳の反対側（左）へ SurfaceCard として置く（--r は現れ具合 0〜1） */
-  [data-pin] .chapters { display:block; max-width:none; padding:0 0 36svh; }
-  [data-pin] .chapter {
-    --r:1; --side:1;
-    display:flex; flex-direction:row; align-items:center; justify-content:flex-start;
-    min-height:108svh; padding:8svh var(--pad-x);
-    overflow:visible; border:0; border-radius:0; background:none;
-  }
-  [data-pin] .chapter[data-align=right] { justify-content:flex-end; }
-  [data-pin] .summary { min-height:100svh; padding-block:10svh; }
-  [data-pin] .points { gap:clamp(24px, 3.6svh, 36px) clamp(24px, 2.8vw, 40px); padding-top:0; margin-bottom:clamp(20px, 3.6svh, 32px); }
-  [data-pin] .summary .copy { width:min(46rem, 52%); padding:0; }
-  [data-pin] .summary .title { margin-bottom:10px; font-size:clamp(1.5rem, 2.1vw, 2.2rem); line-height:1.25; letter-spacing:-.03em; opacity:clamp(0, calc((var(--r) - .2) * 1.35), 1); }
-  [data-pin] .summary .description { max-width:none; margin-bottom:0; font-size:clamp(.9rem, 1vw, 1.02rem); line-height:1.85; }
-  [data-pin] .summary .meta { margin-bottom:10px; font-size:12px; }
-  [data-pin] .copy { width:min(36rem, 44%); padding:0; }
-  [data-pin] .meta, [data-pin] .description, [data-pin] .cta {
-    opacity:clamp(0, calc((var(--r) - .2) * 1.35), 1);
-    transform:translateY(calc(var(--side) * (1 - var(--r)) * 28px));
-  }
-  /* 題名：本文との大きさの差を大きく取り，字間を詰めて 1 つの塊に見せる */
-  [data-pin] .title {
-    margin-bottom:clamp(18px, 3svh, 32px);
-    font-size:clamp(2.8rem, 5.8vw, 6.2rem); line-height:1.1; font-weight:400; letter-spacing:-.045em;
-  }
-  /* 題名の区切りごとに 1 行にする */
-  [data-pin] .titlePart { display:block; }
-  [data-pin] .charMask { padding-bottom:.12em; }
-  /* 題名は 1 文字ずつ，少し傾いた姿勢から，枠の下を通ってまっすぐ起き上がる */
-  [data-pin] .char {
-    --p:clamp(0, calc(var(--r) * 1.9 - var(--i) * .06), 1);
-    transform-origin:0 100%;
-    transform:translateY(calc(var(--side) * (1 - var(--p)) * 112%)) rotate(calc(var(--side) * (1 - var(--p)) * 6deg));
-    will-change:transform;
-  }
-  [data-pin] .meta { margin-bottom:16px; font-size:14px; }
-  [data-pin] .count { font-size:12px; }
-  [data-pin] .label { padding-left:0; border-left:0; }
-  [data-pin] .description { max-width:27em; margin-bottom:clamp(20px, 3.4svh, 32px); font-size:clamp(1.05rem, 1.3vw, 1.3rem); line-height:1.8; }
-  /* 丸いボタンは結びの章の下へ置き，そのまま押せる */
-  [data-pin] .cta { margin-left:0; pointer-events:auto; }
-
-  [data-pin] .footer { display:none; }
-  /* キーボードの輪郭を視認性の高いテーマの文字色にする */
-  [data-pin] .cta:focus-visible { outline-color:var(--about-ink); }
 }
 
-@media(hover:hover) and (pointer:fine) {
-  .cta:hover .ctaFill { clip-path:ellipse(120% 180% at 50% 100%); }
-}
-.cta:focus-visible .ctaFill { clip-path:ellipse(120% 180% at 50% 100%); }
-
-@media(max-width:700px) {
-  .intro { padding-top:48px; }
-  .chapters { grid-template-columns:minmax(0, 1fr); }
-  .stillFigure { height:clamp(224px, 62vw, 280px); }
-  .copy { padding:0 24px 28px; }
-  .title { font-size:24px; }
-  .points { grid-template-columns:minmax(0, 1fr); }
+/* 番号とラベル：本文の書体の 1 段小さい普通の文字（字間をあけた大文字にしない） */
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--site-card-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-/* 動きを減らす設定：塗り替わりと色の変化をすぐに切り替える（図形と文章は，もともと動かない普通の表示になる） */
-@media(prefers-reduced-motion:reduce) {
-  .cta, .ctaFill, .ctaLabel { transition:none; }
+.index {
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--site-ink);
+  text-wrap: balance;
+}
+
+/* 説明は小さな灰色にせず，15px の濃い墨にする */
+.description {
+  margin: 0;
+  max-width: 46em;
+  color: var(--site-card-ink);
+  font-size: 15px;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.evidenceSlot {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--site-card-line);
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 4px 12px;
+  border-radius: var(--site-radius-tag);
+  border: 1px solid var(--site-card-line);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--site-card-ink);
+}
+
+.appEvidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.miniIcons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.miniIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: var(--site-shadow-product);
+}
+
+.evidenceBadge {
+  color: var(--site-card-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 補足の 2 項目は「・」でつながず，行を分けて並べる */
+.evidenceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--site-card-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cardLink {
+  margin-top: auto;
+  padding-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  width: fit-content;
+  color: var(--site-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* 狭い画面は 1 列に積む */
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .grid > :nth-child(n) {
+    grid-column: auto;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .card:hover {
+    transform: none;
+  }
 }

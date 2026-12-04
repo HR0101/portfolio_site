@@ -5,7 +5,7 @@
   margin: 0;
   color: var(--site-ink);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.8;
   overflow-wrap: anywhere;
   text-wrap: pretty;
@@ -18,15 +18,12 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #248a3d;
-}
-
-:global(.dark) .availability::before {
-  background: #30d158;
+  /* 点は墨色（2026-12-04．白と黒だけ．以前は緑） */
+  background: var(--site-ink);
 }
 
 .availability strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .detail {

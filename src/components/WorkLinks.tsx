@@ -9,15 +9,15 @@ import { buildRepositoryUrl } from '../data/apps';
 import type { Work } from '../data/works';
 
 // 外部サイトと GitHub へのリンク一式．
-// glass：水溜まりの背景の上（ホームの Works）では，濡れたガラスのボタンにする（refinements.css）
+// glass：ホームの Works では，サイト共通の硬いボタン（refinements.css の .glass 系．白と黒・角丸 4px）にする
 export function WorkLinks({ work, glass = false }: { work: Work; glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {work.detailHref && (
         <Link
           href={work.detailHref}
-          className={`world-wipe arrow-swap-host inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${glass ? 'glass-tinted' : 'bg-ink dark:bg-night-ink text-white dark:text-night'}`}
-          style={glass ? undefined : { '--wipe-color': 'var(--site-accent)' } as CSSProperties}
+          className={`world-wipe arrow-swap-host inline-flex items-center gap-2 rounded px-5 py-2.5 text-sm font-bold ${glass ? 'glass-tinted' : 'bg-ink dark:bg-night-ink text-white dark:text-night'}`}
+          style={glass ? undefined : { '--wipe-color': 'color-mix(in srgb, var(--site-surface) 22%, transparent)' } as CSSProperties}
         >
           <span className="world-wipe-fill" aria-hidden="true" />
           紹介ページを見る
@@ -28,7 +28,7 @@ export function WorkLinks({ work, glass = false }: { work: Work; glass?: boolean
         href={work.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`roll-label-host inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-ink dark:text-night-ink ${glass ? 'glass' : 'border border-soft dark:border-night-border bg-white dark:bg-night-soft transition-colors hover:border-ink dark:hover:border-night-ink'}`}
+        className={`roll-label-host inline-flex items-center gap-1.5 rounded px-5 py-2.5 text-sm font-bold text-ink dark:text-night-ink ${glass ? 'glass' : 'border border-soft dark:border-night-border bg-white dark:bg-night-soft transition-colors hover:border-ink dark:hover:border-night-ink'}`}
       >
         <RollLabel text={work.kind === 'game' ? 'あそぶ' : work.host} />
         <ArrowUpRight size={15} aria-hidden="true" />

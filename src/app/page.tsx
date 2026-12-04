@@ -1,5 +1,4 @@
 import { Hero } from '../sections/Hero';
-import { PlanetCarrier } from '../components/PlanetCarrier';
 import { About } from '../sections/About';
 import { Skills } from '../sections/Skills';
 import { Projects } from '../sections/Projects';
@@ -81,14 +80,12 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildStructuredData()) }}
       />
-      <Hero />
-      {/* Hero 直下の波紋リング展開から Contact まで，1 本の連続した WebGL2 水溜まり背景を描く */}
+      {/* ページ先頭〜Contact まで 1 本の連続した WebGL2 水溜まり背景を描く */}
       <PuddleBackdrop variant="page" />
       {/* 濡れたガラスの部品に，ときどき雨粒が当たって弾ける */}
       <GlassRainSplash />
-      {/* 点描の惑星（ページ全体で 1 つ）を，ヒーローから自己紹介の脳まで運ぶ */}
-      <PlanetCarrier />
       <div className="puddle-content-flow">
+        <Hero />
         <About />
         <Profile />
         <div className="post-about-prism-band">

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
-import { clamp, subscribeToScroll } from '../lib/scrollObserver';
+import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 
 const EASE = 'cubic-bezier(.16,1,.3,1)';
 
-// Intro and scroll each own a separate wrapper; no transform is shared.
+// 雨の東京に統一された Hero の初回登場アニメーション（スクロール拘束は使わず即座に本文と作品を見せる）
 export function useHeroMotion() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -15,9 +15,10 @@ export function useHeroMotion() {
     const compact = matchMedia('(max-width: 760px)');
     let hasPlayed = false;
     let dispose = () => {};
+
     const setup = () => {
       dispose();
-      if (reduced.matches) return;
+      if (reduced.matches || isMotionPaused()) return;
       const animations = new Set<Animation>();
       const play = (element: Element | null, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
         if (!element?.animate) return;
@@ -29,77 +30,62 @@ export function useHeroMotion() {
         hasPlayed = true;
         hero.querySelectorAll('[data-hero-char]').forEach((element, index) => {
           play(element, [
-            { transform: compact.matches ? 'translate3d(0,70%,0)' : `translate3d(${(index % 3 - 1) * 35}px,135%,0) rotateX(-85deg) rotateZ(${index % 2 ? 15 : -15}deg)`, opacity: .1 },
+            {
+              transform: compact.matches
+                ? 'translate3d(0,45%,0)'
+                : `translate3d(${(index % 3 - 1) * 16}px,80%,0) rotateX(-55deg)`,
+              opacity: 0.25,
+            },
             { transform: 'none', opacity: 1 },
-          ], { duration: compact.matches ? 750 : 1100, delay: 100 + index * 38, fill: 'backwards' });
+          ], { duration: compact.matches ? 420 : 560, delay: Math.min(index, 10) * 20, fill: 'backwards' });
         });
         hero.querySelectorAll('[data-hero-intro]').forEach((element, index) => {
-          play(element, [{ transform: 'translateY(32px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, delay: 350 + index * 110, fill: 'backwards' });
+          play(element, [
+            { transform: 'translateY(14px)', opacity: 0.2 },
+            { transform: 'none', opacity: 1 },
+          ], { duration: 420, delay: Math.min(index, 4) * 55, fill: 'backwards' });
         });
-        hero.querySelectorAll('[data-orbit-intro]').forEach((element, index) => {
-          play(element, [{ transform: compact.matches ? `translateY(${index % 2 ? 20 : 30}px) scale(.8)` : `translate(${index % 2 ? -135 : 115}px,${index > 1 ? -110 : 100}px) scale(.25) rotate(${index % 2 ? 40 : -40}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: compact.matches ? 900 : 1450, delay: 180 + index * 120, fill: 'backwards' });
-        });
-        play(hero.querySelector('[data-hero-core]'), [{ transform: 'rotate(25deg) scale(.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1300 });
-        play(hero.querySelector('[data-hero-rule]'), [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: .75 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: 1100 });
+        play(hero.querySelector('[data-hero-rule]'), [
+          { transform: 'scaleX(0)', opacity: 1 },
+          { transform: 'scaleX(1)', opacity: 1, offset: 0.75 },
+          { transform: 'scaleX(1)', opacity: 0 },
+        ], { duration: 650 });
       }
-      const title = hero.querySelector<HTMLElement>('[data-hero-title]')!;
-      const universe = hero.querySelector<HTMLElement>('[data-hero-universe]')!;
-      const sharedPlanet = universe.hasAttribute('data-planet-start');
-      const blue = hero.querySelector<HTMLElement>('[data-hero-blue]')!;
-      const peach = hero.querySelector<HTMLElement>('[data-hero-peach]')!;
+      const title = hero.querySelector<HTMLElement>('[data-hero-title]');
+      const universe = hero.querySelector<HTMLElement>('[data-hero-universe]');
+      const blue = hero.querySelector<HTMLElement>('[data-hero-blue]');
+      const peach = hero.querySelector<HTMLElement>('[data-hero-peach]');
       const cue = hero.querySelector<HTMLElement>('[data-hero-cue]');
-      const modified = [title, universe, blue, peach, cue].filter((element): element is HTMLElement => element !== null);
-      const previousStyles = modified.map(element => element.getAttribute('style'));
-      let frame = 0, previousTime = 0, progress = 0, target = 0;
-      const request = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); };
-      function tick(now: number) {
-        frame = 0;
-        const dt = previousTime ? Math.min(now - previousTime, 48) : 16.67;
-        previousTime = now;
-        progress += (target - progress) * (1 - Math.exp(-dt / 75));
-        title.style.transform = `translate3d(0,${-progress * 100}px,0) rotateX(${progress * 15}deg)`;
-        if (!sharedPlanet) universe.style.transform = `translate3d(0,${-progress * 150}px,0) rotateZ(${progress * 18}deg)`;
-        blue.style.opacity = String(1 - progress * .7);
-        peach.style.opacity = String(progress);
-        if (cue) cue.style.opacity = String(1 - progress);
-        if (Math.abs(target - progress) > .0003) request();
-        else previousTime = 0;
-      }
-      const update = () => {
-        const rect = hero.getBoundingClientRect();
-        const travel = sharedPlanet ? Math.max(innerHeight * .8, rect.height - innerHeight) : Math.max(1, rect.height - innerHeight);
-        target = compact.matches ? 0 : clamp(-rect.top / travel);
-        request();
-      };
-      // スマホではスクロールによるヒーローの変形を使わないため、購読もしない。
-      const unsubscribe = compact.matches ? () => {} : subscribeToScroll(update);
+      const tracked = [title, universe, blue, peach, cue].filter((element): element is HTMLElement => element !== null);
+      const previousStyles = tracked.map((element) => element.getAttribute('style'));
+
       const stageObserver = new IntersectionObserver(([entry]) => {
         hero.toggleAttribute('data-hero-active', entry.isIntersecting);
       });
       stageObserver.observe(hero);
-      const visibility = () => {
-        if (document.hidden) { cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
-        else if (!compact.matches) update();
-      };
-      document.addEventListener('visibilitychange', visibility);
+
       dispose = () => {
-        unsubscribe();
         stageObserver.disconnect();
         hero.removeAttribute('data-hero-active');
-        document.removeEventListener('visibilitychange', visibility);
-        cancelAnimationFrame(frame);
-        animations.forEach(animation => animation.cancel());
-        modified.forEach((element, index) => {
+        animations.forEach((animation) => animation.cancel());
+        tracked.forEach((element, index) => {
           const style = previousStyles[index];
           if (style === null) element.removeAttribute('style');
           else element.setAttribute('style', style);
         });
       };
     };
+
     setup();
     reduced.addEventListener('change', setup);
     compact.addEventListener('change', setup);
-    return () => { dispose(); reduced.removeEventListener('change', setup); compact.removeEventListener('change', setup); };
+    const unsubscribeMotion = subscribeMotionPreference(setup);
+    return () => {
+      dispose();
+      reduced.removeEventListener('change', setup);
+      compact.removeEventListener('change', setup);
+      unsubscribeMotion();
+    };
   }, []);
   return ref;
 }

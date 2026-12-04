@@ -2,7 +2,7 @@
 :root {
   --portfolio-ease: var(--site-ease);
 }
-.portfolio-eyebrow { display:flex; align-items:center; gap:12px; font-size:11px; font-weight:600; letter-spacing:.12em; color:var(--site-muted); }
+.portfolio-eyebrow { display:flex; align-items:center; gap:12px; font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--site-muted); }
 .portfolio-section-number { display:inline-flex; align-items:center; gap:12px; color:var(--heading-accent, var(--site-accent)); font-family:var(--font-mono); font-size:10px; letter-spacing:.04em; }
 .portfolio-section-number::after { content:''; width:26px; height:1px; background:currentColor; opacity:.45; }
 .portfolio-hero { padding: 150px 24px 70px; text-align: center; background: radial-gradient(ellipse at 50% 60%, #edf5fc 0%, transparent 62%); }
@@ -11,11 +11,11 @@
 .portfolio-hero h1 { margin: 26px 0; font-size: clamp(48px, 7vw, 88px); font-weight: 700; line-height: 1.17; letter-spacing: -.055em; }
 .portfolio-hero h1 .hero-accent { color: #417fa9; }
 .dark .portfolio-hero h1 .hero-accent { color: #93c8eb; }
-.portfolio-hero-lead { font-size: clamp(17px, 2vw, 23px); font-weight: 400; }
+.portfolio-hero-lead { font-size: clamp(17px, 2vw, 23px); font-weight: 500; }
 .portfolio-hero-description { margin-top: 12px; font-size: 15px; color: var(--color-subtle); }
 .dark .portfolio-hero-description { color: #a1a1a6; }
 .portfolio-hero-actions { display: flex; justify-content: center; align-items: center; gap: 28px; margin-top: 30px; flex-wrap: wrap; }
-.portfolio-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 11px 22px; border-radius: 999px; background: var(--color-accent); color: #fff; font-size: 17px; font-weight: 400; transition: background .2s, transform .2s; }
+.portfolio-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 11px 22px; border-radius: 999px; background: var(--color-accent); color: #fff; font-size: 17px; font-weight: 600; transition: background .2s, transform .2s; }
 .portfolio-primary:hover { background: var(--color-accent-strong); transform: translateY(-2px); }
 .portfolio-primary:active { transform: scale(.95); }
 .portfolio-text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; color: var(--color-accent); }
@@ -29,11 +29,11 @@
 .portfolio-stats { display: flex; justify-content: center; gap: 48px; max-width: 850px; margin: auto; padding-top: 30px; border-top: 1px solid #86868b26; }
 .portfolio-stats > div { display: flex; flex-direction: column-reverse; gap: 5px; }
 .portfolio-stats dt { color: var(--color-subtle); font-size: 10px; }
-.portfolio-stats dd { font-size: 19px; font-weight: 600; letter-spacing: -.025em; }
+.portfolio-stats dd { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
 .dark .portfolio-stats dt { color: #a1a1a6; }
 .portfolio-section-heading { margin-bottom: clamp(40px, 5vw, 64px); }
 /* 題名は，自己紹介の章の題名と同じ調子（太さ 400・字間を詰めて 1 つの塊に見せる）．2026-11-21 の世界観の統一 */
-.portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.045em; line-height: 1.2; font-weight: 400; }
+.portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.045em; line-height: 1.2; font-weight: 600; }
 .portfolio-section-description { margin-top: 24px; max-width: 700px; font-size: 17px; line-height: 1.9; color: var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
 /* 連続水溜まり背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
@@ -49,11 +49,11 @@
 .principle-inner:has(> .principle-heading.reveal-visible)::before, .principle-footer.reveal-visible::before { transform:scaleX(1); }
 .principle-heading { display:flex; justify-content:space-between; gap:16px; color:var(--site-muted); font:10px/1.5 var(--font-mono); letter-spacing:.14em; }
 .principle-heading span:last-child { color:var(--site-accent); }
-.principle-copy { max-width:900px; margin:clamp(80px, 10vw, 150px) 0 clamp(75px, 9vw, 120px); font-size:clamp(25px, 3.5vw, 44px); font-weight:600; line-height:1.8; letter-spacing:-.04em; }
+.principle-copy { max-width:900px; margin:clamp(80px, 10vw, 150px) 0 clamp(75px, 9vw, 120px); font-size:clamp(25px, 3.5vw, 44px); font-weight:700; line-height:1.8; letter-spacing:-.04em; }
 .principle-evidence { margin-bottom:48px; }
 .principle-evidence-list { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:32px; margin:16px 0 0; padding:0; list-style:none; }
 .principle-evidence-list li { display:flex; flex-direction:column; min-width:0; padding-top:20px; border-top:1px solid var(--site-line); }
-.principle-evidence-list p { margin:0 0 16px; color:var(--site-ink); font-size:15px; font-weight:400; line-height:1.9; overflow-wrap:anywhere; }
+.principle-evidence-list p { margin:0 0 16px; color:var(--site-ink); font-size:15px; font-weight:500; line-height:1.9; overflow-wrap:anywhere; }
 .principle-evidence-link { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:44px; margin-top:auto; color:var(--site-accent); font-size:13px; line-height:1.8; }
 .principle-evidence-link:hover { text-decoration:underline; text-underline-offset:4px; }
 .principle-evidence-year { color:var(--site-muted); font:12px/1.8 var(--font-mono); }
@@ -71,7 +71,7 @@
 [data-testid='navbar'] { background: rgb(255 255 255 / .86); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #86868b1f; }
 .dark [data-testid='navbar'] { background: rgb(18 18 20 / .86); border-bottom-color: #ffffff1a; }
 [data-testid='navbar'] nav a { font-size: 12px; }
-[data-testid='navbar'] nav a > span[aria-hidden] { height: 1px; bottom: 5px; background: var(--color-accent); }
+[data-testid='navbar'] nav a > span[aria-hidden] { height: 1px; bottom: 5px; background: var(--site-ink); }
 #mobile-navigation a { font-size: 19px; padding-block: 12px; }
 .tile { border: 1px solid color-mix(in srgb, var(--site-line) 65%, transparent); box-shadow: var(--site-shadow-card); }
 .portfolio-technologies { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
@@ -99,7 +99,7 @@
 .product-card-screen { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 .product-screen-frame.is-phone .product-card-screen { border-radius:20px; }
 .product-screen-frame.is-wide .product-card-screen { border-radius:9px; }
-.works-web-card { border-color:var(--site-line); border-radius:var(--site-radius-panel); background:linear-gradient(145deg, var(--site-surface-raised) 58%, color-mix(in srgb, #41ad9e 8%, var(--site-surface-raised))); box-shadow:var(--site-shadow-card); }
+.works-web-card { border-color:var(--site-line); border-radius:var(--site-radius-card); background:linear-gradient(145deg, var(--site-surface-raised) 58%, color-mix(in srgb, #41ad9e 8%, var(--site-surface-raised))); box-shadow:var(--site-shadow-card); }
 .works-browser { border-color:var(--site-line); }
 .works-browser-bar { background:var(--site-surface-soft); border-color:var(--site-line); }
 .dark .works-browser-bar { background:#252831; border-color:var(--site-line); }
@@ -225,152 +225,63 @@ footer { border-top: 1px solid #86868b26; }
   .world-wipe-fill { transition:none; }
 }
 
-/* ===== 濡れたガラス（2026-12-01．ユーザー指定「背景のリアルな感じに，ボタンなどを合わせる」） =====
-   水溜まりの背景の上に置く操作の部品（ボタン・帯・タグ・フォームなど）は，白い平らな面をやめて，
-   半透明のすりガラスにする．後ろの水面がぼけて透け，上の縁に水際のような細い光，下の縁にごく淡い反射が入る．
-   基準はダーク（夜の路地）．ライトは同じ仕組みで，白い床に合う乳白のガラスに置き換える．
-   - .glass：薄いガラス（ボタン・帯・タグ）．背景がよく透ける
-   - .glass-dense：濃いガラス（フォーム・パネルなど文字の多い面）
-   - .glass-tinted：セクションの色で染めたガラス（一番押してほしいボタン）
-   - .glass-drops：大きな面の，文字のない縁の近くに止まった小さな水滴を数粒置く
-   - .glass-flat：ぼかしを使わない濃いガラス．毎フレーム大きさが変わる大きな面（Apps の壁のタイル）用．
-     後ろの水面は毎フレーム描き直されるので，ぼかすと 60fps を保てない（実測で約 50fps に落ちた）
-   色はセクションの見出しの番号と同じ世界の色（--glass-accent）．縁の光とホバーの灯りに使う．
-   ホバーでガラスが少し明るくなり，灯りがカーソルの位置（--glass-x / --glass-y．CursorRing.tsx が書く）へ寄る．
-   押したとき（タッチを含む）とキーボードのフォーカスでも灯る．
-   ぼかしの重さに備え，OS の「透明度を下げる」と，ぼかしに対応しないブラウザでは，ぼかしなしの濃い半透明にする．
-   選択子を :root で重ねて詳細度を上げ，各部品の CSS モジュールの面の指定より優先させる． */
-@property --glass-glow { syntax:'<number>'; inherits:false; initial-value:0; }
-/* 水滴と灯りの位置は，その部品だけのもの（中に入れ子になったガラスへ引き継がない） */
-@property --glass-drop-layers { syntax:'*'; inherits:false; }
-@property --glass-x { syntax:'*'; inherits:false; }
-@property --glass-y { syntax:'*'; inherits:false; }
-
-:root {
-  --glass-accent: var(--world-trust);
-  --glass-fill-thin: rgb(255 255 255 / .58);
-  --glass-fill-dense: rgb(255 255 255 / .74);
-  --glass-fill-flat: rgb(255 255 255 / .88);
-  --glass-sheen-top: rgb(255 255 255 / .55);
-  --glass-sheen-bottom: rgb(255 255 255 / .14);
-  --glass-edge: rgb(24 32 52 / .12);
-  --glass-rim-white: rgb(255 255 255 / .95);
-  --glass-under: rgb(24 32 52 / .07);
-  --glass-blur: 14px;
-  --glass-blur-dense: 22px;
-  --glass-saturate: 150%;
-  --glass-glow-share: 30%;
-  --glass-drop-light: rgb(255 255 255 / .95);
-  --glass-drop-body: rgb(255 255 255 / .28);
-  --glass-drop-shade: rgb(24 32 52 / .16);
-  /* 染めたガラス：ライトは世界の色を少し沈めて濃く敷き，文字は白（白に対して 5.4:1 以上） */
-  --glass-tint-keep: 84%;
-  --glass-tint-toward: #000;
-  --glass-tint-share: 94%;
-  /* 染めたガラスのホバーで満ちる面：ライトは少し暗く（白い文字が読みやすい方へ） */
-  --glass-tint-wipe: rgb(0 0 0 / .14);
-  --glass-on-tint: #ffffff;
-  --glass-pressed-share: 16%;
+/* ===== 静かな一枚（2026-12-05．ユーザー指定「A 静かな一枚」） =====
+   ページから一段だけ浮く不透明の面・髪の毛の線（1px）・角丸 20px．ぼかし・縁の光・グラデーションは使わない．
+   ダークだけ，上の縁に薄い光（--site-card-highlight）を内側に 1px 引く．
+   クラス名は各部品の TSX をそのまま保つため残している：
+   - .glass：操作の部品（ボタン・帯・タグ・技術ボタン・連絡先・「上へ」）．角丸 12px
+   - .glass-dense：文字の多い入れ物（フォーム・パネル・最近聴いた曲・EkiHub のカード・各種 SurfaceCard）．角丸 20px
+   - .glass-tinted：一番押してほしいボタン．白黒を反転したピル（ライトは墨色の面に白い文字，ダークは白い面に黒い文字）
+   - .glass-drops：何もしない（水滴は外した）
+   - .glass-flat：毎フレーム大きさが変わる Apps の壁のタイル（面は .glass-dense と同じ．角丸は Projects.tsx が書く）
+   選択子を :root で重ねて詳細度を上げ，各部品の CSS モジュールの面・角丸の指定より優先させる． */
+:where(.glass-dense) {
+  position: relative;
 }
-.dark {
-  --glass-fill-thin: rgb(20 22 28 / .56);
-  --glass-fill-dense: rgb(12 13 18 / .7);
-  --glass-fill-flat: rgb(14 15 20 / .88);
-  --glass-sheen-top: rgb(255 255 255 / .1);
-  --glass-sheen-bottom: rgb(255 255 255 / .025);
-  --glass-edge: rgb(255 255 255 / .13);
-  --glass-rim-white: rgb(255 255 255 / .42);
-  --glass-under: rgb(255 255 255 / .06);
-  --glass-saturate: 170%;
-  --glass-glow-share: 34%;
-  --glass-drop-light: rgb(255 255 255 / .8);
-  --glass-drop-body: rgb(255 255 255 / .1);
-  --glass-drop-shade: rgb(0 0 0 / .45);
-  /* ダークの世界の色は明るいので，少し白へ寄せて濃く敷き，文字は暗い色にする（5.5:1 以上） */
-  --glass-tint-keep: 85%;
-  --glass-tint-toward: #fff;
-  --glass-tint-share: 90%;
-  /* ダークは少し明るく（暗い文字が読みやすい方へ） */
-  --glass-tint-wipe: rgb(255 255 255 / .18);
-  --glass-on-tint: #0d0d10;
-  --glass-pressed-share: 24%;
+:root :is(.glass, .glass-dense, .glass-flat) {
+  border: 1px solid var(--site-card-line);
+  border-radius: var(--site-radius-card);
+  background: var(--site-card);
+  box-shadow: inset 0 1px 0 0 var(--site-card-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* transition は書かない（各部品の登場・押下の transition を上書きしないため） */
 }
-
-/* セクションの色（見出しの番号の色．SectionHeading の HEADING_WORLD_COLORS と同じ対応） */
-#about, #profile, #works { --glass-accent: var(--world-learn); }
-#projects { --glass-accent: var(--world-apps); }
-#skills, #github { --glass-accent: var(--world-hardware); }
-#hero, #contact { --glass-accent: var(--world-trust); }
-
-:root :is(.glass, .glass-dense, .glass-tinted) {
-  --glass-fill: var(--glass-fill-thin);
-  /* 上の縁の光は中立の白（2026-12-01．unslop：色は染めたボタン・選択・ホバーの灯りにだけ使い，1 画面の色を 1 か所へ集める） */
-  --glass-rim: var(--glass-rim-white);
-  border: 1px solid var(--glass-edge);
-  background-color: var(--glass-fill);
-  background-image:
-    var(--glass-drop-layers, linear-gradient(transparent, transparent)),
-    radial-gradient(120% 160% at var(--glass-x, 50%) var(--glass-y, -30%),
-      color-mix(in srgb, var(--glass-accent) calc(var(--glass-glow) * var(--glass-glow-share)), transparent), transparent 64%),
-    linear-gradient(180deg, var(--glass-sheen-top), transparent 42%, transparent 78%, var(--glass-sheen-bottom));
-  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-under);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  /* transition は書かない（各部品の登場・押下の transition を上書きしないため．灯りは即座に切り替わる） */
-}
-:root .glass-dense {
-  --glass-fill: var(--glass-fill-dense);
-  -webkit-backdrop-filter: blur(var(--glass-blur-dense)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-dense)) saturate(var(--glass-saturate));
+:root .glass {
+  border-radius: var(--site-radius-panel);
 }
 :root .glass-tinted {
-  --glass-tint: color-mix(in srgb, var(--glass-accent) var(--glass-tint-keep), var(--glass-tint-toward));
-  --glass-fill: color-mix(in srgb, var(--glass-tint) var(--glass-tint-share), transparent);
-  --glass-rim: rgb(255 255 255 / .45);
-  --glass-sheen-top: rgb(255 255 255 / .18);
-  --glass-sheen-bottom: rgb(255 255 255 / .04);
-  --glass-edge: color-mix(in srgb, var(--glass-accent) 60%, rgb(255 255 255 / .3));
-  /* 灯りは白で（染めた面に同じ色の灯りは見えない） */
-  --glass-glow-share: 22%;
-  color: var(--glass-on-tint);
-  /* 下からせり上がる塗り（.world-wipe-fill）は，水が満ちるような淡い面にする（文字が読みやすくなる向き） */
-  --wipe-color: var(--glass-tint-wipe);
+  border: 1px solid var(--site-ink);
+  border-radius: 999px;
+  background: var(--site-ink);
+  box-shadow: none;
+  color: var(--site-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* 下からせり上がる塗り（.world-wipe-fill）は，反転した面を少しだけ沈める（文字は読みやすいまま） */
+  --wipe-color: color-mix(in srgb, var(--site-surface) 22%, transparent);
 }
-/* 選ばれている・押されている状態は，セクションの色で淡く染める */
+/* 選ばれている・押されている状態は，白黒を反転する */
 :root :is(.glass, .glass-dense)[aria-pressed=true],
 :root :is(.glass, .glass-dense)[aria-checked=true],
 :root :is(.glass, .glass-dense)[aria-current=true] {
-  --glass-fill: color-mix(in srgb, var(--glass-accent) var(--glass-pressed-share), var(--glass-fill-thin));
-  border-color: color-mix(in srgb, var(--glass-accent) 55%, transparent);
+  border-color: var(--site-ink);
+  background: var(--site-ink);
+  color: var(--site-surface);
 }
-/* 灯る：押したとき（タッチも）とキーボードのフォーカス．ホバーはマウスの端末だけ */
-:root :is(.glass, .glass-dense, .glass-tinted):is(:active, :focus-visible, :focus-within) { --glass-glow: 1; }
+/* 触れられる部品だけ，ホバーとフォーカスで線が締まる（入れ物の面は変えない） */
+:root :is(a, button, label).glass:focus-visible,
+:root .glass:has(> :is(a, button):focus-visible) { border-color: var(--site-ink); }
 @media (hover:hover) and (pointer:fine) {
-  :root :is(.glass, .glass-dense, .glass-tinted):hover { --glass-glow: 1; }
+  :root :is(a, button, label).glass:hover,
+  :root .glass:has(> :is(a, button):hover) { border-color: var(--site-card-line-hover); }
+  :root .glass-tinted:hover { background: color-mix(in srgb, var(--site-ink) 86%, var(--site-surface)); }
 }
 
-/* 止まった小さな水滴：文字のない上の右の角と下の左の角の近くにだけ，数粒（大きな面だけ） */
-:root .glass-drops {
-  --glass-drop-layers:
-    radial-gradient(circle at calc(100% - 22px) 13px, var(--glass-drop-light) 0 .8px, var(--glass-drop-body) 1.2px 3px, var(--glass-drop-shade) 3.4px 3.9px, transparent 4.3px),
-    radial-gradient(circle at calc(100% - 34px) 20px, var(--glass-drop-light) 0 .6px, var(--glass-drop-body) 1px 2px, var(--glass-drop-shade) 2.3px 2.7px, transparent 3px),
-    radial-gradient(circle at calc(100% - 14px) 27px, var(--glass-drop-light) 0 .5px, var(--glass-drop-body) .8px 1.6px, transparent 2px),
-    radial-gradient(circle at 18px calc(100% - 16px), var(--glass-drop-light) 0 .7px, var(--glass-drop-body) 1.1px 2.6px, var(--glass-drop-shade) 2.9px 3.3px, transparent 3.7px),
-    radial-gradient(circle at 29px calc(100% - 10px), var(--glass-drop-light) 0 .5px, var(--glass-drop-body) .8px 1.5px, transparent 1.9px);
-}
-
-:root .glass-flat.glass-flat {
-  --glass-fill: var(--glass-fill-flat);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* 軽い表示：透明度を下げる設定と，ぼかしに対応しないブラウザでは，ぼかしなしの濃い半透明 */
-@media (prefers-reduced-transparency: reduce) {
-  :root :is(.glass, .glass-dense) { --glass-fill: var(--glass-fill-dense); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root .glass-tinted { --glass-tint-share: 100%; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root :is(.glass, .glass-dense) { --glass-fill: var(--glass-fill-dense); }
-  :root .glass-tinted { --glass-tint-share: 100%; }
+/* 白と黒だけ（2026-12-04．ユーザー指定）：リンクの文字は本文と同じ墨色なので，文の中のリンクは下線で見分ける．
+   ボタンの形をしたリンク（.glass など）と，自前の下線（::after）を持つリンクは除く */
+main :is(p, dd, figcaption) > a:not(.glass, .glass-dense, .glass-tinted, [class*='line-sweep'], [class*='Link']) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
 }

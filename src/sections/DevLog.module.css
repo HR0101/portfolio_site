@@ -13,7 +13,7 @@
 
 .heading h3 {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .heading p {
@@ -43,14 +43,14 @@
 .entry h4 {
   margin-bottom: 8px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.6;
 }
 
 .entry p {
   max-width: 800px;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
@@ -99,10 +99,10 @@
 .repoMetadata { min-block-size:1rem; }
 /* トピック（GitHub の topics．最大 3 つ） */
 .repoTopics { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-.repoTopics > span { padding:2px 8px; border-radius:999px; background:var(--site-surface-soft); color:var(--site-muted); font:400 11px/1.6 var(--font-mono); }
+.repoTopics > span { padding:2px 8px; border-radius:var(--site-radius-tag); background:var(--site-surface-soft); color:var(--site-muted); font:600 11px/1.6 var(--font-mono); }
 /* 紹介ページへの入口．カードの外の兄弟なので，カードの下端に席を空けて重ねる */
 .repoCard[data-has-page='true'] { padding-bottom:64px; }
-.repoPageLink { position:absolute; left:12px; bottom:10px; z-index:1; display:inline-flex; align-items:center; gap:4px; min-block-size:44px; padding-inline:8px; color:var(--site-accent); font-size:13px; font-weight:400; transition:transform var(--dur-fast) var(--ease-out); }
+.repoPageLink { position:absolute; left:12px; bottom:10px; z-index:1; display:inline-flex; align-items:center; gap:4px; min-block-size:44px; padding-inline:8px; color:var(--site-accent); font-size:13px; font-weight:600; transition:transform var(--dur-fast) var(--ease-out); }
 .repoPageLink > svg { transition:transform var(--dur-fast) var(--ease-out); }
 .repoPageLink:focus-visible { border-radius:8px; }
 .repoDisclosure { display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden; transition:grid-template-rows var(--dur-press) var(--ease-out), opacity var(--dur-press) ease, visibility 0s var(--dur-press); }
@@ -155,8 +155,8 @@
 .tooltip { position:absolute; z-index:5; pointer-events:none; translate:-50% calc(-100% - 10px); transform-origin:50% calc(100% + 10px); opacity:0; transform:scale(.96); transition:opacity 80ms ease, transform 80ms var(--ease-out); }
 .tooltip[data-open='true'] { opacity:1; transform:scale(1); transition-duration:var(--dur-press); }
 .tooltip::after { content:''; position:absolute; left:50%; bottom:-4px; width:8px; height:8px; background:var(--site-ink); transform:translateX(-50%) rotate(45deg); border-radius:1px; }
-.tooltipBody { position:relative; z-index:1; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border-radius:10px; background:var(--site-ink); color:var(--site-surface); font-size:11px; line-height:1.4; white-space:nowrap; box-shadow:0 10px 24px -14px rgb(0 0 0 / 45%); }
-.tooltipBody strong { font-weight:600; }
+.tooltipBody { position:relative; z-index:1; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border-radius:4px; background:var(--site-ink); color:var(--site-surface); font-size:11px; line-height:1.4; white-space:nowrap; box-shadow:0 10px 24px -14px rgb(0 0 0 / 45%); }
+.tooltipBody strong { font-weight:700; }
 .tooltipBody > span { opacity:.75; font-size:10px; }
 @starting-style { .tooltip[data-open='true'] { opacity:0; transform:scale(.96); } }
 
@@ -234,7 +234,7 @@
 .logOpening :global(.portfolio-section-heading) { margin:0; }
 .logOpening :global(.reveal-line) { display:none; }
 /* 言語の割合：100 個の点（1 点＝1%）．列ごとに上から埋め，1 つの言語が左から右へ続く塊になる */
-.languages { margin:0; font:400 13px/1.5 var(--font-mono); color:var(--site-ink); }
+.languages { margin:0; font:600 13px/1.5 var(--font-mono); color:var(--site-ink); }
 .languages figcaption { margin-bottom:12px; color:var(--site-muted); }
 .dotField { display:grid; grid-template-rows:repeat(4, auto); grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:4px; }
 .dotField > i { display:block; aspect-ratio:1; border-radius:50%; background:var(--site-line); }

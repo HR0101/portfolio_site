@@ -1,7 +1,7 @@
 /* 枠のない見せ方（SurfaceCard の float）．使用例の欄も面と線を外し，技術ボタンだけがボタンの形を残す */
 .root { margin-top:clamp(96px, 12vw, 144px); color:var(--site-ink); }
 .heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:24px; }
-.heading h3 { font-size:14px; font-weight:600; }
+.heading h3 { font-size:14px; font-weight:700; }
 .heading p { color:var(--site-muted); font-size:11px; line-height:1.7; }
 /* さわれる三角錐の面（SkillTetraField）．群れは下の .groups の列（1.2fr 1.2fr .7fr・gap 24px）の真上に並ぶ．
    PC のマウス・幅 1024px 以上（.groups が 3 列のとき）・動きを減らさない設定のときだけ出す．それ以外は今までの技術ボタンだけ */
@@ -13,10 +13,10 @@
 .groups { position:relative; display:grid; grid-template-columns:1.2fr 1.2fr .7fr; gap:24px; }
 .groups::after { content:''; position:absolute; top:0; left:0; width:1px; height:2px; background:var(--site-ink); pointer-events:none; transform-origin:0 0; transform:var(--selection-transform); opacity:0; transition:transform var(--dur-base) var(--ease-in-out), opacity var(--dur-fast) ease; }
 .groups[data-indicator-ready=true]::after { opacity:1; }
-.group h4 { display:flex; align-items:center; gap:8px; margin-bottom:12px; color:var(--site-muted); font-size:11px; font-weight:600; }
+.group h4 { display:flex; align-items:center; gap:8px; margin-bottom:12px; color:var(--site-muted); font-size:11px; font-weight:700; }
 .group ul { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:0; }
 .group li { display:flex; min-width:0; }
-.technology, .staticTechnology { display:inline-flex; align-items:center; min-height:44px; max-width:100%; padding:8px 10px; border:1px solid var(--site-line); border-radius:8px; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+.technology, .staticTechnology { display:inline-flex; align-items:center; min-height:44px; max-width:100%; padding:8px 10px; border:1px solid var(--site-line); border-radius:4px; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
 .technology { color:var(--site-muted); transition:color var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); text-align:left; }
 /* 技術ボタンの面は濡れたガラス（.glass）．選んだものはセクションの色で淡く染まり，文字は本文色 */
 .technology[aria-pressed=true] { color:var(--site-ink); }
@@ -33,7 +33,7 @@
 .artwork[data-exiting=true], .copy[data-exiting=true], .linkLayer[data-exiting=true] { transition:opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out); }
 .artwork[data-active=true], .copy[data-active=true], .linkLayer[data-active=true] { opacity:1; transform:none; pointer-events:auto; transition:opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-out); }
 .technologyLabel { margin:0 0 5px; color:var(--site-muted); font-size:10px; line-height:1.5; }
-.copy h4 { margin:0; font-size:19px; line-height:1.5; font-weight:600; overflow-wrap:anywhere; }
+.copy h4 { margin:0; font-size:19px; line-height:1.5; font-weight:700; overflow-wrap:anywhere; }
 .description { margin:7px 0 0; font-size:12px; line-height:1.8; color:var(--site-muted); }
 .link { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 0; color:var(--site-ink); font-size:12px; white-space:nowrap; }
 .link :global(.arrow-swap) { transition:transform var(--dur-fast) var(--ease-out); }

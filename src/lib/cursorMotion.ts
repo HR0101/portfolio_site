@@ -23,17 +23,36 @@ export function updateScrollProgressArc(arc: SVGCircleElement | null): void {
   arc.style.strokeDashoffset = String((1 - progress) * 100);
 }
 
+export function collectGlassChain(target: Element | null): HTMLElement[] {
+  const chain: HTMLElement[] = [];
+  let current = target?.closest<HTMLElement>(GLASS_SELECTOR) ?? null;
+  while (current) {
+    chain.push(current);
+    current = current.parentElement?.closest<HTMLElement>(GLASS_SELECTOR) ?? null;
+  }
+  return chain;
+}
+
 export function moveGlassLight(glass: HTMLElement | null, clientX: number, clientY: number): void {
   if (!glass) return;
   const rect = glass.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return;
-  glass.style.setProperty('--glass-x', `${(((clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
-  glass.style.setProperty('--glass-y', `${(((clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+  const localX = clientX - rect.left;
+  const localY = clientY - rect.top;
+  glass.style.setProperty('--glass-x', `${((localX / rect.width) * 100).toFixed(1)}%`);
+  glass.style.setProperty('--glass-y', `${((localY / rect.height) * 100).toFixed(1)}%`);
+  glass.style.setProperty('--glass-px', `${localX.toFixed(1)}px`);
+  glass.style.setProperty('--glass-py', `${localY.toFixed(1)}px`);
+  glass.dataset.glassLit = 'true';
 }
 
 export function releaseGlassLight(glass: HTMLElement | null): void {
-  glass?.style.removeProperty('--glass-x');
-  glass?.style.removeProperty('--glass-y');
+  if (!glass) return;
+  glass.style.removeProperty('--glass-x');
+  glass.style.removeProperty('--glass-y');
+  glass.style.removeProperty('--glass-px');
+  glass.style.removeProperty('--glass-py');
+  delete glass.dataset.glassLit;
 }
 
 export function resetCardTilt(card: HTMLElement | null, state: CardTiltState): void {

@@ -47,10 +47,12 @@ const TOTAL = WALL_APPS.length;
 const STOPS = getWallStops(TOTAL);
 // 紹介の中身を出す・隠す境目になる育ち具合．これを超えたタイルだけ，中身のリンクを操作できる
 const OPEN_GROWTH = 0.45;
-// タイルの角丸：一辺に対する割合と上限（px）．小さいときはアイコンの角丸，パネルのときはカードの角丸になる
+// タイルの角丸：一辺に対する割合と上限（px）．小さいときはアイコンの角丸で，
+// 育つにつれてカードの角丸（PANEL_RADIUS．2026-12-05 から「静かな一枚」の 20px．design-tokens.css の --site-radius-card とそろえる）へ移る
 const RADIUS_RATIO = 0.225;
 const RADIUS_MIN = 10;
 const RADIUS_MAX = 28;
+const PANEL_RADIUS = 20;
 // 一覧の名前が見え始める壁の濃さと，そこから見え切るまでの幅
 const CAPTION_FROM = 0.35;
 const CARD_COLUMNS = 3;
@@ -58,9 +60,9 @@ const MARKER_STEP_MS = 40;
 // 実際の画面が縦長（iPhone）のアプリ．それ以外は横長の画面として並べる
 const PHONE_SCREEN_APPS = new Set(['BusTimeApp', 'Tsumugi']);
 const focusNumbers = ['①', '②', '③', '④'];
-// 実画面の角丸（px）．携帯の画面は 20，それ以外は 12（Projects.module.css の .shot と同じ）
+// 実画面の角丸（px）．携帯の画面は 20（端末の形），それ以外は 4（Projects.module.css の .shot と同じ）
 const PHONE_SHOT_RADIUS = 20;
-const WIDE_SHOT_RADIUS = 12;
+const WIDE_SHOT_RADIUS = 4;
 const emptyZoomRect: ZoomRect = { x: 0, y: 0, w: 0, h: 0 };
 
 const clamp = (value: number, minimum = 0, maximum = 1) => Math.min(maximum, Math.max(minimum, value));
@@ -484,7 +486,8 @@ export function Projects() {
       if (!tile) return;
       const rect = getTileRect(info, index, position, TOTAL);
       const growth = getTileGrowth(info, rect);
-      const radius = clamp(Math.min(rect.w, rect.h) * RADIUS_RATIO, RADIUS_MIN, RADIUS_MAX);
+      const iconRadius = clamp(Math.min(rect.w, rect.h) * RADIUS_RATIO, RADIUS_MIN, RADIUS_MAX);
+      const radius = iconRadius + (PANEL_RADIUS - iconRadius) * growth;
       const transform = `translate3d(${rect.x.toFixed(1)}px, ${rect.y.toFixed(1)}px, 0)`;
       const w = `${rect.w.toFixed(1)}px`;
       const h = `${rect.h.toFixed(1)}px`;

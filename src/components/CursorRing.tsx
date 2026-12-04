@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { subscribeToScroll } from '../lib/scrollObserver';
 import { ATTRACT_SMOOTHING_MS, AttractorTracker } from '../lib/cursorAttraction';
 import {
-  GLASS_SELECTOR,
+  collectGlassChain,
   moveGlassLight,
   releaseGlassLight,
   resetCardTilt,
@@ -44,7 +44,7 @@ export function CursorRing() {
       const cardTilt: CardTiltState = { x: 0, y: 0 };
       let magnetic: HTMLElement | null = null;
       let card: HTMLElement | null = null;
-      let glass: HTMLElement | null = null;
+      let glassChain: HTMLElement[] = [];
       let px = 0, py = 0, x = 0, y = 0, visible = false;
       let frame = 0, previousTime = 0;
 
@@ -92,8 +92,8 @@ export function CursorRing() {
       const leave = () => {
         visible = false;
         cursor.style.opacity = '0';
-        releaseGlassLight(glass);
-        glass = null;
+        for (const el of glassChain) releaseGlassLight(el);
+        glassChain = [];
         clear();
       };
 
@@ -101,7 +101,7 @@ export function CursorRing() {
         if (event.pointerType === 'touch') return;
         px = event.clientX;
         py = event.clientY;
-        moveGlassLight(glass, px, py);
+        for (const el of glassChain) moveGlassLight(el, px, py);
         if (!visible) { x = px; y = py; }
         visible = true;
         request();
@@ -113,12 +113,12 @@ export function CursorRing() {
         const nextCard = target?.closest<HTMLElement>('[data-motion-work]') ?? null;
         if (nextCard !== card) { resetCardTilt(card, cardTilt); card = nextCard; }
         magnetic = target?.closest<HTMLElement>('[data-magnetic]') ?? null;
-        const nextGlass = target?.closest<HTMLElement>(GLASS_SELECTOR) ?? null;
-        if (nextGlass !== glass) {
-          releaseGlassLight(glass);
-          glass = nextGlass;
-          moveGlassLight(glass, event.clientX, event.clientY);
+        const nextChain = collectGlassChain(target);
+        for (const el of glassChain) {
+          if (!nextChain.includes(el)) releaseGlassLight(el);
         }
+        glassChain = nextChain;
+        for (const el of glassChain) moveGlassLight(el, event.clientX, event.clientY);
         if (magnetic && !magnets.has(magnetic)) {
           magnets.set(magnetic, { x: 0, y: 0, original: magnetic.style.transform });
         }
@@ -146,7 +146,8 @@ export function CursorRing() {
         tracker.dispose();
         cancelAnimationFrame(frame);
         resetCardTilt(card, cardTilt);
-        releaseGlassLight(glass);
+        for (const el of glassChain) releaseGlassLight(el);
+        glassChain = [];
         document.documentElement.removeAttribute('data-dot-cursor');
         magnets.forEach((item, element) => { element.style.transform = item.original; });
         cursor.style.opacity = '0';

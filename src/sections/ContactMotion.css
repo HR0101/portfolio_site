@@ -32,8 +32,8 @@
   transition-duration: var(--dur-base);
 }
 .contact-error-clip { min-height: 0; overflow: hidden; }
-.contact-progress { height: 2px; margin-top: 8px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
-.contact-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: var(--color-accent); transition: transform var(--dur-fast) var(--ease-out); }
+.contact-progress { height: 2px; margin-top: 8px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--site-ink) 12%, transparent); }
+.contact-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: var(--site-ink); transition: transform var(--dur-fast) var(--ease-out); }
 .contact-character-count { display: inline-grid; font-variant-numeric: tabular-nums; }
 .contact-character-count > span { grid-area: 1 / 1; opacity: 1; transform: translateY(0); transition: opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out); }
 .contact-status { position: relative; }

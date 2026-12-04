@@ -59,12 +59,29 @@ html {
 
 body {
   font-family: var(--font-sans);
+  /* 本文の太さ（2026-12-04．ユーザー指定「文字をもっと太く」）．説明・本文は 500，ラベルと大きな見出しは 600，題名は 700 */
+  font-weight: 500;
   /* 和文の約物を詰めて，かなと漢字の間隔を整える */
   font-feature-settings: 'palt' 1;
   letter-spacing: 0.01em;
   line-height: 1.8;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
+}
+
+/* 製品ごとの紹介ページ（/apps/<app>/）は，配色と書体をページの中で完結させているので，
+   本文の太さは以前の 400，操作とキーボードの輪郭の色は以前の青のまま（ホームは 2026-12-04 から白と黒だけ） */
+[data-product-page] {
+  --site-accent: var(--color-accent);
+  --site-focus: var(--color-accent-strong);
+  --site-accent-soft: #e9f0fa;
+  font-weight: 400;
+}
+
+.dark [data-product-page] {
+  --site-accent: var(--color-accent-dark);
+  --site-focus: var(--color-accent-dark);
+  --site-accent-soft: #182d47;
 }
 
 /* 見出しは行間を詰め，改行位置を自然にする */
@@ -115,7 +132,7 @@ button:disabled,
 :focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
-  border-radius: 0.5rem;
+  border-radius: 4px;
 }
 
 .dark :focus-visible {
@@ -158,15 +175,11 @@ button:disabled,
 }
 
 /* ─────────────────────────────────────
-   文字を選択したときの色（アクセントの青をごく淡く敷く）
+   文字を選択したときの色（墨色をごく淡く敷く．2026-12-04．白と黒だけ）
    ───────────────────────────────────── */
 ::selection {
-  background: color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
+  background: color-mix(in srgb, var(--site-ink) 18%, transparent);
   color: inherit;
-}
-
-.dark ::selection {
-  background: color-mix(in srgb, var(--color-accent-dark) 32%, transparent);
 }
 
 /* ─────────────────────────────────────
@@ -377,19 +390,19 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    Contribution Graph（草）の色階調
    レベル 0（活動なし）〜 4（最多）
    ───────────────────────────────────── */
-/* GitHub 本家と同じ緑の階調（Primer のコントリビューション配色をそのまま使う） */
-.contrib-0 { background-color: #ebedf0; }
-/* 草の色は，世界の色（組込みの緑青 --world-hardware）の段階．2026-11-21 の世界観の統一 */
-.contrib-1 { background-color: #c6ebe1; }
-.contrib-2 { background-color: #7fcfb9; }
-.contrib-3 { background-color: #2fa585; }
-.contrib-4 { background-color: #0b8468; }
+/* 草の色は灰の階調（2026-12-04．ユーザー指定「白と黒だけ」．以前は世界の緑青の段階）．
+   活動が多いほど墨色（ダークは白）に近づく */
+.contrib-0 { background-color: #ebebed; }
+.contrib-1 { background-color: #c7c7cc; }
+.contrib-2 { background-color: #8e8e93; }
+.contrib-3 { background-color: #48484a; }
+.contrib-4 { background-color: #1d1d1f; }
 
-.dark .contrib-0 { background-color: #161b22; }
-.dark .contrib-1 { background-color: #0b3d33; }
-.dark .contrib-2 { background-color: #0e6b56; }
-.dark .contrib-3 { background-color: #1aa385; }
-.dark .contrib-4 { background-color: #24d4ac; }
+.dark .contrib-0 { background-color: #1c1c1e; }
+.dark .contrib-1 { background-color: #3a3a3c; }
+.dark .contrib-2 { background-color: #636366; }
+.dark .contrib-3 { background-color: #aeaeb2; }
+.dark .contrib-4 { background-color: #f5f5f7; }
 
 /* 本家と同じく，マスの縁にごく薄い輪郭を重ねて粒を締める */
 [class*='contrib-'] {
@@ -809,7 +822,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    ───────────────────────────────────── */
 .tile {
   background-color: var(--color-mist);
-  border-radius: 1.75rem; /* 28px：apple.com で最も使われている角丸 */
+  border-radius: var(--site-radius-card); /* 20px：静かな一枚のカードと同じ */
 }
 
 .dark .tile {
@@ -1060,20 +1073,19 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 }
 
 /* ===== Web & Games セクション ===== */
+/* 強調の語は，色のグラデーションをやめて墨色のまま（下線は Works.module.css の .accent::after が引く）．2026-12-04．白と黒だけ */
 .works-ekihub-accent {
-  background: linear-gradient(90deg, #14b8a6, #6366f1);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 /* 実画面を収めるブラウザの枠 */
 .works-browser {
   overflow: hidden;
-  border-radius: 22px;
+  /* カードの中の枠なので，カード（20px）より 1 段小さい角丸 */
+  border-radius: var(--site-radius-panel);
   border: 1px solid var(--color-soft);
   background: #fff;
-  box-shadow: 0 30px 70px -30px rgb(15 23 42 / 0.35);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.35);
 }
 
 .dark .works-browser {
@@ -1307,7 +1319,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   will-change: transform;
   font-size: clamp(56px, 11vw, 150px);
   /* 見出しの題名と同じ調子（太さ 400・字間を詰める）．2026-11-21 の世界観の統一 */
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.045em;
 }
@@ -1373,7 +1385,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 .typing-terminal {
   width: min(100%, 560px);
   margin: 26px auto 0;
-  border-radius: 16px;
+  border-radius: 4px;
   background: #1d1d1f;
   color: #f5f5f7;
   text-align: left;
@@ -1397,20 +1409,20 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   padding: 10px 14px 0;
 }
 
-/* 窓の丸は，世界の色（学ぶ・アプリ・組込み）．2026-11-21 の世界観の統一 */
+/* 窓の丸は灰（2026-12-04．白と黒だけ．以前は世界の色） */
 .typing-terminal-bar span {
   width: 9px;
   height: 9px;
   border-radius: 999px;
-  background: var(--world-learn);
+  background: color-mix(in srgb, currentColor 42%, transparent);
 }
 
 .typing-terminal-bar span:nth-child(2) {
-  background: var(--world-apps);
+  background: color-mix(in srgb, currentColor 30%, transparent);
 }
 
 .typing-terminal-bar span:nth-child(3) {
-  background: var(--world-hardware);
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .typing-terminal-line,
@@ -1429,7 +1441,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 }
 
 .typing-terminal-prompt {
-  color: #7ee787;
+  color: color-mix(in srgb, currentColor 62%, transparent);
   margin-right: 0.6em;
 }
 
@@ -1555,7 +1567,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   place-items: center;
   width: 0.36em;
   height: 0.36em;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--site-surface-raised);
   border: 1px solid var(--site-line);
   color: var(--site-accent);
@@ -1613,7 +1625,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   place-items: center;
   width: 88px;
   height: 88px;
-  border-radius: 28px;
+  border-radius: 4px;
   background: var(--site-surface-raised);
   border: 1px solid var(--site-line);
   color: var(--site-accent);
@@ -1703,7 +1715,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   top: 0;
   left: 8px;
   right: 8px;
-  border-radius: 16px;
+  border-radius: 4px;
   background: var(--color-mist);
   pointer-events: none;
   transition:
@@ -1724,11 +1736,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 
 [data-active='true'] > .command-palette-icon {
   translate: 3px 0;
-  color: var(--color-accent);
-}
-
-.dark [data-active='true'] > .command-palette-icon {
-  color: var(--color-accent-dark);
+  color: var(--site-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

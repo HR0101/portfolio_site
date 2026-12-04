@@ -388,7 +388,7 @@ export function CommandPalette() {
           data-testid="command-palette"
         >
           <div
-            className="command-palette-panel w-full max-w-lg rounded-3xl bg-white dark:bg-night-soft border border-soft dark:border-night-border shadow-soft-lg overflow-hidden"
+            className="command-palette-panel w-full max-w-lg rounded bg-white dark:bg-night-soft border border-soft dark:border-night-border shadow-soft-lg overflow-hidden"
             onClick={(event) => event.stopPropagation()}
           >
             {/* 検索欄 */}

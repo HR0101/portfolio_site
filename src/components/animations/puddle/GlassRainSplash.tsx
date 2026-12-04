@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { FEATURES } from '../../../config/features';
 import { isMotionPaused } from '../../../lib/motionPreference';
+import { getWorldWeather, subscribeWorldWeather, WORLD_WEATHER_SPLASH_SCALE } from '../../../lib/world/worldClock';
 import styles from './GlassRainSplash.module.css';
 
 // 濡れたガラスの部品に，ときどき小さな雨粒が当たって弾ける（2026-12-02．ユーザー指定「部品が雨を受ける」）．
@@ -32,14 +33,18 @@ export function GlassRainSplash() {
     let timer = 0;
 
     const schedule = () => {
-      const base = window.innerWidth <= COMPACT_MAX_WIDTH ? SPLASH_INTERVAL_COMPACT_MS : SPLASH_INTERVAL_MS;
+      window.clearTimeout(timer);
+      const scale = WORLD_WEATHER_SPLASH_SCALE[getWorldWeather()];
+      if (scale <= 0) return;
+      const base = (window.innerWidth <= COMPACT_MAX_WIDTH ? SPLASH_INTERVAL_COMPACT_MS : SPLASH_INTERVAL_MS) / scale;
       timer = window.setTimeout(splash, base * (1 - SPLASH_JITTER / 2 + Math.random() * SPLASH_JITTER));
     };
 
     // 画面に見えている部品を 1 つ選び，上の縁の近くに輪を出す
     const splash = () => {
       try {
-        if (!document.hidden && !reduced.matches && !isMotionPaused()) {
+        const scale = WORLD_WEATHER_SPLASH_SCALE[getWorldWeather()];
+        if (scale > 0 && !document.hidden && !reduced.matches && !isMotionPaused()) {
           const targets = Array.from(document.querySelectorAll<HTMLElement>(SPLASH_TARGET_SELECTOR)).filter((element) => {
             const box = element.getBoundingClientRect();
             return box.width > 60 && box.height > 32 && box.top > 64 && box.bottom < window.innerHeight && box.left >= 0 && box.right <= window.innerWidth;
@@ -62,8 +67,10 @@ export function GlassRainSplash() {
     };
 
     if (FEATURES.puddle) schedule();
+    const unsubscribeWeather = FEATURES.puddle ? subscribeWorldWeather(schedule) : () => {};
     return () => {
       window.clearTimeout(timer);
+      unsubscribeWeather();
       layer.replaceChildren();
     };
   }, []);

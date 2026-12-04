@@ -1,5 +1,7 @@
 /* ── BusTimeApp Web Shell & Design System ── */
 .appRoot {
+  /* 製品の画面なので，サイトの本文の太さ（500）を引き継がない */
+  font-weight: 400;
   --bustime-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans',
     'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic', sans-serif;
   --bustime-font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont,

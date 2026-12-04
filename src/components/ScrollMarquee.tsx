@@ -54,7 +54,7 @@ export function ScrollMarquee({ items, distancePx = 260, className = '' }: Scrol
         {loopedItems.map((item, index) => (
           <span
             key={`${item}-${index}`}
-            className="text-3xl md:text-5xl font-semibold tracking-tight text-slate-300/70 dark:text-slate-700/60 select-none"
+            className="text-3xl md:text-5xl font-bold tracking-tight text-slate-300/70 dark:text-slate-700/60 select-none"
           >
             {item}
           </span>

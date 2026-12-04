@@ -30,7 +30,18 @@ const {
   PUDDLE_THEMES,
   createImpactDrop,
   createPointerDrop,
+  createPuddleScrollStroke,
+  createPuddleStroke,
+  createPuddleTouchDrop,
   createRaindrop,
+  PUDDLE_SCROLL_MAX_WAKE_PX,
+  PUDDLE_STROKE_GAP_MS,
+  PUDDLE_STROKE_RADIUS_MAX_PX,
+  PUDDLE_STROKE_RADIUS_MIN_PX,
+  PUDDLE_STROKE_STRENGTH_MAX,
+  PUDDLE_STROKE_STRENGTH_MIN,
+  PUDDLE_TOUCH_RADIUS_PX,
+  PUDDLE_TOUCH_STRENGTH,
   createStaticPuddleDrops,
   evaluateRippleEnvelope,
   evaluateRippleHeight,
@@ -44,11 +55,6 @@ const {
   getPuddleRevealProgress,
   getPuddleHorizon,
   getPuddleTimeLook,
-  getPuddleSceneState,
-  isUnderUmbrella,
-  createUmbrellaDrip,
-  PUDDLE_UMBRELLA_RADIUS_PX,
-  PUDDLE_SCENE_COUNT,
   PUDDLE_TIME_LOOKS,
   PUDDLE_HORIZON_MARGIN_PX,
   getPuddleRevealRadiusNorm,
@@ -319,53 +325,153 @@ test('getPuddleTimeLook は時間帯の見え方を混ぜ，明るさを保っ�
   assert.deepEqual(getPuddleTimeLook({ dawn: Number.NaN, day: -1, dusk: 0, night: 0 }), PUDDLE_TIME_LOOKS.night);
 });
 
-test('getPuddleSceneState は，章ごとの景色を選び，境目で混ぜ，景色を下へ流し，境目の目印を上から下へ通す', () => {
+test('createPuddleStroke はマウスの連続移動から速度連動の航跡を返し，微小振動・大ジャンプ・空白を弾く', () => {
+  const W = 1440;
   const H = 900;
-  const anchors = { starts: [2000, 4000, 6000, 8000, 10000, 12000] };
-  // 章の中ほどでは 1 つの景色だけ
-  const middle = getPuddleSceneState(4500 - H / 2 + 400, H, anchors);
-  assert.equal(middle.sceneA, 1);
-  assert.equal(middle.mix, 0);
-  // 境目ちょうど（画面の中央が次の章の始まり）では半分ずつ
-  const edge = getPuddleSceneState(6000 - H / 2, H, anchors);
-  assert.equal(edge.sceneA, 1);
-  assert.equal(edge.sceneB, 2);
-  assert.ok(Math.abs(edge.mix - 0.5) < 1e-9);
-  // 境目のまわりで混ぜ具合は単調に増える
-  let previous = -1;
-  for (let y = 6000 - H / 2 - 400; y <= 6000 - H / 2 + 300; y += 20) {
-    const state = getPuddleSceneState(y, H, anchors);
-    const progress = state.sceneB === 2 ? state.mix + (state.sceneA === 2 ? 1 : 0) : 0;
-    assert.ok(progress >= previous - 1e-9);
-    previous = progress;
-  }
-  // 流れはスクロールに比例して増える（景色は下へ動く）
-  assert.ok(getPuddleSceneState(5000, H, anchors).flow > getPuddleSceneState(4000, H, anchors).flow);
-  // 境目の目印：境目が画面の中央に来たとき中央（0.5），スクロールが進むと下（v が小さく）へ
-  assert.ok(Math.abs(edge.markV - 0.5) < 1e-9);
-  assert.ok(getPuddleSceneState(6000 - H / 2 + 200, H, anchors).markV < 0.5);
-  // 景色の番号は 0〜PUDDLE_SCENE_COUNT-1
-  for (let y = 0; y < 14000; y += 500) {
-    const state = getPuddleSceneState(y, H, anchors);
-    for (const id of [state.sceneA, state.sceneB]) assert.ok(id >= 0 && id < PUDDLE_SCENE_COUNT);
-  }
-  // 章が無いときは景色 0 のまま
-  assert.equal(getPuddleSceneState(100, H, { starts: [] }).sceneA, 0);
+  const slow = createPuddleStroke({ x: 300, y: 450 }, { x: 306, y: 450 }, 16, W, H, 1);
+  const fast = createPuddleStroke({ x: 300, y: 450 }, { x: 336, y: 450 }, 16, W, H, 2);
+  assert.ok(slow && fast);
+  assert.ok(fast.radiusPx > slow.radiusPx && fast.strength > slow.strength);
+  assert.ok(slow.radiusPx >= PUDDLE_STROKE_RADIUS_MIN_PX && fast.radiusPx <= PUDDLE_STROKE_RADIUS_MAX_PX);
+  assert.ok(slow.strength >= PUDDLE_STROKE_STRENGTH_MIN && fast.strength <= PUDDLE_STROKE_STRENGTH_MAX);
+  assert.ok(Math.abs(slow.fromU - 300 / W) < 1e-9 && Math.abs(slow.fromV - 0.5) < 1e-9);
+  assert.equal(slow.accentIndex, 1);
+  assert.equal(fast.accentIndex, 2);
+
+  // 微小移動・ワープ・時間ギャップは無効
+  assert.equal(createPuddleStroke({ x: 300, y: 450 }, { x: 301, y: 450 }, 16, W, H), null);
+  assert.equal(createPuddleStroke({ x: 100, y: 450 }, { x: 900, y: 450 }, 16, W, H), null);
+  assert.equal(createPuddleStroke({ x: 300, y: 450 }, { x: 320, y: 450 }, PUDDLE_STROKE_GAP_MS + 10, W, H), null);
+  assert.equal(createPuddleStroke({ x: Number.NaN, y: 0 }, { x: 10, y: 10 }, 16, W, H), null);
 });
 
-test('見えない傘：マウスのまわりの円の中の雨粒は立てず，縁の外に小さな滴りを落とす', () => {
-  const W = 1440, H = 900;
-  const pointer = { x: 700, y: 400 };
-  const inside = { u: 700 / W, v: 1 - 420 / H, radiusPx: 10, strength: 1, accentIndex: 0 };
-  const outside = { u: 700 / W, v: 1 - (400 + PUDDLE_UMBRELLA_RADIUS_PX + 10) / H, radiusPx: 10, strength: 1, accentIndex: 0 };
-  assert.equal(isUnderUmbrella(inside, pointer, W, H), true);
-  assert.equal(isUnderUmbrella(outside, pointer, W, H), false);
-  assert.equal(isUnderUmbrella(inside, null, W, H), false);
-  const drip = createUmbrellaDrip(pointer, Math.PI / 2, W, H);
-  assert.ok(drip);
-  const dy = (1 - drip.v) * H - pointer.y;
-  assert.ok(dy > PUDDLE_UMBRELLA_RADIUS_PX && dy < PUDDLE_UMBRELLA_RADIUS_PX + 10);
-  assert.equal(isUnderUmbrella(drip, pointer, W, H), false);
-  // 画面の外になる滴りは作らない
-  assert.equal(createUmbrellaDrip({ x: 10, y: 10 }, Math.PI, W, H), null);
+test('createPuddleTouchDrop は有効範囲内に控えめな小波紋を返し，範囲外を拒否する', () => {
+  const drop = createPuddleTouchDrop(0.5, 0.25, 5);
+  assert.ok(drop);
+  assert.equal(drop.radiusPx, PUDDLE_TOUCH_RADIUS_PX);
+  assert.equal(drop.strength, PUDDLE_TOUCH_STRENGTH);
+  assert.equal(drop.accentIndex, 1);
+  assert.equal(createPuddleTouchDrop(-0.1, 0.5), null);
+  assert.equal(createPuddleTouchDrop(0.5, Number.NaN), null);
+});
+
+test('createPuddleScrollStroke はスクロールと逆向きの短い航跡を作り，極小スクロールを無視する', () => {
+  const W = 1440;
+  const H = 900;
+  assert.equal(createPuddleScrollStroke({ x: 400, y: 450 }, 4, W, H), null);
+  const wake = createPuddleScrollStroke({ x: 400, y: 450 }, 400, W, H, 3);
+  assert.ok(wake);
+  // 下へスクロール（scrollDeltaY > 0）すると，オフセットは上向き（y 小さく＝WebGL v 大きく）に伸びる
+  assert.ok(wake.toV > wake.fromV);
+  const offsetPx = (wake.toV - wake.fromV) * H;
+  assert.ok(offsetPx <= PUDDLE_SCROLL_MAX_WAKE_PX + 1e-6);
+  assert.equal(wake.accentIndex, 3);
+});
+
+// ===== 地面に当たるネオンの光（4 色だけ．形は映さない）=====
+test('ネオンの光は 4 色だけで，色はピンク・シアン・アンバー・紫', () => {
+  const { PUDDLE_NEON_SIGNS } = puddle;
+  assert.equal(PUDDLE_NEON_SIGNS.length, 4);
+  const toHex = (color) => `#${color.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
+  assert.deepEqual(PUDDLE_NEON_SIGNS.map((sign) => toHex(sign.color)), ['#ff3d9a', '#2de2ff', '#ffa63a', '#9d6bff']);
+  // 文字の列を避けて，画面の左右の端を通る
+  for (const sign of PUDDLE_NEON_SIGNS) {
+    assert.ok(sign.xRatio < 0.2 || sign.xRatio > 0.8, `xRatio ${sign.xRatio}`);
+  }
+});
+
+test('ネオンの映り込みは，下へスクロールすると画面の下へ流れ，路面より少し遅い', () => {
+  const { getPuddleNeonPlacements, PUDDLE_NEON_SCROLL_SPEED, PUDDLE_GROUND_SCROLL_SPEED } = puddle;
+  assert.ok(PUDDLE_NEON_SCROLL_SPEED > 0 && PUDDLE_NEON_SCROLL_SPEED < PUDDLE_GROUND_SCROLL_SPEED);
+  const before = getPuddleNeonPlacements(4000, 1440, 900);
+  const after = getPuddleNeonPlacements(4100, 1440, 900);
+  for (let index = 0; index < 4; index += 1) {
+    const moved = after[index].y - before[index].y;
+    // 折り返したもの以外は，スクロール量 × 速さだけ下へ動く
+    if (Math.abs(moved) < 100) assert.ok(Math.abs(moved - 100 * PUDDLE_NEON_SCROLL_SPEED) < 1e-6, `moved ${moved}`);
+    assert.equal(after[index].x, before[index].x);
+  }
+});
+
+test('ネオンの光は等間隔に並んで 1 巡し，いつも 1 つ以上の光が画面に当たる', () => {
+  const { getPuddleNeonPlacements, PUDDLE_NEON_LIGHT_REACH_ABOVE_PX, PUDDLE_NEON_LIGHT_REACH_BELOW_PX } = puddle;
+  for (const [width, height] of [[1440, 900], [1920, 1080], [390, 844], [1280, 600]]) {
+    for (let scroll = 0; scroll <= 20000; scroll += 137) {
+      const placements = getPuddleNeonPlacements(scroll, width, height);
+      const lit = placements.filter(
+        (p) => p.y > -PUDDLE_NEON_LIGHT_REACH_BELOW_PX * p.scale && p.y < height + PUDDLE_NEON_LIGHT_REACH_ABOVE_PX * p.scale,
+      );
+      assert.ok(lit.length >= 1, `${width}x${height} scroll ${scroll}`);
+      // 縦の位置どうしの差は，いちばん小さい差の整数倍（等間隔）
+      const ys = placements.map((p) => p.y).sort((a, b) => a - b);
+      const gaps = ys.slice(1).map((y, index) => y - ys[index]);
+      const step = Math.min(...gaps);
+      for (const gap of gaps) assert.ok(Math.abs(gap / step - Math.round(gap / step)) < 1e-6, `gap ${gap}`);
+    }
+  }
+});
+
+test('ネオンの光は画面の外で折り返すので，急に現れたり消えたりしない', () => {
+  const { getPuddleNeonPlacements, PUDDLE_NEON_LIGHT_REACH_ABOVE_PX, PUDDLE_NEON_LIGHT_REACH_BELOW_PX } = puddle;
+  for (const [width, height] of [[1440, 900], [1920, 1080], [390, 844], [1280, 600], [1440, 400]]) {
+    let previous = getPuddleNeonPlacements(0, width, height);
+    for (let scroll = 1; scroll <= 30000; scroll += 1) {
+      const current = getPuddleNeonPlacements(scroll, width, height);
+      current.forEach((placement, index) => {
+        if (Math.abs(placement.y - previous[index].y) < 10) return;
+        // 折り返す前は画面の下の外（光の上端が画面の下），後は画面の上の外（光の下端が画面の上）
+        assert.ok(previous[index].y >= height + PUDDLE_NEON_LIGHT_REACH_ABOVE_PX * placement.scale - 1, `before ${previous[index].y}`);
+        assert.ok(placement.y <= -PUDDLE_NEON_LIGHT_REACH_BELOW_PX * placement.scale + 1, `after ${placement.y}`);
+      });
+      previous = current;
+    }
+  }
+});
+
+test('ネオンの大きさは画面の幅で変わり，上限と下限で止まる', () => {
+  const { getPuddleNeonScale, PUDDLE_NEON_MIN_SCALE, PUDDLE_NEON_MAX_SCALE } = puddle;
+  assert.equal(getPuddleNeonScale(320), PUDDLE_NEON_MIN_SCALE);
+  assert.equal(getPuddleNeonScale(4000), PUDDLE_NEON_MAX_SCALE);
+  assert.ok(getPuddleNeonScale(1200) > getPuddleNeonScale(900));
+  assert.equal(getPuddleNeonScale(Number.NaN), PUDDLE_NEON_MIN_SCALE);
+});
+
+test('ネオンのちらつき：動きを減らす設定では明るさ 1，紫だけ数秒ごとに瞬く', () => {
+  const { getPuddleNeonFlicker } = puddle;
+  for (let t = 0; t < 40; t += 0.01) {
+    assert.equal(getPuddleNeonFlicker(3, t, true), 1);
+  }
+  const darkSamples = (index) => {
+    let count = 0;
+    for (let t = 0; t < 60; t += 0.01) if (getPuddleNeonFlicker(index, t, false) < 0.5) count += 1;
+    return count;
+  };
+  assert.ok(darkSamples(3) > darkSamples(0) * 3, '紫がいちばんよく瞬く');
+  for (let index = 0; index < 4; index += 1) {
+    for (let t = 0; t < 60; t += 0.05) {
+      const value = getPuddleNeonFlicker(index, t, false);
+      assert.ok(value > 0 && value <= 1);
+    }
+  }
+});
+
+test('浮かぶ文字のかたまりは，見えている部分だけを面積の大きい順に詰める', () => {
+  const { packPuddleTextRects, PUDDLE_TEXT_RECT_MAX } = puddle;
+  const out = new Float32Array(PUDDLE_TEXT_RECT_MAX * 4);
+  const count = packPuddleTextRects(
+    [
+      { left: 10, top: 10, right: 60, bottom: 40 },
+      { left: 100, top: -200, right: 900, bottom: 300 },
+      { left: 0, top: 1200, right: 500, bottom: 1400 },
+      { left: 0, top: 0, right: Number.NaN, bottom: 10 },
+    ],
+    1440,
+    900,
+    out,
+  );
+  assert.equal(count, 2);
+  assert.deepEqual([...out.slice(0, 8)], [100, 0, 900, 300, 10, 10, 60, 40]);
+  const many = Array.from({ length: 30 }, (_, index) => ({ left: index, top: 0, right: index + 10, bottom: 10 }));
+  assert.equal(packPuddleTextRects(many, 1440, 900, out), PUDDLE_TEXT_RECT_MAX);
+  assert.equal(packPuddleTextRects(many, 0, 900, out), 0);
 });

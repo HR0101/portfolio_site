@@ -51,10 +51,10 @@ export default function NotFound() {
             <Compass strokeWidth={1.5} />
           </span>
         </p>
-        <p className="hero-enter text-sm font-semibold tracking-widest text-subtle dark:text-night-subtle uppercase" style={{ animationDelay: '0.5s' }}>
+        <p className="hero-enter text-sm font-bold tracking-widest text-subtle dark:text-night-subtle uppercase" style={{ animationDelay: '0.5s' }}>
           404 Not Found
         </p>
-        <h1 className="hero-enter mt-4 text-3xl md:text-4xl font-semibold tracking-tight" style={{ animationDelay: '0.6s' }}>
+        <h1 className="hero-enter mt-4 text-3xl md:text-4xl font-bold tracking-tight" style={{ animationDelay: '0.6s' }}>
           ページが見つかりません
         </h1>
         <p className="hero-enter mt-4 text-subtle dark:text-night-subtle leading-relaxed" style={{ animationDelay: '0.7s' }}>
@@ -72,14 +72,14 @@ export default function NotFound() {
         <div className="hero-enter mt-8 flex flex-col sm:flex-row items-center justify-center gap-3" style={{ animationDelay: '0.9s' }}>
           <Link
             href="/"
-            className="press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft hover:shadow-soft-lg transition-[box-shadow,transform] duration-200"
+            className="press-effect inline-flex items-center gap-2 px-6 py-3 rounded font-bold text-white dark:text-night bg-ink dark:bg-night-ink hover:bg-ink/85 dark:hover:bg-night-ink/85 transition-[background-color,transform] duration-200"
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             トップへ戻る
           </Link>
           <Link
             href="/#projects"
-            className="press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold border border-soft dark:border-night-border text-ink dark:text-night-ink hover:border-ink dark:hover:border-night-ink hover:text-ink dark:hover:text-night-ink transition-colors duration-300"
+            className="press-effect inline-flex items-center gap-2 px-6 py-3 rounded font-bold border border-soft dark:border-night-border text-ink dark:text-night-ink hover:border-ink dark:hover:border-night-ink hover:text-ink dark:hover:text-night-ink transition-colors duration-300"
           >
             <Compass className="w-4 h-4" aria-hidden="true" />
             アプリ一覧を見る

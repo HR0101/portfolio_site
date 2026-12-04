@@ -105,8 +105,8 @@ export function Works() {
 
         {/* Web サービス（EkiHub）：固定例の説明図と，起き上がる実画面 */}
         <SpotlightCard
-          className="works-web-card glass-dense glass-drops rounded-3xl overflow-hidden"
-          color="rgb(47 211 181 / 0.14)"
+          className="works-web-card glass-dense overflow-hidden"
+          color="color-mix(in srgb, var(--site-ink) 6%, transparent)"
         >
           <div ref={cardRef} className={`${styles.workScene} grid lg:grid-cols-[1fr_1.05fr] gap-10 p-7 md:p-12 items-center`} data-morph-scope data-work-visible={cardVisible}>
             {/* タイル：大きな角丸の画面を上に，文字は画面の下に置く（小さな分類の行 → 大きな題名）．
@@ -136,7 +136,7 @@ export function Works() {
                 <Globe size={15} aria-hidden="true" />
                 <ScrambleText text="WEB SERVICE" />
               </p>
-              <p className={`${styles.headline} mt-6 text-xl md:text-2xl font-semibold leading-relaxed text-ink dark:text-night-ink`}>
+              <p className={`${styles.headline} mt-6 text-xl md:text-2xl font-bold leading-relaxed text-ink dark:text-night-ink`}>
                 「どこで集まる？」に，
                 <br />
                 <span className={`works-ekihub-accent ${styles.accent}`}>移動時間の公平さ</span>で答える．
@@ -144,7 +144,7 @@ export function Works() {
               <p className={`${styles.description} mt-5 text-sm md:text-base leading-8 text-body dark:text-night-body`}>{ekihub.description}</p>
               <ul className={`${styles.tags} mt-6 flex flex-wrap gap-2`} aria-label="EkiHub の特徴">
                 {ekihub.highlights.map((highlight, index) => (
-                  <li key={highlight} style={{ '--work-delay': `${staggerDelay(index, { startMs: WORK_TAG_START_MS, stepMs: WORK_TAG_STEP_MS })}ms` } as CSSProperties} className="rounded-full glass px-3.5 py-1.5 text-xs font-semibold text-ink dark:text-night-ink">
+                  <li key={highlight} style={{ '--work-delay': `${staggerDelay(index, { startMs: WORK_TAG_START_MS, stepMs: WORK_TAG_STEP_MS })}ms` } as CSSProperties} className="glass px-3.5 py-1.5 text-xs font-bold text-ink dark:text-night-ink">
                     {highlight}
                   </li>
                 ))}
@@ -166,7 +166,7 @@ export function Works() {
             ) : (
               <Link
                 href={GAMES_PATH}
-                className={`${styles.gameLink} press-effect arrow-swap-host flex min-h-14 items-center justify-center gap-2 rounded-3xl border border-dashed border-soft dark:border-night-border px-5 py-3.5 text-center text-sm font-semibold text-ink dark:text-night-ink`}
+                className={`${styles.gameLink} press-effect arrow-swap-host flex min-h-14 items-center justify-center gap-2 rounded border border-dashed border-soft dark:border-night-border px-5 py-3.5 text-center text-sm font-bold text-ink dark:text-night-ink`}
                 data-roll-host
               >
                 <RollTitle text={`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`} />

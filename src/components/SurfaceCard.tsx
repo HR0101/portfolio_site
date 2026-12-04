@@ -5,7 +5,7 @@ import styles from './SurfaceCard.module.css';
 export type SurfaceCardTag = 'div' | 'section' | 'header' | 'footer' | 'article' | 'aside';
 // 4px 格子に沿った内側余白の段階
 export type SurfaceCardPadding = 'none' | 'sm' | 'md' | 'lg';
-// 角丸の段階（標準カード 28px／細い操作行 20px）
+// 角丸の段階（card はトークン var(--site-radius-card) の 20px，bar は .glass の var(--site-radius-panel) の 12px）
 export type SurfaceCardRadius = 'card' | 'bar';
 // 面のトーン（既存トークン var(--site-surface-*) のみ使用）
 export type SurfaceCardTone = 'raised' | 'soft' | 'base';
@@ -35,7 +35,7 @@ const TONE_CLASS: Record<SurfaceCardTone, string> = {
 };
 
 // 背景（水溜まりなど）の上に文章を置く共通部品．
-// card：濡れたガラスの面で包むカード（ガラスは refinements.css の .glass / .glass-dense．角丸と余白はここで持つ）．
+// card：静かな一枚（refinements.css の .glass / .glass-dense．不透明の面・髪の毛の線・角丸 20px）．
 // float：面・線・余白を消し，文字に淡いにじみ（見出しには淡い落ち影も）を付けて背景の上に浮かべる．
 export function SurfaceCard({
   as = 'div',
@@ -54,7 +54,7 @@ export function SurfaceCard({
     : [
       styles.card,
       TONE_CLASS[tone],
-      // 面は濡れたガラス（refinements.css）．細い操作の行は薄いガラス，大きな面は濃いガラスに水滴を添える
+      // 面は refinements.css の静かな一枚（クラス名は互換性維持のため .glass 系を残す）．.glass-drops は今は何も描かない
       radius === 'bar' ? `${styles.radiusBar} glass` : 'glass-dense glass-drops',
       PADDING_CLASS[padding],
       className,

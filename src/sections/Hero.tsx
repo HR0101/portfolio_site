@@ -1,17 +1,17 @@
 "use client";
 
 import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { SWIFT_APPS } from '../data/apps';
 import { ALL_WORKS } from '../data/works';
 import { fetchActivity, fetchContributions, fetchRepos, type GitHubEvent } from '../services/githubService';
 import { formatRelativeTime } from '../lib/format';
-import { HERO_PLANET_APPS } from '../data/heroPlanetApps';
+import { HeroShowcase } from '../components/HeroShowcase';
 import { RollingNumber } from '../components/RollingNumber';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { TypingTerminal, type TerminalLine } from '../components/TypingTerminal';
 import { useHeroMotion } from '../hooks/useHeroMotion';
 import styles from './Hero.module.css';
@@ -94,52 +94,16 @@ function AssembledLine({ text, accent = false }: { text: string; accent?: boolea
   ))}</span>;
 }
 
-// 狭い画面（CSS の max-width:760px と同じ）では，ヒーローの高さが中身で決まる
-const NARROW_STAGE_QUERY = '(max-width: 760px)';
-
-// 狭い画面では，空の円の中心をそろえるための --stage-h を，ヒーローの実際の高さにする．
-// CSS の決め打ち（1500px）と実際の高さがずれると，ヒーローの下端で黒から藍色へ硬い横の境目が出るため
-function useNarrowStageHeight(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const section = ref.current;
-    const bridge = section?.parentElement?.querySelector<HTMLElement>('[data-sky-bridge]') ?? null;
-    if (!section || !bridge) return;
-    const media = matchMedia(NARROW_STAGE_QUERY);
-    const targets = [section, bridge];
-    const apply = () => {
-      if (media.matches) {
-        const height = `${Math.round(section.offsetHeight)}px`;
-        targets.forEach((target) => target.style.setProperty('--stage-h', height));
-      } else {
-        targets.forEach((target) => target.style.removeProperty('--stage-h'));
-      }
-    };
-    apply();
-    const observer = new ResizeObserver(apply);
-    observer.observe(section);
-    media.addEventListener('change', apply);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener('change', apply);
-      targets.forEach((target) => target.style.removeProperty('--stage-h'));
-    };
-  }, [ref]);
-}
-
 export function Hero() {
   const ref = useHeroMotion();
-  useNarrowStageHeight(ref);
   const github = useGitHubSummary();
   const terminalLines = useMemo(() => buildTerminalLines(github), [github]);
   return (
-    <>
     <section ref={ref} id="hero" data-testid="hero-section" className={styles.runway}>
       <div className={styles.stage} data-hero-stage>
-        <div className={`${styles.wash} ${styles.blue}`} data-hero-blue data-attract="decor" aria-hidden="true" />
-        <div className={`${styles.wash} ${styles.peach}`} data-hero-peach data-attract="decor" aria-hidden="true" />
         <div className={styles.rule} data-hero-rule aria-hidden="true" />
         <div className={styles.layout}>
-          <div className={styles.copy}>
+          <SurfaceCard variant="float" className={styles.copy}>
             <p className={styles.eyebrow} data-hero-intro>iOS & macOS Developer</p>
             <div className={styles.titleScroll} data-hero-title>
               <h1 aria-label={siteConfig.displayName}><AssembledLine text={siteConfig.displayName} accent /></h1>
@@ -160,29 +124,22 @@ export function Hero() {
               )}
               <a className={styles.source} href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" data-magnetic>GitHubでコードを見る <ArrowUpRight size={15} aria-hidden="true" /></a>
             </div>
+          </SurfaceCard>
+          <div className={styles.showcaseSlot} data-hero-intro>
+            <HeroShowcase />
           </div>
-          <div className={styles.universe} data-hero-universe data-planet-start aria-hidden="true" />
         </div>
         <div className={styles.bottom}>
-          <dl className={styles.stats}>
-            <div><dt>公開アプリ</dt><dd><RollingNumber value={SWIFT_APPS.length} /></dd></div>
-            <div><dt>Web・ゲーム</dt><dd><RollingNumber value={ALL_WORKS.length} /></dd></div>
-            {github.repoCount !== null && <div><dt>公開リポジトリ</dt><dd><RollingNumber value={github.repoCount} /></dd></div>}
-            {github.contributions !== null && <div><dt>直近 1 年の貢献</dt><dd><RollingNumber value={github.contributions} /></dd></div>}
-          </dl>
+          <SurfaceCard variant="float" className={styles.statsWrap}>
+            <dl className={styles.stats}>
+              <div><dt>公開アプリ</dt><dd><RollingNumber value={SWIFT_APPS.length} /></dd></div>
+              <div><dt>Web・ゲーム</dt><dd><RollingNumber value={ALL_WORKS.length} /></dd></div>
+              {github.repoCount !== null && <div><dt>公開リポジトリ</dt><dd><RollingNumber value={github.repoCount} /></dd></div>}
+              {github.contributions !== null && <div><dt>直近 1 年の貢献</dt><dd><RollingNumber value={github.contributions} /></dd></div>}
+            </dl>
+          </SurfaceCard>
         </div>
       </div>
     </section>
-    <nav className="planet-hero-apps" data-planet-apps aria-label="地球上の注目アプリ">
-      {HERO_PLANET_APPS.map(app => (
-        <Link key={app.name} className="planet-hero-app" href={app.href} aria-label={`${app.name}の紹介を見る`}>
-          <Image src={app.imageSrc} alt="" width={60} height={60} sizes="(max-width: 760px) 44px, 60px" />
-          <span>{app.name}</span>
-        </Link>
-      ))}
-    </nav>
-    {/* 同じ点描の惑星が、右側から中央の展示へ移るための宇宙の続き。 */}
-    <div className={styles.skyBridge} data-sky-bridge aria-hidden="true" />
-    </>
   );
 }

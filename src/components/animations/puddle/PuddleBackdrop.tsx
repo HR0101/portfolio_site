@@ -3,14 +3,28 @@
 import { useEffect, useRef } from 'react';
 import { FEATURES } from '../../../config/features';
 import { subscribeToScroll } from '../../../lib/scrollObserver';
-import { getWorldTime, subscribeWorldTime } from '../../../lib/world/worldClock';
+import {
+  getWorldTime,
+  getWorldWeather,
+  subscribeWorldTime,
+  subscribeWorldWeather,
+  WORLD_WEATHER_RAIN_SCALE,
+  type WorldWeather,
+} from '../../../lib/world/worldClock';
 import { isMotionPaused, subscribeMotionPreference } from '../../../lib/motionPreference';
 import {
   PUDDLE_FIXED_STEP_SEC,
   PUDDLE_FULL_REVEAL_RADIUS,
   PUDDLE_HORIZON_OFFSET_PX,
   PUDDLE_MAX_SUBSTEPS,
+  PUDDLE_SCROLL_POINTER_FRESH_MS,
+  PUDDLE_STROKE_GAP_MS,
+  PUDDLE_TEXT_RECT_MAX,
+  PUDDLE_TOUCH_COOLDOWN_MS,
   createPointerDrop,
+  createPuddleScrollStroke,
+  createPuddleStroke,
+  createPuddleTouchDrop,
   createRaindrop,
   getAlleyMoodAtScroll,
   getFooterBottomClipPx,
@@ -20,20 +34,21 @@ import {
   getPuddleProfile,
   getPuddleRevealProgress,
   getPuddleHorizon,
+  getPuddleNeonFlicker,
+  getPuddleNeonPlacements,
   getPuddleTimeLook,
-  getPuddleSceneState,
-  isUnderUmbrella,
-  createUmbrellaDrip,
-  PUDDLE_UMBRELLA_DRIP_MS,
   getPuddleSimSize,
   getPuddleTheme,
   nextPuddleRandom,
+  packPuddleTextRects,
   shouldRenderPuddleFrame,
   type PuddleDrop,
   type PuddleHorizon,
   type PuddleSectionAnchors,
+  type PuddleStroke,
+  type PuddleTextRect,
 } from '../../../lib/animations/puddle';
-import { PUDDLE_MAX_RECTS, PuddleWebGLEngine, drawPuddleFallback2D, type PuddleRenderExtras } from './puddleEngine';
+import { PuddleWebGLEngine, drawPuddleFallback2D, type PuddleRenderExtras } from './puddleEngine';
 import styles from './PuddleBackdrop.module.css';
 
 export interface PuddleBackdropProps {
@@ -45,17 +60,12 @@ const INITIAL_RAIN_SEED_PAGE = 20261201;
 const INITIAL_RAIN_SEED_BAND = 20261130;
 const INITIAL_RAIN_SEED_CONTACT = 904217;
 const POINTER_MIN_REVEAL_PROGRESS = 0.35;
-// 章ごとの景色が始まる章（自己紹介・Profile → Apps → Web サービス → Skills → GitHub → Contact）
-const SCENE_SECTION_IDS = ['about', 'projects', 'works', 'skills', 'github', 'contact'] as const;
-// 景色を弱める文字と部品の候補（濡れたガラスの部品と，枠のない文字の塊の子）．数秒ごとに選び直す
-const RECT_CANDIDATE_SELECTOR = '.glass, .glass-dense, .glass-tinted, [data-surface="card"], [data-surface="float"] > *, main section :is(h1, h2, h3, p, dl, li)';
-// 矩形の内訳：文字の塊と，濡れたガラスの部品のそれぞれの上限（合わせて PUDDLE_MAX_RECTS）
-const RECT_TEXT_LIMIT = 11;
-const RECT_REQUERY_MS = 1500;
-// 画面の面積に対してこれより大きい塊は，景色を弱める矩形にしない（画面全体が弱まるのを防ぐ）
-const RECT_MAX_AREA_SHARE = 0.55;
-// 傘：マウスが最後に動いてから，傘を差したままにする時間（ミリ秒）
-const UMBRELLA_ACTIVE_MS = 2500;
+const POINTER_TOUCH_SELECTOR = 'a, button, summary, [role="button"]';
+const STROKE_ACCENT_DISTANCE_PX = 180;
+// 浮かぶ文字のかたまり（SurfaceCard の float）．その後ろでは地面のネオンの映り込みを弱める
+const TEXT_RECT_SELECTOR = '[data-surface="float"]';
+// 文字の位置（ページの中での位置）を測り直す間隔．スクロールの分は毎フレーム計算で足すので，測るのは登場の動き・開閉・固定表示への追従だけ
+const TEXT_RECT_REFRESH_MS = 500;
 // 空の弧の円が見つからないとき（Hero のないページ）の水面
 const HORIZON_FALLBACK: PuddleHorizon = { state: 'full', centerU: 0.5, centerV: 1, radius: 0 };
 
@@ -102,18 +112,6 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let skyCircle: { centerX: number; centerTopDoc: number; radius: number } | null = null;
     let horizon: PuddleHorizon = HORIZON_FALLBACK;
     let footerClipPx = 0;
-    // 章ごとの景色が始まる位置（文書の座標 px）
-    let sceneStarts: number[] = [];
-    // 文字と部品の矩形（シェーダーへそのまま渡す固定バッファ）
-    const rectBoxes = new Float32Array(PUDDLE_MAX_RECTS * 4);
-    const rectKinds = new Float32Array(PUDDLE_MAX_RECTS);
-    let rectCount = 0;
-    let rectCandidates: Element[] = [];
-    let rectQueriedAt = -Infinity;
-    // 見えない傘（PC のマウスだけ）：画面の座標と，最後に動いた時刻
-    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-    let umbrella: { x: number; y: number; at: number } | null = null;
-    let dripCountdownMs = 0;
 
     let engine: PuddleWebGLEngine | null = PuddleWebGLEngine.create(canvas);
     let fallback2D = engine === null;
@@ -132,63 +130,84 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let nextDropCountdownMs = 360;
     let pointerAccentCounter = 0;
     const pendingDrops: PuddleDrop[] = [];
+    // マウス移動・要素接触・スクロール引きずり用の状態
+    let lastPointer: { x: number; y: number } | null = null;
+    let processedPointer: { x: number; y: number } | null = null;
+    let lastPointerEventAt = Number.NEGATIVE_INFINITY;
+    let pendingScrollStroke: PuddleStroke | null = null;
+    let strokeAccentDistance = 0;
+    let touchedElement: Element | null = null;
+    let lastTouchAt = Number.NEGATIVE_INFINITY;
 
-    // 日本の今の時刻（フッターの時計で試している時間帯を含む）で，空の色・明かり・雨を変える
+    // 日本の今の時刻（Hero 計器やフッターの時計で試している時間帯を含む）と雨の強さで，空の色・明かり・雨を変える
     let timeLook = getPuddleTimeLook(getWorldTime().weights);
+    let weather: WorldWeather = getWorldWeather();
 
-    // 画面に見えている文字と部品の矩形を集める（大きい順に PUDDLE_MAX_RECTS 個．濡れたガラスは種類 1）
-    const collectRects = (nowMs: number) => {
-      if (!isPage || cssWidth <= 0 || cssHeight <= 0) { rectCount = 0; return; }
-      if (nowMs - rectQueriedAt > RECT_REQUERY_MS) {
-        rectCandidates = Array.from(document.querySelectorAll(RECT_CANDIDATE_SELECTOR));
-        rectQueriedAt = nowMs;
-      }
-      const maxArea = cssWidth * cssHeight * RECT_MAX_AREA_SHARE;
-      const visible: { x0: number; y0: number; x1: number; y1: number; area: number; kind: number }[] = [];
-      for (const element of rectCandidates) {
-        const box = element.getBoundingClientRect();
-        if (box.bottom < 0 || box.top > cssHeight || box.right < 0 || box.left > cssWidth || box.width < 24 || box.height < 12) continue;
-        const x0 = Math.max(0, box.left), y0 = Math.max(0, box.top);
-        const x1 = Math.min(cssWidth, box.right), y1 = Math.min(cssHeight, box.bottom);
-        const area = (x1 - x0) * (y1 - y0);
-        if (area <= 0 || area > maxArea) continue;
-        const kind = element.matches('.glass, .glass-dense, .glass-tinted') ? 1 : 0;
-        visible.push({ x0, y0, x1, y1, area, kind });
-      }
-      // 文字の塊を優先して RECT_TEXT_LIMIT 個まで，残りを濡れたガラスの部品に（どちらも大きい順）
-      visible.sort((a, b) => b.area - a.area);
-      const texts = visible.filter((rect) => rect.kind === 0).slice(0, RECT_TEXT_LIMIT);
-      const glasses = visible.filter((rect) => rect.kind === 1).slice(0, PUDDLE_MAX_RECTS - texts.length);
-      const chosen = [...texts, ...glasses];
-      rectCount = chosen.length;
-      for (let i = 0; i < rectCount; i += 1) {
-        const rect = chosen[i];
-        rectBoxes[i * 4] = rect.x0; rectBoxes[i * 4 + 1] = rect.y0; rectBoxes[i * 4 + 2] = rect.x1; rectBoxes[i * 4 + 3] = rect.y1;
-        rectKinds[i] = rect.kind;
-      }
+    // 地面に映る 4 種類のネオン（置き場所はスクロールで流れる）と，その映り込みを弱める文字のかたまり
+    const neonBuffer = new Float32Array(16);
+    const textRectBuffer = new Float32Array(PUDDLE_TEXT_RECT_MAX * 4);
+    let textRectCount = 0;
+    let textRectsMeasuredAt = Number.NEGATIVE_INFINITY;
+    // 文字のかたまりの，ページの中での位置（スクロールしても変わらない座標）
+    let textPageRects: PuddleTextRect[] = [];
+
+    const fillNeonSigns = (staticFrame: boolean) => {
+      const placements = getPuddleNeonPlacements(scrollY, cssWidth, cssHeight);
+      placements.forEach((placement, index) => {
+        neonBuffer[index * 4] = placement.x;
+        neonBuffer[index * 4 + 1] = placement.y;
+        neonBuffer[index * 4 + 2] = placement.scale;
+        neonBuffer[index * 4 + 3] = getPuddleNeonFlicker(index, elapsedSec, staticFrame || reduced);
+      });
     };
 
-    // 章ごとの景色・路面の目印・文字と部品の矩形・フッターの水際（ページ全体の水溜まりだけ）
-    const buildWorldExtras = (): Pick<PuddleRenderExtras, 'scene' | 'rects' | 'footerEdge'> => {
-      if (!isPage) return {};
-      return {
-        scene: getPuddleSceneState(scrollY, cssHeight || window.innerHeight, { starts: sceneStarts }),
-        rects: { boxes: rectBoxes, kinds: rectKinds, count: rectCount },
-        footerEdge: footerClipPx > 0 && cssHeight > 0 ? footerClipPx / cssHeight : -1,
-      };
+    // 文字の位置は一定の間隔でだけ測り（毎フレームは測らない．レイアウトの計算を起こさないため），
+    // 画面の中の位置は，いまのスクロール量を引いて毎フレーム求める
+    const measureTextPageRects = () => {
+      const pageScrollY = window.scrollY;
+      const offsetX = rectCache.left;
+      const offsetY = rectCache.top;
+      textPageRects = [];
+      document.querySelectorAll(TEXT_RECT_SELECTOR).forEach((element) => {
+        const bounds = element.getBoundingClientRect();
+        if (bounds.width <= 0 || bounds.height <= 0) return;
+        textPageRects.push({
+          left: bounds.left - offsetX,
+          top: bounds.top + pageScrollY - offsetY,
+          right: bounds.right - offsetX,
+          bottom: bounds.bottom + pageScrollY - offsetY,
+        });
+      });
+    };
+
+    const updateTextRects = () => {
+      const now = performance.now();
+      if (now - textRectsMeasuredAt >= TEXT_RECT_REFRESH_MS) {
+        textRectsMeasuredAt = now;
+        measureTextPageRects();
+      }
+      const screenRects = textPageRects.map((rect) => ({
+        left: rect.left,
+        top: rect.top - scrollY,
+        right: rect.right,
+        bottom: rect.bottom - scrollY,
+      }));
+      textRectCount = packPuddleTextRects(screenRects, cssWidth, cssHeight, textRectBuffer);
     };
 
     const buildRenderExtras = (forStatic: boolean): PuddleRenderExtras => {
       const mood = getAlleyMoodAtScroll(scrollY, sectionAnchors, isDark);
-      const world = buildWorldExtras();
+      fillNeonSigns(forStatic);
+      updateTextRects();
+      const common = { mood, timeLook, neonSigns: neonBuffer, textRects: textRectBuffer, textRectCount };
       if (!isPage) {
-        return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, mood, timeLook };
+        return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, ...common };
       }
       if (forStatic) {
-        return { revealRadius: targetReveal > 0.001 ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood, timeLook, ...world };
+        return { revealRadius: targetReveal > 0.001 ? PUDDLE_FULL_REVEAL_RADIUS : 0, ...common };
       }
       if (horizon.state !== 'partial') {
-        return { revealRadius: horizon.state === 'full' ? PUDDLE_FULL_REVEAL_RADIUS : 0, mood, timeLook, ...world };
+        return { revealRadius: horizon.state === 'full' ? PUDDLE_FULL_REVEAL_RADIUS : 0, ...common };
       }
       // 空の弧と同じ中心の円の外側を水面にする
       return {
@@ -196,9 +215,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         revealOriginU: horizon.centerU,
         revealOriginV: horizon.centerV,
         revealOutside: true,
-        mood,
-        timeLook,
-        ...world,
+        ...common,
       };
     };
 
@@ -238,11 +255,6 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       const skillsEl = document.getElementById('skills');
       const contactEl = document.getElementById('contact');
       if (heroEl) heroBottomPx = heroEl.getBoundingClientRect().bottom + sy;
-      sceneStarts = SCENE_SECTION_IDS
-        .map((id) => document.getElementById(id))
-        .map((element) => (element ? element.getBoundingClientRect().top + sy : Number.NaN))
-        .filter((value) => Number.isFinite(value));
-      rectQueriedAt = -Infinity;
       skyCircle = measureSkyCircle(sy);
       sectionAnchors = {
         aboutTop: aboutEl ? aboutEl.getBoundingClientRect().top + sy : sectionAnchors.aboutTop,
@@ -260,14 +272,16 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       const footerTop = footerEl ? footerEl.getBoundingClientRect().top : null;
       footerClipPx = getFooterBottomClipPx(footerTop, cssHeight || window.innerHeight);
 
-      const nextReveal = getPuddleRevealProgress(
-        scrollY,
-        heroBottomPx,
-        sectionAnchors.aboutTop,
-        cssHeight || window.innerHeight,
-      );
+      const nextReveal = skyCircle
+        ? getPuddleRevealProgress(
+            scrollY,
+            heroBottomPx,
+            sectionAnchors.aboutTop,
+            cssHeight || window.innerHeight,
+          )
+        : 1;
 
-      // 進み具合は，雨の降り始め・押した波紋・静止表示の濃さにだけ使う（水面の縁はスクロールに 1:1）
+      // 進み具合は，雨の降り始め・押した波紋・静止表示の濃さにだけ使う（skyCircle が無い統一版では y=0 から全開）
       targetReveal = nextReveal;
       displayReveal = nextReveal;
 
@@ -281,9 +295,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
             viewportWidth,
             viewportHeight,
           )
-        : nextReveal > 0.001
-          ? HORIZON_FALLBACK
-          : { ...HORIZON_FALLBACK, state: 'none' };
+        : HORIZON_FALLBACK;
 
       inView = horizon.state !== 'none' && (cssHeight <= 0 || footerClipPx < cssHeight);
       syncHostPresentation();
@@ -296,7 +308,6 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         drawPuddleFallback2D(canvas, cssWidth, cssHeight, profile.maxDpr, isDark, profile.compact);
         return;
       }
-      collectRects(performance.now());
       engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, true, buildRenderExtras(true));
     };
 
@@ -305,6 +316,8 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       cssWidth = Math.max(0, Math.round(rectCache.width));
       cssHeight = Math.max(0, Math.round(rectCache.height));
       if (cssWidth <= 0 || cssHeight <= 0) return;
+      // 大きさが変わると文字の位置も変わるので，次の描画で測り直す
+      textRectsMeasuredAt = Number.NEGATIVE_INFINITY;
 
       measurePageAnchors();
       updatePageScrollState();
@@ -359,18 +372,6 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
       elapsedSec += deltaMs / 1000;
       timeLook = getPuddleTimeLook(getWorldTime(now).weights);
-      collectRects(now);
-      // 見えない傘：最後に動いてから少しの間だけ差している
-      const umbrellaPoint = umbrella && now - umbrella.at < UMBRELLA_ACTIVE_MS ? umbrella : null;
-      if (umbrellaPoint && isPage && displayReveal > 0.25) {
-        dripCountdownMs -= deltaMs;
-        if (dripCountdownMs <= 0) {
-          dripCountdownMs = PUDDLE_UMBRELLA_DRIP_MS * (0.7 + Math.random() * 0.6);
-          // 縁の下半分（手前）から滴る
-          const drip = createUmbrellaDrip(umbrellaPoint, Math.PI * (0.15 + Math.random() * 0.7), cssWidth, cssHeight);
-          if (drip) pendingDrops.push(drip);
-        }
-      }
 
       if (isPage) {
         if (horizon.state === 'none') {
@@ -382,27 +383,51 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         syncHostPresentation();
       }
 
-      // 自動の雨粒をまばらに落とす（水溜まりがある程度開いてから自然に降らせる．ライト／ダークで同一リズム）
-      if (!isPage || displayReveal > 0.25) {
+      // 自動の雨粒を降らせる（時間帯 × 雨量ボタンの倍率で頻度・強さを変える．雨上がり clear では静止鏡面にする）
+      const rainRate = timeLook.rain * WORLD_WEATHER_RAIN_SCALE[weather];
+      if ((!isPage || displayReveal > 0.25) && weather !== 'clear' && rainRate > 0.01) {
         nextDropCountdownMs -= deltaMs;
         if (nextDropCountdownMs <= 0) {
           const rain = createRaindrop(rainSeed, profile.compact);
-          // 傘の下には雨の波紋を立てない
-          const sheltered = umbrella && now - umbrella.at < UMBRELLA_ACTIVE_MS && isUnderUmbrella(rain.drop, umbrella, cssWidth, cssHeight);
-          if (!sheltered) pendingDrops.push(rain.drop);
+          const adjustedDrop = weather === 'rain'
+            ? { ...rain.drop, strength: Math.min(0.95, rain.drop.strength * 1.22) }
+            : rain.drop;
+          pendingDrops.push(adjustedDrop);
           const intervalRand = nextPuddleRandom(rain.nextSeed);
           rainSeed = intervalRand.nextSeed;
-          // 雨の多さは時間帯で変わる（間隔を倍率の逆数倍にする）
-          nextDropCountdownMs = getNextRaindropIntervalMs(intervalRand.value, profile.compact) / timeLook.rain;
+          nextDropCountdownMs = getNextRaindropIntervalMs(intervalRand.value, profile.compact) / rainRate;
         }
       }
+
+      // マウス軌跡・スクロール由来の連続航跡を 1 コマぶん生成する
+      let activeStroke: PuddleStroke | null = null;
+      if (lastPointer && processedPointer && (!isPage || displayReveal >= POINTER_MIN_REVEAL_PROGRESS)) {
+        const strokeAccent = Math.floor(strokeAccentDistance / STROKE_ACCENT_DISTANCE_PX) % 4;
+        activeStroke = createPuddleStroke(
+          processedPointer,
+          lastPointer,
+          deltaMs,
+          cssWidth,
+          cssHeight,
+          strokeAccent,
+        );
+        if (activeStroke) {
+          strokeAccentDistance += Math.hypot(lastPointer.x - processedPointer.x, lastPointer.y - processedPointer.y);
+        }
+        processedPointer = { ...lastPointer };
+      }
+      if (!activeStroke && pendingScrollStroke && (!isPage || displayReveal >= POINTER_MIN_REVEAL_PROGRESS)) {
+        activeStroke = pendingScrollStroke;
+      }
+      pendingScrollStroke = null;
 
       // 固定刻みで波の場を進める（最大 2 ステップまでに抑え，休止後の時間を一気に消化しない）
       simAccumulatorSec += deltaMs / 1000;
       let substeps = 0;
       while (simAccumulatorSec >= PUDDLE_FIXED_STEP_SEC && substeps < PUDDLE_MAX_SUBSTEPS) {
-        engine.stepSimulation(pendingDrops);
+        engine.stepSimulation(pendingDrops, activeStroke);
         pendingDrops.length = 0;
+        activeStroke = null;
         simAccumulatorSec -= PUDDLE_FIXED_STEP_SEC;
         substeps += 1;
       }
@@ -410,9 +435,9 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         simAccumulatorSec = 0;
       }
 
-      // クリック直後など，サブステップが回らなかったフレームでも波紋を即座に注入する
-      if (pendingDrops.length > 0) {
-        engine.stepSimulation(pendingDrops);
+      // クリックやカーソル移動直後など，サブステップが回らなかったフレームでも遅延なく注入する
+      if (pendingDrops.length > 0 || activeStroke !== null) {
+        engine.stepSimulation(pendingDrops, activeStroke);
         pendingDrops.length = 0;
       }
 
@@ -435,10 +460,47 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       }
     };
 
-    // 見えない傘：PC のマウスの位置を覚える（動きを減らす設定・タッチでは差さない）
+    // マウスの動きに合わせて水面に連続航跡を引く（canvas 自体は pointer-events:none で下の操作を妨げない）
     const onPointerMove = (event: PointerEvent) => {
-      if (!isPage || reduced || event.pointerType !== 'mouse' || !finePointer.matches) return;
-      umbrella = { x: event.clientX - rectCache.left, y: event.clientY - rectCache.top, at: performance.now() };
+      if (event.pointerType !== 'mouse' || !inView || reduced || fallback2D || document.hidden) return;
+      if (cssWidth <= 0 || cssHeight <= 0) return;
+      const now = performance.now();
+      const nextPoint = { x: event.clientX - rectCache.left, y: event.clientY - rectCache.top };
+      if (!lastPointer || now - lastPointerEventAt > PUDDLE_STROKE_GAP_MS) {
+        processedPointer = { ...nextPoint };
+      }
+      lastPointer = nextPoint;
+      lastPointerEventAt = now;
+    };
+
+    // リンクやボタンに初めて触れたとき，控えめな小波紋を足す
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !inView || reduced || fallback2D || document.hidden) return;
+      if (isPage && displayReveal < POINTER_MIN_REVEAL_PROGRESS) return;
+      if (!(event.target instanceof Element)) return;
+      const interactive = event.target.closest(POINTER_TOUCH_SELECTOR);
+      if (!interactive) {
+        touchedElement = null;
+        return;
+      }
+      if (interactive === touchedElement) return;
+      touchedElement = interactive;
+      const now = performance.now();
+      if (now - lastTouchAt < PUDDLE_TOUCH_COOLDOWN_MS) return;
+      if (rectCache.width <= 0 || rectCache.height <= 0) return;
+      lastTouchAt = now;
+      const u = (event.clientX - rectCache.left) / rectCache.width;
+      const v = 1 - (event.clientY - rectCache.top) / rectCache.height;
+      const drop = createPuddleTouchDrop(u, v, pointerAccentCounter);
+      if (!drop) return;
+      pointerAccentCounter += 1;
+      pendingDrops.push(drop);
+    };
+
+    const resetPointerWake = () => {
+      lastPointer = null;
+      processedPointer = null;
+      touchedElement = null;
     };
 
     // クリック・タップ位置に波紋を出す（canvas 自体は pointer-events:none で下の操作を妨げない）
@@ -457,9 +519,24 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
 
     // スクロール監視は subscribeToScroll に一本化する
+    let previousScrollY = scrollY;
     const unsubscribeScroll = subscribeToScroll(() => {
       scrollY = window.scrollY;
+      const scrollDeltaY = scrollY - previousScrollY;
+      previousScrollY = scrollY;
       rectCache = canvas.getBoundingClientRect();
+      if (
+        lastPointer &&
+        inView &&
+        !reduced &&
+        !fallback2D &&
+        !document.hidden &&
+        performance.now() - lastPointerEventAt <= PUDDLE_SCROLL_POINTER_FRESH_MS
+      ) {
+        const strokeAccent = Math.floor(strokeAccentDistance / STROKE_ACCENT_DISTANCE_PX) % 4;
+        const scrollWake = createPuddleScrollStroke(lastPointer, scrollDeltaY, cssWidth, cssHeight, strokeAccent);
+        if (scrollWake) pendingScrollStroke = scrollWake;
+      }
       if (isPage) {
         updatePageScrollState();
         updatePlayback();
@@ -507,6 +584,24 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (inView && (reduced || fallback2D)) drawStaticFrame();
     });
 
+    // 雨の強さが切り替わったとき：即時反応させるため次の滴下待ちを詰め，本降りでは 2 滴すぐ落とす
+    const unsubscribeWorldWeather = subscribeWorldWeather(() => {
+      weather = getWorldWeather();
+      if (weather === 'clear') {
+        pendingDrops.length = 0;
+        nextDropCountdownMs = 400;
+      } else {
+        nextDropCountdownMs = 60;
+        if (weather === 'rain' && !reduced && !fallback2D && inView) {
+          for (let i = 0; i < 2; i += 1) {
+            const burst = createRaindrop(rainSeed, profile.compact);
+            rainSeed = burst.nextSeed;
+            pendingDrops.push({ ...burst.drop, strength: Math.min(0.95, burst.drop.strength * 1.2) });
+          }
+        }
+      }
+    });
+
     const onVisibilityChange = () => updatePlayback();
     const onMotionChange = () => {
       reduced = reducedMedia.matches || isMotionPaused();
@@ -530,8 +625,11 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     syncSize();
     updatePlayback();
 
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerover', onPointerOver, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('pointerleave', resetPointerWake);
+    window.addEventListener('blur', resetPointerWake);
     document.addEventListener('visibilitychange', onVisibilityChange);
     reducedMedia.addEventListener('change', onMotionChange);
     const unsubscribeMotion = subscribeMotionPreference(onMotionChange);
@@ -543,12 +641,16 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       stopLoop();
       unsubscribeScroll();
       unsubscribeWorldTime();
+      unsubscribeWorldWeather();
       unsubscribeMotion();
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();
       themeObserver.disconnect();
-      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerover', onPointerOver);
+      window.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerleave', resetPointerWake);
+      window.removeEventListener('blur', resetPointerWake);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       reducedMedia.removeEventListener('change', onMotionChange);
       coarseMedia.removeEventListener('change', onPointerMediaChange);
