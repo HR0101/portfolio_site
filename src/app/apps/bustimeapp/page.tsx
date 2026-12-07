@@ -73,6 +73,12 @@ export default function BusTimeAppPage() {
         </div>
       </section>
 
+      <section className={styles.intro} aria-labelledby="bustime-connectivity">
+        <h2 id="bustime-connectivity">使いはじめと、時刻表の更新について。</h2>
+        <p>iPhoneアプリは初回にインターネットから時刻表を取得し、端末に保存します。取得後はオフラインでも保存済みのダイヤを確認できます。更新確認では前回からの変更を調べ、変更された経路だけを取得して通信量を抑えます。</p>
+        <p>自動の更新確認は、前回の確認成功から6時間以上経過した起動・前面復帰・回線復帰などの際に行います。手動更新も利用できますが、配信側の10分間のキャッシュや通信状況により反映が遅れる場合があります。リアルタイムの遅延・急な運休を知らせるサービスではないため、乗車前には運行元の最新案内をご確認ください。</p>
+      </section>
+
       <section id="bustime-demo" className={styles.demo} aria-labelledby="bustime-demo-heading">
         <DemoScene />
       </section>
