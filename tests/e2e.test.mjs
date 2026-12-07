@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { readFile, access } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
 // 本人情報を設定したあとも，同じデータを基準に表示と構造化データを検証する．
@@ -401,6 +402,9 @@ describe('アプリ専用ページ', () => {
     assert.match(busTimeHtml, /次のバスへ/);
     assert.ok(busTimeHtml.includes('/projects/bustimeapp-screens/morning.webp'));
     assert.ok(busTimeHtml.includes('/apps/bustimeapp/app'));
+    // App Store で公開済み：紹介ページから App Store のページへ飛べる（新しいタブ）
+    assert.match(busTimeHtml, /href="https:\/\/apps\.apple\.com\/jp\/app\/[^"]*id6790441873"[^>]*target="_blank"/);
+    assert.match(busTimeHtml, /コロンブスバスタイムテーブル/);
   });
 
   it('BusTimeApp Web アプリが配信される', async () => {
@@ -866,6 +870,32 @@ describe('読み込み画面', () => {
     assert.ok(homePageHtml.includes('prefers-reduced-motion: reduce'));
     // 画面の土台．読み上げ向けに状態（role="status"）を持つ
     assert.match(homePageHtml, /class="page-loader"[^>]*role="status"/);
+  });
+
+  it('読み込み画面はホームだけで出し，紹介ページや規約を直接開いたときは出さない', () => {
+    // ホームの HTML から起動スクリプトを取り出し，開いた URL ごとに，初回の訪問として実行する
+    const bootScript = homePageHtml
+      .match(/<script>([\s\S]*?)<\/script>/g)
+      ?.map((tag) => tag.replace(/^<script>|<\/script>$/g, ''))
+      .find((body) => body.includes('portfolio:preloaded'));
+    assert.ok(bootScript, '読み込み画面の起動スクリプトが見つかりません');
+    const runBootScript = (pathname) => {
+      const classes = new Set();
+      runInNewContext(bootScript, {
+        document: { documentElement: { classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) } } },
+        window: {
+          location: { pathname },
+          matchMedia: () => ({ matches: false }),
+          sessionStorage: { getItem: () => null },
+          setTimeout: () => 0,
+        },
+      });
+      return classes.has('is-preloading');
+    };
+    assert.equal(runBootScript('/'), true);
+    for (const path of ['/apps/bustimeapp', '/apps/bustimeapp/', '/apps/bustimeapp/privacy', '/apps/bustimeapp/terms/', '/apps/others', '/games']) {
+      assert.equal(runBootScript(path), false, `${path} で読み込み画面が出ます`);
+    }
   });
 
   it('サーバーが返す html には is-preloading が付いていない（JS が無ければ何も出ない）', () => {

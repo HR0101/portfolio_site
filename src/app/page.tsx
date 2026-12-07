@@ -88,6 +88,7 @@ function buildStructuredData() {
             image: app.imageSrc
               ? new URL(app.imageSrc, siteConfig.siteUrl).toString()
               : undefined,
+            installUrl: app.appStoreUrl,
             codeRepository: buildRepositoryUrl(
               siteConfig.githubUsername,
               app.repositories[0].name,
