@@ -4,6 +4,7 @@ import { ArrowUpRight, Bell, LocateFixed, Layers, MoonStar, CloudRain, Waves, Wi
 import { siteConfig } from '../../../config/site';
 import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram';
 import { BUSTIME_ARCH_DIAGRAM } from '../../../data/architectureDiagrams';
+import { SWIFT_APPS } from '../../../data/apps';
 import { DemoScene } from './demo-scene';
 import { SkyGallery } from './sky-gallery';
 import { AppIconCube } from './app-icon-cube';
@@ -27,6 +28,22 @@ const weatherDetails = [
   { icon: Sparkles, title: '季節も、空気も。', text: '春の淡い桃色、夏の青、秋の橙、冬の白い青。季節に応じて空の色と昼の長さを調整し、霧や雷も描きます。' },
 ];
 
+// App Store のページ（apps.ts の BusTimeApp に一本化．無ければボタンを出さない）
+const BUSTIME_APP = SWIFT_APPS.find((app) => app.detailHref === '/apps/bustimeapp');
+const APP_STORE_URL = BUSTIME_APP?.appStoreUrl;
+const APP_STORE_NAME = BUSTIME_APP?.appStoreName;
+
+// App Store へのボタン（新しいタブで開く）
+function AppStoreLink({ className, label }: { className: string; label: string }) {
+  if (!APP_STORE_URL) return null;
+  return (
+    <a className={className} href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
+      {label} <ArrowUpRight size={17} aria-hidden="true" />
+      <span className="sr-only">（App Store・新しいタブで開きます）</span>
+    </a>
+  );
+}
+
 export default function BusTimeAppPage() {
   return (
     <article className={styles.page} data-product-page>
@@ -35,6 +52,7 @@ export default function BusTimeAppPage() {
         <Link href="/#projects">← アプリ一覧</Link>
         <span>BusTimeApp</span>
         <div className={styles.localNavActions}>
+          {APP_STORE_URL && <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">App Store ↗<span className="sr-only">（新しいタブで開きます）</span></a>}
           <Link href="/apps/bustimeapp/app/">Web版を開く →</Link>
           <a href="#bustime-demo">画面を見る ↓</a>
         </div>
@@ -48,9 +66,11 @@ export default function BusTimeAppPage() {
           <p className={styles.lead}>時刻表を探す時間を、<br />出かける余裕に変えよう。</p>
           <p className={styles.bodyCopy}>現在地や時間帯から、いま必要な経路と便へ。<br />移ろう空とともに、毎日の移動に寄り添うアプリです。</p>
           <div className={styles.heroActions}>
-            <Link className={styles.primaryLink} href="/apps/bustimeapp/app/">実際に使ってみる <span aria-hidden="true">→</span></Link>
+            <AppStoreLink className={styles.primaryLink} label="App Storeで入手" />
+            <Link className={APP_STORE_URL ? styles.secondaryLink : styles.primaryLink} href="/apps/bustimeapp/app/">Web版で試してみる <span aria-hidden="true">→</span></Link>
             <a className={styles.secondaryLink} href="#bustime-demo">BusTimeAppを見てみる <span aria-hidden="true">↓</span></a>
           </div>
+          {APP_STORE_NAME && <p className={styles.storeNote}>App Storeでは「{APP_STORE_NAME}」の名前で配信しています（無料）。</p>}
           <p className={styles.heroNote}>企画・デザイン・Swift / SwiftUI実装：{siteConfig.displayName}</p>
         </div>
         <div className={styles.heroProducts}>
@@ -108,9 +128,10 @@ export default function BusTimeAppPage() {
 
       <section className={styles.closing} aria-labelledby="bustime-end-heading">
         <img src="/projects/bustimeapp.webp" alt="" width={72} height={72} loading="lazy" />
-        <h2 data-product-enter id="bustime-end-heading">毎日の「乗れるかな」を、<br />小さな安心に。</h2><p>BusTimeAppの設計と実装を、ソースコードで公開しています。</p>
+        <h2 data-product-enter id="bustime-end-heading">毎日の「乗れるかな」を、<br />小さな安心に。</h2><p>{APP_STORE_URL ? 'App Storeで配信中です。設計と実装は、ソースコードで公開しています。' : 'BusTimeAppの設計と実装を、ソースコードで公開しています。'}</p>
         <div className={styles.closingActions}>
-          <Link className={styles.primaryLink} href="/apps/bustimeapp/app/">ブラウザで使ってみる <span aria-hidden="true">→</span></Link>
+          <AppStoreLink className={styles.primaryLink} label="App Storeで入手" />
+          <Link className={APP_STORE_URL ? styles.secondaryLink : styles.primaryLink} href="/apps/bustimeapp/app/">ブラウザで使ってみる <span aria-hidden="true">→</span></Link>
           <a className={styles.secondaryLink} href={`${siteConfig.githubUrl}/BusTimeApp`} target="_blank" rel="noopener noreferrer">GitHubでソースを見る <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
         <nav className={styles.legalLinks} aria-label="規約・ポリシー">

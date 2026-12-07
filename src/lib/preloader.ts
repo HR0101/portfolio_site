@@ -25,13 +25,18 @@ export const PRELOADER_WAITING_CEILING = 92;
 // 通常の最長（最大表示＋開く時間）より十分長くしておく
 export const PRELOADER_FAILSAFE_MS = 7000;
 
-// <head> に置く起動スクリプト．初回の訪問のときだけ html に PRELOADING_CLASS を付ける．
-// 付けない場合（2 回目以降・動きを減らす設定・storage が使えない）は読み込み画面が出ない．
+// 読み込み画面を出すページ（ホームだけ）．紹介ページ・規約・ほかのページを直接開いたときは出さない．
+// 静的書き出しでは index.html のままの URL で開かれることがあるので，両方を入れておく
+export const PRELOADER_PATHS = ['/', '/index.html'];
+
+// <head> に置く起動スクリプト．ホームを初めて開いたときだけ html に PRELOADING_CLASS を付ける．
+// 付けない場合（ホーム以外・2 回目以降・動きを減らす設定・storage が使えない）は読み込み画面が出ない．
 // 先頭で実行されるので，最初の描画から読み込み画面が出て，ちらつかない
 export const preloaderBootScript = `
   (function () {
     try {
       var root = document.documentElement;
+      if (${JSON.stringify(PRELOADER_PATHS)}.indexOf(window.location.pathname) === -1) return;
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced || window.sessionStorage.getItem(${JSON.stringify(PRELOADER_STORAGE_KEY)})) return;
       root.classList.add(${JSON.stringify(PRELOADING_CLASS)});
