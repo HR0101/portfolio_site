@@ -11,7 +11,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
         <header className={styles.header}>
           <p className={styles.eyebrow}>BusTimeApp · Legal</p>
           <h1>{title}</h1>
-          <p>制定日・最終更新日：<time dateTime="2026-10-15">2026年10月15日</time></p>
+          <p>制定日：<time dateTime="2026-10-15">2026年10月15日</time> · 最終更新日：<time dateTime="2026-12-07">2026年12月7日</time></p>
         </header>
         <nav className={styles.nav} aria-label="規約・ポリシー">
           <Link href="/apps/bustimeapp/privacy/" aria-current={title === 'プライバシーポリシー' ? 'page' : undefined}>プライバシーポリシー</Link>

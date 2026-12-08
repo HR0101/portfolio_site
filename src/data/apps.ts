@@ -63,6 +63,10 @@ export interface SwiftApp {
   repositories: AppRepository[];
   // サイト内に専用の紹介ページがある場合のパス
   detailHref?: string;
+  // App Store で配信している場合のページ（紹介ページの入手ボタンと構造化データの installUrl に使う）
+  appStoreUrl?: string;
+  // App Store での名前が表示名と違う場合の名前（紹介ページで「〇〇の名前で配信」と添える）
+  appStoreName?: string;
 }
 
 // GitHub（HR0101）で公開している Swift 製アプリのカタログ．
@@ -106,6 +110,9 @@ export const SWIFT_APPS: SwiftApp[] = [
     featured: true,
     repositories: [{ name: 'BusTimeApp' }],
     detailHref: '/apps/bustimeapp',
+    // 2026-12-06 に App Store で公開（無料）．ストアでの名前は「コロンブスバスタイムテーブル」
+    appStoreUrl: 'https://apps.apple.com/jp/app/%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%96%E3%82%B9%E3%83%90%E3%82%B9%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%86%E3%83%BC%E3%83%96%E3%83%AB/id6790441873',
+    appStoreName: 'コロンブスバスタイムテーブル',
   },
   {
     name: 'Fomura',

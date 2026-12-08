@@ -29,14 +29,16 @@ export function Profile() {
 
   return (
     <section id="profile" data-testid="profile-section" className={`scroll-mt-24 relative isolate ${styles.section}`}>
-      <div className="max-w-6xl mx-auto px-6 relative z-[1]">
+      <div className="max-w-[980px] mx-auto px-6 relative z-[1]">
+        <SurfaceCard variant="float" className={styles.headingCard}>
+          <SectionHeading
+            label="01. Profile"
+            title="プロフィール"
+          />
+        </SurfaceCard>
         <div className={styles.layout}>
           <div className={styles.identityColumn}>
-            <SurfaceCard variant="float" className="lg:sticky lg:top-28">
-              <SectionHeading
-                label="01. Profile"
-                title="プロフィール"
-              />
+            <SurfaceCard variant="float">
               <div ref={identity.ref} data-entered={identity.isInView} className={styles.identity}>
                 {profile.japaneseName && (
                   <p className={styles.japaneseName}>
@@ -132,7 +134,12 @@ export function Profile() {
 
         <Reveal variant="up">
           <div className={styles.closing}>
-            <SurfaceCard padding="sm" radius="bar" className="inline-flex">
+            <SurfaceCard
+              padding="sm"
+              radius="bar"
+              watermark="01"
+              className="inline-flex"
+            >
               <a className={`${styles.textLink} press-effect`} href="#contact"><span>ご相談・ご質問は <span className={styles.closingArrow}>→</span> お問い合わせへ</span></a>
             </SurfaceCard>
           </div>

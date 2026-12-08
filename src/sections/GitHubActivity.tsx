@@ -241,7 +241,7 @@ export function GitHubActivity() {
       data-testid="github-section"
       className="tinted scroll-mt-24 py-24 md:py-32"
     >
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-[980px] mx-auto px-6">
         <SurfaceCard variant="float" className={devLogStyles.logOpening}>
           <SectionHeading
             label="05. GitHub"
@@ -250,11 +250,13 @@ export function GitHubActivity() {
               ? `GitHub で公開している開発の記録です．言語の割合は${snapshotDate}に取得した情報を含みます．`
               : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリの言語と，直近 1 年の貢献を取得して表示しています．`}
           />
-          <LanguageDots
-            amounts={languageAmounts}
-            basis={codeLanguages ? 'bytes' : 'repos'}
-            asOf={codeLanguages ? languagesAt : undefined}
-          />
+          <div className="max-w-[760px] mx-auto">
+            <LanguageDots
+              amounts={languageAmounts}
+              basis={codeLanguages ? 'bytes' : 'repos'}
+              asOf={codeLanguages ? languagesAt : undefined}
+            />
+          </div>
         </SurfaceCard>
 
         {/* API 接続状態の通知バナー */}
@@ -284,10 +286,14 @@ export function GitHubActivity() {
           data-loading={isLoading}
           data-fallback-empty={!calendar && fallbackFailed ? 'true' : undefined}
         >
-          <SurfaceCard padding="lg">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-              <h3 className="flex items-center gap-2 font-bold">
-                <Activity className="w-4 h-4 text-ink dark:text-night-ink" aria-hidden="true" />
+          <SurfaceCard
+          padding="lg"
+          watermark="05"
+        >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 className="flex items-center gap-2.5 font-bold ink-tier-100">
+                <span className="capsule-badge">Activity</span>
+                <Activity className="w-4 h-4" aria-hidden="true" />
                 Contributions
               </h3>
               {(calendar || !fallbackFailed) && (
@@ -411,10 +417,18 @@ export function GitHubActivity() {
 
         {/* 手動の制作記録は API の取得状態にかかわらず表示する． */}
         {FEATURES.devLog && (
-        <SurfaceCard as="section" padding="lg" className={devLogStyles.section} aria-labelledby="dev-log-heading" data-testid="dev-log">
+        <SurfaceCard
+          as="section"
+          padding="lg"
+          watermark="LOG"
+          className={devLogStyles.section}
+          aria-labelledby="dev-log-heading"
+          data-testid="dev-log"
+        >
           <header className={devLogStyles.heading}>
-            <h3 id="dev-log-heading">最近の制作記録</h3>
-            <p>手動で更新しています</p>
+            <span className="capsule-badge">Build Notes</span>
+            <h3 id="dev-log-heading" className="ink-tier-100">最近の制作記録</h3>
+            <p className="ink-tier-60">手動で更新しています</p>
           </header>
           <ol className={devLogStyles.list}>
             {devLog.map((entry) => (
@@ -437,7 +451,12 @@ export function GitHubActivity() {
         )}
 
         {/* GitHub のプロフィールへ（リポジトリの一覧と活動は GitHub で見てもらう．トップでは草と言語の割合だけにまとめる） */}
-        <SurfaceCard padding="sm" radius="bar" className={devLogStyles.actionCard}>
+        <SurfaceCard
+          padding="sm"
+          radius="bar"
+          watermark="GIT"
+          className={devLogStyles.actionCard}
+        >
           <a
             href={siteConfig.githubUrl}
             target="_blank"

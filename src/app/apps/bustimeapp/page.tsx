@@ -4,6 +4,7 @@ import { ArrowUpRight, Bell, LocateFixed, Layers, MoonStar, CloudRain, Waves, Wi
 import { siteConfig } from '../../../config/site';
 import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram';
 import { BUSTIME_ARCH_DIAGRAM } from '../../../data/architectureDiagrams';
+import { SWIFT_APPS } from '../../../data/apps';
 import { DemoScene } from './demo-scene';
 import { SkyGallery } from './sky-gallery';
 import { AppIconCube } from './app-icon-cube';
@@ -27,6 +28,22 @@ const weatherDetails = [
   { icon: Sparkles, title: '季節も、空気も。', text: '春の淡い桃色、夏の青、秋の橙、冬の白い青。季節に応じて空の色と昼の長さを調整し、霧や雷も描きます。' },
 ];
 
+// App Store のページ（apps.ts の BusTimeApp に一本化．無ければボタンを出さない）
+const BUSTIME_APP = SWIFT_APPS.find((app) => app.detailHref === '/apps/bustimeapp');
+const APP_STORE_URL = BUSTIME_APP?.appStoreUrl;
+const APP_STORE_NAME = BUSTIME_APP?.appStoreName;
+
+// App Store へのボタン（新しいタブで開く）
+function AppStoreLink({ className, label }: { className: string; label: string }) {
+  if (!APP_STORE_URL) return null;
+  return (
+    <a className={className} href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
+      {label} <ArrowUpRight size={17} aria-hidden="true" />
+      <span className="sr-only">（App Store・新しいタブで開きます）</span>
+    </a>
+  );
+}
+
 export default function BusTimeAppPage() {
   return (
     <article className={styles.page} data-product-page>
@@ -35,6 +52,7 @@ export default function BusTimeAppPage() {
         <Link href="/#projects">← アプリ一覧</Link>
         <span>BusTimeApp</span>
         <div className={styles.localNavActions}>
+          {APP_STORE_URL && <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">App Store ↗<span className="sr-only">（新しいタブで開きます）</span></a>}
           <Link href="/apps/bustimeapp/app/">Web版を開く →</Link>
           <a href="#bustime-demo">画面を見る ↓</a>
         </div>
@@ -48,9 +66,11 @@ export default function BusTimeAppPage() {
           <p className={styles.lead}>時刻表を探す時間を、<br />出かける余裕に変えよう。</p>
           <p className={styles.bodyCopy}>現在地や時間帯から、いま必要な経路と便へ。<br />移ろう空とともに、毎日の移動に寄り添うアプリです。</p>
           <div className={styles.heroActions}>
-            <Link className={styles.primaryLink} href="/apps/bustimeapp/app/">実際に使ってみる <span aria-hidden="true">→</span></Link>
+            <AppStoreLink className={styles.primaryLink} label="App Storeで入手" />
+            <Link className={APP_STORE_URL ? styles.secondaryLink : styles.primaryLink} href="/apps/bustimeapp/app/">Web版で試してみる <span aria-hidden="true">→</span></Link>
             <a className={styles.secondaryLink} href="#bustime-demo">BusTimeAppを見てみる <span aria-hidden="true">↓</span></a>
           </div>
+          {APP_STORE_NAME && <p className={styles.storeNote}>App Storeでは「{APP_STORE_NAME}」の名前で配信しています（無料）。</p>}
           <p className={styles.heroNote}>企画・デザイン・Swift / SwiftUI実装：{siteConfig.displayName}</p>
         </div>
         <div className={styles.heroProducts}>
@@ -71,6 +91,12 @@ export default function BusTimeAppPage() {
         <div className={styles.threeColumns}>
           {[{ icon: LocateFixed, title: '経路を、先回り。', text: '現在地・時間帯・前回の行き先を手がかりに、いま見るべき経路を提案。必要なら自分で切り替えられます。' }, { icon: Layers, title: '日付の境目まで、丁寧に。', text: '土日祝や当日の残り便を考慮。午前4時の運行日境界も扱い、日付だけでは判断できない時間帯に備えます。' }, { icon: Bell, title: '確認の、その先へ。', text: '通知、Live Activity、ウィジェット、Siriへ。アプリを開いていないときの確認方法も用意しました。' }].map(({ icon: Icon, title, text }) => <div key={title} data-product-enter><Icon size={27} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></div>)}
         </div>
+      </section>
+
+      <section className={styles.intro} aria-labelledby="bustime-connectivity">
+        <h2 id="bustime-connectivity">使いはじめと、時刻表の更新について。</h2>
+        <p>iPhoneアプリは初回にインターネットから時刻表を取得し、端末に保存します。取得後はオフラインでも保存済みのダイヤを確認できます。更新確認では前回からの変更を調べ、変更された経路だけを取得して通信量を抑えます。</p>
+        <p>自動の更新確認は、前回の確認成功から6時間以上経過した起動・前面復帰・回線復帰などの際に行います。手動更新も利用できますが、配信側の10分間のキャッシュや通信状況により反映が遅れる場合があります。リアルタイムの遅延・急な運休を知らせるサービスではないため、乗車前には運行元の最新案内をご確認ください。</p>
       </section>
 
       <section id="bustime-demo" className={styles.demo} aria-labelledby="bustime-demo-heading">
@@ -102,9 +128,10 @@ export default function BusTimeAppPage() {
 
       <section className={styles.closing} aria-labelledby="bustime-end-heading">
         <img src="/projects/bustimeapp.webp" alt="" width={72} height={72} loading="lazy" />
-        <h2 data-product-enter id="bustime-end-heading">毎日の「乗れるかな」を、<br />小さな安心に。</h2><p>BusTimeAppの設計と実装を、ソースコードで公開しています。</p>
+        <h2 data-product-enter id="bustime-end-heading">毎日の「乗れるかな」を、<br />小さな安心に。</h2><p>{APP_STORE_URL ? 'App Storeで配信中です。設計と実装は、ソースコードで公開しています。' : 'BusTimeAppの設計と実装を、ソースコードで公開しています。'}</p>
         <div className={styles.closingActions}>
-          <Link className={styles.primaryLink} href="/apps/bustimeapp/app/">ブラウザで使ってみる <span aria-hidden="true">→</span></Link>
+          <AppStoreLink className={styles.primaryLink} label="App Storeで入手" />
+          <Link className={APP_STORE_URL ? styles.secondaryLink : styles.primaryLink} href="/apps/bustimeapp/app/">ブラウザで使ってみる <span aria-hidden="true">→</span></Link>
           <a className={styles.secondaryLink} href={`${siteConfig.githubUrl}/BusTimeApp`} target="_blank" rel="noopener noreferrer">GitHubでソースを見る <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
         <nav className={styles.legalLinks} aria-label="規約・ポリシー">

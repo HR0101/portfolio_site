@@ -13,8 +13,16 @@
   animation: music-arrive var(--dur-base) var(--ease-out) both;
 }
 
-.heading {
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 20px;
+}
+
+.heading {
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
 }

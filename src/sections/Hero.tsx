@@ -109,14 +109,6 @@ export function Hero() {
               <h1 aria-label={siteConfig.displayName}><AssembledLine text={siteConfig.displayName} accent /></h1>
             </div>
             <p className={styles.lead} data-hero-intro>iOS / macOS アプリと Web サービスを個人で開発している，情報系の学生です．</p>
-            <div className={styles.terminalWrap} data-hero-intro>
-              <TypingTerminal
-                lines={terminalLines}
-                prompt="~/HR0101 %"
-                accessibleText="ターミナルの演出です．ビルドのあと，GitHub の公開リポジトリの数と最近の活動を打ち出します．"
-                className={styles.terminal}
-              />
-            </div>
             <div className={styles.actions} data-hero-intro>
               <a className={`${styles.cta} world-wipe glass-tinted`} href="#projects" data-magnetic><span className="world-wipe-fill" aria-hidden="true" />作品を見る <ArrowUpRight size={19} aria-hidden="true" /></a>
               {FEATURES.studio && (
@@ -138,6 +130,14 @@ export function Hero() {
               {github.contributions !== null && <div><dt>直近 1 年の貢献</dt><dd><RollingNumber value={github.contributions} /></dd></div>}
             </dl>
           </SurfaceCard>
+          <div className={styles.terminalWrap} data-hero-intro>
+            <TypingTerminal
+              lines={terminalLines}
+              prompt="~/HR0101 %"
+              accessibleText="ターミナルの演出です．ビルドのあと，GitHub の公開リポジトリの数と最近の活動を打ち出します．"
+              className={styles.terminal}
+            />
+          </div>
         </div>
       </div>
     </section>

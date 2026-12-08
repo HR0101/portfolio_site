@@ -66,7 +66,7 @@ test('collectGlassChain は入れ子の .glass から親の .glass-dense まで�
   assert.deepEqual(collectGlassChain(null), []);
 });
 
-test('moveGlassLight と releaseGlassLight は % 座標・px 座標・data-glass-lit を書き戻す', () => {
+test('moveGlassLight は % 座標・px 座標・data-glass-lit を書き，releaseGlassLight は位置を残して灯りだけ消す', () => {
   const card = createMockGlassElement(true, null, { left: 100, top: 50, width: 200, height: 100 });
 
   moveGlassLight(card, 150, 75);
@@ -77,10 +77,9 @@ test('moveGlassLight と releaseGlassLight は % 座標・px 座標・data-glass
   assert.equal(card.dataset.glassLit, 'true');
 
   releaseGlassLight(card);
-  assert.equal(card.style.getPropertyValue('--glass-x'), '');
-  assert.equal(card.style.getPropertyValue('--glass-y'), '');
-  assert.equal(card.style.getPropertyValue('--glass-px'), '');
-  assert.equal(card.style.getPropertyValue('--glass-py'), '');
+  // 光が最後の場所で引くように，位置は残す
+  assert.equal(card.style.getPropertyValue('--glass-x'), '25.0%');
+  assert.equal(card.style.getPropertyValue('--glass-py'), '25.0px');
   assert.equal('glassLit' in card.dataset, false);
 });
 

@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ExternalLink, Mail, Send } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
+import { CardAtmosphere } from '../components/CardAtmosphere';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { TetraGlyph } from '../components/world/TetraGlyph';
@@ -174,7 +175,7 @@ export function Contact() {
 
   return (
     <section id="contact" data-testid="contact-section" className="scroll-mt-24 py-24 md:py-32 relative isolate">
-      <div className="max-w-6xl mx-auto px-6 relative z-[1]">
+      <div className="max-w-[980px] mx-auto px-6 relative z-[1]">
         <SurfaceCard variant="float" className="mb-16">
           <SectionHeading
             label="06. Contact"
@@ -184,20 +185,27 @@ export function Contact() {
         </SurfaceCard>
 
         {FEATURES.contactIntro && (
-        <SurfaceCard padding="lg" className="mb-12">
+        <SurfaceCard
+          padding="lg"
+          watermark="06"
+          className="mb-12"
+        >
           <div className={introStyles.intro} data-testid="contact-entry">
-            <h3>相談できること</h3>
-            <p>Swift / SwiftUI の iPhone・Mac アプリや，TypeScript / Next.js の Web サービスの制作．</p>
-            <p>Python による作業の自動化，C / Arduino を使った電子工作．</p>
-            <p>ゲームづくりのアイデアや，掲載作品についてのご質問．</p>
-            <p className={introStyles.methods}>連絡はメール・GitHub・フォームから．フォームは入力内容を反映してメールソフトを開きます．</p>
+            <span className="capsule-badge mb-3">06 · Contact Scope</span>
+            <h3 className="ink-tier-100">相談できること</h3>
+            <p className="ink-tier-78">
+              <mark className="cobalt-highlight">Swift / SwiftUI の iPhone・Mac アプリ</mark>や，TypeScript / Next.js の Web サービスの制作．
+            </p>
+            <p className="ink-tier-78">Python による作業の自動化，C / Arduino を使った電子工作．</p>
+            <p className="ink-tier-78">ゲームづくりのアイデアや，掲載作品についてのご質問．</p>
+            <p className={`${introStyles.methods} ink-tier-60`}>連絡はメール・GitHub・フォームから．フォームは入力内容を反映してメールソフトを開きます．</p>
           </div>
         </SurfaceCard>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-10">
           {/* 左カラム：直接の連絡先リンク（大きな画面ではフォームを読み進める間も横に留まる） */}
-          <SurfaceCard variant="float" className="contact-links space-y-6 lg:sticky lg:top-28 self-start">
+          <SurfaceCard variant="float" className="contact-links space-y-6 lg:sticky lg:top-20 self-start">
             <AvailabilityBadge availability={profile.availability} />
             <p className="text-subtle dark:text-night-subtle leading-relaxed">
               フォームからのお問い合わせのほか，メールや GitHub から
@@ -214,10 +222,10 @@ export function Contact() {
                       <Mail className="w-5 h-5 text-ink dark:text-night-ink" />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-bold transition-colors">
+                      <p className="font-bold transition-colors ink-tier-100">
                         <span className="line-sweep">Email</span>
                       </p>
-                      <p className="text-sm text-subtle dark:text-night-subtle truncate">
+                      <p className="text-sm ink-tier-60 truncate">
                         {siteConfig.email}
                       </p>
                     </div>
@@ -236,10 +244,10 @@ export function Contact() {
                     <GitHubIcon className="w-5 h-5 text-ink dark:text-night-ink" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-bold transition-colors">
+                    <p className="font-bold transition-colors ink-tier-100">
                       <span className="line-sweep">GitHub</span>
                     </p>
-                    <p className="text-sm text-subtle dark:text-night-subtle truncate">
+                    <p className="text-sm ink-tier-60 truncate">
                       github.com/{siteConfig.githubUsername}
                     </p>
                   </div>
@@ -268,6 +276,7 @@ export function Contact() {
           {/* 右カラム：問い合わせフォーム */}
           <Reveal delayMs={150} variant="right">
             <form onSubmit={handleSubmit} className={`contact-form space-y-5 glass-dense glass-drops ${introStyles.letter}`} noValidate>
+              <CardAtmosphere watermark="06" />
               <div className={introStyles.addressee}>
                 <span>To</span><span>{siteConfig.displayName}</span>
                 <i aria-hidden="true"><TetraGlyph /></i>

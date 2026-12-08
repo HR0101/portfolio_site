@@ -1,96 +1,57 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Globe } from 'lucide-react';
+import { ArrowUpRight, Eye, Globe } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
+import { CardAtmosphere } from '../components/CardAtmosphere';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { Reveal } from '../components/Reveal';
-import { SpotlightCard } from '../components/SpotlightCard';
-import { ScrambleText } from '../components/ScrambleText';
 import { WorkLinks } from '../components/WorkLinks';
+import { WorkPreviewDialog } from '../components/WorkPreviewDialog';
 import { RollTitle } from '../components/animations/RollTitle';
-import { ScrollBend } from '../components/animations/ScrollBend';
 import { DotPillLink } from '../components/animations/DotPillLink';
 import { FEATURES } from '../config/features';
-import { useInView } from '../hooks/useInView';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { clamp, subscribeToScroll } from '../lib/scrollObserver';
-import { staggerDelay } from '../lib/choreography';
 import styles from './Works.module.css';
 import { ALL_WORKS, GAME_WORKS, GAMES_PATH, WEB_WORKS, type Work } from '../data/works';
 
-const WORK_PARALLAX_PX = 12;
-const WORK_COPY_DEPTH = -0.4;
-const WORK_TAG_START_MS = 350;
-const WORK_TAG_STEP_MS = 40;
-
-
-// 実際の画面を，ブラウザの枠に収めて見せる．
-// 枠は動かさず，ホバー（とフォーカス）では画面の中身（スクリーンショット）だけが枠の中でゆっくり寄る．
-// data-motion-work：マウスのとき，カーソルが丸い「VIEW」の札になる（CursorRing）
-function BrowserFrame({ work, priority = false }: { work: Work; priority?: boolean }) {
+function BrowserFrame({ work }: { work: Work }) {
   return (
-    <figure className={`works-browser ${styles.browser}`} data-morph-source>
+    <figure className={`works-browser ${styles.browser}`}>
       <div className="works-browser-bar" aria-hidden="true">
         <span />
         <span />
         <span />
         <p>{work.host}</p>
       </div>
-      <Link href={work.detailHref ?? work.url} className={styles.screenLink} data-motion-work aria-label={`${work.name}の紹介を見る`}>
-        <div className={styles.imageSettle}>
-          <img
-            className={styles.screenMedia}
-            src={work.screenshotSrc}
-            alt={work.screenshotAlt}
-            width={Math.round(work.screenshotAspect * 1000)}
-            height={1000}
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-          />
-        </div>
-        <span className={styles.screenArrow} aria-hidden="true"><ArrowUpRight size={18} /></span>
-      </Link>
+      <div className={styles.screenWrap}>
+        <img
+          className={styles.screenMedia}
+          src={work.screenshotSrc}
+          alt={work.screenshotAlt}
+          width={Math.round(work.screenshotAspect * 1000)}
+          height={1000}
+          loading="eager"
+          decoding="async"
+        />
+      </div>
     </figure>
   );
 }
 
+const EKIHUB_SPECS = [
+  { value: '8,200+', label: 'Stations Across Japan' },
+  { value: '4 Lang', label: '8 Switchable Themes' },
+  { value: 'URL / QR', label: 'Instant Route Sharing' },
+] as const;
+
 export function Works() {
   const ekihub = WEB_WORKS[0];
-  const { ref: cardRef, isInView: cardVisible } = useInView<HTMLDivElement>();
-  const copyRef = useRef<HTMLDivElement>(null);
-  const screenRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    const card = cardRef.current;
-    const copy = copyRef.current;
-    const screen = screenRef.current;
-    if (!card || !copy || !screen) return;
-    const reset = () => {
-      copy.style.removeProperty('--parallax');
-      screen.style.removeProperty('--parallax');
-    };
-    if (reducedMotion) {
-      reset();
-      return;
-    }
-    // 視差は専用の外側だけに書く．画像のポインター追従とは変形を共有しない．
-    const unsubscribe = subscribeToScroll(() => {
-      const bounds = card.getBoundingClientRect();
-      if (bounds.bottom < 0 || bounds.top > window.innerHeight) return;
-      const progress = clamp((window.innerHeight - bounds.top) / (window.innerHeight + bounds.height));
-      const parallax = (progress * 2 - 1) * WORK_PARALLAX_PX;
-      copy.style.setProperty('--parallax', `${(parallax * WORK_COPY_DEPTH).toFixed(2)}px`);
-      screen.style.setProperty('--parallax', `${parallax.toFixed(2)}px`);
-    });
-    return () => { unsubscribe(); reset(); };
-  }, [cardRef, reducedMotion]);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
-    <section id="works" data-testid="works-section" className="scroll-mt-24 pt-24 md:pt-32 pb-16">
-      <div className="max-w-6xl mx-auto px-6">
+    <section id="works" data-testid="works-section" className="scroll-mt-16 py-20 md:py-28">
+      <div className="max-w-[1120px] mx-auto px-6">
         <div className={styles.routeOpening}>
           <SurfaceCard variant="float" className={styles.headingCard}>
             <SectionHeading
@@ -103,62 +64,64 @@ export function Works() {
           </SurfaceCard>
         </div>
 
-        {/* Web サービス（EkiHub）：固定例の説明図と，起き上がる実画面 */}
-        <SpotlightCard
-          className="works-web-card glass-dense overflow-hidden"
-          color="color-mix(in srgb, var(--site-ink) 6%, transparent)"
-        >
-          <div ref={cardRef} className={`${styles.workScene} grid lg:grid-cols-[1fr_1.05fr] gap-10 p-7 md:p-12 items-center`} data-morph-scope data-work-visible={cardVisible}>
-            {/* タイル：大きな角丸の画面を上に，文字は画面の下に置く（小さな分類の行 → 大きな題名）．
-                広い画面では右側．見出し（題名）が本文より先に読まれるよう，DOM では先に置く */}
-            <div ref={screenRef} className={`${styles.screenDepth} relative lg:order-2`}>
-              <div className={`${styles.tile} relative z-10 mx-auto max-w-[340px]`} data-roll-host>
-                <ScrollBend>
-                  {/* 四隅の「＋」の印は外した（2026-12-01．unslop：飾りを実画面に集める） */}
-                  <BrowserFrame work={ekihub} />
-                </ScrollBend>
-                <div className={styles.tileCaption}>
-                  <p className={styles.tileKind}>
-                    <img src={ekihub.iconSrc} alt="" width={20} height={20} className={styles.tileIcon} />
-                    <span>Web サービス</span>
-                    <span>{ekihub.year}</span>
-                    <span>{ekihub.host}</span>
-                  </p>
-                  <h3 className={styles.tileTitle}>
-                    <RollTitle text={ekihub.name} />
-                  </h3>
+        {/* Projects と揃えたコバルトスモークガラス＋巨大ぼかしウォーターマークステージ */}
+        <div className={`${styles.stage} glass-dense glass-drops`}>
+          <CardAtmosphere watermark="03" />
+
+          <div className={styles.stageGrid}>
+            <div className={styles.storyColumn}>
+              <div className={styles.badgePill}>
+                <span className={`capsule-badge ${styles.badgeTag}`}>
+                  <Globe size={12} aria-hidden="true" />
+                  <span>Web</span>
+                </span>
+                <span className={`${styles.badgeText} ink-tier-60`}>
+                  {ekihub.year} {ekihub.host}
+                </span>
+              </div>
+
+              <h3 className={styles.workTitle}>
+                <span className={`${styles.workTitleMain} ink-tier-100`}>{ekihub.name}</span>
+                <span className={`${styles.workTitleSub} ink-tier-78`}>
+                  「どこで集まる？」に，<mark className="cobalt-highlight">移動時間の公平さ</mark>で答える．
+                </span>
+              </h3>
+
+              <p className={`${styles.workDesc} ink-tier-60`}>{ekihub.description}</p>
+
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={`${styles.pillPrimary} press-effect`}
+                  onClick={() => setPreviewOpen(true)}
+                >
+                  <Eye size={15} aria-hidden="true" />
+                  <span>画面を表示</span>
+                </button>
+                <div className={styles.links}>
+                  <WorkLinks work={ekihub} glass />
                 </div>
               </div>
             </div>
 
-            <div ref={copyRef} className={`${styles.copyDepth} lg:order-1`}>
-              <p className={`${styles.label} inline-flex items-center gap-2 text-xs tracking-[0.2em] text-subtle dark:text-night-subtle`}>
-                <Globe size={15} aria-hidden="true" />
-                <ScrambleText text="WEB SERVICE" />
-              </p>
-              <p className={`${styles.headline} mt-6 text-xl md:text-2xl font-bold leading-relaxed text-ink dark:text-night-ink`}>
-                「どこで集まる？」に，
-                <br />
-                <span className={`works-ekihub-accent ${styles.accent}`}>移動時間の公平さ</span>で答える．
-              </p>
-              <p className={`${styles.description} mt-5 text-sm md:text-base leading-8 text-body dark:text-night-body`}>{ekihub.description}</p>
-              <ul className={`${styles.tags} mt-6 flex flex-wrap gap-2`} aria-label="EkiHub の特徴">
-                {ekihub.highlights.map((highlight, index) => (
-                  <li key={highlight} style={{ '--work-delay': `${staggerDelay(index, { startMs: WORK_TAG_START_MS, stepMs: WORK_TAG_STEP_MS })}ms` } as CSSProperties} className="glass px-3.5 py-1.5 text-xs font-bold text-ink dark:text-night-ink">
-                    {highlight}
-                  </li>
-                ))}
-              </ul>
-              <div className={`${styles.links} mt-8`}>
-                <WorkLinks work={ekihub} glass />
-              </div>
-            </div>
+            <dl className={styles.specsColumn} aria-label="EkiHub の主な特徴">
+              {EKIHUB_SPECS.map(spec => (
+                <div key={spec.label} className={styles.specItem}>
+                  <dd className={styles.specValue}>{spec.value}</dd>
+                  <dt className={styles.specLabel}>{spec.label}</dt>
+                </div>
+              ))}
+            </dl>
           </div>
-        </SpotlightCard>
+        </div>
 
-        {/* ゲームは別のページ（/games）へ．デザインはそのまま移してある */}
         <Reveal className="mt-6">
-          <SurfaceCard padding="sm" radius="bar" className={styles.gameCard}>
+          <SurfaceCard
+            padding="sm"
+            radius="bar"
+            watermark="PLAY"
+            className={styles.gameCard}
+          >
             {FEATURES.cornerMarks ? (
               <DotPillLink href={GAMES_PATH} icon={<ArrowUpRight size={15} aria-hidden="true" />}>
                 {`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`}
@@ -176,6 +139,32 @@ export function Works() {
           </SurfaceCard>
         </Reveal>
       </div>
+
+      <WorkPreviewDialog
+        open={previewOpen}
+        title={ekihub.name}
+        subtitle={`Web Service  ${ekihub.year}  ${ekihub.host}`}
+        onClose={() => setPreviewOpen(false)}
+      >
+        <div className={styles.dialogBody}>
+          <div className={styles.dialogMedia}>
+            <BrowserFrame work={ekihub} />
+          </div>
+          <div className={styles.dialogInfo}>
+            <p className={styles.dialogDesc}>{ekihub.description}</p>
+            <ul className={styles.tags} aria-label="EkiHub の使用技術">
+              {ekihub.tags.map(tag => (
+                <li key={tag} className={styles.tagItem}>
+                  {tag}
+                </li>
+              ))}
+            </ul>
+            <div className={styles.links}>
+              <WorkLinks work={ekihub} glass />
+            </div>
+          </div>
+        </div>
+      </WorkPreviewDialog>
     </section>
   );
 }

@@ -119,17 +119,16 @@ spacing:
 | **Hairline Rule** | `#38383a` | `#e0e0e0` | `--site-line` | 1px の構造区切り線（影の代わり） |
 | **Input Control Border** | `rgb(255 255 255 / 0.45)` | `rgb(0 0 0 / 0.50)` | `.contact-input` | フォーム入力枠（WCAG 1.4.11 準拠：周囲比 3.9〜4.5:1） |
 
-### Accent & Interactive（操作の色．2026-12-04 から白と黒だけ）
+### Accent & Interactive（コバルトブルーの差し色＋スモークガラスカード）
 
-ユーザー指定「色を使いすぎているのでシンプルに」「白と黒だけ（青も外す）」により，UI（文字・カード・ボタン・選択状態・見出しの番号）から色をなくした．操作は**下線**と**白黒の反転**で示す．背景の演出（水溜まりに映る路地・地面に広く当たる 4 色のネオンの光（形は映さない．ピンク `#ff3d9a`・シアン `#2de2ff`・アンバー `#ffa63a`・紫 `#9d6bff`）・点描の惑星・自己紹介の脳・読み込み画面の地図・フッターの灯り）は色を残す．問い合わせの入力の誤りの赤も残す（機能の色）．
+宇宙黒（`#020408`）から深い群青（`#0c1e4a`）・コバルト（`#1d52c9`）・スカイブルー（`#4a98f7`）へと続く夜景の空気感の上に，極細白線（`1px`）・強めの背面ぼかし（`backdrop-filter: blur(20px)`）・全面の微細フィルムグレイン・`CardAtmosphere`（巨大なぼかし番号/記号ウォーターマーク）・発光コバルト（`#0094ff`）の差し色を重ねたスモークガラスカードで構成します．
 
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
-| **Ink Accent** | `#f5f5f7` | `#1d1d1f` | `--site-accent` | 以前の青の受け口．いまは本文と同じ墨色．文の中のリンクは下線で見分ける |
+| **Cobalt Accent** | `#0094ff` | `#0094ff` | `--site-cobalt-accent` | アクティブピル・蛍光ペンハイライト（唯一の UI 差し色） |
 | **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px） |
-| **Soft Selection Tint** | `#2c2c2e` | `#ececee` | `--site-accent-soft` | 押下中・候補のホバーの淡い面 |
-| **Card / Card Line** | `#141416` / `rgb(255 255 255 / 0.10)` | `#ffffff` / `rgb(29 29 31 / 0.09)` | `--site-card` / `--site-card-line` | 静かな一枚の不透明の面と髪の毛の線 |
-| **Card Text** | `rgb(245 245 247 / 0.86)` / `0.60` | `rgb(29 29 31 / 0.86)` / `0.60` | `--site-card-ink` / `--site-card-muted` | カードの中の説明（濃い墨）と，ラベル・補足 |
+| **Glass Surface / Border** | `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `rgb(255 255 255 / 0.62)` | `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `rgb(255 255 255 / 0.92)` | `--site-card` / `--site-card-line` | 落ち影なしの 1px 白枠スモークガラス（`blur(22px)`＋フィルムグレイン，`28px` 角丸） |
+| **Card Text Hierarchy** | `rgb(255 255 255 / 0.98)` / `0.78` / `0.62` | `rgb(10 22 54 / 0.96)` / `0.78` / `0.62` | `--site-card-ink` / `-secondary` / `-muted` | 透明度だけで作る 3 段階の情報階層（`100%` / `78%` / `60%`） |
 
 製品の紹介ページ（`[data-product-page]`）では `--site-accent` などを以前の青へ戻している（`globals.css`）．
 
@@ -159,40 +158,38 @@ spacing:
 - **フォントファミリー（外部 Web フォント不使用・OS 純正）**:
   - **Sans (`--font-sans`)**: `-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif`
   - **Mono (`--font-mono`)**: `ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Courier New', monospace`
-- **サイズ・太さ階層**（2026-12-04．ユーザー指定「文字をもっと太く」「しっかり太く」．以前の「500 は使わない」決まりはやめた）:
-  - **Hero H1**: `clamp(42px, 5.1vw, 76px)` / `weight: 700` / `letter-spacing: -0.065em`
-  - **Section H2**: `weight: 600` / `letter-spacing: -0.045em`
-  - **Sub-heading H3・カードの題名**: `24px` / `weight: 700`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
-  - **小さなラベル・ボタン**: `weight: 600`（以前は 400 / 500）
-  - **Body**: `14px–16px` / `weight: 500`（`body` の既定）/ `line-height: 1.8` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
-  - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）は以前の太さ（本文 400）のまま．
+- **サイズ・太さ階層**（2026-12-07．Apple Web 設計に準拠：本文 `17px / 400`，見出し `600`，`500` は原則不使用）:
+  - **Hero H1**: `clamp(36px, 5vw, 56px)` / `weight: 600` / `line-height: 1.07` / `letter-spacing: -0.028em`
+  - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600` / `line-height: 1.1` / `letter-spacing: -0.025em`
+  - **Sub-heading H3・カードの題名**: `22px–28px` / `weight: 600`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
+  - **小さなラベル・ナビ**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`
+  - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: -0.015em` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
+  - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）も本文 `400` を維持する．
   - **最小文字サイズ下限**: 実画面の可読文字は原則 **`11px` 以上**．数値・時計・件数は **`font-variant-numeric: tabular-nums`** を必須とする．
 
 ---
 
 ## 4. Component Stylings
 
-### Surfaces（静かな一枚 + 枠なし float．2026-12-05 から）
-1. **Quiet Card (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css):
-   - ユーザー指定「A 静かな一枚」（taste-skill の cards.md の考え方）．**ページから一段だけ浮く不透明の面**（`--site-card`．ダーク `#141416`／ライト `#ffffff`）＋ **髪の毛の線 `1px`**（`--site-card-line`）＋ **角丸 `20px`**（`--site-radius-card`）．ダークだけ上の縁の内側に薄い光 `1px`（`--site-card-highlight`）．ぼかし・グラデーション・縁の光（ポインタ追従）は使わない．
-   - **角丸は入れ子の深さで決める**：カード `20px` → その中の操作・枠（ボタン・入力欄・切替・EkiHub の画面の枠．`.glass`）`12px`（`--site-radius-panel`）→ 小さな札 `6px`（`--site-radius-tag`）．Apps の壁のタイルは，小さいときはアイコンの角丸で，育つにつれて `20px` へ移る（`Projects.tsx` の `PANEL_RADIUS`）．
-   - 余白は `32px`（1024px 未満 `28px`，スマホ `24px`．`SurfaceCard` の `padding="lg"`）．
-   - リンクを持つカードはホバーで `2px` 浮き，線が締まる．キーボードのフォーカスで線が締まり，選ばれている状態（`aria-pressed`・`aria-checked`・`aria-current`）は白黒を反転する．
-   - 落ち影は付けず（`--site-shadow-card: none`），**製品画像・アプリアイコンのみ** `--site-shadow-product` を許可する．
-2. **カードの中の文字の組み方**：番号とラベルは本文の書体の `13px`・`600`・普通の書き方（`Learning` のように．字間をあけた大文字にしない）．飾りの点は置かない．題名 `24px`・`700`．説明は小さな灰色にせず `15px` の濃い墨（`--site-card-ink`）．補足の 2 項目は「・」でつながず行を分ける．
-3. **Primary Button (`.glass-tinted`)**: 白黒を反転したピル（ライトは墨色の面に白い文字，ダークは白い面に黒い文字）．
-4. **SurfaceCard `variant="card"`** — [src/components/SurfaceCard.module.css](src/components/SurfaceCard.module.css): 上の静かな一枚で包む．`radius="bar"` は `.glass` の `12px`．
-5. **小さなタグ・札**: 角丸 `--site-radius-tag`（`6px`）．点・丸い印・アプリのアイコンの角丸・端末の枠は丸いまま．
-6. **Frameless Float (`SurfaceCard variant="float"`)**:
+### Surfaces（宇宙黒〜コバルトのスモークガラス＋透明層．2026-12-07）
+1. **Smoked Cobalt Glass (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css):
+   - ダークは `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)`，ライトは `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` の透過グラデーション面＋強めの背面ぼかし（`backdrop-filter: blur(22px) saturate(1.22)`）＋極細の `1px` 白枠（`--site-card-line`）＋外周リング（`--site-card-outer-ring`）＋大きめの角丸 **`28px`**（`--site-radius-card`）．落ち影は付けず，細い白線と内側の上ハイライトだけで輪郭を立てる．
+   - **微細フィルムグレイン**: `.glass-dense::after` にごく薄い単色 SVG フラクタルノイズ（`mix-blend-mode: overlay`）を乗せ，平坦なデジタル面を排して写真的な奥行きを与える．
+   - **入れ子の角丸階層**: 外枠カード `28px` → 内側パネル（`.glass`，操作枠・ステージ枠）`16px`（`--site-radius-panel`）→ カプセルバッジ・選択ピル `9999px`（`--site-radius-tag`）．
+   - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表し，本文内の核心フレーズ 1 か所だけを角丸なしの蛍光コバルト（`.cobalt-highlight`，`#0094ff`）でマーキングする．
+2. **象徴的な背景オーナメント**:
+   - **`CardAtmosphere`** — [src/components/CardAtmosphere.tsx](src/components/CardAtmosphere.tsx): 各カードの背後に配置する専用の透明層．画面高さに映える巨大なぼかし文字ウォーターマーク（上から下へ消える縦グラデーション）だけで静かな奥行きを作る．
+3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 発光コバルト（`#0094ff`）に白文字．補助ラベルは見出し上の中抜き `1px` 白枠カプセル（`.capsule-badge`）を使う．
+4. **Frameless Float (`SurfaceCard variant="float"`)**:
    - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．
 
 ### Buttons & Controls
-- プライマリ CTA は白黒を反転したピルのボタン（`.glass-tinted`），最小タッチターゲット **`44×44px`**（フッターナビ含む）．
+- プライマリ CTA は発光コバルトピル（`.glass-tinted`），最小タッチターゲット **`44×44px`**（フッターナビ含む）．
 - 押下時は `.press-effect` で `scale(0.95)`・`120ms`．`transition: all` は禁止し，遷移プロパティを明示する．
 
 ### Navigation & Forms
-- **Navbar**: 固定高 `64px`，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
-- **Contact フォーム**: 鋭角 2px＋`overflow: clip` 内に収めた `::before` の墨色の斜線の帯（以前は 4 色のエアメール帯）．入力欄は `16px` 相当のズーム防止サイズ＋周囲比 3.9〜4.5:1 の明確な境界線．
+- **Navbar**: Apple 準拠の固定高 `44px`・`max-w-[1024px]` スリムバー，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
+- **Contact フォーム**: `.letter` の `overflow: clip` 内に `CardAtmosphere`（`watermark="06"`）とコバルト斜線ストライプ `::before` を配置．入力欄は `16px` 相当のズーム防止サイズ＋周囲比 3.9〜4.5:1 の明確な境界線を維持する．
 
 ### Technical Diagrams（エディトリアル SVG 図解）
 - 最大 7 ノード・直交コネクタ（`rx=6`・角丸エルボー `r=8`）・影なし・焦点色 1〜2 色・`role="img"` + `<title>` / `<desc>` 必須・4px 格子整合．
@@ -201,7 +198,8 @@ spacing:
 
 ## 5. Layout Principles
 
-- **グリッドと余白**: 4px 基準単位（`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`），コンテナ最大幅 `max-w-6xl`（`1152px`，Hero は `1500px`）．
+- **グリッドと余白（Apple 配置規律）**: 8px 基本格子（`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`），グローバルナビ `44px` 高・`1024px` 幅，編集・技術仕様セクション（Hero / Profile / Skills / GitHub / Contact / Footer）`980px` 幅，プロモタイル・展示セクション（About / Projects / Works）`1120px` 幅．
+- **ギャラリー型リズム**: 各セクション見出しは中央揃え（装飾罫線なし），About は対称 2 列プロモタイル，Hero は中央揃え 1 カラム見出し＋下部ショーケース台座，Profile / Skills は仕様表・2 列構造，Footer は `980px` 内の 4 列ディレクトリ構成とする．
 - **横はみ出し防御**: `html, body` に `overflow-x: clip`（`position: sticky` を壊さない）と `viewportFit: 'cover'` を標準適用．
 - **モバイル基準**: `320px`・`390px` で横溢れゼロ，CTA と装飾（惑星等）は垂直領域を分離して干渉させない．
 - **動きの共通規約**:
@@ -214,8 +212,8 @@ spacing:
 ## 6. Design System Notes for Stitch & AI Agents
 
 ### Language to Use
-- *"Pure cosmos black (`#000000`) descending into a rain-slicked Tokyo night alley with soft reflections, quiet opaque cards one step off the page (`#141416` on black / white on light, `1px` hairline, `20px` radius, `32px` padding, no blur or glow), and Apple system Japanese typography (`Hiragino Sans` + `SF Pro`)."*
-- *"Editorial restraint: no marketing slogans, no generic gradient cards, no glowing cyan/purple SaaS clichés. The interface is strictly black and white: links are underlined, primary buttons invert ink and paper, and color lives only in the background scenes (puddle reflections, dot planet, brain)."*
+- *"Pure cosmos black (`#020408`) into deep cobalt (`#0c1e4a` → `#1d52c9`) rain-slicked Tokyo night scenes layered under smoked cobalt glass cards (`backdrop-filter: blur(22px) saturate(1.22)`, crisp `1px` white hairline border, `28px` corner radius, zero drop shadow, subtle monochrome SVG film grain), paired with Apple-aligned centered gallery rhythm (`44px` nav, `980px/1120px` containers) and OS-native Japanese typography (`Hiragino Sans` + `SF Pro`)."*
+- *"Card craft discipline: one vivid `#0094ff` cobalt UI accent, single sharp-corner highlight marks (`.cobalt-highlight`), hollow `1px` capsule badges (`.capsule-badge`), `100% / 78% / 60%` opacity hierarchy, and giant blurred vertically-fading architectural character watermarks (`CardAtmosphere`)."*
 
 ### Guardrails for Future Changes
 1. 新しい色・余白・動きを足す前に必ず [src/app/globals.css](src/app/globals.css) と [src/app/design-tokens.css](src/app/design-tokens.css) の既存トークンを再利用すること．

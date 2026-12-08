@@ -27,18 +27,23 @@
   position: relative;
   overflow: clip;
   padding: clamp(20px, 3.6vw, 48px);
-  border: 1px solid var(--site-line);
+  border: 1px solid var(--site-card-line);
 }
-/* 封筒の縁の帯は，墨色の斜めの縞（2026-12-04．白と黒だけ．以前は世界の 4 色）．角丸に沿って切り抜くため border-image ではなく擬似要素で敷く */
+.letter > :not([data-card-atmosphere]) {
+  position: relative;
+  z-index: 1;
+}
+/* 封筒の縁の帯は，コバルトブルーの斜めストライプ */
 .letter::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   height: 5px;
+  z-index: 2;
   pointer-events: none;
   background: repeating-linear-gradient(
     120deg,
-    var(--site-ink) 0 12px,
+    var(--site-cobalt-accent) 0 12px,
     transparent 12px 22px
   );
 }

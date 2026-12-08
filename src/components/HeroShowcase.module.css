@@ -1,20 +1,30 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
   width: 100%;
-  max-width: 520px;
+  max-width: var(--apple-width-editorial, 980px);
   justify-self: center;
 }
 
 .atmosphereCard {
+  position: relative;
+  overflow: clip;
   /* 背の低い札なので，カードより 1 段小さい角丸 */
   border-radius: var(--site-radius-panel);
-  padding: 12px 16px;
+  padding: 10px 18px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.atmosphereCard > :not([data-card-atmosphere]) {
+  position: relative;
+  z-index: 1;
 }
 
 .atmosphereTop {
@@ -95,9 +105,10 @@
 }
 
 .controlPill[aria-pressed='true'] {
-  border-color: var(--site-accent);
-  background: color-mix(in srgb, var(--site-accent) 14%, transparent);
-  color: var(--site-ink);
+  border-color: var(--site-cobalt-accent);
+  background: var(--site-cobalt-accent);
+  box-shadow: 0 0 14px rgb(0 148 255 / 0.34);
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -109,43 +120,55 @@
 }
 
 .showcaseCard {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
   border-radius: var(--site-radius-card);
-  padding: 16px 20px 20px;
+  padding: 20px 28px 28px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 22px;
+}
+
+.showcaseCard > :not([data-card-atmosphere]) {
+  position: relative;
+  z-index: 1;
 }
 
 .tabBar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
   padding: 4px;
-  border-radius: 4px;
-  border: 1px solid var(--site-line);
-  background: color-mix(in srgb, var(--site-ink) 4%, transparent);
+  border-radius: 9999px;
+  border: 1px solid var(--site-card-line);
+  background: var(--site-badge-bg);
 }
 
 .tabButton {
-  min-height: 38px;
-  padding: 6px 8px;
-  border-radius: 2px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--site-muted);
+  color: var(--site-card-muted);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .tabButton[aria-selected='true'] {
-  background: var(--site-surface-raised);
-  border-color: var(--site-line);
-  color: var(--site-ink);
+  background: var(--site-cobalt-accent);
+  border-color: var(--site-cobalt-accent);
+  box-shadow: 0 0 14px rgb(0 148 255 / 0.32);
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -156,9 +179,17 @@
 }
 
 .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 32px;
+  align-items: center;
+  min-width: 0;
+}
+
+.panelInfo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -192,17 +223,14 @@
 
 .platformBadge {
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--showcase-accent, var(--site-accent));
 }
 
 .stackText {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--site-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -210,33 +238,33 @@
 
 .productName {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -0.025em;
-  color: var(--site-ink);
 }
 
 .productTagline {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--site-muted);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.8;
   text-wrap: pretty;
 }
 
 .stage {
   display: grid;
   place-items: center;
-  min-height: 236px;
-  padding: 12px;
-  border-radius: 4px;
-  border: 1px solid var(--site-line);
-  background: color-mix(in srgb, var(--site-surface-soft) 72%, transparent);
+  min-height: 272px;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--site-card-line);
+  background: var(--site-card-soft);
   overflow: hidden;
 }
 
 .phoneFrame {
-  width: 124px;
+  width: 136px;
   border-radius: 20px;
   padding: 3px;
   background: #1d1d1f;
@@ -245,7 +273,7 @@
 }
 
 .browserFrame {
-  width: min(100%, 288px);
+  width: min(100%, 340px);
   border-radius: 4px;
   box-shadow: var(--site-shadow-product);
   overflow: hidden;
@@ -255,7 +283,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 214px;
+  max-height: 240px;
   object-fit: cover;
   object-position: top center;
   border-radius: inherit;
@@ -270,8 +298,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 12px 20px;
+  margin-top: 6px;
 }
 
 .detailLink {
@@ -279,10 +308,12 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 4px;
-  background: var(--site-accent-soft);
-  color: var(--site-accent);
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--site-cobalt-accent);
+  background: var(--site-cobalt-accent);
+  box-shadow: 0 0 16px rgb(0 148 255 / 0.3);
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
 }
@@ -292,9 +323,13 @@
   align-items: center;
   gap: 5px;
   min-height: 44px;
-  padding: 0 8px;
-  color: var(--site-muted);
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--site-badge-border);
+  background: var(--site-badge-bg);
+  color: var(--site-badge-ink);
   font-size: 13px;
+  font-weight: 600;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -309,6 +344,19 @@
 .secondaryLink:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .atmosphereCard {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 
 @media (max-width: 600px) {

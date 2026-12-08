@@ -7,9 +7,14 @@
   word-break: auto-phrase;
 }
 
+.headingCard {
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
 .layout {
   display: grid;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
 }
 
 .identityColumn,
@@ -19,15 +24,16 @@
 
 .identity {
   display: grid;
-  justify-items: start;
+  justify-items: center;
+  text-align: center;
   gap: 12px;
 }
 
 .identity .displayName {
-  font-size: clamp(32px, 4vw, 40px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.03em;
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.025em;
 }
 
 .japaneseName {
@@ -64,10 +70,10 @@
 
 .row {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
+  grid-template-columns: 180px minmax(0, 1fr);
   align-items: baseline;
   gap: 16px;
-  padding-block: 12px;
+  padding-block: 16px;
   position: relative;
   border-bottom: 1px solid transparent;
 }
@@ -75,15 +81,16 @@
 .row dt,
 .additional h4 {
   color: var(--site-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .row dd {
   min-width: 0;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
 }
 
 .additional {
@@ -171,32 +178,31 @@
   margin-bottom: 32px;
 }
 
+.narrative {
+  max-width: 68ch;
+}
+
 .narrative p {
   white-space: pre-line;
 }
 
 .closing {
+  display: flex;
+  justify-content: center;
   margin-top: 64px;
-  padding-top: 24px;
+  padding-top: 32px;
   border-top: 1px solid var(--site-line);
   font-size: 15px;
   line-height: 1.8;
 }
 
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-    gap: 64px;
-  }
-}
-
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .row {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     gap: 12px;
   }
 }
@@ -311,8 +317,6 @@
   .handle:hover::after { opacity: 1; }
   .closing a:hover .closingArrow { transform: none; }
 }
-
-/* 年表：配置の transform と点灯の transform は別要素へ割り当てます． */
 .timelineLine { transition: none; }
 .timelineTip { transition: opacity var(--dur-fast) ease; }
 .timelineDot {
@@ -357,14 +361,4 @@
   .timelineRoot .timelineDot::after { animation: none; opacity: 0; }
   .timelineTip { display: none; }
   .timelineRoot .timelineLine { transform: scaleY(1) !important; }
-}
-
-.identityColumn :global(.portfolio-section-heading) { margin-bottom:28px; }
-.identityColumn :global(.portfolio-section-heading h2) { font-size:28px; }
-.identityColumn .identity .displayName {
-  max-width:8em;
-  font-size:clamp(48px, 6.5vw, 92px);
-  font-weight:600;
-  letter-spacing:-.065em;
-  line-height:1;
 }

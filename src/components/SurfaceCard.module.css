@@ -1,22 +1,28 @@
-/* 共通のカード面．背景の上に乗る見出し・操作行・説明文を包み，文字の後ろを不透明な面で守る．
-   面は var(--site-surface-*)，線は 1px の var(--site-line)，影は付けない（Apple デザインの細部）． */
+/* 共通のカード面．スモークガラス（濃い群青半透明＋背面ぼかし 20px＋1px 白罫線＋角丸 28px）．
+   落ち影は付けず，極細白線と内蔵ウォーターマーク・グレインで立体感を出す． */
 .card {
+  position: relative;
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  border: 1px solid var(--site-line);
+  border: 1px solid var(--site-card-line);
   border-radius: var(--site-radius-card);
-  background: var(--site-surface-raised);
+  background: var(--site-card);
   box-shadow: var(--site-shadow-card);
   color: var(--site-ink);
 }
 
+.card > :not([data-card-atmosphere]) {
+  position: relative;
+  z-index: 1;
+}
+
 .toneSoft {
-  background: var(--site-surface-soft);
+  background: var(--site-card-soft);
 }
 
 .toneBase {
-  background: var(--site-surface);
+  background: var(--site-card-base);
 }
 
 .radiusBar {

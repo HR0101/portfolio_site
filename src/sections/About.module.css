@@ -7,37 +7,27 @@
 }
 
 .introCard {
-  max-width: min(38rem, 100%);
-  margin-bottom: clamp(32px, 4.5vw, 52px);
+  max-width: 760px;
+  margin: 0 auto clamp(40px, 5vw, 56px);
 }
 
 .introCard :global(.portfolio-section-description) {
-  max-width: 440px;
-  margin-top: 16px;
-  font-size: 14px;
-  line-height: 1.85;
+  max-width: 600px;
+  margin: 16px auto 0;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.6;
 }
 
 .chunk {
   color: var(--site-ink);
 }
 
-/* 12 列の格子に，1・4 枚目は 5 列，2・3 枚目は 7 列で置く（行ごとに高さはそろう） */
+/* Apple ホームページ準拠の対称 2 列プロモタイル（16px ギャップ） */
 .grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
   align-items: stretch;
-}
-
-.grid > :nth-child(4n + 1),
-.grid > :nth-child(4n + 4) {
-  grid-column: span 5;
-}
-
-.grid > :nth-child(4n + 2),
-.grid > :nth-child(4n + 3) {
-  grid-column: span 7;
 }
 
 .card {
@@ -55,46 +45,53 @@
   }
 }
 
-/* 番号とラベル：本文の書体の 1 段小さい普通の文字（字間をあけた大文字にしない） */
+/* 番号とラベル：細い等幅番号＋中抜き 1px カプセルバッジ */
 .cardHead {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 16px;
-  color: var(--site-card-muted);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
 }
 
+.label {
+  letter-spacing: 0.05em;
+}
+
 .index {
+  /* 数字だけ細い等幅 */
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .title {
-  margin: 0 0 8px;
-  font-size: 24px;
-  line-height: 1.3;
-  font-weight: 700;
+  margin: 0 0 10px;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.22;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--site-ink);
   text-wrap: balance;
 }
 
-/* 説明は小さな灰色にせず，15px の濃い墨にする */
+/* 説明はゆったりとした行間（1.8）で 78% の文字濃度 */
 .description {
   margin: 0;
   max-width: 46em;
-  color: var(--site-card-ink);
-  font-size: 15px;
+  font-size: 15.5px;
+  font-weight: 400;
   line-height: 1.8;
   text-wrap: pretty;
 }
 
 .evidenceSlot {
-  margin-top: 24px;
+  margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid var(--site-card-line);
+  border-top: 1px solid color-mix(in srgb, var(--site-card-line) 55%, transparent);
 }
 
 .chipList {
@@ -138,8 +135,8 @@
 }
 
 .evidenceBadge {
-  color: var(--site-card-muted);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -150,9 +147,8 @@
   flex-direction: column;
   gap: 2px;
   margin: 0;
-  color: var(--site-card-muted);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .cardLink {
@@ -163,7 +159,7 @@
   gap: 8px;
   min-height: 44px;
   width: fit-content;
-  color: var(--site-ink);
+  color: var(--site-card-ink);
   font-size: 14px;
   font-weight: 600;
 }
@@ -180,14 +176,10 @@
 }
 
 /* 狭い画面は 1 列に積む */
-@media (max-width: 767px) {
+@media (max-width: 833px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-
-  .grid > :nth-child(n) {
-    grid-column: auto;
   }
 
   .title {

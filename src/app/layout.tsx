@@ -84,6 +84,12 @@ export default function RootLayout({
   return (
     <html lang="ja" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap"
+        />
         {/* 初期表示時のテーマちらつき（フラッシュ）防止スクリプト．
             デフォルトはダークモード（html に最初から .dark を付けて配信する．JS が無効でもダーク）で，
             明示的に light が保存されている場合のみライト表示にする（2026-12-01．ユーザー指定）．

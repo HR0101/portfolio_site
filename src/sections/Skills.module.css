@@ -3,23 +3,23 @@
    面も線も持たず，文字は SurfaceCard の float（淡いにじみ）で水の上に浮かべる．行の間は余白だけで分ける． */
 .section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-line: var(--site-line); color: var(--skill-ink); }
 .headingCard { margin-bottom: 20px; }
-.section .sectionLabel { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(24px, 4vw, 36px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
+.section .sectionLabel { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: clamp(24px, 4vw, 36px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
 .section .sectionLabel span:last-child { letter-spacing: .02em; }
-.rows { display: grid; gap: clamp(36px, 5vw, 56px); }
+.rows { display: grid; gap: clamp(36px, 5vw, 56px); --skill-ink: var(--site-card-ink); --skill-muted: var(--site-card-muted); --skill-line: var(--site-card-line); }
 .rows > :not(:first-child) .card { padding-top: clamp(32px, 4.5vw, 48px); border-top: 1px solid var(--site-line); }
 /* 各行の強調は墨色（2026-12-04．ユーザー指定「白と黒だけ」．以前は行ごとに世界の色）．
    --skill-muted は .section で解決済みなので，float が濃くした灰色を掛け直す */
-.card { --skill-accent: var(--site-ink); --skill-muted: var(--site-muted); position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; }
+.card { --skill-accent: var(--site-ink); --skill-muted: var(--site-muted); position: relative; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 64px); align-items: start; }
 .lead, .body { min-width: 0; }
-.cardTop { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.cardTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 20px; }
 .index { color: var(--skill-accent); font: 600 12px/1 var(--font-mono); }
 .icon { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--skill-accent); transition: transform var(--dur-fast) var(--ease-out); }
-.category { color: var(--skill-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
-.primaryBadge { font-size: 11px; white-space: nowrap; color: var(--skill-accent); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--skill-accent) 40%, transparent); border-radius: var(--site-radius-tag); }
-.card h3 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); font-weight: 600; line-height: 1.05; letter-spacing: -.045em; }
+.category { letter-spacing: .08em; white-space: nowrap; }
+.primaryBadge { font-size: 11px; white-space: nowrap; color: #ffffff; padding: 3px 10px; border: 1px solid var(--site-cobalt-accent); background: var(--site-cobalt-accent); border-radius: 9999px; font-weight: 700; box-shadow: 0 0 12px rgb(0 148 255 / 0.32); }
+.card h3 { margin: 0; font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 600; line-height: 1.08; letter-spacing: -.025em; }
 .nameMain { display: block; }
 .nameSub { display: block; margin-top: .16em; color: var(--skill-muted); font-size: .46em; letter-spacing: -.03em; }
-.description { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.75; }
+.description { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.8; }
 .evidence { margin: 16px 0 0; color: var(--skill-muted); font-size: 13px; line-height: 1.8; }
 .textLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-size: 13px; color: var(--skill-accent); }
 .labLink { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; padding:8px 0; margin-top:8px; color:var(--site-accent); font-size:13px; }

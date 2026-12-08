@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight, CloudDrizzle, CloudRain, Clock3, Sun } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
+import { CardAtmosphere } from './CardAtmosphere';
 import { SUBGHOST_ARCH_DIAGRAM } from '../data/architectureDiagrams';
 import { getJapanHour, getTimeBandAt, TIME_BANDS, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
 import {
@@ -25,7 +26,10 @@ interface ShowcaseProduct {
   name: string;
   platform: string;
   stack: string;
-  tagline: string;
+  taglineBefore: string;
+  highlightPhrase: string;
+  taglineAfter: string;
+  watermark: string;
   iconSrc: string;
   screenshotSrc?: string;
   screenshotAlt?: string;
@@ -42,7 +46,10 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     name: 'BusTimeApp',
     platform: 'iOS App',
     stack: 'SwiftUI · WidgetKit · Live Activity',
-    tagline: '「次に乗れる便」を，現在地と時間帯・運行日境界から最短操作で返す時刻表アプリ．',
+    taglineBefore: '',
+    highlightPhrase: '「次に乗れる便」',
+    taglineAfter: 'を，現在地と時間帯・運行日境界から最短操作で返す時刻表アプリ．',
+    watermark: '01',
     iconSrc: '/projects/bustimeapp.webp',
     screenshotSrc: '/projects/bustimeapp-screens/next-bus.webp',
     screenshotAlt: 'BusTimeApp で次に乗れるバスを案内している画面',
@@ -56,7 +63,10 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     name: 'EkiHub',
     platform: 'Web Service',
     stack: 'Next.js · Leaflet · ODPT API',
-    tagline: '地図の真ん中ではなく，全員の移動時間の公平さで集合駅を決める Web サービス．',
+    taglineBefore: '地図の真ん中ではなく，',
+    highlightPhrase: '全員の移動時間の公平さ',
+    taglineAfter: 'で集合駅を決める Web サービス．',
+    watermark: '02',
     iconSrc: '/projects/works/ekihub.svg',
     screenshotSrc: '/projects/ekihub-screens/result.webp',
     screenshotAlt: 'EkiHub の集合駅提案結果画面',
@@ -71,7 +81,10 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     name: 'Subghost',
     platform: 'macOS App',
     stack: 'SwiftUI · Unix Socket · Notch UI',
-    tagline: 'AI CLI の稼働状態を Mac のノッチで見張る，コマンド逆送信なしの監視専用ツール．',
+    taglineBefore: 'AI CLI の稼働状態を Mac のノッチで見張る，',
+    highlightPhrase: 'コマンド逆送信なし',
+    taglineAfter: 'の監視専用ツール．',
+    watermark: '03',
     iconSrc: '/projects/subghost.webp',
     kind: 'diagram',
     detailHref: '/apps/subghost',
@@ -81,7 +94,10 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     name: 'Tsumugi',
     platform: 'iOS App',
     stack: 'SwiftUI · On-device Rules · Share Extension',
-    tagline: '保存した記事を端末内で要約し，信頼度（経）と鮮度（緯）の 2 軸で可視化するアプリ．',
+    taglineBefore: '保存した記事を端末内で要約し，',
+    highlightPhrase: '信頼度（経）と鮮度（緯）',
+    taglineAfter: 'の 2 軸で可視化するアプリ．',
+    watermark: '04',
     iconSrc: '/projects/tsumugi.webp',
     screenshotSrc: '/projects/tsumugi-screens/library.webp',
     screenshotAlt: 'Tsumugi の保存記事ライブラリ画面',
@@ -160,6 +176,7 @@ export function HeroShowcase() {
     <aside className={styles.wrap} aria-label="東京の空気感と代表作品のプレビュー">
       {/* 1. 東京の時刻・雨量コントローラー（フッター時計と水溜まり背景・ガラス水滴と完全連動） */}
       <div className={`${styles.atmosphereCard} glass-dense glass-drops`} data-testid="world-atmosphere-controls">
+        <CardAtmosphere watermark="TKY" size="compact" />
         <div className={styles.atmosphereTop}>
           <span className={styles.tokyoBadge}>
             <Clock3 size={12} strokeWidth={1.7} aria-hidden="true" />
@@ -213,12 +230,15 @@ export function HeroShowcase() {
         </div>
       </div>
 
-      {/* 2. 代表作のショーケース（手動タブ切替・実画面と設計図）．面は不透明の硬いカード */}
+      {/* 2. 代表作のショーケース（スモークガラス＋巨大ぼかしウォーターマーク） */}
       <div
         className={`${styles.showcaseCard} glass-dense glass-drops`}
         data-testid="hero-live-showcase"
       >
-        <div className={styles.tabBar} role="tablist" aria-label="代表作品を切り替え">
+          <CardAtmosphere
+            watermark={current.watermark}
+          />
+          <div className={styles.tabBar} role="tablist" aria-label="代表作品を切り替え">
           {SHOWCASE_PRODUCTS.map((product, index) => {
             const selected = index === activeIndex;
             return (
@@ -246,22 +266,50 @@ export function HeroShowcase() {
           aria-labelledby={`hero-showcase-tab-${current.id}`}
           className={styles.panel}
         >
-          <div className={styles.productHead}>
-            {current.iconSrc.endsWith('.svg') ? (
-              <img src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
-            ) : (
-              <Image src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
-            )}
-            <div className={styles.productTitleGroup}>
-              <div className={styles.productMeta}>
-                <span className={styles.platformBadge}>{current.platform}</span>
-                <span className={styles.stackText}>{current.stack}</span>
+          <div className={styles.panelInfo}>
+            <div className={styles.productHead}>
+              {current.iconSrc.endsWith('.svg') ? (
+                <img src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
+              ) : (
+                <Image src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
+              )}
+              <div className={styles.productTitleGroup}>
+                <div className={styles.productMeta}>
+                  <span className={`capsule-badge ${styles.platformBadge}`}>{current.platform}</span>
+                  <span className={`${styles.stackText} ink-tier-60`}>{current.stack}</span>
+                </div>
+                <h2 className={`${styles.productName} ink-tier-100`}>{current.name}</h2>
               </div>
-              <h2 className={styles.productName}>{current.name}</h2>
+            </div>
+
+            <p className={`${styles.productTagline} ink-tier-78`}>
+              {current.taglineBefore}
+              <mark className="cobalt-highlight">{current.highlightPhrase}</mark>
+              {current.taglineAfter}
+            </p>
+
+            <div className={styles.panelActions}>
+              <Link href={current.detailHref} className={`${styles.detailLink} press-effect`}>
+                詳しく見る <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              {current.secondaryHref && current.secondaryLabel && (
+                current.secondaryExternal ? (
+                  <a
+                    href={current.secondaryHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${styles.secondaryLink} press-effect`}
+                  >
+                    {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link href={current.secondaryHref} className={`${styles.secondaryLink} press-effect`}>
+                    {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
+                )
+              )}
             </div>
           </div>
-
-          <p className={styles.productTagline}>{current.tagline}</p>
 
           <div className={styles.stage} data-kind={current.kind}>
             {current.kind === 'diagram' ? (
@@ -281,28 +329,6 @@ export function HeroShowcase() {
                 />
               </div>
             ) : null}
-          </div>
-
-          <div className={styles.panelActions}>
-            <Link href={current.detailHref} className={`${styles.detailLink} press-effect`}>
-              詳しく見る <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-            {current.secondaryHref && current.secondaryLabel && (
-              current.secondaryExternal ? (
-                <a
-                  href={current.secondaryHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${styles.secondaryLink} press-effect`}
-                >
-                  {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              ) : (
-                <Link href={current.secondaryHref} className={`${styles.secondaryLink} press-effect`}>
-                  {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
-                </Link>
-              )
-            )}
           </div>
         </div>
       </div>

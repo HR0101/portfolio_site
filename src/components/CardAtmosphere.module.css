@@ -1,0 +1,42 @@
+.root {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.glowWash {
+  position: absolute;
+  inset: 0;
+  background: var(--site-card-atmosphere-wash);
+  opacity: 0.9;
+}
+
+.watermark {
+  position: absolute;
+  top: 50%;
+  right: 2%;
+  transform: translateY(-50%) translateZ(0);
+  font-family: var(--font-geist-sans), var(--font-sans), sans-serif;
+  font-size: clamp(190px, 24vw, 330px);
+  font-weight: 700;
+  line-height: 0.84;
+  letter-spacing: -0.06em;
+  background: var(--site-watermark-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: blur(5.5px);
+}
+
+.watermarkCompact {
+  top: auto;
+  bottom: -14px;
+  right: 12px;
+  transform: translateZ(0);
+  font-size: 64px;
+  filter: blur(3.5px);
+}

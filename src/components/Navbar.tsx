@@ -241,11 +241,11 @@ export function Navbar() {
         if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
       }}
     >
-      <div className="navbar-bar max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/#hero" data-magnetic onClick={closeMenu} aria-label="ホームへ戻る" className="inline-flex min-h-11 items-center font-bold text-lg tracking-tight text-ink dark:text-night-ink">
+      <div className="navbar-bar max-w-[1024px] mx-auto px-5 h-11 flex items-center justify-between">
+        <Link href="/#hero" data-magnetic onClick={closeMenu} aria-label="ホームへ戻る" className="inline-flex min-h-11 items-center font-semibold text-[15px] tracking-[-0.02em] text-ink dark:text-night-ink">
           {siteConfig.displayName}<span className="text-subtle">.</span>
         </Link>
-        <nav className="relative hidden md:flex items-center gap-1" aria-label="メインナビゲーション">
+        <nav className="relative hidden md:flex items-center gap-3" aria-label="メインナビゲーション">
           <span
             className="nav-section-marker"
             data-visible={sectionMarker.isVisible}
@@ -287,7 +287,7 @@ export function Navbar() {
                 }
               }}
             >
-              <RollLabel text={item.label} /><ChevronDown size={12} aria-hidden="true" />
+              <RollLabel text={item.label} /><ChevronDown size={10} aria-hidden="true" />
             </button>
           ))}
         </nav>
@@ -311,7 +311,7 @@ export function Navbar() {
         ref={(node) => { if (node) node.inert = !openId || isMenuOpen; }}
       >
         <div className="nav-collapse-inner">
-          <nav key={displayedId} id={`mega-panel-${displayedId}`} className="mega-layout max-w-6xl mx-auto px-6" data-switching={isSwitching} style={{ '--feature-delay': `${MEGA_FEATURE_DELAY_MS}ms` } as CSSProperties} aria-label={`${displayedItem.label} の詳細`}>
+          <nav key={displayedId} id={`mega-panel-${displayedId}`} className="mega-layout max-w-[1024px] mx-auto px-5" data-switching={isSwitching} style={{ '--feature-delay': `${MEGA_FEATURE_DELAY_MS}ms` } as CSSProperties} aria-label={`${displayedItem.label} の詳細`}>
             {renderDetails(displayedItem)}
           </nav>
         </div>

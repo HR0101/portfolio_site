@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: clamp(680px, 92svh, 900px);
+  min-height: clamp(680px, 92svh, 940px);
   overflow: clip;
   isolation: isolate;
   background: transparent;
@@ -24,7 +24,7 @@
 
 .rule {
   position: absolute;
-  top: 65px;
+  top: var(--apple-nav-height, 44px);
   left: 0;
   height: 1px;
   width: 100%;
@@ -36,19 +36,25 @@
 .layout {
   flex: 1;
   width: 100%;
-  max-width: 1240px;
-  margin: auto;
-  padding: 104px max(24px, 4vw) 32px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  max-width: var(--apple-width-editorial, 980px);
+  margin: 0 auto;
+  padding: clamp(80px, 9svh, 112px) 24px 36px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(28px, 4vw, 56px);
+  gap: 36px;
 }
 
 .copy {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 720px;
+  width: 100%;
   min-width: 0;
-  padding: 12px 0;
+  padding: 0;
   border-radius: 4px;
 }
 
@@ -63,9 +69,9 @@
 }
 
 .eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--hero-muted);
 }
 
@@ -74,11 +80,11 @@
 }
 
 .copy h1 {
-  margin: 18px 0 16px;
-  font-size: clamp(42px, 5vw, 72px);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: -0.06em;
+  margin: 10px 0 14px;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.07;
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }
 
 @property --title-wipe {
@@ -128,28 +134,33 @@
 }
 
 .lead {
-  font-size: clamp(14px, 1.2vw, 18px);
-  line-height: 1.8;
+  max-width: 600px;
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
+  color: var(--hero-muted);
   text-wrap: pretty;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  justify-content: center;
+  gap: 16px 24px;
   flex-wrap: wrap;
   margin-top: 24px;
 }
 
-/* 主な行動は，白黒を反転した硬いボタン（refinements.css の .glass-tinted．押すと 0.95 に沈む） */
+/* 主な行動は，白黒を反転したボタン（refinements.css の .glass-tinted．押すと 0.95 に沈む） */
 .cta {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 11px 22px;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 400;
 }
 
 .cta:active {
@@ -179,6 +190,7 @@
 }
 
 .showcaseSlot {
+  width: 100%;
   min-width: 0;
   display: flex;
   justify-content: center;
@@ -187,12 +199,14 @@
 .bottom {
   position: relative;
   width: 100%;
-  max-width: 1240px;
+  max-width: var(--apple-width-editorial, 980px);
   margin: 0 auto;
-  padding: 0 max(24px, 4vw) 36px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: end;
+  padding: 24px 24px 48px;
+  border-top: 1px solid var(--site-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  align-items: center;
+  gap: 24px 40px;
 }
 
 .statsWrap {
@@ -202,7 +216,7 @@
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px 36px;
+  gap: 20px 32px;
 }
 
 .stats > div {
@@ -213,12 +227,12 @@
 
 .stats dt {
   color: var(--hero-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .stats dd {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
@@ -238,8 +252,9 @@
 }
 
 .terminalWrap {
-  margin-top: 22px;
-  max-width: 480px;
+  margin-top: 0;
+  max-width: 100%;
+  width: 100%;
   min-width: 0;
 }
 
@@ -249,10 +264,15 @@
   font-size: 11px;
   opacity: 1;
   animation: none;
-  background: var(--hero-terminal);
-  color: inherit;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.2);
+  background: var(--site-card);
+  color: var(--site-card-ink);
+  border: 1px solid var(--site-card-line);
+  border-radius: var(--site-radius-panel);
+  -webkit-backdrop-filter: blur(var(--site-card-blur));
+  backdrop-filter: blur(var(--site-card-blur));
+  box-shadow:
+    0 0 0 1px var(--site-card-outer-ring),
+    inset 0 1px 0 0 var(--site-card-highlight);
 }
 
 .terminal :global(.typing-terminal-prompt) {
@@ -277,18 +297,14 @@
   }
 
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 96px 24px 28px;
+    padding: 76px 24px 28px;
     gap: 28px;
   }
 
   .bottom {
-    padding: 0 24px 36px;
-  }
-
-  .stats {
-    padding-top: 20px;
-    border-top: 1px solid var(--site-line);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 24px 36px;
+    gap: 20px;
   }
 }
 

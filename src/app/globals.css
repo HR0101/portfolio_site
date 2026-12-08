@@ -50,8 +50,8 @@
 html {
   /* アンカーリンクのスムーズスクロール */
   scroll-behavior: smooth;
-  /* 固定ヘッダーの高さぶん，スクロール位置を調整する */
-  scroll-padding-top: 5rem;
+  /* 44px 固定ナビの高さ＋余白 12px ぶん，スクロール位置を調整する */
+  scroll-padding-top: 3.5rem;
   /* sticky を壊さずに横方向のはみ出しを防ぐ */
   overflow-x: clip;
   scrollbar-color: var(--site-line) transparent;
@@ -59,12 +59,13 @@ html {
 
 body {
   font-family: var(--font-sans);
-  /* 本文の太さ（2026-12-04．ユーザー指定「文字をもっと太く」）．説明・本文は 500，ラベルと大きな見出しは 600，題名は 700 */
-  font-weight: 500;
+  /* Apple 基準の読み口：本文は 17px・太さ 400（500 は使わず，強調と見出しの 600 と明確に分ける） */
+  font-size: 17px;
+  font-weight: 400;
   /* 和文の約物を詰めて，かなと漢字の間隔を整える */
   font-feature-settings: 'palt' 1;
-  letter-spacing: 0.01em;
-  line-height: 1.8;
+  letter-spacing: -0.015em;
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
@@ -84,13 +85,14 @@ body {
   --site-accent-soft: #182d47;
 }
 
-/* 見出しは行間を詰め，改行位置を自然にする */
+/* 見出しは Apple 調のタイトな字詰めと太さ 600 を基本にする */
 h1,
 h2,
 h3,
 h4 {
-  line-height: 1.4;
-  letter-spacing: 0.005em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 

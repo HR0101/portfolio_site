@@ -46,12 +46,9 @@ export function moveGlassLight(glass: HTMLElement | null, clientX: number, clien
   glass.dataset.glassLit = 'true';
 }
 
+// カーソルが離れたら灯りだけを消す．位置（--glass-x など）は残し，カードの光が最後の場所で静かに引くようにする
 export function releaseGlassLight(glass: HTMLElement | null): void {
   if (!glass) return;
-  glass.style.removeProperty('--glass-x');
-  glass.style.removeProperty('--glass-y');
-  glass.style.removeProperty('--glass-px');
-  glass.style.removeProperty('--glass-py');
   delete glass.dataset.glassLit;
 }
 

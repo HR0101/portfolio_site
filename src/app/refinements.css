@@ -2,9 +2,9 @@
 :root {
   --portfolio-ease: var(--site-ease);
 }
-.portfolio-eyebrow { display:flex; align-items:center; gap:12px; font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--site-muted); }
-.portfolio-section-number { display:inline-flex; align-items:center; gap:12px; color:var(--heading-accent, var(--site-accent)); font-family:var(--font-mono); font-size:10px; letter-spacing:.04em; }
-.portfolio-section-number::after { content:''; width:26px; height:1px; background:currentColor; opacity:.45; }
+.portfolio-eyebrow { display:flex; justify-content:center; align-items:center; gap:8px; font-size:14px; font-weight:600; letter-spacing:-.01em; color:var(--site-muted); }
+.portfolio-section-number { display:inline-flex; align-items:center; gap:8px; color:var(--heading-accent, var(--site-accent)); font-family:var(--font-mono); font-size:12px; letter-spacing:.02em; opacity:.72; }
+.portfolio-section-number::after { display:none; }
 .portfolio-hero { padding: 150px 24px 70px; text-align: center; background: radial-gradient(ellipse at 50% 60%, #edf5fc 0%, transparent 62%); }
 .dark .portfolio-hero { background: radial-gradient(ellipse at 50% 60%, #102333 0%, transparent 62%); }
 .portfolio-hero-copy { max-width: 980px; margin: auto; }
@@ -31,10 +31,11 @@
 .portfolio-stats dt { color: var(--color-subtle); font-size: 10px; }
 .portfolio-stats dd { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
 .dark .portfolio-stats dt { color: #a1a1a6; }
-.portfolio-section-heading { margin-bottom: clamp(40px, 5vw, 64px); }
-/* 題名は，自己紹介の章の題名と同じ調子（太さ 400・字間を詰めて 1 つの塊に見せる）．2026-11-21 の世界観の統一 */
-.portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.045em; line-height: 1.2; font-weight: 600; }
-.portfolio-section-description { margin-top: 24px; max-width: 700px; font-size: 17px; line-height: 1.9; color: var(--site-muted); }
+.portfolio-section-heading { text-align:center; max-width:760px; margin-inline:auto; margin-bottom:clamp(44px, 5vw, 64px); }
+.portfolio-section-heading .reveal-line { display:none; }
+/* 題名は Apple のギャラリー見出しと同じく中央揃え・600 ウェイト・負の字間でまとめる */
+.portfolio-section-heading h2 { margin-top:10px; font-size:clamp(32px, 4vw, 48px); letter-spacing:-.025em; line-height:1.1; font-weight:600; }
+.portfolio-section-description { margin:16px auto 0; max-width:640px; font-size:clamp(17px, 1.7vw, 21px); font-weight:400; line-height:1.55; letter-spacing:-.01em; color:var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
 /* 連続水溜まり背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
 .puddle-content-flow { position:relative; z-index:2; }
@@ -242,32 +243,86 @@ footer { border-top: 1px solid #86868b26; }
   border: 1px solid var(--site-card-line);
   border-radius: var(--site-radius-card);
   background: var(--site-card);
-  box-shadow: inset 0 1px 0 0 var(--site-card-highlight);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  box-shadow:
+    0 0 0 1px var(--site-card-outer-ring),
+    inset 0 1px 0 0 var(--site-card-highlight);
+  -webkit-backdrop-filter: blur(var(--site-card-blur)) saturate(1.22);
+  backdrop-filter: blur(var(--site-card-blur)) saturate(1.22);
+  color: var(--site-card-ink);
   /* transition は書かない（各部品の登場・押下の transition を上書きしないため） */
+}
+:root .glass-dense::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--site-card-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
 }
 :root .glass {
   border-radius: var(--site-radius-panel);
 }
 :root .glass-tinted {
-  border: 1px solid var(--site-ink);
+  border: 1px solid var(--site-cobalt-accent);
   border-radius: 999px;
-  background: var(--site-ink);
-  box-shadow: none;
-  color: var(--site-surface);
+  background: var(--site-cobalt-accent);
+  box-shadow: 0 0 18px rgb(0 148 255 / 0.28);
+  color: #ffffff;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  /* 下からせり上がる塗り（.world-wipe-fill）は，反転した面を少しだけ沈める（文字は読みやすいまま） */
-  --wipe-color: color-mix(in srgb, var(--site-surface) 22%, transparent);
+  /* 下からせり上がる塗り（.world-wipe-fill）は，発光ブルーの中で静かに揺れる白膜にする */
+  --wipe-color: rgb(255 255 255 / 0.2);
 }
-/* 選ばれている・押されている状態は，白黒を反転する */
+/* 選ばれている・押されている状態は，発光ブルーピル＋白文字で強調する */
 :root :is(.glass, .glass-dense)[aria-pressed=true],
 :root :is(.glass, .glass-dense)[aria-checked=true],
 :root :is(.glass, .glass-dense)[aria-current=true] {
-  border-color: var(--site-ink);
-  background: var(--site-ink);
-  color: var(--site-surface);
+  border-color: var(--site-cobalt-accent);
+  background: var(--site-cobalt-accent);
+  box-shadow: 0 0 16px rgb(0 148 255 / 0.34);
+  color: #ffffff;
+}
+/* 1 か所だけを角丸なしの蛍光ブルーベタでマーキングするハイライト */
+:root .cobalt-highlight {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: 0;
+  background: var(--site-highlight-bg);
+  color: var(--site-highlight-ink);
+  font-weight: 500;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* 見出し上の中抜き 1px 白枠カプセルバッジ */
+:root .capsule-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 2px 12px;
+  border: 1px solid var(--site-badge-border);
+  border-radius: 9999px;
+  background: var(--site-badge-bg);
+  color: var(--site-badge-ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+/* 透明度だけで主従を表すテキスト階層（100% / 78% / 60%） */
+:root .ink-tier-100 {
+  color: var(--site-card-ink);
+}
+:root .ink-tier-78 {
+  color: var(--site-card-ink-secondary);
+}
+:root .ink-tier-60 {
+  color: var(--site-card-muted);
 }
 /* 触れられる部品だけ，ホバーとフォーカスで線が締まる（入れ物の面は変えない） */
 :root :is(a, button, label).glass:focus-visible,

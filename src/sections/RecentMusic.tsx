@@ -75,9 +75,16 @@ export function RecentMusic() {
   const total = tracks.length;
 
   return (
-    <SurfaceCard padding="lg" className={styles.card}>
+    <SurfaceCard
+      padding="lg"
+      watermark="♪"
+      className={styles.card}
+    >
       <div className={styles.block} data-testid="recent-music" data-ready={isReady ? 'true' : 'false'}>
-        <h3 className={styles.heading}>最近聴いた曲</h3>
+        <div className={styles.headingRow}>
+          <span className="capsule-badge">Now Playing</span>
+          <h3 className={`${styles.heading} ink-tier-100`}>最近聴いた曲</h3>
+        </div>
 
       <div
         className={styles.stage}
@@ -175,7 +182,7 @@ export function RecentMusic() {
           </li>
         ))}
       </ol>
-        <p className={styles.note}>Apple Music の再生履歴です．数分おきに更新されます．</p>
+        <p className={`${styles.note} ink-tier-60`}>Apple Music の再生履歴です．数分おきに更新されます．</p>
       </div>
     </SurfaceCard>
   );

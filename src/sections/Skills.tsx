@@ -79,7 +79,7 @@ export function Skills() {
   };
   return (
     <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 ${styles.section}`}>
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-[980px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading
             label="04. Skills"
@@ -91,15 +91,21 @@ export function Skills() {
           <span>MY DEVELOPMENT TOOLKIT</span>
           <span>技術と，それでつくったもの</span>
         </SurfaceCard>
-        <SurfaceCard padding="lg" className={styles.rows}>
+        <SurfaceCard
+        padding="lg"
+        watermark="04"
+        className={styles.rows}
+      >
           <Reveal>
             <SkillCard className={styles.native}>
               <div className={styles.lead}>
-                <div className={styles.cardTop}><span className={styles.index}>01</span><span className={styles.icon}><Code2 size={18} aria-hidden="true" /></span><span className={styles.category}>APP DEVELOPMENT</span><span className={styles.primaryBadge}>メインスキル</span></div>
+                <div className={styles.cardTop}><span className={styles.index}>01</span><span className={styles.icon}><Code2 size={18} aria-hidden="true" /></span><span className={`capsule-badge ${styles.category}`}>APP DEVELOPMENT</span><span className={styles.primaryBadge}>メインスキル</span></div>
                 <SkillName name="Swift" sub="/ SwiftUI" />
               </div>
               <div className={styles.body}>
-                <p className={styles.description}>iPhone と Mac のアプリを，企画から公開まで 1 人でつくっています．</p>
+                <p className={`${styles.description} ink-tier-78`}>
+                  iPhone と Mac のアプリを，<mark className="cobalt-highlight">企画から公開まで 1 人で</mark>つくっています．
+                </p>
                 <div className={styles.nativeVisual}>
                   <div className={styles.orbit} aria-hidden="true" />
                   <span className={`${styles.platform} ${styles.ios}`}>iOS</span>
@@ -126,12 +132,14 @@ export function Skills() {
           <Reveal delayMs={60}>
             <SkillCard className={styles.web}>
               <div className={styles.lead}>
-                <div className={styles.cardTop}><span className={styles.index}>02</span><span className={styles.icon}><Globe2 size={18} aria-hidden="true" /></span><span className={styles.category}>WEB EXPERIENCE</span></div>
+                <div className={styles.cardTop}><span className={styles.index}>02</span><span className={styles.icon}><Globe2 size={18} aria-hidden="true" /></span><span className={`capsule-badge ${styles.category}`}>WEB EXPERIENCE</span></div>
                 <SkillName name="TypeScript" sub="/ Next.js" />
               </div>
               <div className={styles.body}>
                 <div className={styles.webCopy}>
-                  <p className={styles.description}>集合駅を移動時間の公平さで選ぶ Web サービスと，このサイトをつくっています．</p>
+                  <p className={`${styles.description} ink-tier-78`}>
+                    集合駅を<mark className="cobalt-highlight">移動時間の公平さ</mark>で選ぶ Web サービスと，このサイトをつくっています．
+                  </p>
                   <p className={styles.evidence}>EkiHub・このポートフォリオサイト</p>
                   <span className={styles.linkEntrance}><Link className={`${styles.textLink} press-effect`} href="#works">Web サービスへ <ArrowUpRight size={16} aria-hidden="true" /></Link></span>
                 </div>
@@ -144,11 +152,13 @@ export function Skills() {
           <Reveal delayMs={60}>
             <SkillCard className={styles.python}>
               <div className={styles.lead}>
-                <div className={styles.cardTop}><span className={styles.index}>03</span><span className={styles.icon}><Terminal size={18} aria-hidden="true" /></span><span className={styles.category}>AUTOMATION</span></div>
+                <div className={styles.cardTop}><span className={styles.index}>03</span><span className={styles.icon}><Terminal size={18} aria-hidden="true" /></span><span className={`capsule-badge ${styles.category}`}>AUTOMATION</span></div>
                 <SkillName name="Python" />
               </div>
               <div className={styles.body}>
-                <p className={styles.description}>動画をターミナルの文字で再生する CLI などをつくっています．</p>
+                <p className={`${styles.description} ink-tier-78`}>
+                  動画を<mark className="cobalt-highlight">ターミナルの文字で再生する CLI</mark> などをつくっています．
+                </p>
                 <div className={styles.diagramVisual}>
                   <ArchitectureDiagram spec={SKILLS_PYTHON_DIAGRAM} accent="var(--site-ink)" compact />
                 </div>
@@ -161,11 +171,13 @@ export function Skills() {
           <Reveal delayMs={60}>
             <SkillCard className={styles.hardware}>
               <div className={styles.lead}>
-                <div className={styles.cardTop}><span className={styles.index}>04</span><span className={styles.icon}><Cpu size={18} aria-hidden="true" /></span><span className={styles.category}>HARDWARE</span></div>
+                <div className={styles.cardTop}><span className={styles.index}>04</span><span className={styles.icon}><Cpu size={18} aria-hidden="true" /></span><span className={`capsule-badge ${styles.category}`}>HARDWARE</span></div>
                 <SkillName name="C" sub="/ Arduino" />
               </div>
               <div className={styles.body}>
-                <p className={styles.description}>赤外線の同期信号で，最大 5 台が輪唱する合奏システムをつくりました．</p>
+                <p className={`${styles.description} ink-tier-78`}>
+                  赤外線の同期信号で，<mark className="cobalt-highlight">最大 5 台が輪唱する合奏システム</mark>をつくりました．
+                </p>
                 <div className={styles.circuit} aria-hidden="true"><span /><span /><Cpu size={32} /><span /><span /></div>
                 <p className={styles.evidence}>組込み開発・低レイヤプログラミング<br />電子工作・IoT プロトタイピング</p>
                 {FEATURES.skillLab && <a className={`${styles.labLink} press-effect`} href="#skill-lab" onClick={() => openLab('hardware')}>展示を見る <ArrowUpRight size={15} aria-hidden="true" /></a>}

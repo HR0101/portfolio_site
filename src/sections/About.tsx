@@ -15,7 +15,9 @@ interface DomainCardSpec {
   index: string;
   label: string;
   title: string;
-  description: string;
+  descBefore: string;
+  highlightPhrase: string;
+  descAfter: string;
   href: string;
   linkLabel: string;
 }
@@ -26,7 +28,9 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '01',
     label: 'Learning',
     title: '情報系の学生',
-    description: '大学で情報工学を学びながら，授業の枠を超えて日々新しい技術を吸収しています．',
+    descBefore: '大学で情報工学を学びながら，',
+    highlightPhrase: '授業の枠を超えて',
+    descAfter: '日々新しい技術を吸収しています．',
     href: '#profile',
     linkLabel: 'プロフィール・経歴を見る',
   },
@@ -35,7 +39,9 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '02',
     label: 'App development',
     title: 'iOS / macOSアプリ開発',
-    description: `2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに${SWIFT_APPS.length}本のプロダクトを制作．企画から設計・実装・公開まで一貫して1人で手がけ，すべてのソースコードを GitHub に公開しています．`,
+    descBefore: `2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに${SWIFT_APPS.length}本のプロダクトを制作．`,
+    highlightPhrase: '企画から設計・実装・公開まで一貫して1人で',
+    descAfter: '手がけ，すべてのソースコードを GitHub に公開しています．',
     href: '#projects',
     linkLabel: 'つくったアプリへ',
   },
@@ -44,7 +50,9 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '03',
     label: 'Hardware',
     title: '組込み・電子工作',
-    description: 'C / Arduino を使ったハードウェア寄りの開発も好きで，ソフトとハードの両面から物事を考えます．',
+    descBefore: 'C / Arduino を使ったハードウェア寄りの開発も好きで，',
+    highlightPhrase: 'ソフトとハードの両面',
+    descAfter: 'から物事を考えます．',
     href: '#skills',
     linkLabel: '使っている技術へ',
   },
@@ -53,7 +61,9 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '04',
     label: 'Web & games',
     title: 'Web とゲーム',
-    description: `アプリのほかに，集合場所を決める Web サービス${WEB_WORKS.length}本と，ブラウザで遊べるゲーム${GAME_WORKS.length}本もつくっています．`,
+    descBefore: 'アプリのほかに，',
+    highlightPhrase: `集合場所を決める Web サービス${WEB_WORKS.length}本`,
+    descAfter: `と，ブラウザで遊べるゲーム${GAME_WORKS.length}本もつくっています．`,
     href: '#works',
     linkLabel: 'Web サービス・ゲームへ',
   },
@@ -91,7 +101,7 @@ function AboutStatement() {
 export function About() {
   return (
     <section id="about" data-testid="about-section" className={`scroll-mt-24 py-24 md:py-32 ${styles.section}`}>
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.introCard}>
           <SectionHeading label="01. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
         </SurfaceCard>
@@ -102,15 +112,20 @@ export function About() {
               <SurfaceCard
                 as="article"
                 padding="lg"
+                watermark={card.index}
                 className={styles.card}
               >
                 <header className={styles.cardHead}>
-                  <span className={styles.index}>{card.index}</span>
-                  <span className={styles.label}>{card.label}</span>
+                  <span className={`${styles.index} ink-tier-60`}>{card.index}</span>
+                  <span className={`capsule-badge ${styles.label}`}>{card.label}</span>
                 </header>
 
-                <h3 className={styles.title}>{card.title}</h3>
-                <p className={styles.description}>{card.description}</p>
+                <h3 className={`${styles.title} ink-tier-100`}>{card.title}</h3>
+                <p className={`${styles.description} ink-tier-78`}>
+                  {card.descBefore}
+                  <mark className="cobalt-highlight">{card.highlightPhrase}</mark>
+                  {card.descAfter}
+                </p>
 
                 <div className={styles.evidenceSlot}>
                   {card.id === 'learn' && (
@@ -135,12 +150,12 @@ export function About() {
                           />
                         ))}
                       </div>
-                      <span className={styles.evidenceBadge}>{SWIFT_APPS.length} Apps</span>
+                      <span className={`capsule-badge ${styles.evidenceBadge}`}>{SWIFT_APPS.length} Apps</span>
                     </div>
                   )}
 
                   {card.id === 'hardware' && (
-                    <p className={styles.evidenceText}>
+                    <p className={`${styles.evidenceText} ink-tier-60`}>
                       <span>C / Arduino</span>
                       <span>赤外線同期 5 台輪唱合奏（hackathon_42）</span>
                     </p>
@@ -149,7 +164,7 @@ export function About() {
                   {card.id === 'trust' && (
                     <div className={styles.appEvidence}>
                       <img src="/projects/works/ekihub.svg" alt="EkiHub アイコン" width={32} height={32} className={styles.miniIcon} />
-                      <p className={styles.evidenceText}>
+                      <p className={`${styles.evidenceText} ink-tier-60`}>
                         <span>ekihub.jp</span>
                         <span>ブラウザゲーム {GAME_WORKS.length}本</span>
                       </p>
