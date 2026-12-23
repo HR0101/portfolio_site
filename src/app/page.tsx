@@ -1,3 +1,4 @@
+import './home.css';
 import { Hero } from '../sections/Hero';
 import { About } from '../sections/About';
 import { Skills } from '../sections/Skills';
@@ -87,12 +88,12 @@ export default function HomePage() {
       <GlassRainSplash />
       <div className="puddle-content-flow">
         <Hero />
-        <About />
-        <Profile />
         <div className="post-about-prism-band">
           <div className="post-about-prism-content">
             <Projects />
             <Works />
+            <About />
+            <Profile />
             {FEATURES.lab && <LabTeaser />}
             <Skills />
             <GitHubActivity />

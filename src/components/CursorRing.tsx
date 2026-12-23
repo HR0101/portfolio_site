@@ -129,9 +129,7 @@ export function CursorRing() {
       document.documentElement.addEventListener('pointerleave', leave, { signal });
       window.addEventListener('blur', leave, { signal });
       const unsubscribe = subscribeToScroll(() => { updateProgress(); clear(); });
-      const resizeObserver = new ResizeObserver(updateProgress);
-      resizeObserver.observe(document.documentElement);
-      resizeObserver.observe(document.body);
+      window.addEventListener('resize', updateProgress, { signal, passive: true });
       window.addEventListener('pageshow', updateProgress, { signal });
       document.documentElement.setAttribute('data-dot-cursor', '');
       document.addEventListener('visibilitychange', () => {
@@ -142,7 +140,6 @@ export function CursorRing() {
       dispose = () => {
         controller.abort();
         unsubscribe();
-        resizeObserver.disconnect();
         tracker.dispose();
         cancelAnimationFrame(frame);
         resetCardTilt(card, cardTilt);
@@ -164,6 +161,8 @@ export function CursorRing() {
       window.removeEventListener('portfolio:motion-change', setup);
     };
   }, [pathname]);
+
+  if (pathname === '/') return null;
 
   return (
     <div ref={ref} data-motion-cursor className={styles.cursor} aria-hidden="true">

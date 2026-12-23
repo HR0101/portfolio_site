@@ -35,8 +35,6 @@
   /* 差し色：発光ブルー（#0094ff）＋虹色の屈折光 */
   --site-cobalt-accent: #0094ff;
   --site-cobalt-deep: #1a73e8;
-  --site-highlight-bg: #0094ff;
-  --site-highlight-ink: #ffffff;
   --site-badge-bg: rgb(12 30 74 / 0.06);
   --site-badge-border: rgb(12 30 74 / 0.24);
   --site-badge-ink: #0c1e4a;
@@ -121,8 +119,6 @@
   --site-card-grain-opacity: 0.05;
   --site-cobalt-accent: #0094ff;
   --site-cobalt-deep: #1a73e8;
-  --site-highlight-bg: #0094ff;
-  --site-highlight-ink: #ffffff;
   --site-badge-bg: rgb(255 255 255 / 0.08);
   --site-badge-border: rgb(255 255 255 / 0.58);
   --site-badge-ink: #ffffff;

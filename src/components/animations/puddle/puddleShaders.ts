@@ -2,7 +2,7 @@
 // 1. SIM_FRAGMENT_SHADER: 9 点等方ラプラシアンによる 2D 減衰波動方程式と雨粒／押下インパルスの注入．
 // 2. RENDER_FRAGMENT_SHADER: 高さ場からの Sobel 法線・フレネル反射・スネル屈折・コースティクス・
 //    GGX 鏡面ハイライト・底面質感（ダーク＝夜の濡れたアスファルト／ライト＝同一構造のペールシルバー濡れ路面）・
-//    4 区間の縦長にじみ光・細い電線・世界観の映り込み（点描の惑星の点と線の三角錐）・
+//    4 区間の縦長にじみ光・街の明かりの映り込み・
 //    地面に広く当たる 4 色のネオンの光（形は映さない）を 1 パスで合成する．
 
 // 全画面を覆う大きな三角形 1 枚（頂点バッファ不要．gl_VertexID のみで生成）
@@ -194,11 +194,11 @@ uniform float uRevealOutside;
 uniform vec3 uMoodWarm;
 uniform vec3 uMoodCool;
 uniform vec3 uMoodAccent;
-uniform float uWireStrength;
 uniform float uLanternGlow;
 uniform float uNeonGlow;
 // 日本の今の時刻で変わる路地の明かり（夜 1・昼 0.12．光柱・提灯・ネオンに掛ける）
 uniform float uLightsOn;
+uniform float uWind;
 
 // 地面に当たる 4 色のネオンの光（puddle.ts の PUDDLE_NEON_SIGNS・getPuddleNeonPlacements）
 // xy = 光の中心（CSS px．画面の左上が 0），z = 大きさの倍率，w = 明るさ（ちらつきを含む．0 で描かない）
@@ -235,13 +235,8 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-vec2 hash22(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.xx + p3.yz) * p3.zy);
-}
-
-float valueNoise(vec2 p) {
+// 補間した高さと，その勾配を同じ 4 点から求める．値だけを使う箇所では勾配の計算は不要．
+vec3 noiseWithSlope(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
@@ -249,7 +244,14 @@ float valueNoise(vec2 p) {
   float b = hash12(i + vec2(1.0, 0.0));
   float c = hash12(i + vec2(0.0, 1.0));
   float d = hash12(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  float low = mix(a, b, u.x);
+  float high = mix(c, d, u.x);
+  vec2 slope = 6.0 * f * (1.0 - f) * vec2(mix(b - a, d - c, u.y), high - low);
+  return vec3(mix(low, high, u.y), slope);
+}
+
+float valueNoise(vec2 p) {
+  return noiseWithSlope(p).x;
 }
 
 float fbm2(vec2 p) {
@@ -264,85 +266,36 @@ float fbm2(vec2 p) {
   return v;
 }
 
-// ===== 底面の質感（プロシージャル生成）=====
+// 路面の座標だけで石肌を決め，光源や時間が変わっても粒の位置は固定する．
+void wetPavement(vec2 p, out vec3 albedo, out vec2 slope, out float film) {
+  // 低いところに薄く水が残る．数十 cm の起伏から石粒まで連続的につなぐ．
+  vec2 ground = p * vec2(1.0, 1.22);
+  float hollows = fbm2(ground * 0.62 + vec2(4.2, -2.7));
+  float bed = fbm2(ground * 5.1 + vec2(-3.7, 8.1));
 
-// ダーク：夜の濡れたアスファルト（骨材・湿り気・微細粒・水膜の厚みむら）
-void evalWetAsphalt(vec2 worldP, out vec3 albedo, out float microBump, out float waterFilm) {
-  // 広域の路面うねりと水溜まりの浅深（深い水溜まりと湿った粗面のメリハリを一段リアルにする）
-  float poolField = fbm2(worldP * 0.44 + vec2(4.2, -2.7));
-  waterFilm = smoothstep(0.28, 0.70, poolField);
+  // 粗い骨材と細かな砕石の向きをずらす．傾きは路面の座標に戻してから合成する．
+  const mat2 coarseAxis = mat2(0.8, 0.6, -0.6, 0.8);
+  const mat2 fineAxis = mat2(0.96, -0.28, 0.28, 0.96);
+  vec3 stone = noiseWithSlope(coarseAxis * ground * 37.0);
+  vec3 grit = noiseWithSlope(fineAxis * ground * 79.0 + vec2(31.5, 7.4));
+  float grain = valueNoise(ground * 126.0 + vec2(8.9, -17.2));
+  float height = dot(vec3(stone.x, grit.x, grain) - 0.5, vec3(0.37, 0.41, 0.22));
+  float wetness = hollows - 0.32 * (bed - 0.44) - 0.26 * height;
+  film = mix(0.13, 0.91, smoothstep(0.20, 0.70, wetness));
 
-  // 中粒の舗装骨材
-  float coarse = fbm2(worldP * 6.5);
-  // 細かい鉱物チップ（セルラー風ジッター）
-  vec2 chipGrid = worldP * 42.0;
-  vec2 ci = floor(chipGrid);
-  vec2 cf = fract(chipGrid);
-  vec2 chipOffset = hash22(ci) * 0.65 + 0.175;
-  float chipDist = length(cf - chipOffset);
-  float chip = (1.0 - smoothstep(0.14, 0.36, chipDist)) * hash12(ci + 11.7);
-
-  // 超微細アスファルト粒子
-  float fineGrain = valueNoise(worldP * 92.0);
-  // ごく細い舗装の継ぎ目・ひび（写真的なリアリティ）
-  float crackWarp = fbm2(worldP * 1.9 + vec2(9.1, 2.3));
-  float crackLine = 1.0 - smoothstep(0.008, 0.028, abs(fract(worldP.x * 0.28 + crackWarp * 0.26) - 0.5));
-
-  // 濡れたアスファルトは水膜が厚いほど暗く締まる
-  vec3 dryish = mix(uSubstrateBase, uSubstrateAlt, coarse * 0.75 + fineGrain * 0.25);
-  dryish += uGroutOrGrain * (chip * 0.36);
-  albedo = dryish * mix(1.0, 0.58, waterFilm);
-  albedo *= (1.0 - crackLine * 0.38);
-
-  // 水が薄い箇所ほど骨材の微細凹凸が水面にうっすら現れる
-  microBump = ((coarse - 0.5) * 0.45 + (fineGrain - 0.5) * 0.55 + chip * 0.38) * mix(1.0, 0.16, waterFilm);
+  // 薄い膜から露出する石の縁だけが細かく光り，水で埋まった所は滑らかに反射する．
+  float exposed = 1.0 - film;
+  slope = (stone.yz * coarseAxis * 0.032 + grit.yz * fineAxis * 0.043)
+        * (0.15 + exposed * 0.95);
+  float mineral = clamp(0.48 + 0.65 * (bed - 0.44) + height * 1.75, 0.0, 1.0);
+  vec3 base = mix(uSubstrateBase, uSubstrateAlt, mineral);
+  float fleck = smoothstep(0.13, 0.38, height) * exposed;
+  base = mix(base, uGroutOrGrain, fleck * 0.60);
+  vec3 wetTint = uThemeDark > 0.5 ? vec3(0.57) : vec3(0.855, 0.885, 0.925);
+  albedo = base * mix(vec3(1.0), wetTint, film);
 }
 
-// ライト：ダークの濡れたアスファルトと同一構造の「ペールシルバーの連続濡れ路面」
-// 浅深の連続的な水膜むら（深い鏡面プール＋浅く濡れた微細石肌）と白い石英チップのきらめき，
-// ごく細いヘアラインひびで，ダークの姉妹テーマとして一目で調和するクリーンな濡れ質感を再現する．
-void evalWetPalePavement(vec2 worldP, out vec3 albedo, out float microBump, out float waterFilm) {
-  // ダークと同一の広域路面うねりと水膜の浅深（途切れず全面がしっとり濡れた 1 枚の路面）
-  float poolField = fbm2(worldP * 0.44 + vec2(4.2, -2.7));
-  waterFilm = smoothstep(0.28, 0.70, poolField);
-
-  // ダークと同一の空間周波数による中粒石肌・微細石英チップ・超微細粒（濡れた微細きらめきを生む）
-  float coarse = fbm2(worldP * 6.5);
-  vec2 chipGrid = worldP * 42.0;
-  vec2 ci = floor(chipGrid);
-  vec2 cf = fract(chipGrid);
-  vec2 chipOffset = hash22(ci) * 0.65 + 0.175;
-  float chipDist = length(cf - chipOffset);
-  float chip = (1.0 - smoothstep(0.14, 0.36, chipDist)) * hash12(ci + 11.7);
-  float fineGrain = valueNoise(worldP * 92.0);
-
-  // ごく細いヘアラインひび（明るい路面で太い灰色の帯にならないよう幅を 1/6 に絞り，所々で途切れさせる）
-  float crackWarp = fbm2(worldP * 1.9 + vec2(9.1, 2.3));
-  float crackFade = smoothstep(0.46, 0.76, fbm2(worldP * 0.85 + vec2(-3.4, 5.1)));
-  float crackLine =
-    (1.0 - smoothstep(0.0008, 0.0038, abs(fract(worldP.x * 0.28 + crackWarp * 0.26) - 0.5))) * crackFade;
-
-  // ペールシルバーの路面：砂粒の汚れ感を避け，チップは明るい石英のきらめきとして馴染ませる
-  vec3 dryish = mix(uSubstrateBase, uSubstrateAlt, coarse * 0.72 + fineGrain * 0.28);
-  dryish = mix(dryish, uGroutOrGrain, chip * 0.28);
-  // 水膜が厚い鏡面プールほど冷たく一段締まり，浅く湿った石肌とのコントラストと純白光柱の輝きを引き立てる
-  albedo = dryish * mix(vec3(1.0), vec3(0.845, 0.875, 0.918), waterFilm);
-  albedo *= (1.0 - crackLine * 0.065);
-
-  // ダークと同等の微細凹凸を浅い濡れ領域へ与え，低角 GGX 光源で細かい濡れきらめきを生む（深い水膜では鏡面化）
-  microBump = ((coarse - 0.5) * 0.44 + (fineGrain - 0.5) * 0.52 + chip * 0.36) * mix(1.0, 0.14, waterFilm);
-}
-
-// ===== 空・東京の裏路地ムード（にじみ光・細い電線）・世界観の映り込み =====
-
-// 頭上を横切る 2 本のごく細いカテナリー曲線電線（波で R が揺れると水面の電線もリアルに歪む）
-float evalOverheadWires(vec2 skyP) {
-  float sag1 = -1.36 + 0.095 * (skyP.x + 0.08) * (skyP.x + 0.08) + 0.045 * skyP.x;
-  float sag2 = -1.64 + 0.115 * (skyP.x - 0.10) * (skyP.x - 0.10) - 0.032 * skyP.x;
-  float w1 = 1.0 - smoothstep(0.0045, 0.015, abs(skyP.y - sag1));
-  float w2 = 1.0 - smoothstep(0.0040, 0.013, abs(skyP.y - sag2));
-  return clamp(w1 * 0.85 + w2 * 0.65, 0.0, 1.0);
-}
+// ===== 空と街の明かりの映り込み =====
 
 vec3 sampleSkyReflection(vec3 R, float timeSec) {
   float elev = clamp(R.y, 0.0, 1.0);
@@ -370,8 +323,6 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
   lightSize[3] = 0.18;
   lightSize[4] = 0.24;
 
-  // 頭上の細い電線の影（空の明るい帯を横切り，路地裏の奥行きを添える）
-  float wires = evalOverheadWires(skyP) * uWireStrength;
   vec2 washShift = vec2(drift * 0.6, -drift * 0.35);
 
   if (uThemeDark > 0.5) {
@@ -409,9 +360,6 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
       float neonWash = exp(-dot(neonD, neonD) / 0.42);
       sky += uMoodWarm * neonWash * 0.14 * uNeonGlow * uLightsOn;
     }
-
-    // 頭上の細い電線が空の光をわずかに横切る
-    sky *= (1.0 - wires * 0.52);
 
     // 4 色の光を輪郭のわからない非常に柔らかな面として路面へ溶かし込む
     vec2 sp = skyP + washShift;
@@ -455,9 +403,6 @@ vec3 sampleSkyReflection(vec3 R, float timeSec) {
       float neonWash = exp(-dot(neonD, neonD) / 0.42);
       sky = mix(sky, uMoodWarm, clamp(neonWash * 0.18 * uNeonGlow * uLightsOn, 0.0, 0.24));
     }
-
-    // 頭上の細い電線シルエット（ペールシルバーに溶け込む涼しいスレート色）
-    sky = mix(sky, vec3(0.42, 0.48, 0.58), wires * 0.36);
 
     // 4 色の光を輪郭のわからない非常に淡い水彩の滲みとして重ねる
     vec2 sp = skyP + washShift;
@@ -521,7 +466,7 @@ float textCover(vec2 cssPos) {
     vec4 rect = uTextRects[i];
     vec2 halfSize = max((rect.zw - rect.xy) * 0.5, vec2(1.0));
     float dist = sdRoundBox(cssPos - (rect.xy + rect.zw) * 0.5, halfSize, 0.0);
-    cover = max(cover, 1.0 - smoothstep(-6.0, 40.0, dist));
+    cover = max(cover, 1.0 - smoothstep(-40.0, 98.0, dist));
   }
   return cover;
 }
@@ -536,8 +481,8 @@ const float NEON_LIGHT_RADIUS_DOWN = 480.0;
 const float NEON_LIGHT_CUTOFF = 4.5;
 const float NEON_LIGHT_FALLOFF = 1.6;
 // 3 つの層の濃さ
-const float NEON_WASH = 0.3;
-const float NEON_STREAK = 0.42;
+const float NEON_WASH = 0.34;
+const float NEON_STREAK = 0.32;
 const float NEON_GLINT = 0.9;
 const float NEON_STRENGTH_DARK = 0.8;
 const float NEON_STRENGTH_LIGHT = 0.62;
@@ -547,8 +492,23 @@ vec3 applyNeonLight(vec3 color, vec2 cssPos, vec3 waveNormal, vec2 worldP, float
   float lights = mix(0.62, 1.0, uLightsOn);
   float deep = smoothstep(0.2, 0.85, film);
   float phase = uReduced > 0.5 ? 0.0 : uTimeSec;
-  float textFade = 1.0;
-  bool textChecked = false;
+  float cover = textCover(cssPos);
+  float textFade = 1.0 - cover * 0.86;
+  // 水面全体の明度を整え，文字の近くでは光の映り込みだけを弱める。
+  if (dark) color *= vec3(0.76, 0.82, 0.89);
+  else color = mix(color, vec3(0.98), 0.14);
+
+  // 遠い車のライトの映り込み。水面の傾きで崩し，通過後は次の車まで消す。
+  float passTime = mod(phase + 6.0, 21.0);
+  if (dark && uReduced < 0.5 && passTime < 4.5 && uLightsOn > 0.25) {
+    vec2 p = cssPos / uViewportSize + waveNormal.xz * vec2(0.19, -0.31);
+    float lane = 0.69 + 0.08 * p.x;
+    float dx = p.x - mix(-0.15, 1.15, passTime / 4.5);
+    float dy = (p.y - lane) * (p.y < lane ? 32.0 : 6.0);
+    float headlamps = abs(dx) - 0.024;
+    float glimmer = exp(-3200.0 * headlamps * headlamps - dy * dy);
+    color += vec3(1.0, 0.84, 0.62) * glimmer * (0.12 + slopeEnergy * 0.2) * textFade * uLightsOn;
+  }
 
   for (int i = 0; i < 4; i++) {
     vec4 neon = uNeonSigns[i];
@@ -560,22 +520,12 @@ vec3 applyNeonLight(vec3 color, vec2 cssPos, vec3 waveNormal, vec2 worldP, float
     float r2 = dot(q, q);
     if (r2 > NEON_LIGHT_CUTOFF) continue;
 
-    if (!textChecked) {
-      textFade = 1.0 - textCover(cssPos) * 0.86;
-      textChecked = true;
-    }
-
     float falloff = exp(-r2 * NEON_LIGHT_FALLOFF);
-    // 縦に伸びる光の筋：縦に引き伸ばしたノイズ（太い筋と細い筋）．水面のうねりで左右に揺れ，路面と一緒に流れる
-    float sway = sin(cssPos.y * 0.018 + phase * 1.3 + float(i) * 1.7) * 0.12;
-    float wide = valueNoise(vec2(d.x / s * 0.03 + sway + float(i) * 7.3, worldP.y * 0.9 + phase * 0.04));
-    float fine = valueNoise(vec2(d.x / s * 0.11 - sway * 2.0 - float(i) * 3.1, worldP.y * 2.4 - phase * 0.07));
-    float streak = smoothstep(0.25, 0.95, wide * 0.62 + fine * 0.38);
-    // 筋は，さざなみと骨材が光を拾う所で横に細かく途切れる
-    float broken = mix(0.6, 1.0, smoothstep(0.3, 0.8, valueNoise(vec2(worldP.x * 8.0 + float(i) * 5.1, worldP.y * 24.0))));
-
+    // 縦ににじむ光を路面の法線と水膜で崩す．横方向に区切るマスクは使わない．
+    vec2 lightUV = vec2(d.x / s * 0.024 + float(i) * 7.3, worldP.y * 1.2 + phase * 0.04);
+    float streak = valueNoise(lightUV + vec2((film - 0.5) * 0.75, 0.0));
     float wash = falloff * NEON_WASH * mix(0.7, 1.0, deep);
-    float streakLight = falloff * streak * broken * NEON_STREAK * mix(0.3, 1.0, deep);
+    float streakLight = falloff * streak * streak * NEON_STREAK * mix(0.3, 1.0, deep);
     float glint = slopeEnergy * falloff * NEON_GLINT;
     float amount = (wash + streakLight + glint) * neon.w * lights * textFade;
     vec3 neonColor = uNeonColors[i];
@@ -664,7 +614,7 @@ void main() {
 
   // 風による微細な水面さざなみ（ダーク・ライトとも自然な湿度感を出す控えめな揺れ）
   float breezePhase = uReduced > 0.5 ? 0.0 : uTimeSec * 0.72;
-  float breezeAmp = uThemeDark > 0.5 ? 0.0055 : 0.0085;
+  float breezeAmp = (uThemeDark > 0.5 ? 0.0055 : 0.0085) * uWind;
   float breezeX =
     sin(worldP.x * 2.8 + worldP.y * 1.6 + breezePhase) * breezeAmp +
     cos(worldP.x * 5.9 - worldP.y * 3.8 - breezePhase * 1.15) * (breezeAmp * 0.50);
@@ -672,7 +622,7 @@ void main() {
     cos(worldP.y * 2.6 - worldP.x * 1.5 - breezePhase * 0.85) * breezeAmp +
     sin(worldP.y * 5.4 + worldP.x * 3.5 + breezePhase * 0.95) * (breezeAmp * 0.50);
 
-  // 底面の仮評価から微細な表面うねりを得る（vUv.y 上向き＝3D -Z 方向のため Z 法線は +dhdy で押し下げが正しく凹に見える）
+  // 波と風による水面の法線を求める（vUv.y 上向き＝3D -Z 方向のため Z 法線は +dhdy で押し下げが正しく凹に見える）
   vec3 rawNormal = normalize(vec3(
     -(dhdx * uNormalScale + breezeX + shorelineSlope.x),
     1.0,
@@ -690,115 +640,64 @@ void main() {
   vec2 refractOffset = T.xz * (uRefractionDepth / max(0.26, -T.y));
   vec2 refractedWorldP = worldP + refractOffset;
 
+  vec3 substrateColor;
+  vec2 pavementSlope;
+  float film;
+  wetPavement(refractedWorldP, substrateColor, pavementSlope, film);
+  // 奥では石粒が細かく見えるため，法線の揺れを抑えて反射のちらつきを防ぐ．
+  pavementSlope *= mix(1.0, 0.58, vUv.y);
+  vec3 N = normalize(rawNormal - vec3(pavementSlope.x, 0.0, pavementSlope.y));
+  float roughness = uSpecularRoughness * mix(1.36, 0.88, film);
+
+  // 水膜の厚さと視線の角度で，路面の色と映り込む光の割合を変える．
+  bool dark = uThemeDark > 0.5;
+  float slopeEnergy = clamp(length(vec2(dhdx, dhdy)) * 14.0, 0.0, 1.0);
+  float NdotV = clamp(dot(N, V), 0.0, 1.0);
+  float schlick = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - NdotV, 5.0);
+  float filmBoost = dark ? mix(0.68, 1.05, film) : mix(0.60, 1.08, film);
+  float fresnel = clamp(mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.1, 0.0, 1.0)) * filmBoost, dark ? 0.06 : 0.08, 0.90);
+  vec3 R = reflect(-V, N);
+  R.y = max(0.02, R.y);
+  vec3 reflection = sampleSkyReflection(R, uTimeSec);
+  vec3 glints = evalSpecularGlints(N, V, roughness);
+
+  // 波の峰に集まる光と谷の屈折影．
   vec3 color;
-  float waveGrad = length(vec2(dhdx, dhdy));
-  float slopeEnergy = clamp(waveGrad * 14.0, 0.0, 1.0);
-
-  if (uThemeDark > 0.5) {
-    // ===== ダークモード：夜の濡れたアスファルト水溜まり（現行のお気に入り質感を維持）=====
-    vec3 substrateColor;
-    float microBump;
-    float extraMask;
-    evalWetAsphalt(refractedWorldP, substrateColor, microBump, extraMask);
-
-    vec3 N = normalize(vec3(
-      rawNormal.x + microBump * 0.065,
-      rawNormal.y,
-      rawNormal.z - microBump * 0.052
-    ));
-
+  if (dark) {
     float caustic = pow(clamp(convergence * 6.4, 0.0, 1.0), 1.35);
     float trough = pow(clamp(-convergence * 5.2, 0.0, 1.0), 1.25);
     substrateColor *= 1.0 - trough * 0.24;
-    substrateColor += uSpecularColor * caustic * 0.075 * (0.45 + 0.55 * extraMask);
-
-    float NdotV = clamp(dot(N, V), 0.0, 1.0);
-    float schlick = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - NdotV, 5.0);
-    float filmBoost = mix(0.68, 1.05, extraMask);
-    float fresnel = clamp(mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.1, 0.0, 1.0)) * filmBoost, 0.06, 0.90);
-
-    vec3 R = reflect(-V, N);
-    R.y = max(0.02, R.y);
-    vec3 reflection = sampleSkyReflection(R, uTimeSec);
-
+    substrateColor += uSpecularColor * caustic * 0.075 * (0.45 + 0.55 * film);
     color = mix(substrateColor, reflection, fresnel);
-    vec3 glints = evalSpecularGlints(N, V, uSpecularRoughness);
     color += glints * (0.38 + 0.82 * slopeEnergy);
-
-    if (uUseFloat > 0.5 && cState.z > 0.02) {
-      int idx = int(clamp(floor(cState.w * 4.0), 0.0, 3.0));
-      vec3 dropTint = uWorldAccents[0];
-      if (idx == 1) dropTint = uWorldAccents[1];
-      else if (idx == 2) dropTint = uWorldAccents[2];
-      else if (idx == 3) dropTint = uWorldAccents[3];
-      float dropFlash = cState.z * cState.z;
-      color += mix(uSpecularColor, dropTint, 0.35) * dropFlash * 0.38;
-    }
-
-    if (ringCrest > 0.005) {
-      vec3 rimTint = mix(uSpecularColor, uWorldAccents[3], 0.36);
-      color += rimTint * ringCrest * 0.42;
-    }
-
-    color = applyNeonLight(color, cssPos, rawNormal, worldP, extraMask, slopeEnergy, true);
   } else {
-    // ===== ライトモード：ダークモードと同一構造のペールシルバー連続濡れ路面 =====
-    // 全面が途切れず濡れた 1 枚の路面（浅深の waterFilm）＋5 箇所の縦長光柱＋4 区間ムード＋細い電線＋
-    // 粘土影（rimShadow）のない透明な波紋光学（GGX 純白照り返し＋コースティクス＋淡スレート屈折陰影）で合成する．
-    vec3 substrateColor;
-    float microBump;
-    float extraMask;
-    evalWetPalePavement(refractedWorldP, substrateColor, microBump, extraMask);
-
-    vec3 N = normalize(vec3(
-      rawNormal.x + microBump * 0.068,
-      rawNormal.y,
-      rawNormal.z - microBump * 0.054
-    ));
-
-    // 波の峰に集まる明るいコースティクスと，谷の澄んだペールスレート屈折陰影（濁った粘土影は使わない）
     float caustic = pow(clamp(convergence * 6.8, 0.0, 1.0), 1.32);
     float trough = pow(clamp(-convergence * 5.8, 0.0, 1.0), 1.28);
     substrateColor = mix(substrateColor, substrateColor * vec3(0.89, 0.92, 0.965), trough * 0.42);
-    substrateColor += vec3(1.0, 0.995, 0.985) * caustic * 0.16 * (0.45 + 0.55 * extraMask);
-
-    // ダークと同一の Schlick フレネル＋水膜厚みブースト（深い水膜は鏡面反射を強め，浅い石肌との対比を作る）
-    float NdotV = clamp(dot(N, V), 0.0, 1.0);
-    float schlick = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - NdotV, 5.0);
-    float filmBoost = mix(0.60, 1.08, extraMask);
-    float fresnel = clamp(mix(uFresnelMin, uFresnelMax, clamp(schlick * 3.1, 0.0, 1.0)) * filmBoost, 0.08, 0.90);
-
-    vec3 R = reflect(-V, N);
-    R.y = max(0.02, R.y);
-    vec3 reflection = sampleSkyReflection(R, uTimeSec);
-
+    substrateColor += vec3(1.0, 0.995, 0.985) * caustic * 0.16 * (0.45 + 0.55 * film);
     color = mix(substrateColor, reflection, fresnel);
-
-    // ダークと同じ鋭い GGX 鏡面ハイライト：濡れた微細石肌の繊細なきらめき＋波の肩の純白ハイライト
-    vec3 glints = evalSpecularGlints(N, V, uSpecularRoughness);
     color += glints * (0.34 + 1.02 * slopeEnergy);
-    // 急な波面の屈折縁に澄んだ涼色の立体差をごく繊細に添え，白基調でも同心円波紋がくっきり読めるようにする
     color = mix(color, color * vec3(0.92, 0.945, 0.98), trough * 0.22);
+  }
 
-    // 雨粒着水時のほのかな世界色＋純白フラッシュ（ダークと同一の 4 色パレット挙動）
-    if (uUseFloat > 0.5 && cState.z > 0.02) {
-      int idx = int(clamp(floor(cState.w * 4.0), 0.0, 3.0));
-      vec3 dropTint = uWorldAccents[0];
-      if (idx == 1) dropTint = uWorldAccents[1];
-      else if (idx == 2) dropTint = uWorldAccents[2];
-      else if (idx == 3) dropTint = uWorldAccents[3];
-      float dropFlash = cState.z * cState.z;
-      color = mix(color, mix(vec3(1.0), dropTint, 0.24), clamp(dropFlash * 0.46, 0.0, 0.56));
-    }
+  if (uUseFloat > 0.5 && cState.z > 0.02) {
+    int idx = int(clamp(floor(cState.w * 4.0), 0.0, 3.0));
+    vec3 dropTint = uWorldAccents[idx];
+    float dropFlash = cState.z * cState.z;
+    if (dark) color += mix(uSpecularColor, dropTint, 0.35) * dropFlash * 0.38;
+    else color = mix(color, mix(vec3(1.0), dropTint, 0.24), clamp(dropFlash * 0.46, 0.0, 0.56));
+  }
 
-    // Hero → 水溜まりの波打ち際リング（ダークと同構造の光の波頭＋ほんのり信頼の青）
-    if (ringCrest > 0.005) {
+  if (ringCrest > 0.005) {
+    if (dark) {
+      vec3 rimTint = mix(uSpecularColor, uWorldAccents[3], 0.36);
+      color += rimTint * ringCrest * 0.42;
+    } else {
       color = mix(color, mix(vec3(1.0), uWorldAccents[3], 0.26), clamp(ringCrest * 0.34, 0.0, 0.44));
       color += vec3(0.16) * ringCrest;
     }
-
-    color = applyNeonLight(color, cssPos, rawNormal, worldP, extraMask, slopeEnergy, false);
   }
+  color = applyNeonLight(color, cssPos, N, worldP, film, slopeEnergy, dark);
 
   if (flashGlow > 0.005) {
     vec3 flashTint = mix(uSpecularColor, uWorldAccents[3], 0.28);

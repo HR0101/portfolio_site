@@ -36,197 +36,24 @@
 }
 @media (prefers-reduced-motion:reduce) { .traveller { transform:none !important; opacity:0; } .resultRing { opacity:1; transition:none; } }
 
-/* 03. Web Service：Projects と揃えたコバルトスモークガラス＋巨大ぼかしウォーターマークステージ */
+/* 02. Web Services：Web サービスの紹介 */
 .stage {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: clamp(400px, 46vh, 480px);
   border-radius: var(--site-radius-card);
   overflow: clip;
   isolation: isolate;
 }
 
-.stage > :not([data-card-atmosphere]) {
-  position: relative;
-  z-index: 1;
-}
-
-.stageGrid {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.72fr);
-  gap: clamp(28px, 4vw, 64px);
-  padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 48px);
-  align-items: center;
-}
-
-.storyColumn {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-
-.specsColumn {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 32px;
-  margin: 0;
-  min-width: 0;
-  border-left: 1px solid color-mix(in srgb, var(--site-card-line) 36%, transparent);
-  padding-left: clamp(24px, 3.5vw, 44px);
-}
-
-.badgePill {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  width: fit-content;
-  margin-bottom: 18px;
-}
-
-.badgeTag {
-  gap: 5px;
-}
-
-.badgeText {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.workTitle {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.workTitleMain {
-  color: var(--site-card-ink);
-  font-family: var(--font-sans);
-  font-size: clamp(28px, 3.2vw, 42px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
-  text-wrap: balance;
-}
-
-.workTitleSub {
-  font-size: clamp(16px, 1.5vw, 19px);
-  font-weight: 400;
-  line-height: 1.75;
-  text-wrap: pretty;
-}
-
-.workDesc {
-  max-width: 52ch;
-  margin: 14px 0 0;
-  font-size: 14.5px;
-  font-weight: 400;
-  line-height: 1.8;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  text-wrap: pretty;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.pillPrimary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 24px;
-  border: 1px solid var(--site-cobalt-accent);
-  border-radius: 9999px;
-  background: var(--site-cobalt-accent);
-  color: #ffffff;
-  box-shadow: 0 0 16px rgb(0 148 255 / 0.3);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    transform var(--dur-press) var(--ease-out),
-    opacity var(--dur-fast) ease;
-}
-
-.pillPrimary:focus-visible {
-  outline: 2px solid var(--site-focus);
-  outline-offset: 3px;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .pillPrimary:hover {
-    opacity: 0.9;
-  }
-
   .controls button:not(:disabled):hover {
     border-color: var(--site-accent);
     color: var(--site-ink);
   }
-
-  .gameLink:hover {
-    background: var(--site-surface-soft);
-  }
 }
 
-.specItem {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.specItem:nth-child(1) {
-  opacity: 1;
-}
-
-.specItem:nth-child(2) {
-  opacity: 0.82;
-}
-
-.specItem:nth-child(3) {
-  opacity: 0.66;
-}
-
-.specValue {
-  margin: 0;
-  color: var(--site-card-ink);
-  font-family: var(--font-sans);
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.028em;
-  font-variant-numeric: tabular-nums;
-}
-
-.specLabel {
-  margin: 0;
-  color: var(--site-card-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.links a,
-.gameLink {
+.links a {
   position: relative;
   transition:
     transform var(--dur-press) var(--ease-out),
@@ -235,8 +62,7 @@
     border-color var(--dur-fast) ease;
 }
 
-.links a:focus-visible,
-.gameLink:focus-visible {
+.links a:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 4px;
 }
@@ -318,35 +144,7 @@
   text-wrap: pretty;
 }
 
-@media (max-width: 1024px) {
-  .stageGrid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.72fr);
-    gap: 28px;
-  }
-}
-
 @media (max-width: 768px) {
-  .stage {
-    min-height: 380px;
-  }
-
-  .stageGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding: 24px 20px 28px;
-  }
-
-  .specsColumn {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 20px;
-    border-left: none;
-    padding-left: 0;
-    border-top: 1px solid color-mix(in srgb, var(--site-card-line) 36%, transparent);
-    padding-top: 22px;
-  }
-
   .dialogBody {
     grid-template-columns: minmax(0, 1fr);
   }

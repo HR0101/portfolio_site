@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Code2, Cpu, Globe2, Terminal } from 'lucide-react';
@@ -14,9 +15,11 @@ import { SWIFT_APPS } from '../data/apps';
 import { SKILLS_PYTHON_DIAGRAM, SKILLS_WEB_DIAGRAM } from '../data/architectureDiagrams';
 import { siteConfig } from '../config/site';
 import { SkillExamples } from './SkillExamples';
-import { SkillLab, type SkillLabId } from './skillLab/SkillLab';
+import type { SkillLabId } from './skillLab/SkillLab';
 import { FEATURES } from '../config/features';
 import styles from './Skills.module.css';
+
+const SkillLab = dynamic(() => import('./skillLab/SkillLab').then(module => module.SkillLab));
 
 const SHOWCASE_APPS = ['Subghost', 'BusTimeApp', 'Tsumugi'].map((name) => SWIFT_APPS.find((app) => app.name === name)!);
 const REPOSITORY_COUNT = SWIFT_APPS.reduce((total, app) => total + app.repositories.length, 0);
@@ -78,11 +81,11 @@ export function Skills() {
     document.getElementById(`skill-lab-tab-${id}`)?.focus({ preventScroll: true });
   };
   return (
-    <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 py-24 md:py-32 ${styles.section}`}>
-      <div className="max-w-[980px] mx-auto px-6">
+    <section id="skills" data-testid="skills-section" className={`tinted scroll-mt-24 ${styles.section}`}>
+      <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading
-            label="04. Skills"
+            label="05. Skills"
             title="使っている技術"
             description="作品で使った言語とフレームワークです．一覧から，その技術でつくった作品へ進めます．"
           />
@@ -92,10 +95,9 @@ export function Skills() {
           <span>技術と，それでつくったもの</span>
         </SurfaceCard>
         <SurfaceCard
-        padding="lg"
-        watermark="04"
-        className={styles.rows}
-      >
+          variant="float"
+          className={styles.rows}
+        >
           <Reveal>
             <SkillCard className={styles.native}>
               <div className={styles.lead}>
@@ -104,7 +106,7 @@ export function Skills() {
               </div>
               <div className={styles.body}>
                 <p className={`${styles.description} ink-tier-78`}>
-                  iPhone と Mac のアプリを，<mark className="cobalt-highlight">企画から公開まで 1 人で</mark>つくっています．
+                  iPhone と Mac のアプリを，企画から公開まで 1 人でつくっています．
                 </p>
                 <div className={styles.nativeVisual}>
                   <div className={styles.orbit} aria-hidden="true" />
@@ -138,7 +140,7 @@ export function Skills() {
               <div className={styles.body}>
                 <div className={styles.webCopy}>
                   <p className={`${styles.description} ink-tier-78`}>
-                    集合駅を<mark className="cobalt-highlight">移動時間の公平さ</mark>で選ぶ Web サービスと，このサイトをつくっています．
+                    集合駅を移動時間の公平さで選ぶ Web サービスと，このサイトをつくっています．
                   </p>
                   <p className={styles.evidence}>EkiHub・このポートフォリオサイト</p>
                   <span className={styles.linkEntrance}><Link className={`${styles.textLink} press-effect`} href="#works">Web サービスへ <ArrowUpRight size={16} aria-hidden="true" /></Link></span>
@@ -157,7 +159,7 @@ export function Skills() {
               </div>
               <div className={styles.body}>
                 <p className={`${styles.description} ink-tier-78`}>
-                  動画を<mark className="cobalt-highlight">ターミナルの文字で再生する CLI</mark> などをつくっています．
+                  動画をターミナルの文字で再生する CLI などをつくっています．
                 </p>
                 <div className={styles.diagramVisual}>
                   <ArchitectureDiagram spec={SKILLS_PYTHON_DIAGRAM} accent="var(--site-ink)" compact />
@@ -176,7 +178,7 @@ export function Skills() {
               </div>
               <div className={styles.body}>
                 <p className={`${styles.description} ink-tier-78`}>
-                  赤外線の同期信号で，<mark className="cobalt-highlight">最大 5 台が輪唱する合奏システム</mark>をつくりました．
+                  赤外線の同期信号で，最大 5 台が輪唱する合奏システムをつくりました．
                 </p>
                 <div className={styles.circuit} aria-hidden="true"><span /><span /><Cpu size={32} /><span /><span /></div>
                 <p className={styles.evidence}>組込み開発・低レイヤプログラミング<br />電子工作・IoT プロトタイピング</p>

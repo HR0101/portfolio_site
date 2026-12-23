@@ -8,7 +8,7 @@ import { RollLabel } from './RollLabel';
 import { SWIFT_APPS } from '../data/apps';
 import { WEB_WORKS } from '../data/works';
 import { getNextReason } from '../lib/nextProduct';
-import { TetraGlyph } from './world/TetraGlyph';
+import { RippleGlyph } from './world/RippleGlyph';
 import './NextProductLink.css';
 import type { TransitionEffect } from '../lib/transitionEffects';
 
@@ -45,7 +45,7 @@ export function NextProductLink() {
       <Reveal className="next-product-inner">
         <Link href={nextPage.href} data-route-transition={NEXT_EFFECTS[currentIndex % NEXT_EFFECTS.length]} className="next-product-link roll-label-host">
           <span className="next-product-eyebrow">
-            <span className="next-product-label"><TetraGlyph className="next-product-glyph" />Next product</span>
+            <span className="next-product-label"><RippleGlyph className="next-product-glyph" />Next product</span>
             <span aria-hidden="true">{position}</span>
           </span>
           <span className="next-product-row">

@@ -457,3 +457,33 @@
     animation: none;
   }
 }
+
+:global(html[data-motion-paused='true']) .block,
+:global(html[data-motion-paused='true']) .row {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+:global(html[data-motion-paused='true']) .slide,
+:global(html[data-motion-paused='true']) .slide[data-active='true'] {
+  transition: opacity var(--dur-fast) ease, visibility 0s linear 0s;
+}
+
+:global(html[data-motion-paused='true']) .sleeveWrap,
+:global(html[data-motion-paused='true']) .info,
+:global(html[data-motion-paused='true']) .sleeve {
+  transform: none !important;
+  transition: none;
+}
+
+:global(html[data-motion-paused='true']) .disc,
+:global(html[data-motion-paused='true']) .block[data-ready='true'] .slide[data-active='true'] .disc,
+:global(html[data-motion-paused='true']) .block[data-ready='true'] .stage:hover .slide[data-active='true'] .disc {
+  transform: translateX(calc(var(--sleeve) * 0.3)) !important;
+  transition: none;
+}
+
+:global(html[data-motion-paused='true']) .discFace {
+  animation: none !important;
+}

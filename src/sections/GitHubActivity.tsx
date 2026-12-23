@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Link from 'next/link';
 import {
-  Activity,
   AlertTriangle,
   ArrowUpRight,
 } from 'lucide-react';
+import { GitHubIcon } from '../components/icons/GitHubIcon';
+import { TypingTerminal, type TerminalLine } from '../components/TypingTerminal';
+import { formatRelativeTime } from '../lib/format';
 import { RollingNumber } from '../components/RollingNumber';
 import { ContributionTooltip } from '../components/ContributionTooltip';
 import { useInView } from '../hooks/useInView';
@@ -30,6 +32,8 @@ import { devLog } from '../data/devLog';
 import { FEATURES } from '../config/features';
 import devLogStyles from './DevLog.module.css';
 import {
+  fetchActivity,
+  type GitHubEvent,
   fetchContributions,
   fetchRepos,
   type ApiStatus,
@@ -60,11 +64,13 @@ function shouldShowMonthLabel(
 }
 
 // Contribution Graph をスクロールで現すときの，先頭に付ける余白（進捗の割合）
-const CONTRIBUTION_REVEAL_LEAD = 0.15;
+const CONTRIBUTION_REVEAL_LEAD = 0.18;
 
 
 const NOTICE_EXIT_MS = 160;
-const CONTRIBUTION_ENTER_RATIO = 0.55;
+const CONTRIBUTION_ENTER_RATIO = 0.32;
+const SKELETON_WEEK_COUNT = 52;
+const SKELETON_DAY_COUNT = 7;
 const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 const snapshotDate = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric',
@@ -154,6 +160,69 @@ function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; bas
   );
 }
 
+// ターミナルの演出：ビルドの様子のあと，GitHub の実際の記録（公開リポジトリの数・最近の活動）を打ち出す
+const BUILD_LINE: TerminalLine = {
+  command: 'xcodebuild -scheme Subghost build',
+  output: ['CompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler', '** BUILD SUCCEEDED **'],
+};
+// 最近の活動として打ち出す件数
+const RECENT_EVENT_LINES = 3;
+const TAIL_LINES: TerminalLine[] = [
+  {
+    command: 'git push origin main',
+    output: [
+      'Enumerating objects: 19, done.',
+      'Writing objects: 100% (11/11), 3.21 KiB | 3.21 MiB/s, done.',
+      'To https://github.com/HR0101/portfolio_site.git',
+      '   629c13e..c39d579  main -> main',
+    ],
+  },
+  {
+    command: 'curl -sI https://ekihub.jp | head -1',
+    output: ['HTTP/2 200'],
+  },
+];
+
+// ターミナルに打ち出す行（GitHub の値が届くまでは，取れた分だけ）
+function buildTerminalLines(repoCount: number | null, events: GitHubEvent[]): TerminalLine[] {
+  const lines: TerminalLine[] = [BUILD_LINE];
+  if (repoCount !== null) {
+    lines.push({ command: `gh repo list ${siteConfig.githubUsername} --visibility public --limit 200 | wc -l`, output: [String(repoCount)] });
+  }
+  if (events.length > 0) {
+    lines.push({
+      command: `gh api users/${siteConfig.githubUsername}/events --jq '.[:${events.length}]'`,
+      output: events.map((event) => `${formatRelativeTime(event.createdAt).padEnd(5, '　')} ${event.repoName.replace(`${siteConfig.githubUsername}/`, '')}  ${event.summary}`),
+    });
+  }
+  return [...lines, ...TAIL_LINES];
+}
+
+function ActivityTerminal({ repoCount }: { repoCount: number | null }) {
+  const { ref, isInView } = useInView<HTMLDivElement>();
+  const [events, setEvents] = useState<GitHubEvent[]>([]);
+  useEffect(() => {
+    if (!isInView) return;
+    let active = true;
+    fetchActivity().then((activity) => {
+      if (active) setEvents(activity.events.slice(0, RECENT_EVENT_LINES));
+    }).catch(() => { /* オフライン時もビルドと公開の演出は残す． */ });
+    return () => { active = false; };
+  }, [isInView]);
+  const lines = useMemo(() => buildTerminalLines(repoCount, events), [repoCount, events]);
+  return (
+    <div ref={ref} className={devLogStyles.terminal}>
+      {isInView && (
+        <TypingTerminal
+          lines={lines}
+          prompt="~/HR0101 %"
+          accessibleText="ターミナルの演出です．ビルドのあと，GitHub の公開リポジトリの数と最近の活動を打ち出します．"
+        />
+      )}
+    </div>
+  );
+}
+
 export function GitHubActivity() {
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [codeLanguages, setCodeLanguages] = useState<GitHubLanguage[] | null>(null);
@@ -186,9 +255,11 @@ export function GitHubActivity() {
     }
   }, []);
 
+  // ヒーローの集計は先に取得し，数百個のグラフ要素はこの章の手前で組み立てる．
+  const { ref: githubRef, isInView: nearGithub } = useInView<HTMLElement>(0, false, undefined, '900px');
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (nearGithub) void loadData();
+  }, [loadData, nearGithub]);
 
   const { ref: contributionRef, isInView: contributionVisible } = useInView<HTMLDivElement>();
   const contributionClipRef = useRef<HTMLDivElement>(null);
@@ -196,6 +267,10 @@ export function GitHubActivity() {
   // マスに重ねたときの吹き出しを置く枠
   const contributionTileRef = useRef<HTMLDivElement | null>(null);
 
+  const latest = apiStatus === 'success'
+    ? repos.filter(repo => repo.htmlUrl.startsWith(siteConfig.githubUrl + '/') && Number.isFinite(Date.parse(repo.updatedAt)))
+      .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0]
+    : undefined;
   const isLoading = apiStatus === 'loading';
   const [noticeStatus, setNoticeStatus] = useState<ApiStatus | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(false);
@@ -223,7 +298,7 @@ export function GitHubActivity() {
     let revealed = 0;
     return subscribeToScroll(() => {
       const bounds = container.getBoundingClientRect();
-      const progress = clamp((window.innerHeight - bounds.top) / (window.innerHeight * CONTRIBUTION_ENTER_RATIO + bounds.height));
+      const progress = clamp((window.innerHeight - bounds.top) / (window.innerHeight * CONTRIBUTION_ENTER_RATIO + bounds.height * 0.4));
       revealed = Math.max(revealed, clamp(progress + CONTRIBUTION_REVEAL_LEAD));
       node.style.setProperty('--contribution-clip', `${((1 - revealed) * 100).toFixed(1)}%`);
     });
@@ -237,19 +312,27 @@ export function GitHubActivity() {
 
   return (
     <section
+      ref={githubRef}
       id="github"
       data-testid="github-section"
-      className="tinted scroll-mt-24 py-24 md:py-32"
+      className="tinted scroll-mt-24"
     >
-      <div className="max-w-[980px] mx-auto px-6">
+      <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={devLogStyles.logOpening}>
           <SectionHeading
-            label="05. GitHub"
+            label="06. GitHub"
             title="GitHub"
             description={STATIC_EXPORT
               ? `GitHub で公開している開発の記録です．言語の割合は${snapshotDate}に取得した情報を含みます．`
               : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリの言語と，直近 1 年の貢献を取得して表示しています．`}
           />
+          {latest && (
+            <p className={devLogStyles.latest}>
+              最近更新されたリポジトリ
+              <a href={latest.htmlUrl} target="_blank" rel="noopener noreferrer">{latest.name} ↗</a>
+              <time dateTime={latest.updatedAt}>{new Date(latest.updatedAt).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}</time>
+            </p>
+          )}
           <div className="max-w-[760px] mx-auto">
             <LanguageDots
               amounts={languageAmounts}
@@ -286,21 +369,50 @@ export function GitHubActivity() {
           data-loading={isLoading}
           data-fallback-empty={!calendar && fallbackFailed ? 'true' : undefined}
         >
-          <SurfaceCard
-          padding="lg"
-          watermark="05"
-        >
+          <SurfaceCard padding="lg">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 className="flex items-center gap-2.5 font-bold ink-tier-100">
-                <span className="capsule-badge">Activity</span>
-                <Activity className="w-4 h-4" aria-hidden="true" />
                 Contributions
               </h3>
               {(calendar || !fallbackFailed) && (
                 <span className={`${devLogStyles.scrollHint} md:hidden`}>横にスクロールできます →</span>
               )}
             </div>
-            <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
+            <div className={devLogStyles.contributionStage} aria-busy={isLoading}>
+              {isLoading && (
+                <div
+                  className={devLogStyles.contributionSkeleton}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="sr-only">Contribution Graph を読み込んでいます…</span>
+                  <div className={devLogStyles.skeletonSummary} aria-hidden="true" />
+                  <div className={devLogStyles.skeletonGridWrap} aria-hidden="true">
+                    <div className={devLogStyles.skeletonWeekdays}>
+                      {WEEKDAY_LABELS.map((label, dayIndex) => (
+                        <span key={dayIndex} className={devLogStyles.skeletonWeekday}>
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                    <div className={devLogStyles.skeletonWeeks}>
+                      {Array.from({ length: SKELETON_WEEK_COUNT }, (_, weekIndex) => (
+                        <div key={weekIndex} className={devLogStyles.skeletonWeek}>
+                          {Array.from({ length: SKELETON_DAY_COUNT }, (_, dayIndex) => (
+                            <span
+                              key={dayIndex}
+                              className={devLogStyles.skeletonCell}
+                              style={{ '--skeleton-delay': `${(weekIndex % 8) * 70 + dayIndex * 20}ms` } as CSSProperties}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className={devLogStyles.skeletonLegend} aria-hidden="true" />
+                </div>
+              )}
+              <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
           {calendar ? (
             <div ref={contributionTileRef} className={`${devLogStyles.graphTile} tile relative p-5`}>
               <ContributionTooltip containerRef={contributionTileRef} />
@@ -390,7 +502,7 @@ export function GitHubActivity() {
                 GitHub プロフィールを開く <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
-          ) : (
+          ) : isLoading ? null : (
             // GITHUB_TOKEN 未設定時は外部サービスの画像で代替表示する（ImageReveal の待機で消えないよう eager 読み込み）
             <div
               className={`${devLogStyles.graphTile} ${devLogStyles.scrollChartWrap} tile p-5 overflow-x-auto`}
@@ -404,6 +516,7 @@ export function GitHubActivity() {
                   // 読み込み前も高さを確保し，表示のずれを防ぐ
                   width={880}
                   height={128}
+                  loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setFallbackFailed(true)}
@@ -411,22 +524,23 @@ export function GitHubActivity() {
               </div>
             </div>
           )}
+              </div>
             </div>
           </SurfaceCard>
         </div>
+
+        <ActivityTerminal repoCount={apiStatus === 'success' ? repos.length : null} />
 
         {/* 手動の制作記録は API の取得状態にかかわらず表示する． */}
         {FEATURES.devLog && (
         <SurfaceCard
           as="section"
-          padding="lg"
-          watermark="LOG"
+          variant="float"
           className={devLogStyles.section}
           aria-labelledby="dev-log-heading"
           data-testid="dev-log"
         >
           <header className={devLogStyles.heading}>
-            <span className="capsule-badge">Build Notes</span>
             <h3 id="dev-log-heading" className="ink-tier-100">最近の制作記録</h3>
             <p className="ink-tier-60">手動で更新しています</p>
           </header>
@@ -450,22 +564,19 @@ export function GitHubActivity() {
         </SurfaceCard>
         )}
 
-        {/* GitHub のプロフィールへ（リポジトリの一覧と活動は GitHub で見てもらう．トップでは草と言語の割合だけにまとめる） */}
-        <SurfaceCard
-          padding="sm"
-          radius="bar"
-          watermark="GIT"
-          className={devLogStyles.actionCard}
-        >
+        <div className={devLogStyles.repositoryLink}>
           <a
-            href={siteConfig.githubUrl}
+            className="portfolio-text-link"
+            href={`${siteConfig.githubUrl}?tab=repositories`}
             target="_blank"
             rel="noopener noreferrer"
-            className="press-effect glass-tinted inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-6 text-[13px] sm:text-base text-center font-bold"
           >
-            GitHub で{repos.length > 0 && apiStatus === 'success' ? `${repos.length}の公開リポジトリ` : 'リポジトリ'}を見る <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <GitHubIcon className="h-[18px] w-[18px]" />
+            GitHub でリポジトリを見る
+            <ArrowUpRight size={15} aria-hidden="true" />
+            <span className="sr-only">（新しいタブで開きます）</span>
           </a>
-        </SurfaceCard>
+        </div>
       </div>
     </section>
   );

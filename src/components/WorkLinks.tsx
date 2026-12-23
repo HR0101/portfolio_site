@@ -16,7 +16,7 @@ export function WorkLinks({ work, glass = false }: { work: Work; glass?: boolean
       {work.detailHref && (
         <Link
           href={work.detailHref}
-          className={`world-wipe arrow-swap-host inline-flex items-center gap-2 rounded px-5 py-2.5 text-sm font-bold ${glass ? 'glass-tinted' : 'bg-ink dark:bg-night-ink text-white dark:text-night'}`}
+          className={`world-wipe arrow-swap-host inline-flex min-h-11 items-center gap-2 rounded px-5 py-2.5 text-sm font-bold ${glass ? 'glass-tinted' : 'bg-ink dark:bg-night-ink text-white dark:text-night'}`}
           style={glass ? undefined : { '--wipe-color': 'color-mix(in srgb, var(--site-surface) 22%, transparent)' } as CSSProperties}
         >
           <span className="world-wipe-fill" aria-hidden="true" />
@@ -28,7 +28,7 @@ export function WorkLinks({ work, glass = false }: { work: Work; glass?: boolean
         href={work.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`roll-label-host inline-flex items-center gap-1.5 rounded px-5 py-2.5 text-sm font-bold text-ink dark:text-night-ink ${glass ? 'glass' : 'border border-soft dark:border-night-border bg-white dark:bg-night-soft transition-colors hover:border-ink dark:hover:border-night-ink'}`}
+        className={`roll-label-host inline-flex min-h-11 items-center gap-1.5 rounded px-5 py-2.5 text-sm font-bold text-ink dark:text-night-ink ${glass ? 'glass' : 'border border-soft dark:border-night-border bg-white dark:bg-night-soft transition-colors hover:border-ink dark:hover:border-night-ink'}`}
       >
         <RollLabel text={work.kind === 'game' ? 'あそぶ' : work.host} />
         <ArrowUpRight size={15} aria-hidden="true" />
@@ -39,7 +39,7 @@ export function WorkLinks({ work, glass = false }: { work: Work; glass?: boolean
           href={buildRepositoryUrl(siteConfig.githubUsername, work.repository)}
           target="_blank"
           rel="noopener noreferrer"
-          className="line-sweep-host inline-flex items-center gap-1.5 px-2 py-2.5 text-sm text-subtle dark:text-night-subtle hover:text-ink dark:hover:text-night-ink transition-colors"
+          className="line-sweep-host inline-flex min-h-11 items-center gap-1.5 px-2 py-2.5 text-sm text-subtle dark:text-night-subtle hover:text-ink dark:hover:text-night-ink transition-colors"
         >
           <GitHubIcon className="w-4 h-4" />
           <span className="line-sweep">ソースコード</span>

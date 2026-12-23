@@ -42,17 +42,15 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
         type="button"
         onClick={handleCopy}
         aria-label="メールアドレスをコピーする"
-        data-attract
         className="copy-email-button press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle"
       >
-        {/* 両方を同じ場所に置き，連打でも現在の角度と透明度から切り替えます． */}
         <span className="copy-icons" aria-hidden="true">
-          <span className="icon-swap copy-idle"><Copy className="w-4 h-4" /></span>
-          <span className="icon-swap copy-done"><Check className="w-4 h-4 text-ink dark:text-night-ink" /></span>
+          <span className="copy-idle"><Copy className="w-4 h-4" /></span>
+          <span className="copy-done"><Check className="w-4 h-4 text-ink dark:text-night-ink" /></span>
         </span>
       </button>
       <span role="status" aria-live="polite" className="sr-only">{statusMessage}</span>
-      <span className="copy-feedback absolute -top-9 left-1/2 -translate-x-1/2" aria-hidden="true">
+      <span className="copy-feedback absolute -top-9 right-0" aria-hidden="true">
         <span data-visible={hasCopied} className="copy-message whitespace-nowrap px-2.5 py-1 rounded text-xs bg-ink text-white dark:bg-white dark:text-ink shadow-soft">コピーしました</span>
         <span data-visible={statusMessage === 'コピーできませんでした'} className="copy-message whitespace-nowrap px-2.5 py-1 rounded text-xs bg-ink text-white dark:bg-white dark:text-ink shadow-soft">コピーできませんでした</span>
       </span>

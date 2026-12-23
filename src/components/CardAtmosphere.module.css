@@ -12,7 +12,7 @@
   position: absolute;
   inset: 0;
   background: var(--site-card-atmosphere-wash);
-  opacity: 0.9;
+  opacity: 0.72;
 }
 
 .watermark {
@@ -20,7 +20,7 @@
   top: 50%;
   right: 2%;
   transform: translateY(-50%) translateZ(0);
-  font-family: var(--font-geist-sans), var(--font-sans), sans-serif;
+  font-family: var(--font-display, var(--font-sans));
   font-size: clamp(190px, 24vw, 330px);
   font-weight: 700;
   line-height: 0.84;
@@ -29,7 +29,8 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: blur(5.5px);
+  filter: none;
+  opacity: 0.42;
 }
 
 .watermarkCompact {
@@ -38,5 +39,13 @@
   right: 12px;
   transform: translateZ(0);
   font-size: 64px;
-  filter: blur(3.5px);
+  filter: none;
+  opacity: 0.36;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .watermark,
+  .watermarkCompact {
+    opacity: 0.14;
+  }
 }

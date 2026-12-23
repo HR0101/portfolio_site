@@ -2,11 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, CloudDrizzle, CloudRain, Clock3, Sun } from 'lucide-react';
-import { useEffect, useState, type KeyboardEvent } from 'react';
-import { ArchitectureDiagram } from './ArchitectureDiagram';
-import { CardAtmosphere } from './CardAtmosphere';
-import { SUBGHOST_ARCH_DIAGRAM } from '../data/architectureDiagrams';
+import { ArrowRight, ArrowUpRight, ChevronDown, CloudDrizzle, CloudRain, Sun } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { PixelGhost } from '../app/apps/subghost/pixel-ghost';
+import { SurfaceCard } from './SurfaceCard';
 import { getJapanHour, getTimeBandAt, TIME_BANDS, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
 import {
   getWorldTime,
@@ -26,14 +25,12 @@ interface ShowcaseProduct {
   name: string;
   platform: string;
   stack: string;
-  taglineBefore: string;
-  highlightPhrase: string;
-  taglineAfter: string;
-  watermark: string;
+  tagline: string;
+  sideScreens?: readonly [string, string];
   iconSrc: string;
   screenshotSrc?: string;
   screenshotAlt?: string;
-  kind: 'phone' | 'browser' | 'diagram';
+  kind: 'phone' | 'browser' | 'notch';
   detailHref: string;
   secondaryHref?: string;
   secondaryLabel?: string;
@@ -44,12 +41,10 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
   {
     id: 'bustimeapp',
     name: 'BusTimeApp',
-    platform: 'iOS App',
-    stack: 'SwiftUI · WidgetKit · Live Activity',
-    taglineBefore: '',
-    highlightPhrase: '「次に乗れる便」',
-    taglineAfter: 'を，現在地と時間帯・運行日境界から最短操作で返す時刻表アプリ．',
-    watermark: '01',
+    platform: 'iOS',
+    stack: 'SwiftUI / WidgetKit / Live Activity',
+    tagline: '次のバスが出るまでの時間を，ホーム画面で確認できます．',
+    sideScreens: ['/projects/bustimeapp-screens/night.webp', '/projects/bustimeapp-screens/timetable.webp'],
     iconSrc: '/projects/bustimeapp.webp',
     screenshotSrc: '/projects/bustimeapp-screens/next-bus.webp',
     screenshotAlt: 'BusTimeApp で次に乗れるバスを案内している画面',
@@ -61,15 +56,12 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
   {
     id: 'ekihub',
     name: 'EkiHub',
-    platform: 'Web Service',
-    stack: 'Next.js · Leaflet · ODPT API',
-    taglineBefore: '地図の真ん中ではなく，',
-    highlightPhrase: '全員の移動時間の公平さ',
-    taglineAfter: 'で集合駅を決める Web サービス．',
-    watermark: '02',
+    platform: 'Web',
+    stack: 'Next.js / Leaflet / ODPT API',
+    tagline: 'みんなの最寄り駅から，移動時間の差が小さい集合駅を探します．',
     iconSrc: '/projects/works/ekihub.svg',
-    screenshotSrc: '/projects/ekihub-screens/result.webp',
-    screenshotAlt: 'EkiHub の集合駅提案結果画面',
+    screenshotSrc: '/projects/ekihub-screens/compare.webp',
+    screenshotAlt: 'EkiHub で集合駅の候補を比較する画面',
     kind: 'browser',
     detailHref: '/apps/ekihub',
     secondaryHref: 'https://ekihub.jp',
@@ -79,25 +71,20 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
   {
     id: 'subghost',
     name: 'Subghost',
-    platform: 'macOS App',
-    stack: 'SwiftUI · Unix Socket · Notch UI',
-    taglineBefore: 'AI CLI の稼働状態を Mac のノッチで見張る，',
-    highlightPhrase: 'コマンド逆送信なし',
-    taglineAfter: 'の監視専用ツール．',
-    watermark: '03',
+    platform: 'macOS',
+    stack: 'SwiftUI / Unix Socket / Notch UI',
+    tagline: 'AI の作業が終わると，Mac のノッチにおばけが現れます．',
     iconSrc: '/projects/subghost.webp',
-    kind: 'diagram',
+    kind: 'notch',
     detailHref: '/apps/subghost',
   },
   {
     id: 'tsumugi',
     name: 'Tsumugi',
-    platform: 'iOS App',
-    stack: 'SwiftUI · On-device Rules · Share Extension',
-    taglineBefore: '保存した記事を端末内で要約し，',
-    highlightPhrase: '信頼度（経）と鮮度（緯）',
-    taglineAfter: 'の 2 軸で可視化するアプリ．',
-    watermark: '04',
+    platform: 'iOS',
+    stack: 'SwiftUI / Share Extension / 端末内解析',
+    tagline: '保存した記事を端末内で要約し，情報の信頼度と鮮度を示します．',
+    sideScreens: ['/projects/tsumugi-screens/digest.webp', '/projects/tsumugi-screens/freshness.webp'],
     iconSrc: '/projects/tsumugi.webp',
     screenshotSrc: '/projects/tsumugi-screens/library.webp',
     screenshotAlt: 'Tsumugi の保存記事ライブラリ画面',
@@ -106,8 +93,8 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
   },
 ];
 
-// 1 分ごとに時計表記を更新するための基準（ミリ秒）
-const MS_PER_MINUTE = 60_000;
+// 東京の時刻は分が変わったタイミングで更新する．
+const MINUTE_MS = 60_000;
 const CLOCK_TICK_MARGIN_MS = 50;
 
 const TIME_CHOICES: readonly { id: TimeBand | null; label: string }[] = [
@@ -121,34 +108,47 @@ function WeatherIcon({ weather }: { weather: WorldWeather }) {
   return <CloudDrizzle size={12} strokeWidth={1.7} aria-hidden="true" />;
 }
 
-export function HeroShowcase() {
-  const [activeIndex, setActiveIndex] = useState(0);
+export function TokyoWeather() {
+  const menuRef = useRef<HTMLDetailsElement>(null);
   const [selectedBand, setSelectedBand] = useState<TimeBand | null>(null);
   const [clockText, setClockText] = useState('--:--');
   const [effectiveBandLabel, setEffectiveBandLabel] = useState('');
   const [weather, setWeather] = useState<WorldWeather>('drizzle');
 
   useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, []);
+
+  useEffect(() => {
     let timer = 0;
+    const home = menuRef.current?.closest<HTMLElement>('.puddle-content-flow');
     const syncTime = () => {
       const world = getWorldTime();
       setSelectedBand(world.trialBand);
       setClockText(world.clockText);
-      setEffectiveBandLabel(TIME_BAND_LABELS[world.trialBand ?? getTimeBandAt(getJapanHour(new Date()))]);
+      const band = world.trialBand ?? getTimeBandAt(getJapanHour(new Date()));
+      setEffectiveBandLabel(TIME_BAND_LABELS[band]);
+      if (home) home.dataset.band = band;
     };
-    const scheduleMinuteTick = () => {
+    const scheduleTick = () => {
       const now = Date.now();
-      const untilNextMinute = MS_PER_MINUTE - (now % MS_PER_MINUTE);
+      const nextTick = MINUTE_MS - (now % MINUTE_MS);
       timer = window.setTimeout(() => {
         syncTime();
-        scheduleMinuteTick();
-      }, untilNextMinute + CLOCK_TICK_MARGIN_MS);
+        scheduleTick();
+      }, nextTick + CLOCK_TICK_MARGIN_MS);
     };
     const syncWeather = () => setWeather(getWorldWeather());
 
     syncTime();
     syncWeather();
-    scheduleMinuteTick();
+    scheduleTick();
     const unsubscribeTime = subscribeWorldTime(syncTime);
     const unsubscribeWeather = subscribeWorldWeather(syncWeather);
     return () => {
@@ -158,6 +158,77 @@ export function HeroShowcase() {
     };
   }, []);
 
+  return (
+    <details
+      ref={menuRef}
+      className={styles.weather}
+      data-testid="world-atmosphere-controls"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+    >
+      <summary className={styles.atmosphereTop}>
+        <span className={styles.tokyoBadge}>
+          <span>Tokyo</span>
+          <time className={styles.clockValue} dateTime={clockText !== '--:--' ? clockText : undefined}>
+            {clockText}
+          </time>
+          {effectiveBandLabel && <span className={styles.bandText}>{effectiveBandLabel}</span>}
+        </span>
+        <span className={styles.weatherSummary}>
+          <WeatherIcon weather={weather} />
+          <span><span className="sr-only">雨の演出は</span>{WORLD_WEATHER_LABELS[weather]}</span>
+        </span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </summary>
+      <div className={styles.controlRows}>
+        <p className={styles.menuLabel}>背景の時間帯と雨</p>
+        <div className={styles.pillGroup} role="group" aria-label="東京の時間帯を切り替える">
+          {TIME_CHOICES.map((choice) => {
+            const pressed = selectedBand === choice.id;
+            return (
+              <button
+                key={choice.id ?? 'now'}
+                type="button"
+                className={`${styles.controlPill} press-effect`}
+                aria-pressed={pressed}
+                onClick={() => setWorldTimeTrial(choice.id)}
+              >
+                {choice.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className={styles.pillGroup} role="group" aria-label="雨の強さを切り替える">
+          {WORLD_WEATHERS.map((mode) => {
+            const pressed = weather === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                className={`${styles.controlPill} press-effect`}
+                aria-pressed={pressed}
+                onClick={() => setWorldWeather(mode)}
+              >
+                <WeatherIcon weather={mode} />
+                <span>{WORLD_WEATHER_LABELS[mode]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </details>
+  );
+}
+
+export function HeroShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0);
   const current = SHOWCASE_PRODUCTS[activeIndex];
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -173,165 +244,108 @@ export function HeroShowcase() {
   };
 
   return (
-    <aside className={styles.wrap} aria-label="東京の空気感と代表作品のプレビュー">
-      {/* 1. 東京の時刻・雨量コントローラー（フッター時計と水溜まり背景・ガラス水滴と完全連動） */}
-      <div className={`${styles.atmosphereCard} glass-dense glass-drops`} data-testid="world-atmosphere-controls">
-        <CardAtmosphere watermark="TKY" size="compact" />
-        <div className={styles.atmosphereTop}>
-          <span className={styles.tokyoBadge}>
-            <Clock3 size={12} strokeWidth={1.7} aria-hidden="true" />
-            <span>TOKYO</span>
-            <time className={styles.clockValue} dateTime={clockText !== '--:--' ? clockText : undefined}>
-              {clockText}
-            </time>
-            {effectiveBandLabel && <span className={styles.bandText}>· {effectiveBandLabel}</span>}
-          </span>
-          <span className={styles.weatherSummary}>
-            <WeatherIcon weather={weather} />
-            <span>{WORLD_WEATHER_LABELS[weather]}</span>
-          </span>
-        </div>
-
-        <div className={styles.controlRows}>
-          <div className={styles.pillGroup} role="group" aria-label="東京の時間帯を切り替える">
-            {TIME_CHOICES.map((choice) => {
-              const pressed = selectedBand === choice.id;
-              return (
-                <button
-                  key={choice.id ?? 'now'}
-                  type="button"
-                  className={`${styles.controlPill} press-effect`}
-                  aria-pressed={pressed}
-                  onClick={() => setWorldTimeTrial(choice.id)}
-                >
-                  {choice.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className={styles.pillGroup} role="group" aria-label="雨の強さを切り替える">
-            {WORLD_WEATHERS.map((mode) => {
-              const pressed = weather === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  className={`${styles.controlPill} press-effect`}
-                  aria-pressed={pressed}
-                  onClick={() => setWorldWeather(mode)}
-                >
-                  <WeatherIcon weather={mode} />
-                  <span>{WORLD_WEATHER_LABELS[mode]}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. 代表作のショーケース（スモークガラス＋巨大ぼかしウォーターマーク） */}
+    <SurfaceCard as="aside" variant="float" className={styles.showcase} aria-label="代表作品" data-testid="hero-live-showcase">
       <div
-        className={`${styles.showcaseCard} glass-dense glass-drops`}
-        data-testid="hero-live-showcase"
+        id="hero-showcase-panel"
+        role="tabpanel"
+        aria-labelledby={`hero-showcase-tab-${current.id}`}
       >
-          <CardAtmosphere
-            watermark={current.watermark}
-          />
-          <div className={styles.tabBar} role="tablist" aria-label="代表作品を切り替え">
-          {SHOWCASE_PRODUCTS.map((product, index) => {
-            const selected = index === activeIndex;
-            return (
-              <button
-                key={product.id}
-                id={`hero-showcase-tab-${product.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls="hero-showcase-panel"
-                tabIndex={selected ? 0 : -1}
-                className={`${styles.tabButton} press-effect`}
-                onClick={() => setActiveIndex(index)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-              >
-                {product.name}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          id="hero-showcase-panel"
-          role="tabpanel"
-          aria-labelledby={`hero-showcase-tab-${current.id}`}
-          className={styles.panel}
-        >
-          <div className={styles.panelInfo}>
-            <div className={styles.productHead}>
-              {current.iconSrc.endsWith('.svg') ? (
-                <img src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
-              ) : (
-                <Image src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
-              )}
-              <div className={styles.productTitleGroup}>
-                <div className={styles.productMeta}>
-                  <span className={`capsule-badge ${styles.platformBadge}`}>{current.platform}</span>
-                  <span className={`${styles.stackText} ink-tier-60`}>{current.stack}</span>
+        <div className={styles.stage} key={current.id}>
+          {current.kind === 'notch' ? (
+            <div className={styles.desktop} role="img" aria-label="Subghost の動作イメージ．Mac のノッチに作業完了を表示">
+              <div className={styles.notch}>
+                <PixelGhost size={30} idPrefix="home-ghost" />
+                <span>~/portfolio_site</span><strong>Done</strong>
+              </div>
+              <div className={styles.terminal}>
+                <span>● ● ●</span>
+                <code>~/portfolio_site % npm run build</code>
+                <code>✓ Compiled successfully</code>
+                <code>~/portfolio_site % ▋</code>
+              </div>
+              <small>動作イメージ</small>
+            </div>
+          ) : current.screenshotSrc ? (
+            <>
+              {current.sideScreens?.map((src) => (
+                <div key={src} className={`${styles.phoneFrame} ${styles.sideScreen}`} aria-hidden="true">
+                  <Image src={src} alt="" width={180} height={391} sizes="160px" className={styles.shotImage} />
                 </div>
-                <h2 className={`${styles.productName} ink-tier-100`}>{current.name}</h2>
-              </div>
-            </div>
-
-            <p className={`${styles.productTagline} ink-tier-78`}>
-              {current.taglineBefore}
-              <mark className="cobalt-highlight">{current.highlightPhrase}</mark>
-              {current.taglineAfter}
-            </p>
-
-            <div className={styles.panelActions}>
-              <Link href={current.detailHref} className={`${styles.detailLink} press-effect`}>
-                詳しく見る <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-              {current.secondaryHref && current.secondaryLabel && (
-                current.secondaryExternal ? (
-                  <a
-                    href={current.secondaryHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${styles.secondaryLink} press-effect`}
-                  >
-                    {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <Link href={current.secondaryHref} className={`${styles.secondaryLink} press-effect`}>
-                    {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
-                  </Link>
-                )
-              )}
-            </div>
-          </div>
-
-          <div className={styles.stage} data-kind={current.kind}>
-            {current.kind === 'diagram' ? (
-              <div className={styles.diagramBox}>
-                <ArchitectureDiagram spec={SUBGHOST_ARCH_DIAGRAM} accent="var(--site-ink)" compact />
-              </div>
-            ) : current.screenshotSrc ? (
+              ))}
               <div className={current.kind === 'phone' ? styles.phoneFrame : styles.browserFrame}>
                 <Image
                   src={current.screenshotSrc}
                   alt={current.screenshotAlt ?? `${current.name} の画面`}
-                  width={current.kind === 'phone' ? 260 : 520}
-                  height={current.kind === 'phone' ? 560 : 320}
-                  sizes="(max-width: 760px) 220px, 340px"
+                  width={840}
+                  height={current.kind === 'phone' ? 1826 : 682}
+                  sizes={current.kind === 'phone' ? '220px' : '520px'}
                   className={styles.shotImage}
-                  priority={current.id === 'bustimeapp'}
+                  preload={current.id === 'bustimeapp'}
+                  fetchPriority={current.id === 'bustimeapp' ? 'high' : 'auto'}
                 />
               </div>
-            ) : null}
+            </>
+          ) : null}
+        </div>
+        <div className={styles.panelInfo}>
+          <div className={styles.productHead}>
+            {current.iconSrc.endsWith('.svg') ? (
+              <img src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
+            ) : (
+              <Image src={current.iconSrc} alt="" width={44} height={44} className={styles.productIcon} />
+            )}
+            <div className={styles.productTitleGroup}>
+              <p className={styles.productMeta}>{current.platform}</p>
+              <h2 className={styles.productName}>{current.name}</h2>
+            </div>
+          </div>
+
+          <p className={styles.productTagline}>{current.tagline}</p>
+          <p className={styles.stackText}>{current.stack}</p>
+          <div className={styles.panelActions}>
+            <Link href={current.detailHref} prefetch={false} aria-label={`${current.name} を詳しく見る`} className={`${styles.detailLink} press-effect`}>
+              詳しく見る <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            {current.secondaryHref && current.secondaryLabel && (
+              current.secondaryExternal ? (
+                <a
+                  href={current.secondaryHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${styles.secondaryLink} press-effect`}
+                >
+                  {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ) : (
+                <Link href={current.secondaryHref} prefetch={false} className={`${styles.secondaryLink} press-effect`}>
+                  {current.secondaryLabel} <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              )
+            )}
           </div>
         </div>
       </div>
-    </aside>
+      <div className={styles.tabBar} role="tablist" aria-label="代表作品を切り替え">
+        {SHOWCASE_PRODUCTS.map((product, index) => {
+          const selected = index === activeIndex;
+          return (
+            <button
+              key={product.id}
+              id={`hero-showcase-tab-${product.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls="hero-showcase-panel"
+              tabIndex={selected ? 0 : -1}
+              className={`${styles.tabButton} press-effect`}
+              onClick={() => setActiveIndex(index)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+            >
+              <span>{product.name}</span>
+            </button>
+          );
+        })}
+      </div>
+    </SurfaceCard>
   );
 }

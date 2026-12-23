@@ -1,7 +1,7 @@
 /* 紹介ページの最後に置く「次のプロダクト」への導線 */
 .next-product { background:var(--site-surface); color:var(--site-ink); padding:clamp(56px, 7vw, 96px) 24px; border-top:1px solid var(--site-line); }
 .next-product-label { display:inline-flex; align-items:center; gap:8px; }
-.next-product-glyph { width:12px; height:12px; color:var(--site-ink); }
+.next-product-glyph { width:20px; height:20px; color:var(--site-ink); }
 .next-product-inner { max-width:1120px; margin:auto; }
 .next-product-link { position:relative; display:flex; flex-direction:column; gap:18px; padding:28px 0 8px; }
 /* 上辺の線：ホバーで左からアクセントの色が伸びる */

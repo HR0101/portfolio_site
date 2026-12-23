@@ -29,10 +29,10 @@ export function Profile() {
 
   return (
     <section id="profile" data-testid="profile-section" className={`scroll-mt-24 relative isolate ${styles.section}`}>
-      <div className="max-w-[980px] mx-auto px-6 relative z-[1]">
+      <div className="max-w-[1120px] mx-auto px-6 relative z-[1]">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading
-            label="01. Profile"
+            label="04. Profile"
             title="プロフィール"
           />
         </SurfaceCard>
@@ -61,6 +61,10 @@ export function Profile() {
                   <span className={styles.handleText}>@{siteConfig.githubUsername}</span>
                 </a>
                 <p className={styles.role}>{siteConfig.role}</p>
+                <p className={styles.note}>
+                  アプリを開くひと手間も，できるだけ減らしたい．
+                  次のバスはホーム画面に，作業の終わりは Mac のノッチに表示しています．
+                </p>
                 <AvailabilityBadge availability={profile.availability} />
               </div>
             </SurfaceCard>
@@ -79,13 +83,13 @@ export function Profile() {
                 </dl>
                 {Boolean(profile.credentials?.length) && (
                   <div className={styles.additional}>
-                    <h4>資格・受賞歴</h4>
+                    <h3>資格・受賞歴</h3>
                     <ul>{profile.credentials?.map((credential) => <li key={credential}>{credential}</li>)}</ul>
                   </div>
                 )}
                 {Boolean(profile.socialLinks?.length) && (
                   <div className={styles.additional}>
-                    <h4>外部リンク</h4>
+                    <h3>外部リンク</h3>
                     <ul className={styles.socialLinks}>
                       {profile.socialLinks?.map((link) => (
                         <li key={link.url}>
@@ -135,9 +139,7 @@ export function Profile() {
         <Reveal variant="up">
           <div className={styles.closing}>
             <SurfaceCard
-              padding="sm"
-              radius="bar"
-              watermark="01"
+              variant="float"
               className="inline-flex"
             >
               <a className={`${styles.textLink} press-effect`} href="#contact"><span>ご相談・ご質問は <span className={styles.closingArrow}>→</span> お問い合わせへ</span></a>

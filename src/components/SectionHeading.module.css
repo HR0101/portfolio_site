@@ -45,7 +45,7 @@
 
 .count {
   /* 桁ごとの回り出しの間隔（先頭の桁から順に） */
-  --count-digit-step: 60ms;
+  --count-digit-step: 40ms;
   flex: none;
   align-self: flex-start;
   /* 語の上端（字面）に件数の上端をそろえて，右肩に置く */
@@ -57,12 +57,12 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
-  /* 見出しの文字の登場が終わるころ（--count-delay．SectionHeading.tsx が計算）に，下から少し浮かんで現れる */
+  /* 見出しの文字の立ち上がりとそろえて現れ，回りきらないまま残らないよう短く着地する */
   opacity: 0;
   transform: translateY(8px);
   transition:
-    opacity var(--dur-base) var(--ease-out) var(--count-delay, 0ms),
-    transform var(--dur-slow) var(--ease-out) var(--count-delay, 0ms);
+    opacity var(--dur-base) var(--ease-out) calc(var(--count-delay, 0ms) * 0.65),
+    transform var(--dur-base) var(--ease-out) calc(var(--count-delay, 0ms) * 0.65);
 }
 
 .digits {
@@ -82,7 +82,7 @@
   display: flex;
   flex-direction: column;
   transform: translateY(0);
-  transition: transform var(--dur-enter) var(--ease-out) calc(var(--count-delay, 0ms) + var(--digit-index, 0) * var(--count-digit-step));
+  transition: transform 280ms var(--ease-out) calc(var(--count-delay, 0ms) * 0.65 + var(--digit-index, 0) * var(--count-digit-step));
 }
 
 .digitTrack > span {
@@ -100,7 +100,7 @@
   transform: translateY(calc(var(--digit, 0) * -1em));
 }
 
-/* 動きを減らす設定：数字は回さず，最終値を最初から出す */
+/* 動きを減らす設定・一時停止：数字は回さず，最終値を最初から出す */
 @media (prefers-reduced-motion: reduce) {
   .count {
     opacity: 1;
@@ -112,6 +112,17 @@
     transform: translateY(calc(var(--digit, 0) * -1em));
     transition: none;
   }
+}
+
+:global(html[data-motion-paused='true']) .count {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+:global(html[data-motion-paused='true']) .digitTrack {
+  transform: translateY(calc(var(--digit, 0) * -1em));
+  transition: none;
 }
 
 .chapter {

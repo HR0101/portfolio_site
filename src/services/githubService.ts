@@ -285,7 +285,11 @@ function withLanguages(repos: GitHubRepo[], apiStatus: ApiStatus, languages?: Gi
   return { repos, apiStatus };
 }
 
-export async function fetchRepos(): Promise<ReposResponse> {
+let inflightRepos: Promise<ReposResponse> | null = null;
+let inflightActivity: Promise<ActivityResponse> | null = null;
+let inflightContributions: Promise<ContributionsResponse> | null = null;
+
+async function fetchReposUncached(): Promise<ReposResponse> {
   const cached = readCache<ReposCache>(REPOS_CACHE_KEY);
   if (cached && Array.isArray(cached.repos)) return withLanguages(cached.repos, 'success', cached.languages);
   const repos = snapshotRepos.length > 0 ? snapshotRepos : staticRepos;
@@ -304,7 +308,15 @@ export async function fetchRepos(): Promise<ReposResponse> {
   }
 }
 
-export async function fetchActivity(): Promise<ActivityResponse> {
+export function fetchRepos(): Promise<ReposResponse> {
+  if (inflightRepos) return inflightRepos;
+  inflightRepos = fetchReposUncached().finally(() => {
+    inflightRepos = null;
+  });
+  return inflightRepos;
+}
+
+async function fetchActivityUncached(): Promise<ActivityResponse> {
   const cached = readCache<GitHubEvent[]>(ACTIVITY_CACHE_KEY, ACTIVITY_CACHE_LIMIT_MS);
   if (cached) return { events: cached, apiStatus: 'success' };
   const events = snapshotEvents.length > 0 ? snapshotEvents : staticEvents;
@@ -322,7 +334,15 @@ export async function fetchActivity(): Promise<ActivityResponse> {
   }
 }
 
-export async function fetchContributions(): Promise<ContributionsResponse> {
+export function fetchActivity(): Promise<ActivityResponse> {
+  if (inflightActivity) return inflightActivity;
+  inflightActivity = fetchActivityUncached().finally(() => {
+    inflightActivity = null;
+  });
+  return inflightActivity;
+}
+
+async function fetchContributionsUncached(): Promise<ContributionsResponse> {
   const cached = readCache<ContributionCalendar>(CONTRIB_CACHE_KEY);
   if (cached) return { calendar: cached, apiStatus: 'success' };
   try {
@@ -333,9 +353,16 @@ export async function fetchContributions(): Promise<ContributionsResponse> {
       writeCache(CONTRIB_CACHE_KEY, data.calendar);
       return data;
     }
-    // snapshot がない場合の no_token は，既存の ghchart 画像へ委ねる．
     return { calendar: snapshotCalendar, apiStatus: snapshotCalendar ? 'success' : data.apiStatus ?? 'offline' };
   } catch {
     return { calendar: snapshotCalendar, apiStatus: snapshotCalendar ? 'success' : 'offline' };
   }
+}
+
+export function fetchContributions(): Promise<ContributionsResponse> {
+  if (inflightContributions) return inflightContributions;
+  inflightContributions = fetchContributionsUncached().finally(() => {
+    inflightContributions = null;
+  });
+  return inflightContributions;
 }

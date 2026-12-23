@@ -2,18 +2,18 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Eye, Globe } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
+import { GitHubIcon } from '../components/icons/GitHubIcon';
+import { siteConfig } from '../config/site';
+import { buildRepositoryUrl } from '../data/apps';
 import { SectionHeading } from '../components/SectionHeading';
-import { CardAtmosphere } from '../components/CardAtmosphere';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { Reveal } from '../components/Reveal';
 import { WorkLinks } from '../components/WorkLinks';
 import { WorkPreviewDialog } from '../components/WorkPreviewDialog';
-import { RollTitle } from '../components/animations/RollTitle';
-import { DotPillLink } from '../components/animations/DotPillLink';
-import { FEATURES } from '../config/features';
+import details from './WorkDetails.module.css';
 import styles from './Works.module.css';
-import { ALL_WORKS, GAME_WORKS, GAMES_PATH, WEB_WORKS, type Work } from '../data/works';
+import { GAME_WORKS, GAMES_PATH, WEB_WORKS, type Work } from '../data/works';
 
 function BrowserFrame({ work }: { work: Work }) {
   return (
@@ -31,7 +31,7 @@ function BrowserFrame({ work }: { work: Work }) {
           alt={work.screenshotAlt}
           width={Math.round(work.screenshotAspect * 1000)}
           height={1000}
-          loading="eager"
+          loading="lazy"
           decoding="async"
         />
       </div>
@@ -40,9 +40,9 @@ function BrowserFrame({ work }: { work: Work }) {
 }
 
 const EKIHUB_SPECS = [
-  { value: '8,200+', label: 'Stations Across Japan' },
-  { value: '4 Lang', label: '8 Switchable Themes' },
-  { value: 'URL / QR', label: 'Instant Route Sharing' },
+  { value: '全国 約8,200駅', label: '対象エリア' },
+  { value: '4言語', label: '対応言語' },
+  { value: 'URL・QR コード', label: '候補駅の共有' },
 ] as const;
 
 export function Works() {
@@ -50,66 +50,66 @@ export function Works() {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
-    <section id="works" data-testid="works-section" className="scroll-mt-16 py-20 md:py-28">
+    <section id="works" data-testid="works-section" className="scroll-mt-16">
       <div className="max-w-[1120px] mx-auto px-6">
         <div className={styles.routeOpening}>
           <SurfaceCard variant="float" className={styles.headingCard}>
             <SectionHeading
-              label="03. Web Service"
+              label="02. Web Services"
               title="Web サービス"
-              count={ALL_WORKS.length}
               size="display"
-              description="Swift 以外でも，必要なものは Web でつくります．集合場所を決める Web サービスを紹介します．ブラウザで遊べるゲームは，別のページにまとめました．"
+              description="待ち合わせの場所を，全員の移動時間から考えました．"
             />
           </SurfaceCard>
         </div>
 
-        {/* Projects と揃えたコバルトスモークガラス＋巨大ぼかしウォーターマークステージ */}
         <div className={`${styles.stage} glass-dense glass-drops`}>
-          <CardAtmosphere watermark="03" />
-
-          <div className={styles.stageGrid}>
-            <div className={styles.storyColumn}>
-              <div className={styles.badgePill}>
-                <span className={`capsule-badge ${styles.badgeTag}`}>
-                  <Globe size={12} aria-hidden="true" />
-                  <span>Web</span>
-                </span>
-                <span className={`${styles.badgeText} ink-tier-60`}>
-                  {ekihub.year} {ekihub.host}
-                </span>
-              </div>
-
-              <h3 className={styles.workTitle}>
-                <span className={`${styles.workTitleMain} ink-tier-100`}>{ekihub.name}</span>
-                <span className={`${styles.workTitleSub} ink-tier-78`}>
-                  「どこで集まる？」に，<mark className="cobalt-highlight">移動時間の公平さ</mark>で答える．
+          <div className={details.stageGrid}>
+            <div className={details.storyColumn}>
+              <p className={details.meta}>
+                {ekihub.year} · <a href={ekihub.url} target="_blank" rel="noopener noreferrer">
+                  {ekihub.host} <ArrowUpRight size={14} aria-hidden="true" />
+                  <span className="sr-only">（新しいタブで開きます）</span>
+                </a>
+              </p>
+              <h3 className={details.workTitle}>
+                <span className={`${details.workTitleMain} ink-tier-100`}>{ekihub.name}</span>
+                <span className={`${details.workTitleSub} ink-tier-78`}>
+                  {ekihub.tagline}
                 </span>
               </h3>
 
-              <p className={`${styles.workDesc} ink-tier-60`}>{ekihub.description}</p>
+              <p className={`${details.workDesc} ink-tier-60`}>
+                出発駅を入力すると，一人ひとりの電車での移動時間を比べて集合駅を提案します．候補ごとに運賃の目安や周辺のスポットも確認できます．
+              </p>
 
-              <div className={styles.actions}>
+              <div className={details.actions}>
                 <button
                   type="button"
-                  className={`${styles.pillPrimary} press-effect`}
+                  className={`${details.pillPrimary} press-effect`}
                   onClick={() => setPreviewOpen(true)}
                 >
                   <Eye size={15} aria-hidden="true" />
                   <span>画面を表示</span>
                 </button>
-                <div className={styles.links}>
-                  <WorkLinks work={ekihub} glass />
-                </div>
+                {ekihub.detailHref && (
+                  <Link href={ekihub.detailHref}>
+                    詳しく見る <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                )}
+                {ekihub.repository && (
+                  <a href={buildRepositoryUrl(siteConfig.githubUsername, ekihub.repository)} target="_blank" rel="noopener noreferrer">
+                    <GitHubIcon className="w-3.5 h-3.5" />
+                    GitHub <ArrowUpRight size={13} aria-hidden="true" />
+                    <span className="sr-only">（新しいタブで開きます）</span>
+                  </a>
+                )}
               </div>
             </div>
 
-            <dl className={styles.specsColumn} aria-label="EkiHub の主な特徴">
+            <dl className={details.facts} aria-label="EkiHub の主な特徴">
               {EKIHUB_SPECS.map(spec => (
-                <div key={spec.label} className={styles.specItem}>
-                  <dd className={styles.specValue}>{spec.value}</dd>
-                  <dt className={styles.specLabel}>{spec.label}</dt>
-                </div>
+                <div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>
               ))}
             </dl>
           </div>
@@ -117,25 +117,13 @@ export function Works() {
 
         <Reveal className="mt-6">
           <SurfaceCard
-            padding="sm"
-            radius="bar"
-            watermark="PLAY"
+            variant="float"
             className={styles.gameCard}
           >
-            {FEATURES.cornerMarks ? (
-              <DotPillLink href={GAMES_PATH} icon={<ArrowUpRight size={15} aria-hidden="true" />}>
-                {`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`}
-              </DotPillLink>
-            ) : (
-              <Link
-                href={GAMES_PATH}
-                className={`${styles.gameLink} press-effect arrow-swap-host flex min-h-14 items-center justify-center gap-2 rounded border border-dashed border-soft dark:border-night-border px-5 py-3.5 text-center text-sm font-bold text-ink dark:text-night-ink`}
-                data-roll-host
-              >
-                <RollTitle text={`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`} />
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-            )}
+            <Link href={GAMES_PATH} className="portfolio-text-link">
+              {`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`}
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           </SurfaceCard>
         </Reveal>
       </div>

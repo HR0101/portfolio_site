@@ -1,0 +1,128 @@
+/* ホームの欧文・計器・和文見出し。フォントとライセンスを public/fonts に同梱。 */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('/fonts/zen-headings.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@property --city-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a8dcfa;
+}
+.puddle-content-flow {
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: 'Space Grotesk', var(--font-sans);
+  --city-light: #b4dbfa;
+  --lamp: #ffd699;
+  --signal: color-mix(in srgb, var(--city-light) 23%, #142838);
+  --glass-floor: rgb(244 249 250 / .75);
+  --site-card: linear-gradient(150deg, color-mix(in srgb, var(--city-light) 15%, var(--glass-floor)), var(--glass-floor) 55%, color-mix(in srgb, var(--lamp) 6%, var(--glass-floor)));
+  --site-card-muted: color-mix(in srgb, var(--site-card-ink) 80%, transparent);
+  --site-card-line: color-mix(in srgb, var(--site-ink) 16%, transparent);
+  --site-card-line-hover: color-mix(in srgb, var(--signal) 60%, transparent);
+  --site-card-highlight: color-mix(in srgb, var(--city-light) 36%, transparent);
+  --site-card-atmosphere-wash: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--city-light) 9%, transparent));
+  --site-watermark-gradient: linear-gradient(180deg, color-mix(in srgb, var(--signal) 38%, transparent), transparent 92%);
+  --site-badge-border: var(--site-card-line);
+  --site-cobalt-accent: var(--signal);
+  --site-badge-bg: transparent;
+  font-family: var(--font-display);
+}
+.puddle-content-flow[data-band=dawn] { --city-light: #dec7ed; }
+.puddle-content-flow[data-band=day] { --city-light: #c3e9e9; }
+.puddle-content-flow[data-band=dusk] { --city-light: #ffbd86; }
+.dark .puddle-content-flow {
+  --signal: color-mix(in srgb, var(--city-light) 82%, white);
+  --glass-floor: rgb(10 19 29 / .66);
+  --site-card-highlight: color-mix(in srgb, var(--city-light) 23%, transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion-paused]) .puddle-content-flow { transition: --city-light 1.2s ease; }
+}
+.puddle-content-flow .portfolio-section-heading h2 {
+  font-family: 'Space Grotesk', 'Zen Kaku Gothic New', var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.23;
+}
+.puddle-content-flow .portfolio-eyebrow {
+  color: var(--site-muted);
+  font: 500 13px/1.5 var(--font-display);
+  letter-spacing: .025em;
+  gap: 8px;
+}
+.puddle-content-flow .portfolio-section-number {
+  color: var(--site-muted);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.puddle-content-flow .portfolio-section-description {
+  font-size: clamp(14px, 1.34vw, 16px);
+  line-height: 1.85;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+/* 狭い画面では固定ヘッダーの名前から先頭に戻れるため，作品にボタンを重ねない． */
+@media (max-width: 768px) {
+  body:has(.puddle-content-flow) .back-to-top { display: none; }
+}
+:root .puddle-content-flow :is(.glass-dense, .glass-flat) {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px var(--site-card-highlight), 0 10px 30px -22px rgb(3 15 23 / .2);
+}
+:root .puddle-content-flow :is(.glass-tinted, .glass[aria-pressed=true], .glass[aria-checked=true]) {
+  color: var(--site-surface);
+  background: var(--site-ink);
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (hover:hover) and (pointer:fine) {
+  :root .puddle-content-flow .glass-tinted:hover { background: var(--signal); }
+}
+
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  :root .puddle-content-flow :is(.glass, .glass-dense, .glass-flat) {
+    background: var(--site-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.puddle-content-flow .portfolio-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: clamp(14px, 1.4vw, 15px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--site-ink);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-text-link svg { flex-shrink: 0; }
+.portfolio-text-link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) {
+  .puddle-content-flow .portfolio-text-link:hover { text-decoration: underline; }
+}

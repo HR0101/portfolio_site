@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { DotPillLink } from '../components/animations/DotPillLink';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { useInView } from '../hooks/useInView';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -77,12 +76,10 @@ export function RecentMusic() {
   return (
     <SurfaceCard
       padding="lg"
-      watermark="♪"
       className={styles.card}
     >
       <div className={styles.block} data-testid="recent-music" data-ready={isReady ? 'true' : 'false'}>
         <div className={styles.headingRow}>
-          <span className="capsule-badge">Now Playing</span>
           <h3 className={`${styles.heading} ink-tier-100`}>最近聴いた曲</h3>
         </div>
 
@@ -138,16 +135,17 @@ export function RecentMusic() {
                 {track.album && <p className={styles.trackAlbum}>{track.album}</p>}
                 {track.url && (
                   <div className={styles.open}>
-                    <DotPillLink
+                    <a
                       href={track.url}
-                      external
-                      size="sm"
+                      className="portfolio-text-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       tabIndex={isActive ? undefined : -1}
                       aria-label={`${track.title}を Apple Music で開く`}
-                      icon={<ArrowUpRight size={14} aria-hidden="true" />}
                     >
                       Apple Music で開く
-                    </DotPillLink>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
                   </div>
                 )}
               </div>

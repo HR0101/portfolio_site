@@ -3,9 +3,10 @@
    面も線も持たず，文字は SurfaceCard の float（淡いにじみ）で水の上に浮かべる．行の間は余白だけで分ける． */
 .section { --skill-ink: var(--site-ink); --skill-muted: var(--site-muted); --skill-line: var(--site-line); color: var(--skill-ink); }
 .headingCard { margin-bottom: 20px; }
-.section .sectionLabel { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: clamp(24px, 4vw, 36px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
+/* --skill-muted は .section で解決済みなので，float が濃くした灰色を掛け直す（.card と同じ） */
+.section .sectionLabel { --skill-muted: var(--site-muted); display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: clamp(24px, 4vw, 36px); color: var(--skill-muted); font-size: 11px; letter-spacing: .12em; }
 .section .sectionLabel span:last-child { letter-spacing: .02em; }
-.rows { display: grid; gap: clamp(36px, 5vw, 56px); --skill-ink: var(--site-card-ink); --skill-muted: var(--site-card-muted); --skill-line: var(--site-card-line); }
+.rows { display: grid; gap: clamp(36px, 5vw, 56px); }
 .rows > :not(:first-child) .card { padding-top: clamp(32px, 4.5vw, 48px); border-top: 1px solid var(--site-line); }
 /* 各行の強調は墨色（2026-12-04．ユーザー指定「白と黒だけ」．以前は行ごとに世界の色）．
    --skill-muted は .section で解決済みなので，float が濃くした灰色を掛け直す */
@@ -15,7 +16,7 @@
 .index { color: var(--skill-accent); font: 600 12px/1 var(--font-mono); }
 .icon { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--skill-accent); transition: transform var(--dur-fast) var(--ease-out); }
 .category { letter-spacing: .08em; white-space: nowrap; }
-.primaryBadge { font-size: 11px; white-space: nowrap; color: #ffffff; padding: 3px 10px; border: 1px solid var(--site-cobalt-accent); background: var(--site-cobalt-accent); border-radius: 9999px; font-weight: 700; box-shadow: 0 0 12px rgb(0 148 255 / 0.32); }
+.primaryBadge { font-size: 11px; white-space: nowrap; color: var(--signal); padding: 3px 8px; border: 1px solid var(--site-card-line-hover); border-radius: 6px; font-weight: 600; }
 .card h3 { margin: 0; font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 600; line-height: 1.08; letter-spacing: -.025em; }
 .nameMain { display: block; }
 .nameSub { display: block; margin-top: .16em; color: var(--skill-muted); font-size: .46em; letter-spacing: -.03em; }
@@ -35,7 +36,26 @@
 /* アイコンは製品の画像なので，製品の影だけを付ける */
 .app img { width: 66px; height: 66px; border-radius: 23%; box-shadow: var(--site-shadow-product); }
 .app:nth-child(2) img { width: 82px; height: 82px; }
-.platform { position: absolute; font-size: 11px; letter-spacing: .04em; color: var(--skill-accent); }
+.platform {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--site-card-line);
+  border-radius: var(--site-radius-tag);
+  background: var(--glass-floor, var(--site-surface));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .04em;
+  color: var(--skill-accent);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .platform { background: var(--site-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .ios { top: 20px; left: 28px; }
 .macos { right: 20px; bottom: 23px; }
 .stats { display: flex; gap: 40px; margin: 16px 0 0; }
@@ -157,10 +177,6 @@
 @media (prefers-reduced-motion:reduce) { .process .processResponse { opacity:1; transition:none; transform:none; } }
 @media (prefers-reduced-motion:reduce) { .comparisonImage { transition:none; } }
 
-/* 下線の幅は固定の 1px．計測した幅は scaleX にだけ渡す． */
-.selectionControls { position:relative; }
-.selectionControls::after { content:''; position:absolute; top:0; left:0; width:1px; height:2px; border-radius:1px; background:var(--site-accent); pointer-events:none; transform-origin:0 0; transform:var(--selection-transform); opacity:0; transition:transform var(--dur-base) var(--ease-in-out), opacity var(--dur-fast) ease; }
-.selectionControls[data-indicator-ready=true]::after { opacity:1; }
 .process :global(.press-effect):focus-visible { background:var(--site-accent-soft); }
 @media (hover:hover) and (pointer:fine) { .process button:not(:disabled):hover { background:var(--site-accent-soft); } }
 @media (prefers-reduced-motion:reduce) {
@@ -172,3 +188,20 @@
   .section .textLink svg, .section .cardFooter a svg, .section .processLink svg, .section .labLink svg { opacity:1; transform:none; }
   .rollingCount :global(.digit-roll-track) { transition:none; }
 }
+:global(html[data-motion-paused='true']) .process .processResponse { opacity:1; transition:none; transform:none; }
+:global(html[data-motion-paused='true']) .comparisonImage { transition:none; }
+:global(html[data-motion-paused='true']) .section *,
+:global(html[data-motion-paused='true']) .section *::before,
+:global(html[data-motion-paused='true']) .section *::after { animation:none !important; transition:none !important; }
+:global(html[data-motion-paused='true']) .section .card,
+:global(html[data-motion-paused='true']) .section .app,
+:global(html[data-motion-paused='true']) .section .icon,
+:global(html[data-motion-paused='true']) .section .appArrival,
+:global(html[data-motion-paused='true']) .section .diagramVisual { transform:none !important; }
+:global(html[data-motion-paused='true']) .section :is(.cardTop, .card h3, .description, .evidence, .linkEntrance, .labLink, .stats, .cardFooter, .appArrival, .platform, .orbit, .diagramVisual, .circuit > *) { opacity:1; transform:none; }
+:global(html[data-motion-paused='true']) .section .circuit > svg,
+:global(html[data-motion-paused='true']) .section .textLink svg,
+:global(html[data-motion-paused='true']) .section .cardFooter a svg,
+:global(html[data-motion-paused='true']) .section .processLink svg,
+:global(html[data-motion-paused='true']) .section .labLink svg { opacity:1; transform:none; }
+:global(html[data-motion-paused='true']) .rollingCount :global(.digit-roll-track) { transition:none; }

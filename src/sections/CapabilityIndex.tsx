@@ -81,7 +81,7 @@ export function CapabilityIndex({ mode, activeId, onChange, onSelectApp }: Capab
       <div className={styles.chips} role="group" aria-labelledby="apps-capability-label">
         {capabilityGroups.map(({ capability }, index) => (
           <span key={capability.id} className={styles.chipEntrance} style={{ '--chip-delay': `${staggerDelay(index, { stepMs: CHIP_STEP_MS, startMs: CHIP_START_MS })}ms` } as CSSProperties}>
-          <button ref={node => { chipButtons.current[capability.id] = node; }} type="button" className="press-effect glass" aria-pressed={activeId === capability.id} aria-controls={`apps-wall ${resultsId}`} aria-expanded={activeId === capability.id && expanded} onClick={event => {
+          <button ref={node => { chipButtons.current[capability.id] = node; }} type="button" className="press-effect" aria-pressed={activeId === capability.id} aria-controls={`apps-wall ${resultsId}`} aria-expanded={activeId === capability.id && expanded} onClick={event => {
             const next = activeId === capability.id ? null : capability;
             if (next) {
               setRetainedId(next.id);
@@ -97,7 +97,14 @@ export function CapabilityIndex({ mode, activeId, onChange, onSelectApp }: Capab
             }
             onChange(next);
             setExpanded(Boolean(next));
-          }}>{capability.label}</button>
+          }} aria-label={capability.label}>
+            {capability.shortLabel ? (
+              <>
+                <span className={styles.fullLabel}>{capability.label}</span>
+                <span className={styles.shortLabel}>{capability.shortLabel}</span>
+              </>
+            ) : capability.label}
+          </button>
           </span>
         ))}
       </div>

@@ -79,7 +79,7 @@
 }
 
 .row dt,
-.additional h4 {
+.additional h3 {
   color: var(--site-muted);
   font-size: 13px;
   font-weight: 600;
@@ -317,6 +317,24 @@
   .handle:hover::after { opacity: 1; }
   .closing a:hover .closingArrow { transform: none; }
 }
+:global(html[data-motion-paused='true']) .section .identity :is(.wordMask > span, .handleText, .role),
+:global(html[data-motion-paused='true']) .section .row :is(dt, dd),
+:global(html[data-motion-paused='true']) .section .stat :is(.dateMask > span, .languageWords),
+:global(html[data-motion-paused='true']) .section .row::after,
+:global(html[data-motion-paused='true']) .section .stat::before {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+:global(html[data-motion-paused='true']) .stat :global(.digit-roll-track) { transition: none; }
+:global(html[data-motion-paused='true']) .handle::after { transition: opacity var(--dur-press) ease; transform: none; opacity: 0; }
+:global(html[data-motion-paused='true']) .handle:focus-visible::after { opacity: 1; }
+:global(html[data-motion-paused='true']) .closingArrow { transition: none; }
+:global(html[data-motion-paused='true']) .closing a:focus-visible .closingArrow { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  :global(html[data-motion-paused='true']) .handle:hover::after { opacity: 1; }
+  :global(html[data-motion-paused='true']) .closing a:hover .closingArrow { transform: none; }
+}
 .timelineLine { transition: none; }
 .timelineTip { transition: opacity var(--dur-fast) ease; }
 .timelineDot {
@@ -361,4 +379,20 @@
   .timelineRoot .timelineDot::after { animation: none; opacity: 0; }
   .timelineTip { display: none; }
   .timelineRoot .timelineLine { transform: scaleY(1) !important; }
+}
+:global(html[data-motion-paused='true']) .timelineRoot .milestone :is(.timelineCard, .milestoneDescription, .timelineTag, .timelineDot) {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+:global(html[data-motion-paused='true']) .timelineRoot .timelineDot::after { animation: none !important; opacity: 0; }
+:global(html[data-motion-paused='true']) .timelineTip { display: none; }
+:global(html[data-motion-paused='true']) .timelineRoot .timelineLine { transform: scaleY(1) !important; }
+
+.note {
+  max-width: 29em;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 2;
+  text-wrap: balance;
 }

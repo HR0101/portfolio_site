@@ -175,7 +175,7 @@ export interface PuddleThemePalette {
   refractionDepth: number;
   specularRoughness: number;
   normalScale: number;
-  // 世界観の映り込み（点描の惑星と線の三角錐）の強さ
+  // 街の明かりの映り込みの強さ
   worldReflectionAlpha: number;
   worldAccents: readonly [RgbTuple, RgbTuple, RgbTuple, RgbTuple];
 }
@@ -188,8 +188,6 @@ export interface PuddleAlleyMood {
   coolLight: RgbTuple;
   // 第 3 の色調アクセント
   accentLight: RgbTuple;
-  // 頭上を横切るごく細い電線シルエットの強さ（0〜1）
-  wireStrength: number;
   // 暖かな提灯・玄関灯のにじみ強度（About・Contact で強め）
   lanternGlow: number;
   // 静かな単色ティールネオン反射の強度（Skills・GitHub で強め）
@@ -214,12 +212,11 @@ export const PUDDLE_ALLEY_MOODS: Record<
   readonly [PuddleAlleyMood, PuddleAlleyMood, PuddleAlleyMood, PuddleAlleyMood]
 > = {
   dark: [
-    // About / Profile：ほのかな赤提灯と格子窓の暖色光＋細い電線
+    // About / Profile：ほのかな赤提灯と格子窓の暖色光
     {
       warmLight: [1.0, 0.36, 0.17],
       coolLight: [1.0, 0.72, 0.36],
       accentLight: [0.42, 0.66, 0.98],
-      wireStrength: 0.34,
       lanternGlow: 0.92,
       neonGlow: 0.08,
     },
@@ -228,7 +225,6 @@ export const PUDDLE_ALLEY_MOODS: Record<
       warmLight: [0.88, 0.94, 1.0],
       coolLight: [0.36, 0.72, 1.0],
       accentLight: [0.56, 0.50, 0.98],
-      wireStrength: 0.28,
       lanternGlow: 0.16,
       neonGlow: 0.22,
     },
@@ -237,7 +233,6 @@ export const PUDDLE_ALLEY_MOODS: Record<
       warmLight: [0.14, 0.88, 0.72],
       coolLight: [0.44, 0.74, 0.98],
       accentLight: [0.94, 0.68, 0.34],
-      wireStrength: 0.30,
       lanternGlow: 0.14,
       neonGlow: 0.92,
     },
@@ -246,18 +241,16 @@ export const PUDDLE_ALLEY_MOODS: Record<
       warmLight: [1.0, 0.64, 0.28],
       coolLight: [1.0, 0.80, 0.48],
       accentLight: [0.45, 0.70, 0.96],
-      wireStrength: 0.24,
       lanternGlow: 0.86,
       neonGlow: 0.10,
     },
   ],
   light: [
-    // About / Profile：ペールシルバー濡れ路面へ優しく溶け込む暖色アンバー・提灯のにじみ＋細い電線
+    // About / Profile：ペールシルバー濡れ路面へ優しく溶け込む暖色アンバー・提灯のにじみ
     {
       warmLight: [1.0, 0.62, 0.42],
       coolLight: [1.0, 0.86, 0.62],
       accentLight: [0.56, 0.76, 0.98],
-      wireStrength: 0.30,
       lanternGlow: 0.86,
       neonGlow: 0.08,
     },
@@ -266,7 +259,6 @@ export const PUDDLE_ALLEY_MOODS: Record<
       warmLight: [0.94, 0.97, 1.0],
       coolLight: [0.54, 0.78, 1.0],
       accentLight: [0.70, 0.66, 0.98],
-      wireStrength: 0.26,
       lanternGlow: 0.16,
       neonGlow: 0.20,
     },
@@ -275,7 +267,6 @@ export const PUDDLE_ALLEY_MOODS: Record<
       warmLight: [0.34, 0.86, 0.76],
       coolLight: [0.58, 0.80, 0.99],
       accentLight: [1.0, 0.82, 0.56],
-      wireStrength: 0.28,
       lanternGlow: 0.14,
       neonGlow: 0.86,
     },
@@ -284,7 +275,6 @@ export const PUDDLE_ALLEY_MOODS: Record<
       warmLight: [1.0, 0.74, 0.48],
       coolLight: [1.0, 0.89, 0.68],
       accentLight: [0.58, 0.78, 0.98],
-      wireStrength: 0.24,
       lanternGlow: 0.82,
       neonGlow: 0.10,
     },
@@ -353,6 +343,19 @@ export function nextPuddleRandom(seed: number): { value: number; nextSeed: numbe
   mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
   const unsigned = (mixed ^ (mixed >>> 14)) >>> 0;
   return { value: unsigned / PRNG_UINT32_RANGE, nextSeed };
+}
+
+// Canvas 2D 用の細粒．RGB に同じ値を加え，テーマ色と透明度を保つ．
+export function addPavementGrain(pixels: Uint8ClampedArray): void {
+  let seed = 32179;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const sample = nextPuddleRandom(seed);
+    seed = sample.nextSeed;
+    const grain = Math.round((sample.value - 0.5) * 14);
+    pixels[i] += grain;
+    pixels[i + 1] += grain;
+    pixels[i + 2] += grain;
+  }
 }
 
 // テーマ名から配色パレットを返す（未知の入力は安全にライトへ倒す）
@@ -783,7 +786,7 @@ export function createImpactDrop(u: number, v: number, accentIndex: number = 3):
   };
 }
 
-// スクロール位置に応じて，4 つの路地ムード（About → Apps/Works → Skills/GitHub → Contact）を滑らかに補間する
+// スクロール位置に応じて，4 つの路地ムード（Apps/Works → About → Skills/GitHub → Contact）を滑らかに補間する
 export function getAlleyMoodAtScroll(
   scrollY: number,
   anchors: PuddleSectionAnchors,
@@ -791,29 +794,33 @@ export function getAlleyMoodAtScroll(
 ): PuddleAlleyMood {
   const moods = isDark ? PUDDLE_ALLEY_MOODS.dark : PUDDLE_ALLEY_MOODS.light;
   const safeScroll = Number.isFinite(scrollY) ? scrollY : 0;
+  // 作品と自己紹介の表示順が入れ替わっても，それぞれの位置で固有の色に着地させる．
+  const about = Number.isFinite(anchors.aboutTop) ? anchors.aboutTop : 2400;
+  const projects = Number.isFinite(anchors.projectsTop) ? anchors.projectsTop : 0;
   const stops = [
-    Number.isFinite(anchors.aboutTop) ? anchors.aboutTop : 0,
-    Number.isFinite(anchors.projectsTop) ? anchors.projectsTop : 2400,
+    Math.min(about, projects),
+    Math.max(about, projects),
     Number.isFinite(anchors.skillsTop) ? anchors.skillsTop : 5600,
     Number.isFinite(anchors.contactTop) ? anchors.contactTop : 8400,
-  ] as const;
+  ];
+  const ordered = projects < about ? [moods[1], moods[0], moods[2], moods[3]] : moods;
 
-  if (safeScroll <= stops[0]) return moods[0];
-  if (safeScroll >= stops[3]) return moods[3];
+  if (safeScroll <= stops[0]) return ordered[0];
+  if (safeScroll >= stops[3]) return ordered[3];
 
   for (let i = 0; i < 3; i += 1) {
     const fromY = stops[i];
     const toY = stops[i + 1];
-    if (safeScroll <= toY) {
+    if (safeScroll === toY) return ordered[i + 1];
+    if (safeScroll < toY) {
       const span = Math.max(1, toY - fromY);
       const t = smoothstep01((safeScroll - fromY) / span);
-      const a = moods[i];
-      const b = moods[i + 1];
+      const a = ordered[i];
+      const b = ordered[i + 1];
       return {
         warmLight: lerpRgb(a.warmLight, b.warmLight, t),
         coolLight: lerpRgb(a.coolLight, b.coolLight, t),
         accentLight: lerpRgb(a.accentLight, b.accentLight, t),
-        wireStrength: lerpNumber(a.wireStrength, b.wireStrength, t),
         lanternGlow: lerpNumber(a.lanternGlow, b.lanternGlow, t),
         neonGlow: lerpNumber(a.neonGlow, b.neonGlow, t),
       };

@@ -38,7 +38,31 @@
 .portfolio-section-description { margin:16px auto 0; max-width:640px; font-size:clamp(17px, 1.7vw, 21px); font-weight:400; line-height:1.55; letter-spacing:-.01em; color:var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
 /* 連続水溜まり背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
-.puddle-content-flow { position:relative; z-index:2; }
+/* ホームでは面の輪郭を抑え，章の境目は余白で示す． */
+.puddle-content-flow {
+  position: relative;
+  z-index: 2;
+  --site-section-space: clamp(52px, 6.5vw, 88px);
+  --site-card-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
+  --site-card-highlight: transparent;
+  --site-card-outer-ring: transparent;
+}
+.puddle-content-flow .post-about-prism-content > section,
+.puddle-content-flow > #contact {
+  padding-block: var(--site-section-space);
+  scroll-margin-block-start: var(--apple-nav-height, 44px);
+}
+.puddle-content-flow .portfolio-section-description {
+  text-wrap: balance;
+  line-height: 1.7;
+  font-size: clamp(15px, 1.5vw, 18px);
+}
+@media (max-width: 600px) {
+  .puddle-content-flow section[data-testid] > .mx-auto { padding-inline: 20px; }
+  .puddle-content-flow .portfolio-section-heading {
+    --heading-display-size: clamp(28px, 8.4vw, 38px);
+  }
+}
 .post-about-prism-band { position:relative; isolation:isolate; background:transparent; }
 .post-about-prism-stage { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:clip; }
 .post-about-prism-sticky { position:sticky; top:0; height:100svh; overflow:hidden; }
@@ -106,12 +130,7 @@
 .dark .works-browser-bar { background:#252831; border-color:var(--site-line); }
 .dark .works-browser-bar p { color:var(--site-muted); }
 .works-game-panel { border-radius:var(--site-radius-card); box-shadow:var(--site-shadow-card); }
-#contact { background: transparent; }
-.dark #contact { background: transparent; }
-#contact form { padding: 32px; border-radius: var(--site-radius-card); } /* 面は濡れたガラス（下の「濡れたガラス」）*/
-#contact .tile { background: white; }
-.dark #contact .tile { background: var(--color-night-soft); }
-footer { border-top: 1px solid #86868b26; }
+footer:not(.site-footer) { border-top: 1px solid #86868b26; }
 /* Motion supports reading: one short reveal, no looping ornament on cards. */
 .tile .animate-wiggle, .tile .animate-spin-slow, .tile .animate-glow-pulse { animation: none; }
 .tile .shimmer-sweep::after { display: none; }
@@ -129,7 +148,6 @@ footer { border-top: 1px solid #86868b26; }
   .principle-heading span:last-child { display:none; }
   .principle-copy { font-size:clamp(23px, 6.5vw, 30px); line-height:1.8; }
   .product-card-visual { height: 270px; }
-  #contact form { padding: 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-flip, .reveal-blur { opacity: 1; transform: none; transition: none; }
@@ -226,16 +244,12 @@ footer { border-top: 1px solid #86868b26; }
   .world-wipe-fill { transition:none; }
 }
 
-/* ===== 静かな一枚（2026-12-05．ユーザー指定「A 静かな一枚」） =====
-   ページから一段だけ浮く不透明の面・髪の毛の線（1px）・角丸 20px．ぼかし・縁の光・グラデーションは使わない．
-   ダークだけ，上の縁に薄い光（--site-card-highlight）を内側に 1px 引く．
-   クラス名は各部品の TSX をそのまま保つため残している：
-   - .glass：操作の部品（ボタン・帯・タグ・技術ボタン・連絡先・「上へ」）．角丸 12px
-   - .glass-dense：文字の多い入れ物（フォーム・パネル・最近聴いた曲・EkiHub のカード・各種 SurfaceCard）．角丸 20px
-   - .glass-tinted：一番押してほしいボタン．白黒を反転したピル（ライトは墨色の面に白い文字，ダークは白い面に黒い文字）
-   - .glass-drops：何もしない（水滴は外した）
-   - .glass-flat：毎フレーム大きさが変わる Apps の壁のタイル（面は .glass-dense と同じ．角丸は Projects.tsx が書く）
-   選択子を :root で重ねて詳細度を上げ，各部品の CSS モジュールの面・角丸の指定より優先させる． */
+/* ===== ガラスサーフェス（GPU / コンポジタ最適化版） =====
+   背面の WebGL2 PuddleBackdrop が連続描画するため，量産カードへの backdrop-filter・
+   SVG feTurbulence・mix-blend-mode を廃止し，高可読性の半透明面＋1px 罫線＋上辺ハイライトで質感を保つ．
+   - .glass：操作部品（ボタン・帯・タグ・連絡先）．角丸 12px
+   - .glass-dense：文字の多い入れ物（フォーム・パネル・各種 SurfaceCard）．角丸 20px
+   - .glass-tinted：主アクセントのピル（コバルト発光） */
 :where(.glass-dense) {
   position: relative;
 }
@@ -246,21 +260,13 @@ footer { border-top: 1px solid #86868b26; }
   box-shadow:
     0 0 0 1px var(--site-card-outer-ring),
     inset 0 1px 0 0 var(--site-card-highlight);
-  -webkit-backdrop-filter: blur(var(--site-card-blur)) saturate(1.22);
-  backdrop-filter: blur(var(--site-card-blur)) saturate(1.22);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   color: var(--site-card-ink);
-  /* transition は書かない（各部品の登場・押下の transition を上書きしないため） */
 }
 :root .glass-dense::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 2;
-  opacity: var(--site-card-grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
+  content: none;
+  display: none;
 }
 :root .glass {
   border-radius: var(--site-radius-panel);
@@ -273,10 +279,8 @@ footer { border-top: 1px solid #86868b26; }
   color: #ffffff;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  /* 下からせり上がる塗り（.world-wipe-fill）は，発光ブルーの中で静かに揺れる白膜にする */
   --wipe-color: rgb(255 255 255 / 0.2);
 }
-/* 選ばれている・押されている状態は，発光ブルーピル＋白文字で強調する */
 :root :is(.glass, .glass-dense)[aria-pressed=true],
 :root :is(.glass, .glass-dense)[aria-checked=true],
 :root :is(.glass, .glass-dense)[aria-current=true] {
@@ -285,18 +289,6 @@ footer { border-top: 1px solid #86868b26; }
   box-shadow: 0 0 16px rgb(0 148 255 / 0.34);
   color: #ffffff;
 }
-/* 1 か所だけを角丸なしの蛍光ブルーベタでマーキングするハイライト */
-:root .cobalt-highlight {
-  display: inline;
-  padding: 1px 6px;
-  border-radius: 0;
-  background: var(--site-highlight-bg);
-  color: var(--site-highlight-ink);
-  font-weight: 500;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-/* 見出し上の中抜き 1px 白枠カプセルバッジ */
 :root .capsule-badge {
   display: inline-flex;
   align-items: center;
@@ -311,10 +303,9 @@ footer { border-top: 1px solid #86868b26; }
   font-weight: 600;
   letter-spacing: 0.06em;
   line-height: 1.3;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-/* 透明度だけで主従を表すテキスト階層（100% / 78% / 60%） */
 :root .ink-tier-100 {
   color: var(--site-card-ink);
 }
@@ -324,9 +315,19 @@ footer { border-top: 1px solid #86868b26; }
 :root .ink-tier-60 {
   color: var(--site-card-muted);
 }
-/* 触れられる部品だけ，ホバーとフォーカスで線が締まる（入れ物の面は変えない） */
 :root :is(a, button, label).glass:focus-visible,
-:root .glass:has(> :is(a, button):focus-visible) { border-color: var(--site-ink); }
+:root .glass:has(> :is(a, button):focus-visible),
+:root .glass-tinted:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+  border-color: var(--site-ink);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root :is(.glass, .glass-dense, .glass-flat) {
+    background: var(--site-surface);
+    border-color: var(--site-card-line-hover);
+  }
+}
 @media (hover:hover) and (pointer:fine) {
   :root :is(a, button, label).glass:hover,
   :root .glass:has(> :is(a, button):hover) { border-color: var(--site-card-line-hover); }
@@ -339,4 +340,44 @@ main :is(p, dd, figcaption) > a:not(.glass, .glass-dense, .glass-tinted, [class*
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .24em;
+}
+
+/* サイト内「動きを止める」スイッチ時は SectionHeading 等を初期状態で静止表示する */
+html[data-motion-paused='true'] :is(.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-flip, .reveal-blur) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .principle-inner::before,
+html[data-motion-paused='true'] .principle-footer::before {
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .principle-footer > span {
+  opacity: 1;
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-app-link img,
+html[data-motion-paused='true'] .portfolio-primary,
+html[data-motion-paused='true'] .product-card,
+html[data-motion-paused='true'] .world-wipe-fill {
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-app-link:hover img,
+html[data-motion-paused='true'] .portfolio-primary:hover {
+  transform: none;
+}
+html[data-motion-paused='true'] .portfolio-section-heading :is(.portfolio-eyebrow, .portfolio-section-number, .portfolio-section-description, .phrase-reveal) {
+  opacity: 1;
+  filter: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-section-heading .reveal-line {
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-section-heading h2 [aria-hidden] > span {
+  opacity: 1;
+  animation: none !important;
+  transform: none;
 }

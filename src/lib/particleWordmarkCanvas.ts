@@ -7,8 +7,6 @@ import {
 import { subscribeToScroll } from './scrollObserver';
 import { createPlanetPoints, projectPlanetPoints, type PlanetPoint, type ProjectedPlanetPoint } from './planetPoints';
 import { createMergePlan, evaluateMergeDot, type MergeDot, type MergeState } from './wordmarkMerge';
-import { projectTetra } from './aboutFigures';
-import { pushTetra, strokeSegments } from './world/tetraStroke';
 import { getJapanHour, getTimeBandAt, type TimeBand } from './world/timeOfDay';
 import { getWorldTime, subscribeWorldTime, WORLD_TIME_TRANSITION_MS } from './world/worldClock';
 
@@ -38,16 +36,7 @@ const MERGE_SPREAD_RATIO = 0.14;
 // 色の混ざり具合と濃さを，この段階数に分けて，同じ色・濃さの点を 1 回の塗りでまとめて描く（点の数だけ塗らない）
 const MERGE_COLOR_LEVELS = 8;
 const MERGE_ALPHA_LEVELS = 5;
-// ほどけて飛んでいるあいだ，惑星の点は自己紹介と同じ線の三角錐になり，名前に着くころに点へ戻る（点 → 三角錐 → 点）．
-// 三角錐として描く，混ざり具合の範囲の目安（sin(π·mix) がこの値を超えるあいだ）と，点の半径に対する大きさの倍率
-const MERGE_TETRA_FROM = 0.35;
-const MERGE_TETRA_GROWTH = 2.6;
-// 三角錐の向き（上向きの三角に見える角度．ラジアン）と，進み具合で回る量
-const MERGE_TETRA_SPIN = 0.785;
-const MERGE_TETRA_PITCH = -0.62;
-const MERGE_TETRA_TURN = 2.4;
-// 三角錐の線の太さ（px）
-const MERGE_TETRA_LINE = 0.9;
+
 // 惑星の点の大きさを，小さく表示するときに持ち上げる割合（DotPlanet の dotBoost と同じ式）
 // フッターの時計で時間帯を試したとき，名前の点に左から右へ通る，その時間帯の光（明け方は青白，昼は白，夕暮れは暖色，夜は提灯の橙）．
 // ライトは白い面の上で見えるよう，同じ色相の濃い色にする．文字そのものの色は変えない
@@ -163,8 +152,6 @@ export function createParticleWordmark(
     const levels = MERGE_COLOR_LEVELS;
     const alphaLevels = MERGE_ALPHA_LEVELS;
     const buckets: number[][] = Array.from({ length: levels * 2 * alphaLevels }, () => []);
-    // 三角錐の向きは，進み具合に合わせて全体でそろって回る
-    const corners = projectTetra(MERGE_TETRA_SPIN + merge.progress * MERGE_TETRA_TURN, MERGE_TETRA_PITCH, []);
     const x: number[] = new Array(mergePlan.length);
     const y: number[] = new Array(mergePlan.length);
     const size: number[] = new Array(mergePlan.length);
@@ -195,24 +182,19 @@ export function createParticleWordmark(
       const amount = ((colorSlot % levels) + 0.5) / levels;
       overlayContext.fillStyle = `rgb(${mixChannel(startRgb[0], target[0], amount)} ${mixChannel(startRgb[1], target[1], amount)} ${mixChannel(startRgb[2], target[2], amount)})`;
       const bucketAlpha = ((slot % alphaLevels) + 0.5) / alphaLevels;
-      const tetraSegments: number[] = [];
       overlayContext.globalAlpha = bucketAlpha;
       overlayContext.beginPath();
       for (const index of bucket) {
         // 名前の canvas の座標から，ビューポートの座標へ戻して描く
         const viewportX = x[index] + bounds.left;
         const viewportY = y[index] + bounds.top;
-        // 飛んでいる途中（混ざり具合の中ほど）は，線の三角錐として描く
-        const flight = Math.sin(Math.PI * mixes[index]);
-        if (flight > MERGE_TETRA_FROM) {
-          pushTetra(tetraSegments, corners, viewportX, viewportY, size[index] * (1 + flight * MERGE_TETRA_GROWTH));
-          continue;
-        }
-        overlayContext.moveTo(viewportX + size[index], viewportY);
-        overlayContext.arc(viewportX, viewportY, size[index], 0, Math.PI * 2);
+        // 移動中の粒だけを縦に伸ばし，着地すると文字の丸い点に戻す．
+        const radius = size[index];
+        const stretch = 1 + 1.8 * Math.sin(Math.PI * mixes[index]);
+        overlayContext.moveTo(viewportX + radius, viewportY);
+        overlayContext.ellipse(viewportX, viewportY, radius, radius * stretch, 0, 0, Math.PI * 2);
       }
       overlayContext.fill();
-      strokeSegments(overlayContext, tetraSegments, overlayContext.fillStyle as string, bucketAlpha, MERGE_TETRA_LINE);
     });
     overlayContext.globalAlpha = 1;
   };

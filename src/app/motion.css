@@ -133,24 +133,6 @@
     dialog[data-motion-dialog][open] { opacity: 0; translate: 0 18px; scale: .96; }
     dialog[data-motion-dialog][open]::backdrop { opacity: 0; }
   }
-
-  .contact-form { transition: border-color .35s, box-shadow .4s; }
-  #contact .contact-form:focus-within { border-color: color-mix(in srgb, var(--site-accent) 40%, var(--site-line)); box-shadow: 0 12px 36px -24px color-mix(in srgb, var(--site-accent) 40%, transparent); }
-  .contact-field { position: relative; }
-  .contact-field::after {
-    content: '';
-    position: absolute;
-    inset: 0 auto auto -10px;
-    width: 2px;
-    height: 20px;
-    background: var(--site-accent);
-    border-radius: 2px;
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
-  }
-  .contact-field:focus-within::after { transform: scaleY(1); }
-  .contact-field:has(:not(:placeholder-shown):valid) label { color: var(--site-accent); }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -185,16 +167,11 @@ html.is-section-switching [data-section-landing] .reveal[data-card-reveal] {
   transition: none;
 }
 html.is-section-switching [data-section-landing] .portfolio-section-heading h2 [aria-hidden] > span,
-html.is-section-switching [data-section-landing] .phrase-reveal,
-html.is-section-switching #hero[data-section-landing] [data-hero-char],
-html.is-section-switching #hero[data-section-landing] [data-hero-intro] {
+html.is-section-switching [data-section-landing] .phrase-reveal {
   opacity: 1 !important;
   transform: none !important;
   filter: none !important;
 }
-html.is-section-switching #hero[data-section-landing] :is([data-hero-title], [data-hero-universe], [data-orbit-depth]) { transform: none !important; }
-html.is-section-switching #hero[data-section-landing] [data-hero-blue] { opacity: 1 !important; }
-html.is-section-switching #hero[data-section-landing] [data-hero-peach] { opacity: 0 !important; }
 html.is-section-switching::view-transition-old(root) {
   animation: section-viewport-out var(--dur-base) var(--ease-out) both;
 }
@@ -351,3 +328,57 @@ html.is-image-morphing dialog[data-motion-dialog] { opacity: 1; translate: none;
 html.is-image-morphing dialog[data-motion-dialog]::backdrop { opacity: 1; transition: none !important; }
 ::view-transition-group(screenshot-morph) { z-index: 120; overflow: clip; animation-duration: .9s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 ::view-transition-old(screenshot-morph), ::view-transition-new(screenshot-morph) { height: 100%; width: 100%; object-fit: contain; }
+
+/* Mirror prefers-reduced-motion resets when site motion is paused so scenes and cards stay visible. */
+html[data-motion-paused='true'] [data-section-scene] {
+  animation: none !important;
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .reveal-scene,
+html[data-motion-paused='true'] .reveal[data-card-reveal],
+html[data-motion-paused='true'] .reveal:is(.reveal-left, .reveal-right, .reveal-scale, .reveal-blur, .reveal-flip) {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .reveal[data-card-reveal]::before,
+html[data-motion-paused='true'] .motion-work-surface::after {
+  animation: none !important;
+  display: none;
+}
+html[data-motion-paused='true'] .scroll-zoom-inner { transform: none !important; }
+html[data-motion-paused='true'] .motion-work-surface,
+html[data-motion-paused='true'] .motion-work-surface::after,
+html[data-motion-paused='true'] .motion-work-surface [data-motion-parallax],
+html[data-motion-paused='true'] .motion-surface-arrow,
+html[data-motion-paused='true'] .product-card h3,
+html[data-motion-paused='true'] .motion-tabs > .motion-tab-line[data-ready],
+html[data-motion-paused='true'] .motion-disclosure,
+html[data-motion-paused='true'] [data-motion-card],
+html[data-motion-paused='true'] [data-product-page] button:not(:disabled),
+html[data-motion-paused='true'] [data-product-page] a > :is(.lucide-arrow-up-right, .lucide-arrow-right, .lucide-arrow-down),
+html[data-motion-paused='true'] dialog[data-motion-dialog],
+html[data-motion-paused='true'] dialog[data-motion-dialog]::backdrop {
+  transition: none !important;
+}
+html[data-motion-paused='true'] .reveal-visible .motion-work-surface [data-motion-parallax] {
+  animation: none !important;
+}
+html[data-motion-paused='true'] .motion-work-surface:is(:hover, :focus-visible) [data-motion-parallax],
+html[data-motion-paused='true'] .motion-work-surface:is(:hover, :focus-visible) .motion-surface-arrow {
+  transform: none;
+}
+html[data-motion-paused='true'] .product-card h3,
+html[data-motion-paused='true'] [data-motion-card]:is(:hover, :focus-within),
+html[data-motion-paused='true'] [data-product-page] a:is(:hover, :focus-visible) > :is(.lucide-arrow-up-right, .lucide-arrow-right, .lucide-arrow-down) {
+  translate: none !important;
+}
+html[data-motion-paused='true'] [data-product-page] button:not(:disabled):active { scale: none; }
+html[data-motion-paused='true'] dialog[data-motion-dialog] { translate: none; scale: 1; }
+html[data-motion-paused='true'] dialog[data-motion-dialog][open],
+html[data-motion-paused='true'] dialog[data-motion-dialog][open]::backdrop { opacity: 1; }

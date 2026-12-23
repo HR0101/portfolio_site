@@ -36,6 +36,8 @@ export interface SwiftApp {
   platform: AppPlatform;
   // 1 行のキャッチコピー
   tagline: string;
+  // ホームで紹介する作品の短い説明．詳細はプレビューに掲載する．
+  summary?: string;
   // 詳細説明
   description: string;
   // 使用技術タグ
@@ -76,6 +78,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     name: 'Subghost',
     platform: 'macos',
     tagline: 'AI CLI のタスク状態を Mac のノッチで見張る常駐アプリ',
+    summary: 'Claude Code や Codex CLI で作業を始めたら，別のウィンドウに移っても進み具合を確認できます．完了の通知から，元のターミナルに戻れます．',
     description:
       'Claude Code / Codex CLI のフックイベントを受信し，実行中のタスクを「Working」「Done」の2状態でノッチに表示します．完了時はノッチ・通知・サウンドで知らせ，対象ターミナルへのジャンプや完了後のスリープにも対応．CLI へは一切送信しない監視専用の設計です．',
     tags: ['SwiftUI', 'macOS 14+', 'Hook 連携', 'ユーザー通知'],
@@ -91,6 +94,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     name: 'BusTimeApp',
     platform: 'ios',
     tagline: '「次に乗れる便」を最短の操作で示すバス時刻表アプリ',
+    summary: '現在地と前回の行き先から，次に乗れる便を選びます．ホーム画面のウィジェットやロック画面でも，出発までの時間を確認できます．',
     description:
       '時刻表を並べるのではなく，現在地・時間帯・前回の行き先・当日の残り便・土日祝・午前4時の運行日境界まで考慮して，いま見るべき経路と便だけを提示します．通知・Live Activity・ウィジェット・Siri が同じ時刻表と経路判断を共有しています．',
     tags: ['SwiftUI', 'WidgetKit', 'Live Activity', 'App Intents'],
@@ -118,6 +122,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     name: 'Fomura',
     platform: 'ios',
     tagline: 'カメラで骨格を推定し，筋トレのフォームを採点する',
+    summary: 'iPhone のカメラで体の動きを捉え，回数を自動で数えます．運動中は画面から目を離していても，音声と振動でフォームを確認できます．',
     description:
       'MediaPipe（BlazePose）による33関節のリアルタイムトラッキングでレップを自動カウントし，関節角度や深度から種目ごとにスコアを算出します．ハプティクスと音声でその場でコーチングし，履歴と統計は SwiftData に蓄積されます．',
     tags: ['SwiftUI', 'AVFoundation', 'MediaPipe', 'SwiftData'],
@@ -132,6 +137,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     name: 'Ark Server × VideoPlayer',
     platform: 'both',
     tagline: 'Mac の動画と写真を，iPhone やブラウザで再生',
+    summary: '同じ Wi-Fi に接続した Mac を iPhone が自動で見つけます．動画や写真を端末にコピーせずに，Mac のアルバムをそのまま開けます．',
     description:
       'Ark Server は，Mac の動画・写真・アルバムを，同じ Wi‑Fi の iPhone（VideoPlayer）とブラウザから見られる個人用メディアサーバーです．Mac 側が HTTP 配信サーバー・ブラウザ UI・サムネイル自動生成を担い，iPhone 側は Bonjour で自動検出して接続します．6桁 PIN 認証とアクセスログ，3世代のバックアップで守り，お楽しみ再生・差分切り替え再生・シーン抽出も備えます．',
     tags: ['SwiftUI', 'Swifter', 'Bonjour', 'AVFoundation'],
@@ -154,6 +160,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     name: 'TeleDeck',
     platform: 'both',
     tagline: 'iPad を Mac の操作デッキに変えるリモートコントローラ',
+    summary: 'よく使うショートカットやウィンドウの配置を，iPad のボタンに割り当てられます．トラックパッドに切り替えて，Mac のポインターも操作できます．',
     description:
       'iPad 側は自由に組み替えられるボタンパネル・キーボード・トラックパッド・各種クロックを備え，Mac 側は Bonjour で待ち受けてショートカット実行・ウィンドウ配置・クリップボード共有を代行します．ペアリングは QR コードとキーチェーン保存のトークンで行います．',
     tags: ['SwiftUI', 'Bonjour', 'Keychain', 'Accessibility API'],
@@ -174,6 +181,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     name: 'Tsumugi',
     platform: 'ios',
     tagline: '共有シートで保存した記事を，その場で要約・診断する',
+    summary: '気になった記事を共有メニューから保存すると，端末内で要点をまとめます．情報の信頼度や鮮度をどう判断したかも，グラフで確認できます．',
     description:
       '共有シート（Share Extension）から保存した Web 記事に対し，要約・信頼度診断・情報の鮮度診断を自動で実行します．レーダーチャートや半減期グラフで判定根拠を可視化し，診断パイプラインはサーバーを持たず端末内で完結させました．',
     tags: ['SwiftUI', 'Share Extension', '端末内解析'],

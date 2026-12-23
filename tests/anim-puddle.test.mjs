@@ -66,6 +66,26 @@ const {
   stepWaveSample,
 } = puddle;
 
+test('静止路面の粒は描き直しても同じで，色差と透明度を保ち，縦横に同じ模様を繰り返さない', () => {
+  const pixels = new Uint8ClampedArray(Array.from({ length: 256 }, () => [90, 100, 110, 255]).flat());
+  const copy = pixels.slice();
+  puddle.addPavementGrain(pixels);
+  puddle.addPavementGrain(copy);
+  assert.deepEqual(pixels, copy);
+  const tones = new Set();
+  for (let i = 0; i < pixels.length; i += 4) {
+    tones.add(pixels[i]);
+    assert.ok(Math.abs(pixels[i] - 90) <= 7);
+    assert.equal(pixels[i + 1] - pixels[i], 10);
+    assert.equal(pixels[i + 2] - pixels[i], 20);
+    assert.equal(pixels[i + 3], 255);
+  }
+  assert.ok(tones.size >= 12);
+  for (const offset of [4, 16, 64, 128]) {
+    assert.notDeepEqual(pixels.slice(0, -offset), pixels.slice(offset));
+  }
+});
+
 test('決定論的乱数と雨粒生成：同じ入力（seed）なら常に同じ結果を返す', () => {
   const a = nextPuddleRandom(12345);
   const b = nextPuddleRandom(12345);
@@ -262,6 +282,11 @@ test('スクロール連動の路地ムード補間は 4 区間で滑らかに�
     const mSkills = getAlleyMoodAtScroll(8200, anchors, isDark);
     const mContact = getAlleyMoodAtScroll(11200, anchors, isDark);
 
+    const appsFirst = { ...anchors, projectsTop: 2000, aboutTop: 4600 };
+    assert.equal(getAlleyMoodAtScroll(2000, appsFirst, isDark).lanternGlow, mWorks.lanternGlow);
+    assert.equal(getAlleyMoodAtScroll(4600, appsFirst, isDark).lanternGlow, mAbout.lanternGlow);
+    assert.ok(Math.abs(getAlleyMoodAtScroll(3300, appsFirst, isDark).lanternGlow - mMid.lanternGlow) < 1e-8);
+
     // 同じ入力なら同じ結果
     assert.deepEqual(mMid, getAlleyMoodAtScroll(3300, anchors, isDark));
     // About / Contact は提灯のにじみが強く，Skills は単色ティールネオンが強い
@@ -275,7 +300,8 @@ test('スクロール連動の路地ムード補間は 4 区間で滑らかに�
         assert.equal(rgb.length, 3);
         for (const ch of rgb) assert.ok(Number.isFinite(ch) && ch >= 0 && ch <= 1);
       }
-      assert.ok(mood.wireStrength >= 0 && mood.wireStrength <= 1);
+      assert.ok(mood.lanternGlow >= 0 && mood.lanternGlow <= 1);
+      assert.ok(mood.neonGlow >= 0 && mood.neonGlow <= 1);
     }
   }
 });

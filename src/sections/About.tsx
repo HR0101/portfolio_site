@@ -15,9 +15,7 @@ interface DomainCardSpec {
   index: string;
   label: string;
   title: string;
-  descBefore: string;
-  highlightPhrase: string;
-  descAfter: string;
+  description: string;
   href: string;
   linkLabel: string;
 }
@@ -28,9 +26,7 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '01',
     label: 'Learning',
     title: '情報系の学生',
-    descBefore: '大学で情報工学を学びながら，',
-    highlightPhrase: '授業の枠を超えて',
-    descAfter: '日々新しい技術を吸収しています．',
+    description: '大学で情報工学を学びながら，授業の枠を超えて日々新しい技術を吸収しています．',
     href: '#profile',
     linkLabel: 'プロフィール・経歴を見る',
   },
@@ -39,9 +35,7 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '02',
     label: 'App development',
     title: 'iOS / macOSアプリ開発',
-    descBefore: `2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに${SWIFT_APPS.length}本のプロダクトを制作．`,
-    highlightPhrase: '企画から設計・実装・公開まで一貫して1人で',
-    descAfter: '手がけ，すべてのソースコードを GitHub に公開しています．',
+    description: `2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに${SWIFT_APPS.length}本のプロダクトを制作．企画から設計・実装・公開まで一貫して1人で手がけ，すべてのソースコードを GitHub に公開しています．`,
     href: '#projects',
     linkLabel: 'つくったアプリへ',
   },
@@ -50,9 +44,7 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '03',
     label: 'Hardware',
     title: '組込み・電子工作',
-    descBefore: 'C / Arduino を使ったハードウェア寄りの開発も好きで，',
-    highlightPhrase: 'ソフトとハードの両面',
-    descAfter: 'から物事を考えます．',
+    description: 'C / Arduino を使ったハードウェア寄りの開発も好きで，ソフトとハードの両面から物事を考えます．',
     href: '#skills',
     linkLabel: '使っている技術へ',
   },
@@ -61,9 +53,7 @@ const DOMAIN_CARDS: readonly DomainCardSpec[] = [
     index: '04',
     label: 'Web & games',
     title: 'Web とゲーム',
-    descBefore: 'アプリのほかに，',
-    highlightPhrase: `集合場所を決める Web サービス${WEB_WORKS.length}本`,
-    descAfter: `と，ブラウザで遊べるゲーム${GAME_WORKS.length}本もつくっています．`,
+    description: `アプリのほかに，集合場所を決める Web サービス${WEB_WORKS.length}本と，ブラウザで遊べるゲーム${GAME_WORKS.length}本もつくっています．`,
     href: '#works',
     linkLabel: 'Web サービス・ゲームへ',
   },
@@ -96,14 +86,12 @@ function AboutStatement() {
   );
 }
 
-// 3D 脳（src/lib/aboutFigures.ts・aboutBrain.ts）とテストは保存したまま，
-// 雨の東京・水溜まりの世界観に合わせて「濡れたガラスの 2×2 領域カード」で構成する．
 export function About() {
   return (
-    <section id="about" data-testid="about-section" className={`scroll-mt-24 py-24 md:py-32 ${styles.section}`}>
+    <section id="about" data-testid="about-section" className={`scroll-mt-24 ${styles.section}`}>
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.introCard}>
-          <SectionHeading label="01. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
+          <SectionHeading label="03. About Me" title="自己紹介" descriptionContent={<AboutStatement />} />
         </SurfaceCard>
 
         <div className={styles.grid}>
@@ -111,8 +99,7 @@ export function About() {
             <Reveal key={card.id} delayMs={index * 60}>
               <SurfaceCard
                 as="article"
-                padding="lg"
-                watermark={card.index}
+                variant="float"
                 className={styles.card}
               >
                 <header className={styles.cardHead}>
@@ -121,11 +108,7 @@ export function About() {
                 </header>
 
                 <h3 className={`${styles.title} ink-tier-100`}>{card.title}</h3>
-                <p className={`${styles.description} ink-tier-78`}>
-                  {card.descBefore}
-                  <mark className="cobalt-highlight">{card.highlightPhrase}</mark>
-                  {card.descAfter}
-                </p>
+                <p className={`${styles.description} ink-tier-78`}>{card.description}</p>
 
                 <div className={styles.evidenceSlot}>
                   {card.id === 'learn' && (

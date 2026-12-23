@@ -3,6 +3,7 @@
 .stage { position:absolute; inset:0; perspective:1200px; }
 .rig { position:absolute; inset:0; transform-style:preserve-3d; }
 .layer { position:absolute; inset:0; }
+.screen { display:flex; align-items:center; justify-content:center; }
 /* 動いている間だけ，合成層へ昇格させる */
 .stage[data-moving=true] :is(.rig, .layer, .shadow) { will-change:transform; }
 /* 板・枠・格子は，現れる前は隠す（JS が不透明度と visibility を書く．書かれる前も隠れている） */

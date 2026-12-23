@@ -1,0 +1,157 @@
+.stageGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 56px);
+  padding: clamp(28px, 4vw, 48px);
+}
+
+.storyColumn { min-width: 0; container-type: inline-size; }
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+
+.meta, .facts dt {
+  color: var(--site-card-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.workTitle {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.workTitleMain {
+  font: 600 clamp(28px, 3.2vw, 40px)/1.15 var(--font-display);
+  letter-spacing: -.03em;
+}
+
+.workTitleSub {
+  font-size: clamp(16px, 1.45vw, 18px);
+  font-weight: 500;
+  line-height: 1.65;
+  word-break: auto-phrase;
+}
+
+.workDesc {
+  margin: 12px 0 0;
+  max-width: 37em;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.actions > a, .meta a {
+  color: var(--site-card-ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  font-weight: 500;
+}
+.meta a {
+  min-width: 44px;
+}
+.actions > a {
+  justify-content: center;
+  padding-inline: 10px;
+  font-size: 14px;
+}
+.actions > a:focus-visible, .meta a:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .actions > a:hover, .meta a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@container (max-width: 390px) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+  .actions button, .actions > a:only-of-type { grid-column: 1 / -1; }
+  .actions > a { padding-inline: 0; gap: 4px; font-size: 13px; }
+}
+
+.pillPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--site-ink);
+  color: var(--site-surface);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color .16s ease;
+}
+.pillPrimary:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 3px; }
+@media (hover: hover) {
+  .pillPrimary:hover { background-color: color-mix(in srgb, var(--site-ink) 82%, var(--signal, var(--site-ink))); }
+}
+
+.facts {
+  display: grid;
+  gap: 24px;
+  padding-inline-start: clamp(24px, 3.5vw, 44px);
+  border-inline-start: 1px solid var(--site-card-line);
+}
+.facts dd {
+  margin-top: 4px;
+  color: var(--site-card-ink);
+  font: 500 20px/1.4 var(--font-display);
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stack dd {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.stack span { overflow-wrap: anywhere; }
+@media (min-width: 769px) and (max-width: 1023px) {
+  .stack dd { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .stageGrid { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 20px; }
+  .workDesc { font-size: 14px; }
+  .facts {
+    padding: 20px 0 0;
+    border-inline-start: none;
+    border-top: 1px solid var(--site-card-line);
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts > div:last-child { grid-column: 1 / -1; }
+  .facts dd { font-size: 16px; }
+  .stack dd { font-size: 14px; }
+  .actions { margin-top: 20px; }
+}

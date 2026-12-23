@@ -24,6 +24,7 @@ async function loadDataModule(path) {
 
 const { PROFILE_FACTS, normalizeProfileFacts } = await loadDataModule('../src/data/profile.ts');
 const { TIMELINE_MILESTONES } = await loadDataModule('../src/data/timeline.ts');
+const { devLog: devLogEntries } = await loadDataModule('../src/data/devLog.ts');
 const { FEATURES } = await loadDataModule('../src/config/features.ts');
 const { NOTES, NOTES_PATH } = await loadDataModule('../src/data/notes.ts');
 const { LAB_EXPERIMENTS, LAB_PATH } = await loadDataModule('../src/data/lab.ts');
@@ -75,21 +76,45 @@ after(() => {
 });
 
 describe('トップページの基本構造', () => {
-  it('BusTimeApp・Tsumugi の見どころ各4ボタンが初期 HTML にあり，Skills の見せ方の比較は外してある', () => {
+  it('最初の代表作品の画像を初期 HTML から高優先度で取得できる', () => {
+    const tags = homePageHtml.match(/<(?:img|link)\b[^>]*next-bus\.webp[^>]*>/gi) ?? [];
+    const preload = tags.find(tag => /^<link\b/i.test(tag) && /rel="preload"/i.test(tag));
+    const image = tags.find(tag => /^<img\b/i.test(tag));
+    assert.match(preload ?? '', /fetchpriority="high"/i);
+    assert.match(image ?? '', /fetchpriority="high"/i);
+    assert.doesNotMatch(image, /loading="lazy"/i);
+  });
+
+  it('BusTimeApp・Tsumugi の見どころ各4項目が定義され，初期 HTML には比較展示を出さずダイアログから開ける', async () => {
+    // 初期 HTML のステージは代表アプリ（Subghost）の概要表示から始まり，詳細プレビューはダイアログ押下時に読み込む
+    assert.ok(!homePageHtml.includes('data-testid="app-focus-BusTimeApp"'));
+    assert.ok(homePageHtml.includes('概要を表示'));
+    const [appsSource, panelSource] = await Promise.all([
+      readFile(new URL('../src/data/apps.ts', import.meta.url), 'utf8'),
+      readFile(new URL('../src/sections/AppVisualPanel.tsx', import.meta.url), 'utf8'),
+    ]);
+    assert.match(panelSource, /focusNumbers\s*=\s*\['①',\s*'②',\s*'③',\s*'④'\]/);
+    assert.match(panelSource, /data-testid=\{`app-focus-\$\{app\.name\}`\}/);
     for (const app of ['BusTimeApp', 'Tsumugi']) {
-      const controls = homePageHtml.match(new RegExp(`data-testid="app-focus-${app}"[\\s\\S]*?</div>`))?.[0] ?? '';
-      assert.equal((controls.match(/<button\b/g) ?? []).length, 4, `${app} の見どころ`);
-      assert.ok(controls.includes('④'), `${app} の4番目の見どころ`);
-      const panel = homePageHtml.match(new RegExp(`data-app-tile="${app}"[\\s\\S]*?</article>`))?.[0] ?? '';
-      const markers = [...panel.matchAll(/<span\b[^>]*aria-hidden="true"[^>]*>([①②③④])<\/span>/g)].map(match => match[1]);
-      assert.deepEqual(markers, ['①', '②', '③', '④'], `${app} の番号の印`);
+      const block = appsSource.match(new RegExp(`name: '${app}'[\\s\\S]*?gradient:`))?.[0] ?? '';
+      const focusIds = [...block.matchAll(/\{\s*id:\s*'[^']+',\s*label:/g)];
+      assert.equal(focusIds.length, 4, `${app} の見どころ`);
     }
     // BusTimeApp 専用の展示（見せ方の比較・制作工程）は紹介ページの役割なので，2026-11-30 にホームから外した
     assert.ok(!homePageHtml.includes('data-testid="bus-comparison"'));
-    // さわれる三角錐の面は読み上げから外し，操作の主役の技術ボタンは今までどおり残す
-    const tetraField = homePageHtml.match(/<div\b[^>]*data-testid="skill-tetra-field"[^>]*>/)?.[0] ?? '';
-    assert.ok(tetraField.includes('aria-hidden="true"'), '三角錐の面は aria-hidden');
-    assert.ok(homePageHtml.includes('data-skill-technology="SwiftUI"'), '技術ボタンは残す');
+  });
+
+  it('技術欄は技術名から選択でき，選択中の技術と使用例がひとつずつ対応する', () => {
+    const section = homePageHtml.match(/id="skill-examples"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.doesNotMatch(section, /<canvas\b/);
+    const buttons = section.match(/<button\b[^>]*data-skill-technology="[^"]+"[^>]*>/g) ?? [];
+    assert.equal(buttons.length, 15);
+    const selected = buttons.filter(button => button.includes('aria-pressed="true"'));
+    assert.equal(selected.length, 1);
+    assert.match(selected[0], /data-skill-technology="SwiftUI"/);
+    assert.deepEqual(section.match(/data-skill-example="[^"]+"/g), ['data-skill-example="SwiftUI"']);
+    const panelId = section.match(/<div id="([^"]+)"[^>]*data-skill-example=/)?.[1];
+    assert.ok(panelId && buttons.every(button => button.includes(`aria-controls="${panelId}"`)));
   });
 
   it('相談できること（FEATURES.contactIntro）は，スイッチに合わせて出る・出ない', () => {
@@ -123,11 +148,18 @@ describe('トップページの基本構造', () => {
     if (!profile.nextStep) assert.doesNotMatch(profileSection, /<h3[^>]*>これから<\/h3>/);
   });
 
-  it('Profile は自己紹介のすぐ後（同じ 01 の続き）にあり，Contact は最後の 06 になる', () => {
-    assert.ok(homePageHtml.indexOf('id="about"') < homePageHtml.indexOf('id="profile"'));
-    assert.ok(homePageHtml.indexOf('id="profile"') < homePageHtml.indexOf('id="projects"'));
-    assert.ok(homePageHtml.indexOf('id="github"') < homePageHtml.indexOf('id="contact"'));
-    for (const [id, number, label] of [['profile', '01', 'Profile'], ['contact', '06', 'Contact']]) {
+  it('ホームは代表作品に続いて Apps から Contact まで章番号順に並ぶ', () => {
+    const chapters = [
+      ['projects', '01', 'Apps'], ['works', '02', 'Web Services'],
+      ['about', '03', 'About Me'], ['profile', '04', 'Profile'],
+      ['skills', '05', 'Skills'], ['github', '06', 'GitHub'], ['contact', '07', 'Contact'],
+    ];
+    let previous = homePageHtml.indexOf('id="hero"');
+    assert.ok(previous >= 0);
+    for (const [id, number, label] of chapters) {
+      const position = homePageHtml.indexOf(`id="${id}"`);
+      assert.ok(position > previous, id);
+      previous = position;
       const section = homePageHtml.match(new RegExp(`<section[^>]+id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
       const heading = section.match(/<p[^>]+class="portfolio-eyebrow"[\s\S]*?<\/p>/)?.[0] ?? '';
       assert.match(heading, new RegExp(`portfolio-section-number"[^>]*>${number}</span>`));
@@ -155,7 +187,7 @@ describe('トップページの基本構造', () => {
     assert.ok(devLog.includes('最近の制作記録'));
     assert.ok(devLog.includes('手動で更新しています'));
     assert.equal((devLog.match(/<time\b/g) ?? []).length, 3);
-    for (const title of ['制作工程の再現と操作録画を追加', 'アプリとゲームの入口を整理', '共通の色・影・文字の太さを調整']) {
+    for (const { title } of devLogEntries) {
       assert.ok(devLog.includes(title));
     }
   });
@@ -204,9 +236,19 @@ describe('トップページの基本構造', () => {
   it('Hero の作品ショーケース・東京天気/時間帯コントロールと，自己紹介の 4 領域カードが初期の HTML に含まれる', () => {
     assert.ok(homePageHtml.includes('data-testid="hero-live-showcase"'), 'Hero に代表作品ショーケースがありません');
     assert.ok(homePageHtml.includes('data-testid="world-atmosphere-controls"'), 'Hero に時間帯・雨量コントロールがありません');
+    assert.doesNotMatch(homePageHtml, /id="rail-(?:windows|car)"/);
+    assert.doesNotMatch(homePageHtml, /<mark\b|cobalt-highlight/);
     for (const title of ['情報系の学生', 'iOS / macOSアプリ開発', '組込み・電子工作', 'Web とゲーム']) {
       assert.ok(homePageHtml.includes(title), `自己紹介のカード「${title}」が初期のHTMLにありません`);
     }
+  });
+
+  it('GitHub 欄からはリポジトリ一覧へ，問い合わせ欄からはプロフィールへ移動する', () => {
+    const github = homePageHtml.slice(homePageHtml.indexOf('id="github"'), homePageHtml.indexOf('id="contact"'));
+    const contact = homePageHtml.match(/<section[^>]+id="contact"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const profileUrl = contact.match(/href="(https:\/\/github\.com\/[^"/?]+)"/)?.[1];
+    assert.ok(profileUrl);
+    assert.ok(github.includes(`href="${profileUrl}?tab=repositories"`));
   });
 
   it('問い合わせフォームがメーラーを開くことを明示している', () => {
@@ -217,10 +259,22 @@ describe('トップページの基本構造', () => {
 });
 
 describe('アプリカタログ', () => {
-  it('BusTimeApp の録画はポスターと遅延読込・再生操作を持つ', () => {
-    assert.match(homePageHtml, /<video[^>]+data-testid="bustime-recording"[^>]+poster="[^"]+"[^>]+preload="none"/);
-    assert.ok(homePageHtml.includes('BusTimeApp の操作録画の再生'));
-    assert.ok(homePageHtml.includes('録画の日時・便は撮影時のものです．'));
+  it('BusTimeApp の録画はダイアログ内で遅延読込・再生操作を持ち，動画とポスターが配信される', async () => {
+    // 初期 HTML ではモーダル未表示のため <video> を出さない
+    assert.ok(!homePageHtml.includes('data-testid="bustime-recording"'));
+    const [recordingSource, panelSource] = await Promise.all([
+      readFile(new URL('../src/sections/BusRecording.tsx', import.meta.url), 'utf8'),
+      readFile(new URL('../src/sections/AppVisualPanel.tsx', import.meta.url), 'utf8'),
+    ]);
+    assert.match(recordingSource, /data-testid="bustime-recording"/);
+    assert.match(recordingSource, /preload="none"/);
+    assert.match(recordingSource, /poster=\{poster\}/);
+    assert.ok(recordingSource.includes('BusTimeApp の操作録画の再生'));
+    assert.ok(panelSource.includes('録画の日時・便は撮影時のものです．'));
+    for (const asset of ['/projects/bustimeapp-screens/morning.webp', '/projects/bustimeapp-demo-clean.mp4']) {
+      const response = await fetch(`${BASE_URL}${asset}`, { method: 'HEAD' });
+      assert.equal(response.status, 200, `${asset} が配信されません`);
+    }
   });
 
   // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（トップのアイコンの壁に並ぶ）
@@ -288,27 +342,38 @@ describe('アプリカタログ', () => {
     }
   });
 
-  it('アイコンの壁が 6 本ぶんのタイルを，掲載順に，紹介の中身つきで置いている', () => {
-    assert.ok(homePageHtml.includes('data-testid="apps-wall"'));
-    assert.equal((homePageHtml.match(/data-app-tile="/g) ?? []).length, WALL_APP_NAMES.length);
-    // 紹介パネルの見出し（名前）が，apps.ts の掲載順にそろっている
-    const headings = [...homePageHtml.matchAll(/id="apps-wall-name-\d+"[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
-    assert.deepEqual(headings, WALL_APP_NAMES);
-    // 小さいタイルを押すと，そのアプリまでスクロールできる（固定表示のときの操作）
-    for (const appName of WALL_APP_NAMES) {
-      assert.ok(homePageHtml.includes(`aria-label="${appName}を大きく見る"`), `${appName} の選択ボタンが見つかりません`);
-    }
-    // アイコンのないアプリは，壁には並ばない
+  it('アイコンの壁が 6 本ぶんのタブを掲載順に並べ，最初のパネルとその他の 11 本を出している', () => {
+    const wallStart = homePageHtml.indexOf('data-testid="apps-wall"');
+    const othersStart = homePageHtml.indexOf('data-testid="other-apps-list"');
+    assert.ok(wallStart >= 0 && othersStart > wallStart);
+    const wallHtml = homePageHtml.slice(wallStart, othersStart);
+
+    // タブリストに 6 本が apps.ts の掲載順で並ぶ
+    const tabNames = [...wallHtml.matchAll(/<button\b[^>]*>/g)]
+      .filter((match) => match[0].includes('role="tab"'))
+      .map((match) => match[0].match(/aria-label="([^"]+)"/)?.[1]);
+    assert.deepEqual(tabNames, WALL_APP_NAMES);
+    // 初期選択中のパネル（先頭の Subghost）が描画されている
+    assert.equal((wallHtml.match(/data-app-tile="/g) ?? []).length, 1);
+    assert.ok(wallHtml.includes(`data-app-tile="${WALL_APP_NAMES[0]}"`));
+    // アイコンのないアプリは，壁のタブにも選択パネルにも並ばない
     for (const appName of OTHER_APP_NAMES) {
-      assert.ok(!homePageHtml.includes(`data-app-tile="${appName}"`), `${appName} が壁に並んでいます`);
+      assert.ok(!wallHtml.includes(`aria-label="${appName}"`), `${appName} が壁のタブに並んでいます`);
+      assert.ok(!wallHtml.includes(`data-app-tile="${appName}"`), `${appName} が壁のパネルに並んでいます`);
     }
   });
 
-  it('アイコンの壁は，スクロールの長さを決める変数と，固定表示の土台を持っている', () => {
+  it('Apps セクションは WAI-ARIA のタブリストとタブパネルの構造を持っている', () => {
     assert.match(homePageHtml, /id="projects"[^>]*data-testid="projects-section"|data-testid="projects-section"[^>]*id="projects"/);
-    // 停止位置は，アプリの数 + 2（最初と最後の一覧）
-    assert.match(homePageHtml, /--stops:8/);
-    assert.match(homePageHtml, /aria-label="つくったアプリ（6本）"/);
+    const wallHtml = homePageHtml.slice(
+      homePageHtml.indexOf('data-testid="apps-wall"'),
+      homePageHtml.indexOf('data-testid="other-apps-list"'),
+    );
+    assert.match(wallHtml, /role="tablist"/);
+    assert.ok(wallHtml.includes('aria-label="主なアプリ 6 本の切替"'));
+    assert.match(wallHtml, /id="apps-showcase-panel"/);
+    assert.match(wallHtml, /role="tabpanel"/);
+    assert.match(wallHtml, /aria-labelledby="apps-tab-0"/);
   });
 
   it('トップから，その他のアプリのページへ行ける', () => {
@@ -506,20 +571,19 @@ describe('アプリ専用ページ', () => {
     // 見出しと画面名で，アプリの用途を直接説明する
     assert.match(arkHtml, /Ark Server/);
     assert.match(arkHtml, /手元の端末で/);
-    assert.match(arkHtml, /自宅のメディアライブラリ/);
-    assert.match(arkHtml, /そのほかの機能/);
+    assert.match(arkHtml, /メディアサーバー/);
+    assert.match(arkHtml, /端末ごとの画面/);
     assert.match(arkHtml, /ソースコード/);
     for (const room of ['配信の開始・接続設定', '動画の一覧', 'アルバムの一覧', '動画の再生', '再生方法を選ぶ', '差分動画の検索', '動画の切り替え', '見どころの解析']) {
       assert.ok(arkHtml.includes(room), `画面の説明「${room}」がありません`);
     }
-    assert.match(arkHtml, /説明を見る/);
     assert.ok(arkHtml.includes('/projects/arkserver.svg'));
     // 旧名は，ページの見出し・本文に残さない（GitHub のリポジトリ名だけは，改名するまで旧名のまま）
     assert.ok(!arkHtml.includes('AllServerForMac を'), '旧名が本文に残っています');
-    assert.match(arkHtml, /Bonjour/);
+    assert.match(arkHtml, /Wi-Fi/);
     // 画面は実際のアプリの画像で，LAN の情報はぼかしてあることを断っている
     assert.match(arkHtml, /撮影用に作った合成映像/);
-    assert.match(arkHtml, /QR コードは，家の LAN の情報なので/);
+    assert.match(arkHtml, /接続先と QR はぼかしている/);
   });
 
   it('改名前の紹介ページ（AllServerForMac）から，新しいページへ転送される', async () => {
@@ -531,7 +595,7 @@ describe('アプリ専用ページ', () => {
   it('Ark Server の iPhone アプリの画面を，シミュレータの撮影と断って載せている', async () => {
     assert.match(arkHtml, /iPhone アプリ/);
     assert.match(arkHtml, /シミュレータ/);
-    assert.match(arkHtml, /実機ではありません/);
+    assert.match(arkHtml, /撮影用の合成映像/);
     assert.match(arkHtml, /aria-label="VideoPlayer（iPhone）の画面を選ぶ"/);
     for (const shot of ['ios-lock', 'ios-albums', 'ios-home', 'ios-variants', 'ios-player', 'ios-remote']) {
       const response = await fetch(`${BASE_URL}/projects/arkserver-screens/${shot}.webp`);
@@ -539,26 +603,27 @@ describe('アプリ専用ページ', () => {
     }
   });
 
-  it('Ark Server の紹介ページに，動きで見せる部品がそろっている', () => {
-    // 数字の帯（機能の数は more-data.ts の合計）と，段階が流れる図
-    assert.match(arkHtml, /ツアーのほかにも/);
-    assert.match(arkHtml, /Mac を探す/);
-    assert.match(arkHtml, /PIN で接続/);
-    assert.match(arkHtml, /動画と写真を見る/);
-    // ミニデモは，実際の画面ではないと断っている
-    assert.match(arkHtml, /操作デモ/);
-    assert.match(arkHtml, /アプリの動きを再現した図です．実際の画面ではありません/);
-    // 「ほかにも」の絞り込みと，ツアーの自動再生の切り替え
-    assert.match(arkHtml, /aria-label="分野で絞り込む"/);
+  it('Ark Server の紹介ページに，使い方・操作デモ・自動再生の切り替えがそろっている', () => {
+    assert.match(arkHtml, /使い方/);
+    assert.match(arkHtml, /Mac で配信を開始/);
+    assert.match(arkHtml, /同じ Wi-Fi で接続/);
+    assert.match(arkHtml, /PIN を入力して再生/);
+    // ミニデモと外観比較の開示要素，ツアーの自動再生の切り替え
+    assert.match(arkHtml, /差分の切り替え・シーンの仕分け・頭出しを試す/);
+    assert.match(arkHtml, /ライトとダークの外観を見比べる/);
     assert.match(arkHtml, /自動再生を止める/);
   });
 
-  it('Ark Server の「ほかにも」で6分野の機能を紹介している', () => {
-    for (const group of ['再生まわり', 'お楽しみ再生', 'いろいろな見方', '整理まわり', '解析まわり', '配信・ブラウザまわり']) {
-      assert.ok(arkHtml.includes(group), `分野「${group}」が見つかりません`);
+  it('Ark Server の端末別セクション・ミニデモ・外観比較が揃っている', async () => {
+    for (const heading of ['Mac で整理して、見たい場面を探す', 'iPhone で再生する、Mac を操作する', 'ブラウザで開いて、続きから見る']) {
+      assert.ok(arkHtml.includes(heading), `見出し「${heading}」が見つかりません`);
     }
-    for (const feature of ['字幕と音声トラック', 'マイチャンネル', '同時再生', '重複チェック', '尺が違う動画の部分一致', '1080p の軽量版']) {
-      assert.ok(arkHtml.includes(feature), `機能「${feature}」が見つかりません`);
+    for (const demo of ['差分切り替え', 'シーン抽出', '10等分の頭出し', '明るい外観', '暗い外観']) {
+      assert.ok(arkHtml.includes(demo), `体験要素「${demo}」が見つかりません`);
+    }
+    for (const shot of ['web-home', 'library-light']) {
+      const response = await fetch(`${BASE_URL}/projects/arkserver-screens/${shot}.webp`);
+      assert.equal(response.status, 200, `${shot}.webp が配信されません`);
     }
   });
 

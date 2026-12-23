@@ -1,65 +1,36 @@
 "use client";
 
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { SWIFT_APPS } from '../data/apps';
 import { ALL_WORKS } from '../data/works';
-import { fetchActivity, fetchContributions, fetchRepos, type GitHubEvent } from '../services/githubService';
-import { formatRelativeTime } from '../lib/format';
-import { HeroShowcase } from '../components/HeroShowcase';
-import { RollingNumber } from '../components/RollingNumber';
+import { fetchContributions, fetchRepos } from '../services/githubService';
+import { HeroShowcase, TokyoWeather } from '../components/HeroShowcase';
+import { RyutoWordmark } from '../components/RyutoWordmark';
 import { SurfaceCard } from '../components/SurfaceCard';
-import { TypingTerminal, type TerminalLine } from '../components/TypingTerminal';
-import { useHeroMotion } from '../hooks/useHeroMotion';
 import styles from './Hero.module.css';
-
-// ターミナルの演出：ビルドの様子のあと，GitHub の実際の記録（公開リポジトリの数・最近の活動）を打ち出す
-const BUILD_LINE: TerminalLine = {
-  command: 'xcodebuild -scheme Subghost build',
-  output: ['CompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler', '** BUILD SUCCEEDED **'],
-};
-// 最近の活動として打ち出す件数
-const RECENT_EVENT_LINES = 3;
-const TAIL_LINES: TerminalLine[] = [
-  {
-    command: 'git push origin main',
-    output: [
-      'Enumerating objects: 19, done.',
-      'Writing objects: 100% (11/11), 3.21 KiB | 3.21 MiB/s, done.',
-      'To https://github.com/HR0101/portfolio_site.git',
-      '   629c13e..c39d579  main -> main',
-    ],
-  },
-  {
-    command: 'curl -sI https://ekihub.jp | head -1',
-    output: ['HTTP/2 200'],
-  },
-];
 
 interface GitHubSummary {
   // 公開リポジトリの数（API から取れたときだけ）
   repoCount: number | null;
   // 直近 1 年の貢献の数（草．トークンがあるときだけ）
   contributions: number | null;
-  // 最近の活動（API → スナップショットの順に取れたもの）
-  events: GitHubEvent[];
 }
 
 // GitHub の実績をまとめて読む（取れない値は null のまま．画面はその項目を出さない）
 function useGitHubSummary(): GitHubSummary {
-  const [summary, setSummary] = useState<GitHubSummary>({ repoCount: null, contributions: null, events: [] });
+  const [summary, setSummary] = useState<GitHubSummary>({ repoCount: null, contributions: null });
   useEffect(() => {
     let active = true;
-    Promise.all([fetchRepos(), fetchActivity(), fetchContributions()])
-      .then(([repos, activity, contributions]) => {
+    Promise.all([fetchRepos(), fetchContributions()])
+      .then(([repos, contributions]) => {
         if (!active) return;
         setSummary({
           repoCount: repos.apiStatus === 'success' ? repos.repos.length : null,
           contributions: contributions.calendar ? contributions.calendar.totalContributions : null,
-          events: activity.events.slice(0, RECENT_EVENT_LINES),
         });
       })
       .catch(() => {
@@ -70,76 +41,40 @@ function useGitHubSummary(): GitHubSummary {
   return summary;
 }
 
-// ターミナルに打ち出す行（GitHub の値が届くまでは，取れた分だけ）
-function buildTerminalLines(summary: GitHubSummary): TerminalLine[] {
-  const lines: TerminalLine[] = [BUILD_LINE];
-  if (summary.repoCount !== null) {
-    lines.push({ command: `gh repo list ${siteConfig.githubUsername} --visibility public --limit 200 | wc -l`, output: [String(summary.repoCount)] });
-  }
-  if (summary.events.length > 0) {
-    lines.push({
-      command: `gh api users/${siteConfig.githubUsername}/events --jq '.[:${summary.events.length}]'`,
-      output: summary.events.map((event) => `${formatRelativeTime(event.createdAt).padEnd(5, '　')} ${event.repoName.replace(`${siteConfig.githubUsername}/`, '')}  ${event.summary}`),
-    });
-  }
-  return [...lines, ...TAIL_LINES];
-}
-
-// 1 文字ずつの枠に入れると半角の空白がつぶれるので，名前の空白は詰めない空白にする
-const NO_BREAK_SPACE = '\u00a0';
-
-function AssembledLine({ text, accent = false }: { text: string; accent?: boolean }) {
-  return <span className={`${styles.line} ${accent ? styles.accent : ''}`} aria-hidden="true">{Array.from(text).map((character, index) => (
-    <span key={index} className={styles.charMask}><span className={styles.char} data-hero-char>{character === ' ' ? NO_BREAK_SPACE : character}</span></span>
-  ))}</span>;
-}
-
 export function Hero() {
-  const ref = useHeroMotion();
   const github = useGitHubSummary();
-  const terminalLines = useMemo(() => buildTerminalLines(github), [github]);
   return (
-    <section ref={ref} id="hero" data-testid="hero-section" className={styles.runway}>
+    <section id="hero" data-testid="hero-section" className={styles.runway}>
       <div className={styles.stage} data-hero-stage>
-        <div className={styles.rule} data-hero-rule aria-hidden="true" />
         <div className={styles.layout}>
           <SurfaceCard variant="float" className={styles.copy}>
-            <p className={styles.eyebrow} data-hero-intro>iOS & macOS Developer</p>
-            <div className={styles.titleScroll} data-hero-title>
-              <h1 aria-label={siteConfig.displayName}><AssembledLine text={siteConfig.displayName} accent /></h1>
-            </div>
-            <p className={styles.lead} data-hero-intro>iOS / macOS アプリと Web サービスを個人で開発している，情報系の学生です．</p>
-            <div className={styles.actions} data-hero-intro>
-              <a className={`${styles.cta} world-wipe glass-tinted`} href="#projects" data-magnetic><span className="world-wipe-fill" aria-hidden="true" />作品を見る <ArrowUpRight size={19} aria-hidden="true" /></a>
+            <p className={styles.eyebrow}>iOS & macOS Developer</p>
+            <h1><span className="sr-only">{siteConfig.displayName}</span><RyutoWordmark /></h1>
+            <p className={styles.lead}>次のバスを調べる．集合駅を決める．<br />日々の小さな手間を，アプリで減らす．</p>
+            <div className={styles.actions}>
+              <a className={styles.cta} href="#projects">作品を見る <ArrowDown size={17} aria-hidden="true" /></a>
               {FEATURES.studio && (
                 <Link className={styles.source} href="/studio/">作品展示室へ <ArrowUpRight size={15} aria-hidden="true" /></Link>
               )}
-              <a className={styles.source} href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" data-magnetic>GitHubでコードを見る <ArrowUpRight size={15} aria-hidden="true" /></a>
+              <a className={styles.source} aria-label="GitHubでコードを見る" href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15} aria-hidden="true" /></a>
             </div>
           </SurfaceCard>
-          <div className={styles.showcaseSlot} data-hero-intro>
+          <div className={styles.showcaseSlot}>
             <HeroShowcase />
           </div>
         </div>
-        <div className={styles.bottom}>
-          <SurfaceCard variant="float" className={styles.statsWrap}>
-            <dl className={styles.stats}>
-              <div><dt>公開アプリ</dt><dd><RollingNumber value={SWIFT_APPS.length} /></dd></div>
-              <div><dt>Web・ゲーム</dt><dd><RollingNumber value={ALL_WORKS.length} /></dd></div>
-              {github.repoCount !== null && <div><dt>公開リポジトリ</dt><dd><RollingNumber value={github.repoCount} /></dd></div>}
-              {github.contributions !== null && <div><dt>直近 1 年の貢献</dt><dd><RollingNumber value={github.contributions} /></dd></div>}
-            </dl>
-          </SurfaceCard>
-          <div className={styles.terminalWrap} data-hero-intro>
-            <TypingTerminal
-              lines={terminalLines}
-              prompt="~/HR0101 %"
-              accessibleText="ターミナルの演出です．ビルドのあと，GitHub の公開リポジトリの数と最近の活動を打ち出します．"
-              className={styles.terminal}
-            />
-          </div>
-        </div>
+        <SurfaceCard variant="float" className={styles.bottom}>
+          <TokyoWeather />
+        </SurfaceCard>
       </div>
+      <SurfaceCard variant="float" className={styles.statsWrap}>
+        <dl className={styles.stats}>
+          <div><dt>公開アプリ</dt><dd>{SWIFT_APPS.length.toLocaleString('ja-JP')}</dd></div>
+          <div><dt>Web・ゲーム</dt><dd>{ALL_WORKS.length.toLocaleString('ja-JP')}</dd></div>
+          {github.repoCount !== null && <div><dt>公開リポジトリ</dt><dd>{github.repoCount.toLocaleString('ja-JP')}</dd></div>}
+          {github.contributions !== null && <div><dt>直近 1 年の貢献</dt><dd>{github.contributions.toLocaleString('ja-JP')}</dd></div>}
+        </dl>
+      </SurfaceCard>
     </section>
   );
 }

@@ -65,7 +65,7 @@ const STROKE_ACCENT_DISTANCE_PX = 180;
 // 浮かぶ文字のかたまり（SurfaceCard の float）．その後ろでは地面のネオンの映り込みを弱める
 const TEXT_RECT_SELECTOR = '[data-surface="float"]';
 // 文字の位置（ページの中での位置）を測り直す間隔．スクロールの分は毎フレーム計算で足すので，測るのは登場の動き・開閉・固定表示への追従だけ
-const TEXT_RECT_REFRESH_MS = 500;
+const RESIZE_DEBOUNCE_MS = 150;
 // 空の弧の円が見つからないとき（Hero のないページ）の水面
 const HORIZON_FALLBACK: PuddleHorizon = { state: 'full', centerU: 0.5, centerV: 1, radius: 0 };
 
@@ -101,8 +101,8 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     // ページ共通水溜まり用のアンカー・波紋展開状態
     let heroBottomPx = 1440;
     let sectionAnchors: PuddleSectionAnchors = {
-      aboutTop: 2000,
-      projectsTop: 4600,
+      aboutTop: 4600,
+      projectsTop: 2000,
       skillsTop: 8200,
       contactTop: 11200,
     };
@@ -113,8 +113,18 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let horizon: PuddleHorizon = HORIZON_FALLBACK;
     let footerClipPx = 0;
 
-    let engine: PuddleWebGLEngine | null = PuddleWebGLEngine.create(canvas);
-    let fallback2D = engine === null;
+    const startup = new AbortController();
+    let engine: PuddleWebGLEngine | null = null;
+    let fallback2D: HTMLCanvasElement | null = null;
+    // WebGL を割り当てた canvas は 2D に切り替えられないため，失敗時だけ別の面を重ねる．
+    const enableFallback = () => {
+      if (fallback2D) return;
+      fallback2D = document.createElement('canvas');
+      fallback2D.className = styles.canvas;
+      fallback2D.style.position = 'absolute';
+      fallback2D.style.inset = '0';
+      host.appendChild(fallback2D);
+    };
 
     let frameId = 0;
     let previousNow: number | null = null;
@@ -140,6 +150,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let lastTouchAt = Number.NEGATIVE_INFINITY;
 
     // 日本の今の時刻（Hero 計器やフッターの時計で試している時間帯を含む）と雨の強さで，空の色・明かり・雨を変える
+    let wind = 1;
     let timeLook = getPuddleTimeLook(getWorldTime().weights);
     let weather: WorldWeather = getWorldWeather();
 
@@ -181,9 +192,8 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
 
     const updateTextRects = () => {
-      const now = performance.now();
-      if (now - textRectsMeasuredAt >= TEXT_RECT_REFRESH_MS) {
-        textRectsMeasuredAt = now;
+      if (textRectsMeasuredAt === Number.NEGATIVE_INFINITY) {
+        textRectsMeasuredAt = performance.now();
         measureTextPageRects();
       }
       const screenRects = textPageRects.map((rect) => ({
@@ -199,7 +209,9 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       const mood = getAlleyMoodAtScroll(scrollY, sectionAnchors, isDark);
       fillNeonSigns(forStatic);
       updateTextRects();
-      const common = { mood, timeLook, neonSigns: neonBuffer, textRects: textRectBuffer, textRectCount };
+      const targetWind = weather === 'clear' ? .12 : weather === 'rain' ? 1.65 : 1;
+      wind = forStatic ? targetWind : wind + (targetWind - wind) * .05;
+      const common = { wind, mood, timeLook, neonSigns: neonBuffer, textRects: textRectBuffer, textRectCount };
       if (!isPage) {
         return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, ...common };
       }
@@ -235,13 +247,10 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     const measureSkyCircle = (sy: number) => {
       const bridge = document.querySelector<HTMLElement>('[data-sky-bridge]');
       if (!bridge) return null;
-      const probe = document.createElement('div');
-      probe.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;width:var(--sky-r0);height:var(--stage-h)';
-      bridge.appendChild(probe);
-      const radius = probe.offsetWidth;
-      const stageHeight = probe.offsetHeight;
-      probe.remove();
-      if (radius <= 0 || stageHeight <= 0) return null;
+      const style = window.getComputedStyle(bridge);
+      const radius = Number.parseFloat(style.getPropertyValue('--sky-r0'));
+      const stageHeight = Number.parseFloat(style.getPropertyValue('--stage-h'));
+      if (!Number.isFinite(radius) || !Number.isFinite(stageHeight) || radius <= 0 || stageHeight <= 0) return null;
       const rect = bridge.getBoundingClientRect();
       return { centerX: rect.left + rect.width / 2, centerTopDoc: rect.top + sy - stageHeight, radius };
     };
@@ -304,14 +313,13 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     const drawStaticFrame = () => {
       if (cssWidth <= 0 || cssHeight <= 0) return;
       if (isPage && targetReveal <= 0.001) return;
-      if (fallback2D || !engine) {
-        drawPuddleFallback2D(canvas, cssWidth, cssHeight, profile.maxDpr, isDark, profile.compact);
-        return;
-      }
+      if (!engine) return;
       engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, true, buildRenderExtras(true));
     };
 
     const syncSize = () => {
+      // 準備中の canvas に 2D コンテキストを割り当てると WebGL が初期化できなくなる．
+      if (!engine && !fallback2D) return;
       rectCache = canvas.getBoundingClientRect();
       cssWidth = Math.max(0, Math.round(rectCache.width));
       cssHeight = Math.max(0, Math.round(rectCache.height));
@@ -325,10 +333,12 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       profile = getPuddleProfile(window.innerWidth, coarseMedia.matches);
       const canvasSize = getPuddleCanvasSize(cssWidth, cssHeight, window.devicePixelRatio || 1, profile.maxDpr);
 
-      if (fallback2D || !engine) {
-        drawPuddleFallback2D(canvas, cssWidth, cssHeight, canvasSize.dpr, isDark, profile.compact);
+      if (fallback2D) {
+        // 静止画はサイズかテーマが変化したときだけ再生成する．
+        drawPuddleFallback2D(fallback2D, cssWidth, cssHeight, canvasSize.dpr, isDark, profile.compact);
         return;
       }
+      if (!engine) return;
 
       const simSize = getPuddleSimSize(cssWidth, cssHeight, profile.simDivisor);
       const recreated = engine.resize(
@@ -454,7 +464,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         }
       } else {
         stopLoop();
-        if (inView && (reduced || fallback2D)) {
+        if (inView && reduced) {
           drawStaticFrame();
         }
       }
@@ -540,17 +550,22 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (isPage) {
         updatePageScrollState();
         updatePlayback();
-      }
-      if (inView && (reduced || fallback2D)) {
+      } else if (inView && reduced) {
         drawStaticFrame();
       }
     });
 
-    const resizeObserver = new ResizeObserver(syncSize);
+    let resizeTimerId = 0;
+    const debouncedSyncSize = () => {
+      window.clearTimeout(resizeTimerId);
+      resizeTimerId = window.setTimeout(() => {
+        resizeTimerId = 0;
+        syncSize();
+      }, RESIZE_DEBOUNCE_MS);
+    };
+    const resizeObserver = new ResizeObserver(debouncedSyncSize);
     resizeObserver.observe(canvas);
-    if (isPage) {
-      resizeObserver.observe(document.body);
-    }
+    window.addEventListener('resize', debouncedSyncSize, { passive: true });
 
     let intersectionObserver: IntersectionObserver | null = null;
     if (!isPage) {
@@ -570,7 +585,9 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       const nextDark = document.documentElement.classList.contains('dark');
       if (nextDark === isDark) return;
       isDark = nextDark;
-      if (reduced || fallback2D) {
+      if (fallback2D) {
+        syncSize();
+      } else if (reduced) {
         drawStaticFrame();
       } else if (engine && inView) {
         engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, false, buildRenderExtras(false));
@@ -578,10 +595,10 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
-    // 時計で時間帯を試したとき：動きを減らす設定や 2D の静止表示は，その場で描き直す
+    // 時計で時間帯を試したとき，動きを減らす設定ではその場で描き直す
     const unsubscribeWorldTime = subscribeWorldTime(() => {
       timeLook = getPuddleTimeLook(getWorldTime().weights);
-      if (inView && (reduced || fallback2D)) drawStaticFrame();
+      if (inView && reduced) drawStaticFrame();
     });
 
     // 雨の強さが切り替わったとき：即時反応させるため次の滴下待ちを詰め，本降りでは 2 滴すぐ落とす
@@ -613,17 +630,23 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     // WebGL コンテキスト喪失時は安全に 2D 静止画へ切り替える
     const onContextLost = (event: Event) => {
       event.preventDefault();
+      startup.abort();
       stopLoop();
       engine = null;
-      fallback2D = true;
-      syncHostPresentation();
-      drawStaticFrame();
+      enableFallback();
+      syncSize();
     };
 
-    measurePageAnchors();
-    updatePageScrollState();
-    syncSize();
-    updatePlayback();
+    void PuddleWebGLEngine.create(canvas, startup.signal).then((ready) => {
+      if (startup.signal.aborted) {
+        ready?.dispose();
+        return;
+      }
+      engine = ready;
+      if (!ready) enableFallback();
+      syncSize();
+      updatePlayback();
+    });
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerover', onPointerOver, { passive: true });
@@ -638,11 +661,14 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
     return () => {
       disposed = true;
+      startup.abort();
       stopLoop();
       unsubscribeScroll();
       unsubscribeWorldTime();
       unsubscribeWorldWeather();
       unsubscribeMotion();
+      window.clearTimeout(resizeTimerId);
+      window.removeEventListener('resize', debouncedSyncSize);
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();
       themeObserver.disconnect();
@@ -655,6 +681,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       reducedMedia.removeEventListener('change', onMotionChange);
       coarseMedia.removeEventListener('change', onPointerMediaChange);
       canvas.removeEventListener('webglcontextlost', onContextLost);
+      fallback2D?.remove();
       engine?.dispose();
     };
   }, [variant]);

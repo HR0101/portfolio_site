@@ -11,6 +11,7 @@ import {
   PUDDLE_SPONGE_EDGE_RATIO,
   PUDDLE_VELOCITY_DAMPING_PER_SEC,
   PUDDLE_WAVE_SPEED_SQ,
+  addPavementGrain,
   createStaticPuddleDrops,
   evaluateRippleHeight,
   getPuddleTheme,
@@ -66,6 +67,7 @@ interface RenderUniforms {
   skyZenith: WebGLUniformLocation | null;
   skyHorizon: WebGLUniformLocation | null;
   lightsOn: WebGLUniformLocation | null;
+  wind: WebGLUniformLocation | null;
   specularColor: WebGLUniformLocation | null;
   distantWarm: WebGLUniformLocation | null;
   distantCool: WebGLUniformLocation | null;
@@ -83,7 +85,6 @@ interface RenderUniforms {
   moodWarm: WebGLUniformLocation | null;
   moodCool: WebGLUniformLocation | null;
   moodAccent: WebGLUniformLocation | null;
-  wireStrength: WebGLUniformLocation | null;
   lanternGlow: WebGLUniformLocation | null;
   neonGlow: WebGLUniformLocation | null;
   neonSigns: WebGLUniformLocation | null;
@@ -96,6 +97,7 @@ interface RenderUniforms {
 const NEUTRAL_SKY_TINT = [1, 1, 1] as const;
 
 export interface PuddleRenderExtras {
+  wind?: number;
   revealRadius?: number;
   revealOriginU?: number;
   revealOriginV?: number;
@@ -122,10 +124,7 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader);
-    return null;
-  }
+  // ここで COMPILE_STATUS を読むと GPU の完了待ちになる．失敗はリンク結果でまとめて判定する．
   return shader;
 }
 
@@ -148,11 +147,22 @@ function linkProgram(gl: WebGL2RenderingContext, vertexSrc: string, fragmentSrc:
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return null;
-  }
   return program;
+}
+
+// GPU の準備中も入力や描画を続けられるようにする．画面遷移時には次のフレームを待たずに解放する．
+function nextFrame(signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const frame = requestAnimationFrame(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve();
+    });
+    function cancel() {
+      cancelAnimationFrame(frame);
+      resolve();
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+  });
 }
 
 function createTarget(
@@ -278,6 +288,7 @@ export class PuddleWebGLEngine {
       skyZenith: gl.getUniformLocation(renderProgram, 'uSkyZenith'),
       skyHorizon: gl.getUniformLocation(renderProgram, 'uSkyHorizon'),
       lightsOn: gl.getUniformLocation(renderProgram, 'uLightsOn'),
+      wind: gl.getUniformLocation(renderProgram, 'uWind'),
       specularColor: gl.getUniformLocation(renderProgram, 'uSpecularColor'),
       distantWarm: gl.getUniformLocation(renderProgram, 'uDistantWarm'),
       distantCool: gl.getUniformLocation(renderProgram, 'uDistantCool'),
@@ -295,7 +306,6 @@ export class PuddleWebGLEngine {
       moodWarm: gl.getUniformLocation(renderProgram, 'uMoodWarm'),
       moodCool: gl.getUniformLocation(renderProgram, 'uMoodCool'),
       moodAccent: gl.getUniformLocation(renderProgram, 'uMoodAccent'),
-      wireStrength: gl.getUniformLocation(renderProgram, 'uWireStrength'),
       lanternGlow: gl.getUniformLocation(renderProgram, 'uLanternGlow'),
       neonGlow: gl.getUniformLocation(renderProgram, 'uNeonGlow'),
       neonSigns: gl.getUniformLocation(renderProgram, 'uNeonSigns'),
@@ -310,14 +320,16 @@ export class PuddleWebGLEngine {
   }
 
   // WebGL2 コンテキストを初期化する．非対応またはシェーダー失敗時は null を返す
-  static create(canvas: HTMLCanvasElement): PuddleWebGLEngine | null {
+  static async create(canvas: HTMLCanvasElement, signal: AbortSignal): Promise<PuddleWebGLEngine | null> {
+    await nextFrame(signal);
+    if (signal.aborted) return null;
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
       preserveDrawingBuffer: false,
     });
     if (!gl) return null;
@@ -325,9 +337,22 @@ export class PuddleWebGLEngine {
     const vao = gl.createVertexArray();
     if (!vao) return null;
 
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const simProgram = linkProgram(gl, PUDDLE_VERTEX_SHADER, PUDDLE_SIM_FRAGMENT_SHADER);
     const renderProgram = linkProgram(gl, PUDDLE_VERTEX_SHADER, PUDDLE_RENDER_FRAGMENT_SHADER);
-    if (!simProgram || !renderProgram) {
+    if (simProgram && renderProgram) {
+      gl.flush();
+      // 拡張非対応でも両方のリンクを先に投入し，ブラウザに描画の機会を渡す．
+      do {
+        await nextFrame(signal);
+      } while (!signal.aborted && !gl.isContextLost() && parallel && (
+        !gl.getProgramParameter(simProgram, parallel.COMPLETION_STATUS_KHR) ||
+        !gl.getProgramParameter(renderProgram, parallel.COMPLETION_STATUS_KHR)
+      ));
+    }
+    if (signal.aborted || !simProgram || !renderProgram || gl.isContextLost() ||
+        !gl.getProgramParameter(simProgram, gl.LINK_STATUS) ||
+        !gl.getProgramParameter(renderProgram, gl.LINK_STATUS)) {
       if (simProgram) gl.deleteProgram(simProgram);
       if (renderProgram) gl.deleteProgram(renderProgram);
       gl.deleteVertexArray(vao);
@@ -533,11 +558,11 @@ export class PuddleWebGLEngine {
     this.skyBuffer[1] = theme.skyHorizon[1] * tint[1];
     this.skyBuffer[2] = theme.skyHorizon[2] * tint[2];
     gl.uniform3fv(renderUniforms.skyHorizon, this.skyBuffer);
+    gl.uniform1f(renderUniforms.wind, extras?.wind ?? 1);
     gl.uniform1f(renderUniforms.lightsOn, extras?.timeLook?.lights ?? 1);
     gl.uniform3fv(renderUniforms.moodWarm, mood.warmLight);
     gl.uniform3fv(renderUniforms.moodCool, mood.coolLight);
     gl.uniform3fv(renderUniforms.moodAccent, mood.accentLight);
-    gl.uniform1f(renderUniforms.wireStrength, mood.wireStrength);
     gl.uniform1f(renderUniforms.lanternGlow, mood.lanternGlow);
     gl.uniform1f(renderUniforms.neonGlow, mood.neonGlow);
     gl.uniform4fv(renderUniforms.neonSigns, extras?.neonSigns ?? NO_NEON_SIGNS);
@@ -586,12 +611,15 @@ export function drawPuddleFallback2D(
   isDark: boolean,
   compact: boolean,
 ): void {
-  const context = canvas.getContext('2d');
-  if (!context || cssWidth <= 0 || cssHeight <= 0) return;
+  if (cssWidth <= 0 || cssHeight <= 0) return;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
 
-  canvas.width = Math.max(1, Math.round(cssWidth * dpr));
-  canvas.height = Math.max(1, Math.round(cssHeight * dpr));
-  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // 大画面でも粒の生成とピクセルの読み戻しを約 120 万画素までに抑える．
+  const scale2D = Math.min(dpr, 1, Math.sqrt(1_200_000 / (cssWidth * cssHeight)));
+  canvas.width = Math.max(1, Math.round(cssWidth * scale2D));
+  canvas.height = Math.max(1, Math.round(cssHeight * scale2D));
+  context.setTransform(canvas.width / cssWidth, 0, 0, canvas.height / cssHeight, 0, 0);
 
   const theme = getPuddleTheme(isDark);
 
@@ -617,6 +645,10 @@ export function drawPuddleFallback2D(
     context.fillStyle = glow;
     context.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
   }
+
+  const surface = context.getImageData(0, 0, canvas.width, canvas.height);
+  addPavementGrain(surface.data);
+  context.putImageData(surface, 0, 0);
 
   // 静止した同心円の波紋（ライト時は淡い水色の屈折影と白い照り返しの対で水を表す）
   const drops = createStaticPuddleDrops(compact);

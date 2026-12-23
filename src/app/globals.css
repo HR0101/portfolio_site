@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+@source not "../disabled";
 @variant dark (&:where(.dark, .dark *));
 
 /* ─────────────────────────────────────
@@ -1430,14 +1431,14 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 .typing-terminal-line,
 .typing-terminal-output p {
   padding: 0 16px;
-  white-space: pre;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   overflow: hidden;
   text-overflow: clip;
 }
 
 .typing-terminal-line {
-  display: flex;
-  align-items: center;
   min-height: 22px;
   margin-top: 10px;
 }
@@ -1447,11 +1448,19 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   margin-right: 0.6em;
 }
 
+.typing-terminal-command {
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
 .typing-terminal-caret {
   display: inline-block;
   width: 0.55em;
   height: 1.15em;
   margin-left: 1px;
+  vertical-align: -0.18em;
   background: #f5f5f7;
   animation: caretBlink 1s step-end infinite;
 }
@@ -1759,22 +1768,169 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   }
 }
 
-/* サイト内「動きを止める」スイッチ（WCAG 2.2.2）：連続アニメーションを一括で一時停止する */
+/* お問い合わせフォームのプレースホルダ・補助文：ライトモードの水溜まり背景上でも >=4.5:1 を保つ */
+.contact-input::placeholder,
+#contact :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--site-ink) 78%, transparent);
+  opacity: 1;
+}
+
+:root:not(.dark) .contact-input,
+:root:not(.dark) #contact :is(input, textarea) {
+  background: rgb(255 255 255 / 0.88);
+}
+
+:root:not(.dark) #contact-message-hint {
+  color: var(--color-body);
+}
+
+/* サイト内「動きを止める」スイッチ（WCAG 2.2.2）：連続アニメーションを止め，登場前は可視状態にする */
+html[data-motion-paused='true'] {
+  scroll-behavior: auto;
+}
+
 html[data-motion-paused='true'] *,
 html[data-motion-paused='true'] *::before,
 html[data-motion-paused='true'] *::after {
   animation-play-state: paused !important;
 }
 
-html[data-motion-paused='true'] .reveal,
-html[data-motion-paused='true'] .reveal-line {
+html[data-motion-paused='true'] :is(
+  .reveal,
+  .reveal-line,
+  .hero-enter,
+  .animate-pop-in,
+  .animate-char-rise,
+  .kinetic-char,
+  .kinetic-char-wave,
+  .phrase-reveal,
+  .typing-terminal,
+  .reveal :is([data-stagger], .stagger-item),
+  .stagger-child,
+  [data-testid='scroll-timeline'] li > div
+) {
+  animation: none !important;
+  transition: none;
   opacity: 1 !important;
   transform: none !important;
   filter: none !important;
+}
+
+html[data-motion-paused='true'] :where(img[data-image-reveal]) {
+  opacity: 1;
+  animation: none !important;
+}
+
+html[data-motion-paused='true'] :is(
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-gradient,
+  .animate-bob,
+  .animate-wiggle,
+  .animate-spin-slow,
+  .animate-glow-pulse,
+  .animate-caret,
+  .animate-marquee,
+  .confetti-piece,
+  .theme-toggle-icon,
+  .icon-swap,
+  .animate-dot-pulse,
+  .animate-toast,
+  .shimmer-sweep::after,
+  .group:hover .animate-wiggle,
+  .group:hover .shimmer-sweep::after,
+  .typing-terminal-caret,
+  .works-games-intro,
+  .not-found-reel-track,
+  .not-found-compass,
+  .not-found-compass svg,
+  .error-cloud,
+  .command-palette-backdrop,
+  .command-palette-panel,
+  .command-palette-backdrop.is-closing,
+  .command-palette-backdrop.is-closing .command-palette-panel
+) {
+  animation: none !important;
+}
+
+html[data-motion-paused='true'] :is(
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-blur,
+  .reveal-flip,
+  .tilt-card
+) {
+  transform: none !important;
+  filter: none !important;
+  transition: none;
+}
+
+html[data-motion-paused='true'] .velocity-marquee-track {
+  transform: none !important;
+  will-change: auto;
+}
+
+html[data-motion-paused='true'] :is(
+  .cursor-glow,
+  .click-ripple,
+  .tilt-card-holo,
+  .spotlight-card::after,
+  .not-found-reel::before,
+  .not-found-reel::after
+) {
+  display: none;
+}
+
+html[data-motion-paused='true'] :is(
+  .back-to-top-arrow,
+  .arrow-swap svg,
+  .motion-arrow,
+  .scroll-progress,
+  .press-effect,
+  .skip-link,
+  .digit-roll-track,
+  .underline-grow,
+  .works-game-shot img,
+  .rotating-words,
+  .rotating-word,
+  .roll-label-front,
+  .roll-label-back,
+  .typing-terminal-output p.is-visible,
+  .command-palette-highlight,
+  .command-palette-icon
+) {
+  transition: none;
+}
+
+html[data-motion-paused='true'] .back-to-top {
+  transform: none;
+  transition: opacity var(--dur-fast) ease;
+}
+
+html[data-motion-paused='true'] :is(
+  .press-effect:active,
+  .works-game-panel:hover .works-game-shot img,
+  .roll-label-host:hover .roll-label-front,
+  .roll-label-host:hover .roll-label-back,
+  .roll-label-host:focus-visible .roll-label-front,
+  .roll-label-host:focus-visible .roll-label-back
+) {
+  transform: none;
+}
+
+html[data-motion-paused='true'] [data-active='true'] > .command-palette-icon {
+  translate: none;
 }
 
 html[data-motion-paused='true'] .icon-crossfade-layer {
   transform: none;
   filter: none;
   transition: opacity var(--dur-press) ease;
+}
+
+html[data-motion-paused='true']::view-transition-group(*),
+html[data-motion-paused='true']::view-transition-old(*),
+html[data-motion-paused='true']::view-transition-new(*) {
+  animation: none !important;
 }

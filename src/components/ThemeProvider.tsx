@@ -8,6 +8,7 @@ import {
   type ThemeContextType,
   type ThemeRevealOrigin,
 } from '../lib/themeContext';
+import { isMotionPaused } from '../lib/motionPreference';
 
 export { ThemeContext, type Theme, type ThemeContextType, type ThemeRevealOrigin };
 
@@ -29,7 +30,8 @@ function applyThemeClass(theme: Theme): void {
 function canRevealThemeChange(): boolean {
   return (
     typeof document.startViewTransition === 'function' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !isMotionPaused()
   );
 }
 
@@ -43,6 +45,9 @@ function revealThemeChange(commit: () => void, origin?: ThemeRevealOrigin): void
 
   root.classList.add(THEME_SWITCHING_CLASS);
   const transition = document.startViewTransition(commit);
+  // 画面サイズが変わると，撮影したレイヤーの寸法と円の半径が無効になる．
+  const skipReveal = () => transition.skipTransition();
+  window.addEventListener('resize', skipReveal, { once: true });
   transition.ready
     .then(() => {
       // ナビゲーションは別の層で撮られるため，同じ円を重ねて広げる（画面の左上に固定されているので座標はそのまま使える）
@@ -56,7 +61,10 @@ function revealThemeChange(commit: () => void, origin?: ThemeRevealOrigin): void
     .catch(() => {
       // 撮影に失敗しても配色の切り替え自体は commit で済んでいる
     });
-  transition.finished.finally(() => root.classList.remove(THEME_SWITCHING_CLASS));
+  transition.finished.finally(() => {
+    window.removeEventListener('resize', skipReveal);
+    root.classList.remove(THEME_SWITCHING_CLASS);
+  });
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

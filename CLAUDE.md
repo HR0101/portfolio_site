@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 現在のホーム（2026-12-23 時点．このあとの節と食い違うときは，ここと `DESIGN.md` を優先する）
+
+テーマは「雨の東京，ある開発者の日常．」．色・書体・質感・動きの正本は `DESIGN.md`．**このあとの節には，外した演出や以前の見た目の説明が残っている**（記録として読み，元に戻さない）．
+- **章の順番**：Hero → Apps（01）→ Web Services（02）→ About（03）→ Profile（04）→ Skills（05）→ GitHub（06）→ Contact（07）．
+- **Hero**：左に名前（`RyutoWordmark` の SVG）と導入，右に代表作品の画面（`HeroShowcase`．下線の選択で切り替える）．下の時計（`TokyoWeather`）で背景の時間帯と雨の強さを変えられる．以前の黒い空・惑星・ターミナルは Hero にない（`TypingTerminal` は 404 と GitHub で使う）．
+- **Apps**：タブで 6 本を切り替え，画面は `WorkPreviewDialog` の中の `AppVisualPanel` で見せる．スクロールで育つアイコンの壁（固定表示）はやめた．
+- **About** は 4 枚の紹介だけ（3D の脳・立体は置かない）．**Skills** の技術の選択欄（`SkillExamples`）は文字と下線だけにする（ユーザー指定「やっぱりもっとシンプルでいいや」）．
+- **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：同梱フォント（`public/fonts/`．Space Grotesk・Geist Mono・Zen Kaku Gothic New）と，東京の時刻で変わる `--city-light` / `--signal`，ガラスの面．`zen-headings.woff2` は見出しに使う文字だけのサブセットなので，**見出しの文言を変えたら，文字の抜けを確かめて作り直す**．
+- **外したもの**（ユーザー指定）：線の三角錐（`TetraGlyph`・`tetraStroke`・`SkillTetraField` は削除．紹介ページの末尾のしるしは `RippleGlyph`），文字の後ろの色帯（マーカー），背景の高架と電車・横断歩道などの路面の模様，GitHub の横長ガラスボタン，問い合わせの便箋．
+- 「動きを止める」（`html[data-motion-paused='true']`．`lib/motionPreference.ts`）は `prefers-reduced-motion` と同じ扱いにする．新しい動きは両方に対応させる．
+
 ## ページの構成（2026-11-30．ユーザー指定の「案 A：王道・スッキリ再構成」）
 
 ホームは **Hero → 自己紹介（About＋Profile．どちらも 01）→ Apps（02）→ Web サービス（03）→ Skills（04）→ GitHub（05）→ Contact（06）**．画面 29 枚分あった長さを約 17 枚分にした．

@@ -1,94 +1,25 @@
-/* タイルは Reveal，フォームは外側の Reveal だけが登場を受け持ちます． */
-.contact-tile { transition: border-color var(--dur-fast) ease; }
-.contact-tile:focus-within { border-color: var(--site-accent); }
-.contact-field label { transition: color var(--dur-fast) ease; }
-.contact-field:focus-within label { color: var(--site-accent); }
-.contact-form .contact-input {
-  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
-}
-.contact-form .contact-input:focus {
-  border-color: var(--site-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--site-accent) 25%, transparent);
-}
-.contact-form .contact-input-invalid { border-color: #f87171; }
-.contact-form .contact-input-invalid:focus {
-  border-color: #f87171;
-  box-shadow: 0 0 0 2px rgb(248 113 113 / 25%);
-}
-/* 既存の全体スタイルの脇線も，入力の色と同じ時間で応答させます． */
-#contact .contact-form { transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
-#contact .contact-field::after { transition: transform var(--dur-fast) var(--ease-out); }
-.contact-error-slot {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: grid-template-rows var(--dur-press) var(--ease-out), opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out);
-}
-.contact-error-slot[data-open='true'] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transform: translateY(0);
-  transition-duration: var(--dur-base);
-}
-.contact-error-clip { min-height: 0; overflow: hidden; }
-.contact-progress { height: 2px; margin-top: 8px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--site-ink) 12%, transparent); }
-.contact-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: var(--site-ink); transition: transform var(--dur-fast) var(--ease-out); }
-.contact-character-count { display: inline-grid; font-variant-numeric: tabular-nums; }
-.contact-character-count > span { grid-area: 1 / 1; opacity: 1; transform: translateY(0); transition: opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out); }
-.contact-status { position: relative; }
-.contact-status-current { display: block; opacity: 1; transition: opacity var(--dur-fast) ease; }
-.contact-status-previous { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) ease; }
-.contact-submit { transition: background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
-.contact-submit svg { transition: transform var(--dur-fast) var(--ease-out); }
-.contact-submit:focus-visible svg { transform: translate(4px, -4px) rotate(8deg); }
-.contact-send-flight { animation: contact-send-flight var(--dur-base) var(--ease-out) both; }
-.copy-email-button { transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
-.copy-email-button:focus-visible { color: var(--site-ink); background: var(--site-surface-soft); }
+.copy-email-button:focus-visible { color: var(--site-ink); background: var(--glass-floor); }
 .copy-icons { display: inline-grid; place-items: center; }
-.copy-icons .icon-swap {
+.copy-icons > span, .copy-message {
   grid-area: 1 / 1;
-  animation: none;
-  transition:
-    opacity 300ms cubic-bezier(0.2, 0, 0, 1),
-    transform 300ms cubic-bezier(0.2, 0, 0, 1),
-    filter 300ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity var(--dur-fast) ease;
 }
-.copy-idle { opacity: 1; transform: scale(1); filter: blur(0px); }
-.copy-done { opacity: 0; transform: scale(0.25); filter: blur(4px); }
-.copy-email[data-copied='true'] .copy-idle { opacity: 0; transform: scale(0.25); filter: blur(4px); }
-.copy-email[data-copied='true'] .copy-done { opacity: 1; transform: scale(1); filter: blur(0px); }
-.copy-feedback { display: grid; pointer-events: none; }
-.copy-message { grid-area: 1 / 1; opacity: 0; transform: translateY(4px); transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
-.copy-message[data-visible='true'] { opacity: 1; transform: translateY(0); }
-@starting-style {
-  .contact-status-current { opacity: 0; }
-  .contact-status-previous { opacity: 1; }
-  .contact-character-count > span { opacity: 0; transform: translateY(2px); }
+.copy-done, .copy-email[data-copied='true'] .copy-idle, .copy-message { opacity: 0; }
+.copy-email[data-copied='true'] .copy-done, .copy-message[data-visible='true'] { opacity: 1; }
+.copy-feedback { display: grid; justify-items: end; pointer-events: none; text-shadow: none; }
+
+@media (hover: hover) {
+  .copy-email-button:hover { color: var(--site-ink); background: var(--glass-floor); }
 }
-@media (hover: hover) and (pointer: fine) {
-  .contact-tile:hover { border-color: var(--site-accent); }
-  .contact-submit:hover svg { transform: translate(4px, -4px) rotate(8deg); }
-  .copy-email-button:hover { color: var(--site-ink); background: var(--site-surface-soft); }
-}
-@keyframes contact-send-flight {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
-  38% { opacity: 0; transform: translate(34px, -30px) rotate(14deg); }
-  39% { opacity: 0; transform: translate(-26px, 22px) rotate(0); }
-  100% { opacity: 1; transform: translate(0, 0) rotate(0); }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  #contact .contact-field::after { transition: none; }
-  .contact-error-slot { transform: none; transition: opacity var(--dur-press) ease; }
-  .contact-progress span { transition: none; }
-  .contact-character-count > span { transform: none; transition: opacity var(--dur-press) ease; }
-  .contact-submit:focus-visible svg { transform: none; }
-  .contact-send-flight { animation: none; }
-  .copy-icons .icon-swap,
-  .copy-email[data-copied='true'] .icon-swap { transform: none; filter: none; transition: opacity var(--dur-press) ease; }
-  .copy-message { transform: none; transition: opacity var(--dur-press) ease; }
-  @starting-style { .contact-character-count > span { transform: none; } }
+  .copy-icons > span,
+  .copy-message {
+    transition: none;
+  }
 }
-@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
-  .contact-submit:hover svg { transform: none; }
+
+html[data-motion-paused='true'] .copy-icons > span,
+html[data-motion-paused='true'] .copy-message {
+  transition: none;
 }

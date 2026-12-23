@@ -1,5 +1,5 @@
 ---
-name: Ryuto Hara Portfolio — Cosmos to Tokyo Wet Alley
+name: Ryuto Hara Portfolio — Rain in Tokyo
 colors:
   background: '#000000'
   on-background: '#f5f5f7'
@@ -76,9 +76,9 @@ typography:
     lineHeight: 1.5
     letterSpacing: 0.02em
 rounded:
-  tag: 2px
-  card: 2px
-  panel: 2px
+  tag: 9999px
+  panel: 16px
+  card: 28px
   full: 9999px
 spacing:
   unit: 4px
@@ -98,11 +98,11 @@ spacing:
 
 ## 1. Visual Theme & Atmosphere
 
-**「宇宙から東京の雨上がりの路地へ降りる」** 連続体験を軸に，Apple 純正プラットフォームの静謐な設計文法と，水溜まり・点描惑星・線の正四面体という 2 系統の独自オーナメントを融合させたダーク基調ポートフォリオです．
+**「雨の東京，ある開発者の日常．」** ホームでは，バスの出発や待ち合わせなど身近な場面からアプリを紹介します．水面の反射と時計の文字色が東京の時刻に合わせて変わります．時刻と雨の演出は時計で切り替えられます．
 
 - **既定テーマ**: **Dark Mode**（`<html class="dark">` で SSR 配信，localStorage に `light` が保存されているときのみ Light Mode へ切替）．
-- **純黒 `#000000`・純白 `#ffffff` の意図**: Dark の純黒 `#000000` は Hero の宇宙天頂（`--sky-zenith`）・OLED ディスプレイ・Apple.com の展示文法とシームレスに繋ぐための意図的な選択です．Light の純白 `#ffffff` は雨上がりの明るい曇天とペールシルバーの濡れ路面に合わせた清潔な基準面です．
-- **装飾の厳格な限定**: サイトの飾りは **「丸い点（点描惑星・言語ドット・フッター文字粒子）」** と **「線の三角錐（自己紹介の 3D 脳・切手印）」** の 2 種類のみとし，外部テンプレート由来の無関係な装飾を混ぜません．
+- 純黒と純白を基準面に，ホームでは [home.css](src/app/home.css) の `--city-light` と `--signal` をガラス面・時計・選択中の下線に使います．
+- ホームでは作品の画面と名前を主役にします．作品の切り替えや技術名の選択には下線を使い，本文に色帯を敷きません．
 - **言葉の原則**: 抽象的なキャッチコピーは置かず，GitHub の実績・公開作品・実画面・検証済みの技術事実のみで語ります．日本語 UI の句読点は全角の **`，` と `．`** に統一します（各アプリ固有ページで既存の表記方針がある箇所を除く）．
 
 ---
@@ -113,22 +113,22 @@ spacing:
 
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
-| **Cosmos Black / Pure White** | `#000000` | `#ffffff` | `--site-surface` / `--color-night` / `--color-cream` | ページ基準背景・Hero 天頂の連続面 |
+| **Cosmos Black / Pure White** | `#000000` | `#ffffff` | `--site-surface` / `--color-night` / `--color-cream` | ページ基準背景 |
 | **Graphite / Mist Soft** | `#1d1d1f` | `#f5f5f7` | `--site-surface-soft` / `--color-night-soft` / `--color-mist` | フッターの乾いた軒下・補助パネル |
 | **Elevated Slate / White** | `#272729` | `#ffffff` | `--site-surface-raised` | 補助パネルの基準面 |
 | **Hairline Rule** | `#38383a` | `#e0e0e0` | `--site-line` | 1px の構造区切り線（影の代わり） |
-| **Input Control Border** | `rgb(255 255 255 / 0.45)` | `rgb(0 0 0 / 0.50)` | `.contact-input` | フォーム入力枠（WCAG 1.4.11 準拠：周囲比 3.9〜4.5:1） |
+| **Input Control Border** | `--site-ink` 45% | `--site-ink` 45% | `ContactIntro.module.css` | フォーム入力枠 |
 
-### Accent & Interactive（コバルトブルーの差し色＋スモークガラスカード）
+### Accent & Interactive（ガラスサーフェスと差し色）
 
-宇宙黒（`#020408`）から深い群青（`#0c1e4a`）・コバルト（`#1d52c9`）・スカイブルー（`#4a98f7`）へと続く夜景の空気感の上に，極細白線（`1px`）・強めの背面ぼかし（`backdrop-filter: blur(20px)`）・全面の微細フィルムグレイン・`CardAtmosphere`（巨大なぼかし番号/記号ウォーターマーク）・発光コバルト（`#0094ff`）の差し色を重ねたスモークガラスカードで構成します．
+共通トークン（[design-tokens.css](src/app/design-tokens.css)）ではコバルトのガラス面（`--site-card`・`--site-card-line`・`--site-cobalt-accent: #0094ff`）を基準としつつ，[refinements.css](src/app/refinements.css) で背面 WebGL2（`PuddleBackdrop`）の描画負荷を抑えるため `.glass-dense::after` の SVG フィルムグレインを無効化しています．ホームの `.puddle-content-flow`（[home.css](src/app/home.css)）では東京の時刻に応じた `--city-light`（夜間 `#b4dbfa` / 明け方 `#dec7ed` / 昼 `#c3e9e9` / 夕方 `#ffbd86`）と `--lamp`（`#ffd699`）を `--glass-floor` へ混ぜたガラス面（`:is(.glass-dense, .glass-flat)` に `backdrop-filter: blur(14px)`）と白黒反転＋`--signal` の選択面を用います．
 
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
-| **Cobalt Accent** | `#0094ff` | `#0094ff` | `--site-cobalt-accent` | アクティブピル・蛍光ペンハイライト（唯一の UI 差し色） |
+| **Home Signal / Base Cobalt** | `color-mix(in srgb, var(--city-light) 82%, white)` / `#0094ff` | `color-mix(in srgb, var(--city-light) 23%, #142838)` / `#0094ff` | `--signal` / `--site-cobalt-accent` | ホームの強調色（`home.css` で `--site-cobalt-accent` へも割当）／基底差し色 |
 | **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px） |
-| **Glass Surface / Border** | `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `rgb(255 255 255 / 0.62)` | `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `rgb(255 255 255 / 0.92)` | `--site-card` / `--site-card-line` | 落ち影なしの 1px 白枠スモークガラス（`blur(22px)`＋フィルムグレイン，`28px` 角丸） |
-| **Card Text Hierarchy** | `rgb(255 255 255 / 0.98)` / `0.78` / `0.62` | `rgb(10 22 54 / 0.96)` / `0.78` / `0.62` | `--site-card-ink` / `-secondary` / `-muted` | 透明度だけで作る 3 段階の情報階層（`100%` / `78%` / `60%`） |
+| **Glass Surface / Border** | `home.css`：`rgb(10 19 29 / 0.66)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `white 62%`） | `home.css`：`rgb(244 249 250 / 0.75)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `white 92%`） | `--site-card` / `--site-card-line` | 落ち影なしの 1px 枠ガラス（ホーム `:is(.glass-dense, .glass-flat)` は `blur(14px)`・グレインなし・`28px` 角丸） |
+| **Card Text Hierarchy** | `rgb(255 255 255 / 0.98)` / `0.78` / `rgb(235 244 255 / 0.62)`（ホーム `--site-card-muted` は `ink 80%`） | `rgb(10 22 54 / 0.96)` / `0.78` / `0.62`（ホーム `--site-card-muted` は `ink 80%`） | `--site-card-ink` / `-secondary` / `-muted` | 透明度だけで作る情報階層（`.ink-tier-100` / `.ink-tier-78` / `.ink-tier-60`） |
 
 製品の紹介ページ（`[data-product-page]`）では `--site-accent` などを以前の青へ戻している（`globals.css`）．
 
@@ -149,47 +149,48 @@ spacing:
 |---|---|---|---|---|
 | **Primary Ink** | `#f5f5f7` | `#1d1d1f` | `--site-ink` | 見出し・本文・主要ラベル |
 | **Muted Ink** | `#aeaeb2` | `#6e6e73` | `--site-muted` / `--color-night-subtle` / `--color-subtle` | 補足説明・メタ情報 |
-| **Float Muted Ink** | `#c8c8ce` | `#4b4b52` | `.float` 内 `--float-muted` | 水溜まり上に直接置く枠なし文字（4.5:1+ 確保） |
+| **Float Muted Ink** | `#d5dde4` | `#37424c` | `.float` 内 `--float-muted` | 水溜まり上に直接置く枠なし文字（4.5:1+ 確保） |
 
 ---
 
 ## 3. Typography Rules
 
-- **フォントファミリー（外部 Web フォント不使用・OS 純正）**:
-  - **Sans (`--font-sans`)**: `-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif`
-  - **Mono (`--font-mono`)**: `ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Courier New', monospace`
-- **サイズ・太さ階層**（2026-12-07．Apple Web 設計に準拠：本文 `17px / 400`，見出し `600`，`500` は原則不使用）:
-  - **Hero H1**: `clamp(36px, 5vw, 56px)` / `weight: 600` / `line-height: 1.07` / `letter-spacing: -0.028em`
-  - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600` / `line-height: 1.1` / `letter-spacing: -0.025em`
-  - **Sub-heading H3・カードの題名**: `22px–28px` / `weight: 600`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
-  - **小さなラベル・ナビ**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`
+- **フォントファミリー（外部 CDN 非依存・OS 純正＋`public/fonts/` 同梱ローカル Web フォント）**:
+  - **Sans (`--font-sans`，[globals.css](src/app/globals.css))**: `-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif`
+  - **Mono (`--font-mono`，[globals.css](src/app/globals.css))**: `ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Courier New', monospace`
+  - **ホーム同梱 Web フォント（[public/fonts/](public/fonts) + [home.css](src/app/home.css)）**: 外部配信元を使わず `public/fonts/` に同梱した `.woff2`（`space-grotesk.woff2` `300 700`・`geist-mono.woff2` `100 900`・`zen-headings.woff2` `700`，各 OFL ライセンス同梱）を `@font-face` で読み込み，`.puddle-content-flow` 内の `--font-display`（`'Space Grotesk', var(--font-sans)`），`--font-mono`（`'Geist Mono', ui-monospace, monospace`），セクション見出し `h2`（`'Space Grotesk', 'Zen Kaku Gothic New', var(--font-sans)`）に適用します．
+- **サイズ・太さ階層**（本文 `17px / 400` 基準・見出し `600`〜`700`・補助要素 `500`）:
+  - ホームの H1 は RyutoWordmark の SVG と読み上げ用の名前を組み合わせます．
+  - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600`（ホーム `.puddle-content-flow` は `700`） / `line-height: 1.1`（ホームは `1.23`） / `letter-spacing: -0.025em`（ホームは `-0.035em`）
+  - **Sub-heading H3・カードの題名**: `22px–28px` / `weight: 600`〜`700`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
+  - **小さなラベル・ナビ・補助本文**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`．`font-weight: 500` はアイブロー（`home.css`）・時計や導入文（`Hero.module.css`, `HeroShowcase.module.css`）・概要やメタ情報（`WorkDetails.module.css`, `Projects.module.css`, `Profile.module.css`, `Works.module.css`, `DevLog.module.css`, `RecentMusic.module.css`, `WorkPreviewDialog.module.css`, `AppVisualPanel.module.css`, `refinements.css`）などの補助要素に限定して使用します．
   - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: -0.015em` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
-  - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）も本文 `400` を維持する．
+  - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）も基本本文 `400` を基準とします．
   - **最小文字サイズ下限**: 実画面の可読文字は原則 **`11px` 以上**．数値・時計・件数は **`font-variant-numeric: tabular-nums`** を必須とする．
 
 ---
 
 ## 4. Component Stylings
 
-### Surfaces（宇宙黒〜コバルトのスモークガラス＋透明層．2026-12-07）
-1. **Smoked Cobalt Glass (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css):
-   - ダークは `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)`，ライトは `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` の透過グラデーション面＋強めの背面ぼかし（`backdrop-filter: blur(22px) saturate(1.22)`）＋極細の `1px` 白枠（`--site-card-line`）＋外周リング（`--site-card-outer-ring`）＋大きめの角丸 **`28px`**（`--site-radius-card`）．落ち影は付けず，細い白線と内側の上ハイライトだけで輪郭を立てる．
-   - **微細フィルムグレイン**: `.glass-dense::after` にごく薄い単色 SVG フラクタルノイズ（`mix-blend-mode: overlay`）を乗せ，平坦なデジタル面を排して写真的な奥行きを与える．
-   - **入れ子の角丸階層**: 外枠カード `28px` → 内側パネル（`.glass`，操作枠・ステージ枠）`16px`（`--site-radius-panel`）→ カプセルバッジ・選択ピル `9999px`（`--site-radius-tag`）．
-   - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表し，本文内の核心フレーズ 1 か所だけを角丸なしの蛍光コバルト（`.cobalt-highlight`，`#0094ff`）でマーキングする．
+### Surfaces（ガラス面＋透明層）
+1. **Glass Surfaces (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css) & [src/app/home.css](src/app/home.css):
+   - **コンポジタ最適化（`refinements.css`）**: 背面 WebGL2 `PuddleBackdrop` の連続描画と競合しないよう，基底の `.glass` / `.glass-dense` / `.glass-flat` は `backdrop-filter: none`・`.glass-dense::after { content: none; display: none; }`（SVG フィルムグレイン無効）とし，極細 `1px` 境界（`--site-card-line`）と上辺ハイライト（`--site-card-highlight`）で輪郭を立てます．
+   - **ホーム水溜まり層（`home.css` `.puddle-content-flow`）**: `--glass-floor`（ライト `rgb(244 249 250 / .75)` / ダーク `rgb(10 19 29 / .66)`）へ `--city-light` と `--lamp` を混ぜた `150deg` グラデーションを `--site-card` に設定し，`:is(.glass-dense, .glass-flat)` にのみ `backdrop-filter: blur(14px)` と `inset 0 1px var(--site-card-highlight)` を適用します（`refinements.css` で境界線は `color-mix(in srgb, var(--site-ink) 14%, transparent)` に抑制）．
+   - **入れ子の角丸階層（`design-tokens.css`）**: 外枠カード（`.glass-dense`）**`28px`**（`--site-radius-card`）→ 内側パネル（`.glass`，操作枠・ステージ枠）**`16px`**（`--site-radius-panel`）→ カプセルバッジ・選択ピル **`9999px`**（`--site-radius-tag`）．
+   - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表す．本文の一部に背景色を付けない．
 2. **象徴的な背景オーナメント**:
    - **`CardAtmosphere`** — [src/components/CardAtmosphere.tsx](src/components/CardAtmosphere.tsx): 各カードの背後に配置する専用の透明層．画面高さに映える巨大なぼかし文字ウォーターマーク（上から下へ消える縦グラデーション）だけで静かな奥行きを作る．
-3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 発光コバルト（`#0094ff`）に白文字．補助ラベルは見出し上の中抜き `1px` 白枠カプセル（`.capsule-badge`）を使う．
+3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．補助ラベルは見出し上の中抜き `1px` 枠カプセル（`.capsule-badge`）を使う．
 4. **Frameless Float (`SurfaceCard variant="float"`)**:
    - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．
 
 ### Buttons & Controls
-- プライマリ CTA は発光コバルトピル（`.glass-tinted`），最小タッチターゲット **`44×44px`**（フッターナビ含む）．
+- ホームでは主要な操作に文字色と背景色を反転したボタンを使う．一覧や外部サイトへのリンクは文字と矢印で示し，操作領域の高さを `44px` 以上にする．
 - 押下時は `.press-effect` で `scale(0.95)`・`120ms`．`transition: all` は禁止し，遷移プロパティを明示する．
 
 ### Navigation & Forms
 - **Navbar**: Apple 準拠の固定高 `44px`・`max-w-[1024px]` スリムバー，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
-- **Contact フォーム**: `.letter` の `overflow: clip` 内に `CardAtmosphere`（`watermark="06"`）とコバルト斜線ストライプ `::before` を配置．入力欄は `16px` 相当のズーム防止サイズ＋周囲比 3.9〜4.5:1 の明確な境界線を維持する．
+- **Contact フォーム**は連絡先と入力欄を横に並べ，幅 `767px` 以下では縦に並べる．入力欄は文字サイズ `16px`，角丸 `12px` とし，フォーカス時には外側に `2px` の輪郭を表示する．
 
 ### Technical Diagrams（エディトリアル SVG 図解）
 - 最大 7 ノード・直交コネクタ（`rx=6`・角丸エルボー `r=8`）・影なし・焦点色 1〜2 色・`role="img"` + `<title>` / `<desc>` 必須・4px 格子整合．
@@ -198,8 +199,8 @@ spacing:
 
 ## 5. Layout Principles
 
-- **グリッドと余白（Apple 配置規律）**: 8px 基本格子（`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`），グローバルナビ `44px` 高・`1024px` 幅，編集・技術仕様セクション（Hero / Profile / Skills / GitHub / Contact / Footer）`980px` 幅，プロモタイル・展示セクション（About / Projects / Works）`1120px` 幅．
-- **ギャラリー型リズム**: 各セクション見出しは中央揃え（装飾罫線なし），About は対称 2 列プロモタイル，Hero は中央揃え 1 カラム見出し＋下部ショーケース台座，Profile / Skills は仕様表・2 列構造，Footer は `980px` 内の 4 列ディレクトリ構成とする．
+- **グリッドと余白（Apple 配置規律）**: 8px 基本格子（`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`），グローバルナビ `44px` 高・`1024px` 幅，編集・技術仕様セクション（Profile / Skills / GitHub / Contact / Footer）`980px` 幅，プロモタイル・展示セクション（Hero / About / Projects / Works）`1120px` 幅．
+- ホームの最初の画面は左に名前と導入，右に代表作品を配置します．幅 860px 以下では縦に並べ，その下に時計を置きます．
 - **横はみ出し防御**: `html, body` に `overflow-x: clip`（`position: sticky` を壊さない）と `viewportFit: 'cover'` を標準適用．
 - **モバイル基準**: `320px`・`390px` で横溢れゼロ，CTA と装飾（惑星等）は垂直領域を分離して干渉させない．
 - **動きの共通規約**:
@@ -212,8 +213,8 @@ spacing:
 ## 6. Design System Notes for Stitch & AI Agents
 
 ### Language to Use
-- *"Pure cosmos black (`#020408`) into deep cobalt (`#0c1e4a` → `#1d52c9`) rain-slicked Tokyo night scenes layered under smoked cobalt glass cards (`backdrop-filter: blur(22px) saturate(1.22)`, crisp `1px` white hairline border, `28px` corner radius, zero drop shadow, subtle monochrome SVG film grain), paired with Apple-aligned centered gallery rhythm (`44px` nav, `980px/1120px` containers) and OS-native Japanese typography (`Hiragino Sans` + `SF Pro`)."*
-- *"Card craft discipline: one vivid `#0094ff` cobalt UI accent, single sharp-corner highlight marks (`.cobalt-highlight`), hollow `1px` capsule badges (`.capsule-badge`), `100% / 78% / 60%` opacity hierarchy, and giant blurred vertically-fading architectural character watermarks (`CardAtmosphere`)."*
+- *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), layered under lightweight translucent glass surfaces (`--glass-floor`, `backdrop-filter: blur(14px)` on home `.glass-dense` / `.glass-flat`, `1px` hairline borders, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), bundled local WOFF2 display fonts (`Space Grotesk`, `Geist Mono`, `Zen Kaku Gothic New`), and OS-native Japanese typography (`Hiragino Sans` + `SF Pro`)."*
+- *"Card craft discipline: monochrome ink-inverted primary/selected pills (`--site-ink` / `--signal` on home), hollow `1px` capsule badges (`.capsule-badge`), `100% / 78% / 60%` opacity hierarchy (`.ink-tier-*`), and vertically-fading architectural character watermarks (`CardAtmosphere`)."*
 
 ### Guardrails for Future Changes
 1. 新しい色・余白・動きを足す前に必ず [src/app/globals.css](src/app/globals.css) と [src/app/design-tokens.css](src/app/design-tokens.css) の既存トークンを再利用すること．
