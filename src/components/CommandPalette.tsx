@@ -8,7 +8,6 @@ import {
   Moon,
   Pause,
   Play,
-  Presentation,
   Search,
   Sparkles,
   Sun,
@@ -250,17 +249,6 @@ export function CommandPalette() {
           setMotionPausedState(next);
           setStatusMessage(next ? '背景の動きを一時停止しました' : '背景の動きを再開しました');
           closePalette();
-        },
-      },
-      {
-        id: 'open-pitch-deck',
-        label: '16:9 紹介スライドを開く',
-        hint: 'スライド',
-        icon: Presentation,
-        keywords: 'deck slide pitch presentation スライド 発表 自己紹介 16:9',
-        run: () => {
-          closePalette();
-          window.open('/deck.html', '_blank', 'noopener,noreferrer');
         },
       },
       {
