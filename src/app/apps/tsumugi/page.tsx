@@ -57,10 +57,10 @@ const craftPoints = [
   {
     number: '01 / PRIVACY',
     icon: Fingerprint,
-    title: 'まず、端末の中で完結する。',
+    title: 'どこで処理するかを、選べる。',
     text:
-      '既定の診断はオンデバイスのルールベース．記事をどこかへ送らなくても，要約とスコアがそろいます．より精密に見たいときだけ，自分のAPIキーを登録してAI診断へ切り替えられる．どこで処理するかを，使う人が選べる形にしました．',
-    tech: 'オンデバイス診断（ルールベース） · 任意のAI診断',
+      '既定ではApple Intelligenceが要約と診断を行い，使えないときは端末内のルールベース診断に切り替わります．Private Cloud Computeを使うと，記事はAppleのサーバーへ送られます．送りたくないときは，設定で端末内のモデルだけ，またはルールベースだけを選べます．',
+    tech: 'Foundation Models · Private Cloud Compute · ルールベース診断',
   },
   {
     number: '02 / HONESTY',
@@ -85,7 +85,7 @@ const otherScreens: [string, string, string][] = [
   ['onboarding', 'はじめかた', '共有シートに Tsumugi を追加する手順を，最初に案内します．'],
   ['article-body', '本文', '取り込んだ記事は全文を保持し，アプリの中で読み通せます．'],
   ['item-diagnosis', '診断タブ', '要約のとなりで，スコアの内訳をそのまま開けます．'],
-  ['search', '検索', 'よく使うタグと，意味の近さ．2つの手がかりで手繰ります．'],
+  ['search', '検索', 'タイトル・本文・要約・メモ・タグを横断し，意味の近い記事も拾います．'],
   ['settings', '設定', '診断の厳しさ，段階的診断，使う解析エンジンまで選べます．'],
 ];
 
@@ -128,7 +128,7 @@ export default function TsumugiPage() {
           <p className={styles.bodyCopy}>
             共有シートから保存するだけ。要約も、信頼度も、情報の鮮度も、
             <br className="sm:hidden" />
-            端末の中で解析して、その場で返します。
+            Apple Intelligenceで解析して、その場で返します。
           </p>
           <a className={styles.primaryLink} href="#tsumugi-weave">
             Tsumugiを見てみる <span aria-hidden="true">↓</span>
@@ -141,7 +141,7 @@ export default function TsumugiPage() {
           <div className={`${styles.phone} ${styles.heroPhone}`} data-morph-target>
             <img
               src="/projects/tsumugi-screens/item-summary.webp"
-              alt="Tsumugiの記事画面。上部の織り模様の下に、信頼度56点・鮮度0点と要約が並ぶ"
+              alt="Tsumugiの記事画面。上部の織り模様の下に、信頼度52点・鮮度57点と要約が並ぶ"
               width={840}
               height={1826}
               fetchPriority="high"

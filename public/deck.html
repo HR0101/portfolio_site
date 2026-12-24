@@ -1023,20 +1023,20 @@ body.edit-mode [data-editable] {
                 <img src="./projects/tsumugi.webp" alt="Tsumugi" />
                 <div>
                   <span class="app-badge-name">Tsumugi</span>
-                  <span class="app-badge-sub">iPhone · On-device Diagnosis · SwiftUI</span>
+                  <span class="app-badge-sub">iPhone · Apple Intelligence · SwiftUI</span>
                 </div>
               </div>
-              <h2 class="section-title reveal d1" data-editable>保存した記事を，<br />端末内で要約・診断する．</h2>
+              <h2 class="section-title reveal d1" data-editable>保存した記事を，<br />その場で要約・診断する．</h2>
               <ul class="bullet-list reveal d2">
-                <li data-editable>既定はオンデバイスのルールベース診断で外部送信なしに完結．</li>
+                <li data-editable>Apple Intelligence で診断し，使えないときは端末内のルールベース診断に切り替え．</li>
                 <li data-editable>5 項目の信頼度（経）とトピック別半減期モデルの鮮度（緯）で可視化．</li>
                 <li data-editable>判定不能項目はスコアから除外し，「分からない」を点数へ混ぜない設計．</li>
               </ul>
               <div class="tech-strip reveal d3">
                 <span class="tech-pill">Swift / SwiftUI</span>
                 <span class="tech-pill">Share Extension</span>
-                <span class="tech-pill">On-device Rule Engine</span>
-                <span class="tech-pill">Optional BYOK AI</span>
+                <span class="tech-pill">Foundation Models</span>
+                <span class="tech-pill">Rule-based Fallback</span>
               </div>
             </div>
 
@@ -1086,7 +1086,7 @@ body.edit-mode [data-editable] {
               <aside class="principles-panel reveal d2">
                 <div class="principle-item">
                   <h3>01. 既定を安全側へ置く</h3>
-                  <p>Subghost の監視専用境界や Tsumugi のオンデバイス既定診断など，プライバシーと安全性を初期値から担保．</p>
+                  <p>Subghost は CLI へ何も送らない監視専用とし，プライバシーと安全性を初期値から担保．</p>
                 </div>
                 <div class="principle-item">
                   <h3>02. 依存を最小限に保つ</h3>
