@@ -882,6 +882,11 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
     const lineup = homePageHtml.match(/<ul[^>]+data-testid="apps-lineup"[\s\S]*?<\/ul>/)?.[0] ?? '';
     const sources = [...lineup.matchAll(/<img[^>]+src="([^"]+)"/g)].map((match) => match[1]);
     assert.ok(sources.length >= 5);
+    // Fomura と TeleDeck も，実際に操作している画面で並ぶ
+    assert.ok(sources.includes('/projects/fomura-screens/live.webp'));
+    assert.ok(sources.includes('/projects/teledeck-screens/panel.webp'));
+    // 作品名の後ろで路面のネオンを弱めるための帯がある（PuddleBackdrop が読む）
+    assert.match(homePageHtml, /<span[^>]+data-puddle-text/);
     // 表示が重くなる PNG は使わない
     assert.ok(sources.every((src) => src.endsWith('.webp')));
     const statuses = await Promise.all(sources.map(async (src) => (await fetch(`${BASE_URL}${src}`)).status));

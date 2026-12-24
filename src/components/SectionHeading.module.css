@@ -66,7 +66,8 @@
   align-self: flex-start;
   /* 語の上端（字面）に件数の上端をそろえて，右肩に置く */
   margin-top: calc(var(--heading-display-size, 2rem) * 0.12);
-  color: var(--site-muted);
+  /* 小さな文字なので，水面の一番明るい所でも読めるよう墨色にする（主従は大きさで付ける） */
+  color: var(--site-ink);
   font-family: var(--font-mono);
   font-size: clamp(0.875rem, 1.5vw, 1.375rem);
   font-variant-numeric: tabular-nums;

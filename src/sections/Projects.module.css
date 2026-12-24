@@ -48,8 +48,23 @@
 
 /* ===== 横に並ぶ実画面 =====
    端末の高さをそろえず，下端を同じ路面に立てる．左端は本文の左端に合わせ，右は画面の外まで続ける． */
-.lineup {
+.lineupStage {
   --stand: clamp(330px, 37vw, 540px);
+  position: relative;
+}
+/* 作品名が通る帯（目には見えない）．背の低い Mac の画面の作品名まで届く高さにする．
+   広い画面はネオンが文字に重ならず十分に読めるので，路面の光を残すために使わない */
+.lineupTextBand { display: none; }
+@media (max-width: 1023px) {
+  .lineupTextBand {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    height: calc(var(--stand) * .28 + 56px);
+    pointer-events: none;
+  }
+}
+.lineup {
   --page-inset: max(24px, calc((100% - 1120px) / 2 + 24px));
   display: flex;
   align-items: flex-end;
