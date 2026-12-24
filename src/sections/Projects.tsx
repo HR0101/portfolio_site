@@ -326,6 +326,7 @@ export function Projects() {
             ? `${PLATFORM_LABELS[previewApp.platform]}  ${previewApp.year}`
             : undefined
         }
+        scene={previewApp?.scene}
         onClose={() => setPreviewApp(null)}
       >
         {previewApp && <AppVisualPanel key={previewApp.name} app={previewApp} />}

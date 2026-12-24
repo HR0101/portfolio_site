@@ -1,9 +1,24 @@
-/* モーダル内部のビジュアル展示（ボタン押下後のみマウント） */
+/* モーダル内部のビジュアル展示（ボタン押下後のみマウント）．場面ごとの並べ方は appScenes/AppScenes.module.css */
 .dialogContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 位置（position）を付けない．付けると，Subghost のノッチが窓の上端へ出られない */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 場面のない作品の並べ方 */
+.plain {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(20px, 3vw, 32px);
-  align-items: start;
+  gap: 24px;
+  padding: clamp(20px, 3vw, 32px);
 }
 
 .media {
@@ -12,17 +27,22 @@
   place-items: center;
   min-height: 320px;
   padding: 16px;
-  border: 1px solid var(--site-card-line);
-  border-radius: var(--site-radius-panel);
-  background: color-mix(in srgb, var(--site-surface) 78%, var(--site-card));
   overflow: hidden;
+}
+
+/* 朝の空．アプリの背景をそのまま敷く */
+.dialogContent[data-app-tile='BusTimeApp'] .media {
+  background: url('/projects/bustimeapp-background-day.png') 50% 47% / cover;
+}
+
+.dialogContent[data-app-tile='Tsumugi'] .media {
+  grid-area: 1 / 2 / 3 / 3;
 }
 
 .shotFrame {
   position: relative;
   display: inline-flex;
   max-width: 100%;
-  max-height: 520px;
 }
 
 .mediaEntrance {
@@ -35,25 +55,14 @@
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: 480px;
+  max-height: max(300px, calc(var(--dialog-height) - 400px));
   height: auto;
-  border-radius: 12px;
-  outline: 1px solid oklch(1 0 0 / 0.1);
-  outline-offset: -1px;
+  border-radius: 20px;
   box-shadow: var(--site-shadow-product);
 }
 
-:global(html:not(.dark)) .shot {
-  outline-color: oklch(0 0 0 / 0.1);
-}
-
-/* 分解表示の各層は絶対配置なので，画像と上下の余白を先に確保する． */
-.dialogContent[data-media='phone'] .media {
-  min-height: 514px;
-}
-
-.dialogContent[data-media='phone'] .shot {
-  border-radius: 20px;
+.dialogContent[data-app-tile='Tsumugi'] .shot {
+  max-height: calc(var(--dialog-height) - 200px);
 }
 
 .iconShowcase {
@@ -133,6 +142,24 @@
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* 分解している間は，分解ビューの番号と二重にならないようにする */
+.media[data-exploded='true'] :is(.focusMarker, .recordingControls) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 空の帯では，画面を隠さないよう録画の操作を左の空に出す */
+@media (min-width: 861px) {
+  .dialogContent[data-app-tile='BusTimeApp'] .recordingControls {
+    right: calc(100% + 18px);
+    left: auto;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 16px;
+    transform: none;
+  }
 }
 
 .recordingControls button {
@@ -221,13 +248,6 @@
   transition: none;
 }
 
-.dialogMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-width: 0;
-}
-
 .dialogDesc {
   margin: 0;
   color: var(--site-card-ink);
@@ -237,33 +257,18 @@
   text-wrap: pretty;
 }
 
-.dialogTags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tagItem {
-  padding: 5px 10px;
-  border: 1px solid var(--site-card-line);
-  border-radius: var(--site-radius-tag);
-  color: var(--site-card-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-.focusControls {
-  display: flex;
-  flex-direction: column;
+.focusColumn {
+  display: grid;
   gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--site-card-line);
+  min-width: 0;
+}
+
+/* 「全体に戻る」は見出しの行の右に置き，選んでも高さが変わらないようにする */
+.focusControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
 }
 
 .focusLabel {
@@ -280,14 +285,12 @@
 }
 
 .focusActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  display: contents;
 }
 
 .focusActions > div {
   display: flex;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -311,25 +314,27 @@
 }
 
 .focusActions button[aria-pressed='true'] {
-  border-color: var(--site-ink);
-  background: var(--site-ink);
-  color: var(--site-surface);
+  border-color: var(--scene-accent, var(--site-ink));
+  background: var(--scene-accent, var(--site-ink));
+  color: var(--scene-on-accent, var(--site-surface));
 }
 
-.focusReset {
+.focusActions .focusReset {
+  grid-area: 1 / 2;
   opacity: 0;
   pointer-events: none;
 }
 
-.focusReset[data-active='true'] {
+.focusActions .focusReset[data-active='true'] {
   opacity: 1;
   pointer-events: auto;
 }
 
 .focusNote {
   position: relative;
+  grid-column: 1 / -1;
   margin: 0;
-  min-height: 2.6em;
+  min-height: 1.65em;
   color: var(--site-card-ink);
   font-size: 13px;
   line-height: 1.65;
@@ -343,12 +348,30 @@
   display: block;
 }
 
+/* どの作品でも，窓の下の同じ位置に置く */
 .dialogLinks {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding-top: 8px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--site-card-line);
+}
+
+.pillPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  background: var(--scene-accent, var(--site-ink));
+  color: var(--scene-on-accent, var(--site-surface));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .pillSecondary {
@@ -390,15 +413,41 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .pillPrimary:hover {
+    background: color-mix(in srgb, var(--scene-accent, var(--site-ink)) 84%, var(--site-ink));
+  }
   .pillSecondary:hover {
     border-color: var(--site-card-line-hover);
     color: var(--site-card-ink);
   }
 }
 
-@media (max-width: 768px) {
-  .dialogContent {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 860px) {
+  .dialogContent[data-app-tile='Tsumugi'] .media {
+    grid-area: auto;
+    min-height: 440px;
+  }
+  .dialogContent[data-app-tile] .shot {
+    max-height: 400px;
+  }
+  /* 狭い画面では 1 行のまま横へ送る（下の場所を取りすぎない） */
+  .dialogLinks {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dialogLinks > a {
+    flex: none;
+  }
+  .pillPrimary,
+  .pillSecondary {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .linkRole {
+    display: none;
   }
 }
 

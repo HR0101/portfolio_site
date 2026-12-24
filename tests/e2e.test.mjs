@@ -277,6 +277,29 @@ describe('アプリカタログ', () => {
     }
   });
 
+  it('アイコンのあるアプリはすべて別々の場面を持ち，場面の色と実画面が用意されている', async () => {
+    const [appsSource, dialogStyles, panelSource] = await Promise.all([
+      readFile(new URL('../src/data/apps.ts', import.meta.url), 'utf8'),
+      readFile(new URL('../src/components/WorkPreviewDialog.module.css', import.meta.url), 'utf8'),
+      readFile(new URL('../src/sections/AppVisualPanel.tsx', import.meta.url), 'utf8'),
+    ]);
+    const iconCount = [...appsSource.matchAll(/^    imageSrc: '/gm)].length;
+    const scenes = [...appsSource.matchAll(/^    scene: '([a-z]+)'/gm)].map(match => match[1]);
+    assert.equal(scenes.length, iconCount);
+    assert.equal(new Set(scenes).size, scenes.length, '同じ場面を 2 つのアプリで使っています');
+    for (const scene of scenes) {
+      assert.ok(dialogStyles.includes(`.dialog[data-scene='${scene}']`), `${scene} の色がありません`);
+      assert.ok(panelSource.includes(`case '${scene}':`), `${scene} の並べ方がありません`);
+    }
+    const assets = [
+      '/projects/fomura-screens/live.mp4', '/projects/fomura-screens/live.webp', '/projects/fomura-screens/week.webp', '/projects/fomura-screens/score-trend.webp',
+      '/projects/teledeck-screens/panel.webp', '/projects/teledeck-screens/keyboard.webp', '/projects/teledeck-screens/clock.webp',
+      '/projects/tsumugi-screens/radar-chart.webp', '/projects/tsumugi-screens/half-life-chart.webp',
+    ];
+    const responses = await Promise.all(assets.map(asset => fetch(`${BASE_URL}${asset}`, { method: 'HEAD' })));
+    responses.forEach((response, index) => assert.equal(response.status, 200, `${assets[index]} が配信されません`));
+  });
+
   // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（トップのアイコンの壁に並ぶ）
   const WALL_APP_NAMES = [
     'Subghost',

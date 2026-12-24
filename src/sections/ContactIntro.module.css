@@ -63,7 +63,7 @@
   display: block;
   width: 100%;
   padding: 11px 14px;
-  border: 1px solid color-mix(in srgb, var(--site-ink) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--site-ink) 50%, transparent);
   border-radius: 12px;
   background: var(--glass-floor);
   color: var(--site-ink);

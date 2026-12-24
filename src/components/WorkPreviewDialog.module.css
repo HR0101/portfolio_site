@@ -1,7 +1,15 @@
-/* ボタンを押したときだけ開く作品展示モーダル（ネイティブ <dialog>） */
+/* ボタンを押したときだけ開く作品展示モーダル（ネイティブ <dialog>）．
+   高さはどの作品も同じにして，閉じるボタンと下のリンクの位置をそろえる． */
 .dialog {
-  width: min(960px, calc(100% - 32px));
-  max-height: min(88dvh, 860px);
+  --dialog-height: min(90dvh, 800px);
+  --dialog-line: rgb(10 22 54 / 0.16);
+  --dialog-highlight: rgb(255 255 255 / 0.92);
+  --dialog-surface: linear-gradient(160deg, rgb(248 251 255 / 0.96) 0%, rgb(240 246 252 / 0.95) 58%, rgb(233 242 250 / 0.96) 100%);
+  --dialog-header: transparent;
+  width: min(1040px, calc(100% - 32px));
+  max-width: none;
+  height: var(--dialog-height);
+  max-height: none;
   margin: auto;
   padding: 0;
   border: 0;
@@ -9,6 +17,112 @@
   background: transparent;
   color: var(--site-ink);
   overflow: visible;
+}
+
+:global(.dark) .dialog:not([data-scene]) {
+  --dialog-line: rgb(180 219 250 / 0.24);
+  --dialog-highlight: rgb(180 219 250 / 0.18);
+  --dialog-surface: linear-gradient(165deg, rgb(14 23 36 / 0.95) 0%, rgb(10 18 30 / 0.96) 58%, rgb(13 24 40 / 0.95) 100%);
+}
+
+/* 場面ごとの色．アプリの画面の色に合わせるので，サイトのテーマが変わっても同じ色で見せる．
+   サイト共通のトークンは :root で計算済みのため，中の部品が読むものをここで並べて差し替える． */
+.dialog[data-scene] {
+  --dialog-surface: var(--scene-surface);
+  --dialog-header: var(--scene-header, var(--scene-surface));
+  --dialog-line: var(--scene-line);
+  --dialog-highlight: transparent;
+  --site-surface: var(--scene-surface);
+  --site-surface-soft: var(--scene-raised);
+  --site-surface-raised: var(--scene-raised);
+  --site-ink: var(--scene-ink);
+  --site-muted: var(--scene-muted);
+  --site-line: var(--scene-line);
+  --site-accent: var(--scene-ink);
+  --site-focus: var(--scene-ink);
+  --site-card: var(--scene-raised);
+  --site-card-ink: var(--scene-ink);
+  --site-card-muted: var(--scene-muted);
+  --site-card-line: var(--scene-line);
+  --site-card-line-hover: var(--scene-ink);
+  --site-card-outer-ring: transparent;
+  --site-card-highlight: transparent;
+  --site-badge-bg: transparent;
+  --site-badge-border: var(--scene-line);
+  --site-badge-ink: var(--scene-ink);
+}
+
+/* 昼の空と，アプリの青いボタン */
+.dialog[data-scene='bustimeapp'] {
+  --scene-surface: #f3f8fd;
+  --scene-raised: #ffffff;
+  --scene-ink: #0e1d33;
+  --scene-muted: #485a72;
+  --scene-line: rgb(14 29 51 / 0.2);
+  --scene-accent: #1759c4;
+  --scene-on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* ノッチのある黒い画面．上の帯はメニューバーで，ノッチの黒が見える明るさにする */
+.dialog[data-scene='subghost'] {
+  --scene-surface: #08080f;
+  --scene-header: #1e2032;
+  --scene-raised: #14151f;
+  --scene-ink: #eceef8;
+  --scene-muted: #a6acc3;
+  --scene-line: rgb(236 238 248 / 0.18);
+  --scene-accent: #7ee8f5;
+  --scene-on-accent: #06181c;
+  color-scheme: dark;
+}
+
+/* 判定の緑を，明るい床に落とした色 */
+.dialog[data-scene='fomura'] {
+  --scene-surface: #e6f2e9;
+  --scene-raised: #f7fcf8;
+  --scene-ink: #0f2417;
+  --scene-muted: #40584a;
+  --scene-line: rgb(15 36 23 / 0.2);
+  --scene-accent: #17663a;
+  --scene-on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* 紹介ページと同じ，夜の海 */
+.dialog[data-scene='arkserver'] {
+  --scene-surface: #0a131c;
+  --scene-raised: #14212d;
+  --scene-ink: #eaf1f6;
+  --scene-muted: #a7b7c3;
+  --scene-line: rgb(234 241 246 / 0.18);
+  --scene-accent: #a5cbe0;
+  --scene-on-accent: #0a131c;
+  color-scheme: dark;
+}
+
+/* iPad のボタンの紫 */
+.dialog[data-scene='teledeck'] {
+  --scene-surface: #130c24;
+  --scene-raised: #221938;
+  --scene-ink: #f3efff;
+  --scene-muted: #b6adcf;
+  --scene-line: rgb(208 190 255 / 0.22);
+  --scene-accent: #b795ff;
+  --scene-on-accent: #160b2e;
+  color-scheme: dark;
+}
+
+/* 生成りの紙と，経糸の藍 */
+.dialog[data-scene='tsumugi'] {
+  --scene-surface: #f6f2ea;
+  --scene-raised: #fffdf9;
+  --scene-ink: #322e27;
+  --scene-muted: #645d51;
+  --scene-line: #d6ccba;
+  --scene-accent: #3f5c78;
+  --scene-on-accent: #ffffff;
+  color-scheme: light;
 }
 
 .dialog::backdrop {
@@ -21,44 +135,23 @@
   background: rgb(18 22 30 / 0.6);
 }
 
+/* 位置の基準はこの面．場面の中の部品（Subghost のノッチなど）を窓の上端へ置けるようにする */
 .surface {
+  position: relative;
   display: flex;
   flex-direction: column;
-  max-height: min(88dvh, 860px);
-  border: 1px solid rgb(10 22 54 / 0.16);
+  height: 100%;
+  border: 1px solid var(--dialog-line);
   border-radius: var(--site-radius-card);
-  background: linear-gradient(
-    160deg,
-    rgb(248 251 255 / 0.96) 0%,
-    rgb(240 246 252 / 0.95) 58%,
-    rgb(233 242 250 / 0.96) 100%
-  );
+  background: var(--dialog-surface);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.92),
-    0 24px 64px -16px rgb(10 22 54 / 0.28),
-    0 4px 16px -4px rgb(10 22 54 / 0.12);
+  box-shadow: inset 0 1px 0 var(--dialog-highlight), 0 28px 72px -16px rgb(0 0 0 / 0.5);
   overflow: hidden;
 }
 
-:global(.dark) .surface {
-  border-color: rgb(180 219 250 / 0.24);
-  background: linear-gradient(
-    165deg,
-    rgb(14 23 36 / 0.95) 0%,
-    rgb(10 18 30 / 0.96) 58%,
-    rgb(13 24 40 / 0.95) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(180 219 250 / 0.18),
-    0 28px 72px -16px rgb(0 0 0 / 0.8),
-    0 0 0 1px rgb(180 219 250 / 0.08);
-}
-
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .surface,
-  :global(.dark) .surface {
+  .surface {
     background: var(--site-surface);
     border-color: var(--site-card-line-hover);
     -webkit-backdrop-filter: none;
@@ -71,8 +164,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 24px;
+  flex: none;
+  padding: 14px 24px;
   border-bottom: 1px solid var(--site-card-line);
+  background: var(--dialog-header);
 }
 
 .headerText {
@@ -130,10 +225,12 @@
   }
 }
 
+/* 縦のスクロールは，中のパネル（.scroll）が受け持つ */
 .body {
-  padding: clamp(20px, 3vw, 32px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

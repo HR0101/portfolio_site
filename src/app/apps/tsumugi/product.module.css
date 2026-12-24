@@ -185,7 +185,9 @@
 .sectionHeading { text-align: center; }
 .weaveSection .eyebrow { color: #bdae94; }
 .weaveSection h2 span { color: #b9cbdd; }
-.sectionHeading > p:last-child { color: #c5bcab; margin-top: 26px; }
+.sectionHeading > p:last-child { color: var(--muted); margin-top: 26px; }
+/* 布の区画は両テーマとも暗い面なので，明るい生成りを使う */
+.weaveSection .sectionHeading > p:last-child { color: #c5bcab; }
 
 /* ── 診断ギャラリー ── */
 .diagnosis {
@@ -410,8 +412,10 @@
   transition: background .25s, color .25s, border-color .25s;
 }
 .topicRow button:hover { border-color: var(--warp); color: var(--warp); }
-.topicRow button small { font-size: 11px; opacity: .75; font-weight: 400; }
+.topicRow button small { font-size: 11px; font-weight: 400; }
 .topicRow button[aria-pressed='true'] { background: var(--warp); border-color: var(--warp); color: #fff; }
+/* ダークの --warp は明るい藍なので，文字は濃い墨にする */
+:global(.dark) .topicRow button[aria-pressed='true'] { color: #221f1a; }
 .chartSvg { display: block; width: 100%; height: auto; }
 .chartGrid { stroke: var(--line); stroke-width: 1; }
 .chartTick { fill: var(--muted); font-size: 11px; }

@@ -20,6 +20,9 @@ import {
 // アプリが動作するプラットフォーム
 export type AppPlatform = 'ios' | 'macos' | 'both';
 
+// ホームの「画面を表示」で開く場面の名前．色は WorkPreviewDialog.module.css，並べ方は sections/appScenes で決める
+export type AppScene = 'subghost' | 'bustimeapp' | 'fomura' | 'arkserver' | 'teledeck' | 'tsumugi';
+
 // GitHub 上のリポジトリへの参照
 export interface AppRepository {
   // リポジトリ名（GitHub 上の名称）
@@ -50,8 +53,12 @@ export interface SwiftApp {
   imageSrc?: string;
   // 注目カードに表示する実際のアプリ画面
   screenshotSrc?: string;
+  // 実際のアプリ画面の大きさ（px）
+  screenshotSize?: { width: number; height: number };
   // スクリーンショットの内容を表す代替テキスト
   screenshotAlt?: string;
+  // ダイアログの場面（なければ，アイコンと説明だけの共通の見せ方になる）
+  scene?: AppScene;
   // 縦長画面をカード内で切り抜く際の焦点位置
   screenshotPosition?: string;
   // 実画面の見どころ．領域は画像の幅・高さに対する 0〜1 の割合．
@@ -85,6 +92,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     year: '2026',
     icon: Radar,
     imageSrc: '/projects/subghost.webp',
+    scene: 'subghost',
     gradient: 'from-violet-300 to-indigo-400',
     featured: true,
     repositories: [{ name: 'subghost' }],
@@ -101,7 +109,9 @@ export const SWIFT_APPS: SwiftApp[] = [
     year: '2026',
     icon: Bus,
     imageSrc: '/projects/bustimeapp.webp',
+    scene: 'bustimeapp',
     screenshotSrc: '/projects/bustimeapp-screens/morning.webp',
+    screenshotSize: { width: 840, height: 1827 },
     screenshotAlt: 'BusTimeAppで次に乗れるバスを案内しているホーム画面',
     screenshotPosition: '50% 31%',
     focusAreas: [
@@ -129,6 +139,10 @@ export const SWIFT_APPS: SwiftApp[] = [
     year: '2026',
     icon: Dumbbell,
     imageSrc: '/projects/fomura.webp',
+    scene: 'fomura',
+    screenshotSrc: '/projects/fomura-screens/live.webp',
+    screenshotSize: { width: 840, height: 1827 },
+    screenshotAlt: 'Fomuraがスクワットの骨格を描き，回数とスコアを表示している判定画面',
     gradient: 'from-emerald-300 to-teal-400',
     featured: true,
     repositories: [{ name: 'Fomura' }],
@@ -144,7 +158,9 @@ export const SWIFT_APPS: SwiftApp[] = [
     year: '2025 – 2026',
     icon: Server,
     imageSrc: '/projects/arkserver.svg',
+    scene: 'arkserver',
     screenshotSrc: '/projects/arkserver-screens/library.webp',
+    screenshotSize: { width: 840, height: 525 },
     screenshotAlt: 'Ark Serverの動画ライブラリ．色とりどりのサムネイルが並ぶ一覧画面',
     screenshotPosition: '50% 40%',
     gradient: 'from-amber-300 to-sky-400',
@@ -167,8 +183,10 @@ export const SWIFT_APPS: SwiftApp[] = [
     year: '2026',
     icon: LayoutDashboard,
     imageSrc: '/projects/teledeck.webp',
-    screenshotSrc: '/projects/teledeck-screens/ipad-main.png',
-    screenshotAlt: 'TeleDeckのMac接続手順を案内するiPad画面',
+    scene: 'teledeck',
+    screenshotSrc: '/projects/teledeck-screens/panel.webp',
+    screenshotSize: { width: 1280, height: 883 },
+    screenshotAlt: 'TeleDeckの操作パネル．ウィンドウの配置やコピーなどのボタンが並ぶiPad画面',
     screenshotPosition: '50% 44%',
     gradient: 'from-rose-300 to-pink-400',
     featured: true,
@@ -188,7 +206,9 @@ export const SWIFT_APPS: SwiftApp[] = [
     year: '2026',
     icon: NotebookPen,
     imageSrc: '/projects/tsumugi.webp',
+    scene: 'tsumugi',
     screenshotSrc: '/projects/tsumugi-screens/item-summary.webp',
+    screenshotSize: { width: 840, height: 1827 },
     screenshotAlt: 'Tsumugiが記事の要約と信頼度・鮮度を表示している画面',
     screenshotPosition: '50% 34%',
     focusAreas: [

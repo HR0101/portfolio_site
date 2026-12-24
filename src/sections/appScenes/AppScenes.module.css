@@ -1,0 +1,374 @@
+/* ホームの「画面を表示」で開く場面の並べ方．色は WorkPreviewDialog.module.css の [data-scene] が持つ．
+   どの場面も，上のヘッダーと下のリンクの間を埋める高さにする（--scene-height）． */
+.bus,
+.subghost,
+.fomura,
+.ark,
+.teledeck,
+.tsumugi {
+  --scene-height: calc(var(--dialog-height) - 152px);
+  min-height: 100%;
+}
+
+/* ── 共通の小さな部品 ── */
+.sceneNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.sceneNote p,
+.captureNote {
+  margin: 0;
+  color: var(--scene-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.sceneNote p:empty { display: none; }
+.playToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--scene-line);
+  border-radius: 9999px;
+  background: var(--scene-raised);
+  color: var(--scene-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── BusTimeApp：朝・夕方・夜の空 ── */
+.bus { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.skies { display: grid; grid-template-columns: 2fr 1fr 1fr; }
+.sky {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: url('/projects/bustimeapp-background-sunset.png') 50% 58% / cover;
+}
+.sky[data-sky='night'] { background-image: url('/projects/bustimeapp-background-night.png'); }
+.sky img {
+  width: auto;
+  height: max(300px, calc(var(--scene-height) - 248px));
+  max-width: calc(100% - 24px);
+  object-fit: contain;
+  border-radius: 20px;
+  box-shadow: var(--site-shadow-product);
+}
+.busText {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 16px 36px;
+  padding: 20px 28px;
+}
+
+/* ── Subghost：窓の上端のノッチ ──
+   ノッチと通知は，位置を持つ親がないので，ダイアログの面（.surface）を基準に置かれる．
+   .subghost と，その外側のスクロール領域に position や transform を付けないこと． */
+.subghost { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 340px;
+  height: 66px;
+  margin-left: -170px;
+  padding: 0 28px;
+  background: #000;
+  color: #d8dcec;
+  clip-path: inset(0 0 0 0 round 0 0 24px 24px);
+  transition: clip-path var(--dur-slow) var(--ease-out);
+}
+.notch[data-state='idle'] { clip-path: inset(0 88px 34px 88px round 0 0 14px 14px); }
+.notch > * { transition: opacity var(--dur-fast) ease; }
+.notch[data-state='idle'] > * { opacity: 0; }
+.notchText { display: grid; gap: 3px; min-width: 0; font-size: 12px; line-height: 1.3; }
+.notchText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notchText strong { color: #7ee8f5; font-size: 13px; font-weight: 700; }
+.notch[data-state='done'] strong { color: #b9a3fb; }
+.banner {
+  position: absolute;
+  top: 88px;
+  right: 20px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 290px;
+  padding: 12px 16px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 16px;
+  background: #32344a;
+  color: #d3d7e6;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity var(--dur-base) ease, transform var(--dur-slow) var(--ease-out);
+}
+.banner[data-visible='true'] { opacity: 1; transform: none; }
+.banner strong { display: block; color: #f4f5fb; font-size: 13px; }
+.desktop {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 28px minmax(0, 1.3fr) minmax(0, 1fr) 28px;
+  overflow: hidden;
+}
+.terminal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+  border: 1px solid rgb(236 238 248 / 0.2);
+  border-radius: 12px;
+  background: #12131d;
+  color: #a6acc3;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+.terminal p { margin: 0; padding-inline: 18px; white-space: pre-wrap; }
+.terminal b { color: #eceef8; font-weight: 500; }
+.terminal em { color: #b9a3fb; font-style: normal; }
+.terminal[data-window='main'] {
+  z-index: 1;
+  grid-area: 2 / 1 / 4 / 8;
+  margin-left: 28px;
+  min-height: min(340px, calc(var(--scene-height) - 230px));
+  background: #0d0e16;
+  font-size: 14px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.6);
+}
+.terminal[data-window='codex'] { grid-area: 2 / 8 / 3 / 13; margin: 48px 64px 10px -18px; padding-left: 18px; }
+.terminal[data-window='handout'] { grid-area: 3 / 8 / 4 / 13; margin: 10px 28px 0 28px; }
+.terminal[data-window='codex'] .windowBar { margin-left: -18px; padding-left: 32px; }
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  padding: 10px 14px;
+  background: rgb(236 238 248 / 0.07);
+  color: #a6acc3;
+  font-size: 11px;
+}
+.windowBar i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+.windowBar i:nth-child(2) { background: #febc2e; }
+.windowBar i:nth-child(3) { background: #28c840; }
+.windowBar span { margin-left: 8px; }
+.terminal .logLine { margin-top: 6px; color: #eceef8; }
+.subghostText {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 40px;
+  padding: 20px 28px;
+  border-top: 1px solid var(--scene-line);
+}
+.subghostText .sceneNote { max-width: 200px; }
+
+/* ── Fomura：左端いっぱいの判定画面 ── */
+.fomura { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.judge { background: #000; }
+.judge video {
+  display: block;
+  width: auto;
+  height: var(--scene-height);
+  aspect-ratio: 600 / 1304;
+}
+.fomuraBoard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-content: center;
+  gap: 24px 28px;
+  padding: 28px;
+}
+.fomuraBoard img { display: block; width: 100%; height: auto; }
+.weekStats { grid-column: 1 / -1; }
+.fomuraText { display: grid; align-content: space-between; gap: 14px; }
+
+/* ── Ark Server：Mac の大画面と手前の iPhone ── */
+.ark {
+  /* Mac の画面の幅．低い画面では，下の文章が入る大きさまで縮める */
+  --ark-mac-width: min(620px, calc((var(--scene-height) - 250px) * 1.6));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  background:
+    linear-gradient(180deg, transparent 0 calc(var(--ark-mac-width) * 0.625 - 40px), var(--scene-surface) calc(var(--ark-mac-width) * 0.625 + 36px)),
+    url('/projects/arkserver-backgrounds/ocean-night.webp') 50% -190px / 100% auto no-repeat;
+}
+.arkMac,
+.arkPhone,
+.ipad { display: grid; }
+.arkMac img,
+.arkPhone img,
+.ipad img {
+  grid-area: 1 / 1;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+}
+:is(.arkMac, .arkPhone, .ipad) img[data-active='true'] { opacity: 1; }
+.arkMac {
+  grid-area: 1 / 1;
+  width: var(--ark-mac-width);
+  max-width: calc(100% - 56px);
+  margin: 28px 0 0 28px;
+}
+.arkMac img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+.arkPhone { z-index: 1; grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0 40px 0 0; }
+.arkPhone img {
+  width: auto;
+  height: min(580px, calc(var(--scene-height) - 56px));
+  border-radius: 34px;
+  outline: 5px solid #05090d;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+}
+.arkText {
+  display: grid;
+  grid-area: 2 / 1;
+  align-content: center;
+  gap: 14px;
+  padding: 18px 32px 20px 28px;
+}
+.arkControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.arkControls .captureNote { flex: 1 1 260px; }
+.segmented { display: inline-flex; justify-self: start; gap: 4px; padding: 4px; border: 1px solid var(--scene-line); border-radius: 9999px; background: var(--scene-surface); }
+.segmented button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  color: var(--scene-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented button[aria-pressed='true'] { background: var(--scene-accent); color: var(--scene-on-accent); }
+
+/* ── TeleDeck：iPad と，押して切り替えるボタン ── */
+.teledeck {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-rows: 77px auto;
+  gap: 24px 32px;
+  align-content: center;
+  align-items: start;
+  padding: 28px;
+}
+.ipad {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  padding: 14px;
+  border: 1px solid rgb(208 190 255 / 0.3);
+  border-radius: 34px;
+  background: #050308;
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.55);
+}
+.ipad img { width: 100%; height: auto; border-radius: 20px; }
+.deckKeys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.deckKeys button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  aspect-ratio: 1;
+  border: 1px solid var(--scene-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4a4654 0%, #241f30 48%, #14101f 100%);
+  color: var(--scene-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.deckKeys svg { color: var(--scene-accent); }
+.deckKeys button[aria-pressed='true'] { border-color: var(--scene-accent); background: var(--scene-accent); color: var(--scene-on-accent); }
+.deckKeys button[aria-pressed='true'] svg { color: inherit; }
+.deckText { display: grid; gap: 14px; }
+
+/* ── Tsumugi：紙片と糸 ──
+   上の紙片は，下の縁に鮮度の糸が通るすき間を残す大きさにする */
+.tsumugi {
+  --desk-height: clamp(270px, calc(var(--scene-height) - 326px), 322px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 396px;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.clippings { position: relative; height: var(--desk-height); margin: 24px 0 0 28px; }
+.clippings img {
+  position: absolute;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(50 46 39 / 0.18), 0 10px 26px rgb(50 46 39 / 0.14);
+}
+.radarClip { z-index: 2; top: 0; right: 16px; width: min(50%, calc((var(--desk-height) - 42px) * 1.09)); rotate: 1.4deg; }
+.curveClip { bottom: 0; left: 0; width: 49%; rotate: -1.8deg; }
+.threads { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity var(--dur-fast) ease; }
+.threads[data-hidden='true'] { opacity: 0; }
+.threads path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; }
+.threads [data-thread='credibility'] { stroke: #3f5c78; fill: #3f5c78; }
+.threads [data-thread='freshness'] { stroke: #a3763a; fill: #a3763a; }
+.threads path { animation: threadDraw var(--dur-enter) var(--ease-in-out) var(--dur-slow) both; }
+.threads circle { stroke: none; animation: threadPin var(--dur-base) ease calc(var(--dur-slow) + var(--dur-enter)) both; }
+@keyframes threadDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes threadPin { from { opacity: 0; } to { opacity: 1; } }
+.tsumugiText { display: grid; align-content: end; gap: 14px; padding: 18px 20px 20px 28px; }
+
+@media (max-width: 860px) {
+  .skies { grid-template-columns: 1.7fr 1fr; }
+  .sky { grid-column: 2; }
+  .skies > :first-child { grid-row: 1 / 3; }
+  .sky img { width: calc(100% - 20px); height: auto; margin-top: 20px; align-self: start; object-fit: cover; border-radius: 14px; }
+  .sky { height: 230px; }
+  .busText { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+
+  /* 題名と閉じるボタンに重ならないよう，ノッチはヘッダーの下の縁から下げる */
+  .notch { position: static; justify-self: center; width: min(340px, 100%); margin: 0; }
+  .subghost { grid-template-rows: auto auto 1fr; }
+  .desktop { grid-area: 2 / 1; }
+  .banner { position: relative; top: auto; right: auto; grid-area: 2 / 1; place-self: start end; margin: 4px 8px 0 0; }
+  .desktop { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 12px; padding: 16px; }
+  .terminal[data-window] { grid-area: auto; margin: 0; }
+  .terminal[data-window='main'] { min-height: 220px; font-size: 12px; }
+  .terminal[data-window='handout'] { display: none; }
+  .terminal[data-window='codex'] { order: 1; margin-left: 32px; }
+  .subghostText { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .subghostText .sceneNote { max-width: none; }
+
+  .fomura { grid-template-columns: minmax(0, 1fr); }
+  .judge video { width: 100%; height: 380px; object-fit: contain; }
+  .fomuraBoard { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .fomuraText { order: -1; }
+
+  .ark { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; background-size: 100% 520px, auto 420px; background-repeat: no-repeat; }
+  .arkMac { width: auto; max-width: none; margin: 20px 20px 0; }
+  .arkPhone { grid-area: 1 / 1; justify-self: end; align-self: start; margin: 130px 28px 0 0; }
+  .arkPhone img { height: 300px; border-radius: 20px; outline-width: 3px; }
+  .arkText { padding: 20px; }
+
+  .teledeck { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; padding: 20px; }
+  .ipad { grid-area: auto; width: 100%; padding: 8px; border-radius: 20px; }
+  .ipad img { border-radius: 13px; }
+  .deckKeys button { aspect-ratio: auto; min-height: 76px; }
+
+  .tsumugi { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .clippings { order: 1; height: auto; margin: 20px 20px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .clippings img { position: static; width: 100%; }
+  .threads { display: none; }
+  .tsumugiText { order: 2; padding: 20px; }
+}

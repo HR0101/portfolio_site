@@ -240,7 +240,10 @@
 .handle:focus-visible::after { transform: scaleX(1); }
 .textLink {
   text-decoration-thickness: 1px;
-  transition: color var(--dur-fast) ease, text-decoration-thickness var(--dur-fast) ease;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) ease,
+    text-decoration-thickness var(--dur-fast) ease;
 }
 .textLink:focus-visible { color: var(--site-ink); text-decoration-thickness: 2px; }
 .row::after,

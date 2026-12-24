@@ -919,8 +919,14 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 }
 
 /* ボタンを押した瞬間の沈み込み */
+/* 色の切り替わりもここでまとめて指定する（このあとに読まれる Tailwind の transition-* は上書きされるため）．
+   ほかの項目も動かす部品は，自分の transition に transform と色を必ず含める */
 .press-effect {
-  transition: transform var(--dur-fast) var(--ease-out);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
 }
 
 .press-effect:active {
@@ -1784,7 +1790,10 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   color: var(--color-body);
 }
 
-/* サイト内「動きを止める」スイッチ（WCAG 2.2.2）：連続アニメーションを止め，登場前は可視状態にする */
+/* サイト内「動きを止める」スイッチ（WCAG 2.2.2）：連続アニメーションを止め，登場前は可視状態にする．
+   animation-play-state: paused で止めると，透明から始まる登場（ダイアログ・焦点の輪郭など）が
+   最初のコマのまま見えなくなる．そのため，1 回だけ一瞬で終わらせて最後の姿を見せる．
+   スクロール連動の登場も，途中の薄い姿で止まらないよう時間で終わらせる */
 html[data-motion-paused='true'] {
   scroll-behavior: auto;
 }
@@ -1792,7 +1801,10 @@ html[data-motion-paused='true'] {
 html[data-motion-paused='true'] *,
 html[data-motion-paused='true'] *::before,
 html[data-motion-paused='true'] *::after {
-  animation-play-state: paused !important;
+  animation-duration: .01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  animation-timeline: auto !important;
 }
 
 html[data-motion-paused='true'] :is(

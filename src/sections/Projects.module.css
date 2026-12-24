@@ -82,9 +82,13 @@
 .lineupCaption {
   display: grid;
   gap: 2px;
-  color: color-mix(in srgb, var(--site-ink) 86%, transparent);
+  color: var(--site-ink);
   font-size: 13px;
   line-height: 1.5;
+}
+/* 夜の路面では，明るいネオンの上に来ても読めるよう，暗いにじみを敷く */
+:global(.dark) .lineupCaption {
+  text-shadow: 0 1px 3px rgb(6 8 14 / .7), 0 0 14px rgb(6 8 14 / .6);
 }
 
 .lineupName {
@@ -175,7 +179,10 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color .15s ease, opacity .15s ease;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
 }
 .pillTab[aria-selected='true'] {
   color: var(--site-card-ink);
