@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalLayout title="プライバシーポリシー" updatedAt="2026-12-11">
+    <LegalLayout title="プライバシーポリシー" updatedAt="2026-12-24">
       <section><h2>1. 適用範囲と基本方針</h2>
         <p>Ryuto Hara（HR0101、以下「運営者」）は、iOSアプリ「BusTimeApp」（以下「本アプリ」）で取り扱う情報について、以下のとおり定めます。本アプリには利用者登録、広告、広告目的のトラッキング、独自のアクセス解析SDKはありません。現在地や利用者が選んだ経路・通知などの設定は端末内で扱います。時刻表の取得、天気の取得、アプリ内のお問い合わせには外部サービスを利用します。</p>
       </section>
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <p>通信に伴い、接続元IPアドレス、リクエスト先、日時や応答状況などの通信情報がCloudflareに伝わります。これらの情報は配信、不正利用防止、アクセス回数の制限、障害調査などに使用され、Cloudflareの仕組みや運営者が利用するログ機能で記録・処理される場合があります。個人ごとの移動履歴の分析や広告目的の追跡には使用しません。</p>
         <p>Cloudflareのログの保存期間と取り扱いは、利用する機能・プラン・設定および提供者の方針に従います。運営者は保守と安全確保に必要な範囲で利用します。詳細は<a href="https://www.cloudflare.com/privacypolicy/">Cloudflareのプライバシーポリシー</a>と<a href="https://developers.cloudflare.com/workers/observability/logs/workers-logs/">Workers Logsの案内</a>をご確認ください。</p>
         <h3>天気の取得（Open-Meteo）</h3>
-        <p>背景の天気表現のため、Open-Meteo（OpenMeteo GmbH）に海浜幕張駅付近の固定座標と天気項目を送信します。利用者の現在地、選択した経路、氏名などはこのリクエストに含めません。ただし通信に伴い、接続元IPアドレスやリクエスト情報はOpen-Meteoに伝わります。</p>
+        <p>背景の天気表現および降雨予報のお知らせのため、Open-Meteo（OpenMeteo GmbH）に海浜幕張駅付近の固定座標と天気項目を送信します。利用者の現在地、選択した経路、氏名などはこのリクエストに含めません。ただし通信に伴い、接続元IPアドレスやリクエスト情報はOpen-Meteoに伝わります。</p>
         <p>Open-Meteoは保守や不正利用防止等のためIPアドレスなどを処理し、APIのログを90日後に削除すると説明しています。詳細と最新の取り扱いは、<a href="https://open-meteo.com/en/terms">Open-Meteoの利用規約・プライバシーポリシー</a>をご確認ください。</p>
       </section>
       <section><h2>5. 診断情報</h2>
