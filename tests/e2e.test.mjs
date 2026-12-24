@@ -581,9 +581,9 @@ describe('アプリ専用ページ', () => {
     // 旧名は，ページの見出し・本文に残さない（GitHub のリポジトリ名だけは，改名するまで旧名のまま）
     assert.ok(!arkHtml.includes('AllServerForMac を'), '旧名が本文に残っています');
     assert.match(arkHtml, /Wi-Fi/);
-    // 画面は実際のアプリの画像で，LAN の情報はぼかしてあることを断っている
+    // 画面は実際のアプリの画像で，LAN の情報はモザイクで隠してあることを断っている
     assert.match(arkHtml, /撮影用に作った合成映像/);
-    assert.match(arkHtml, /接続先と QR はぼかしている/);
+    assert.match(arkHtml, /接続先と QR はモザイクで隠している/);
   });
 
   it('改名前の紹介ページ（AllServerForMac）から，新しいページへ転送される', async () => {
@@ -597,7 +597,7 @@ describe('アプリ専用ページ', () => {
     assert.match(arkHtml, /シミュレータ/);
     assert.match(arkHtml, /撮影用の合成映像/);
     assert.match(arkHtml, /aria-label="VideoPlayer（iPhone）の画面を選ぶ"/);
-    for (const shot of ['ios-lock', 'ios-albums', 'ios-home', 'ios-variants', 'ios-player', 'ios-remote']) {
+    for (const shot of ['ios-lock', 'ios-albums', 'ios-home', 'ios-library', 'ios-variants', 'ios-player']) {
       const response = await fetch(`${BASE_URL}/projects/arkserver-screens/${shot}.webp`);
       assert.equal(response.status, 200, `${shot}.webp が配信されません`);
     }
@@ -615,7 +615,7 @@ describe('アプリ専用ページ', () => {
   });
 
   it('Ark Server の端末別セクション・ミニデモ・外観比較が揃っている', async () => {
-    for (const heading of ['Mac で整理して、見たい場面を探す', 'iPhone で再生する、Mac を操作する', 'ブラウザで開いて、続きから見る']) {
+    for (const heading of ['Mac で整理して、見たい場面を探す', 'iPhone で見つけて、そのまま再生する', 'ブラウザで開いて、続きから見る']) {
       assert.ok(arkHtml.includes(heading), `見出し「${heading}」が見つかりません`);
     }
     for (const demo of ['差分切り替え', 'シーン抽出', '10等分の頭出し', '明るい外観', '暗い外観']) {
@@ -630,7 +630,7 @@ describe('アプリ専用ページ', () => {
   it('Ark Server の8画面がタブとして並び，画像が実在する', async () => {
     assert.match(arkHtml, /role="tablist"/);
     assert.match(arkHtml, /role="tabpanel"/);
-    for (const tab of ['ダッシュボード', 'ライブラリ', 'アルバム', 'プレイヤー', 'お楽しみ再生', '差分を探す', '切り替え再生', 'シーン抽出']) {
+    for (const tab of ['接続', 'ライブラリ', 'アルバム', 'プレイヤー', 'お楽しみ再生', '差分を探す', '切り替え再生', 'シーン抽出']) {
       assert.ok(arkHtml.includes(tab), `タブ「${tab}」が見つかりません`);
     }
     // ページが参照する WebP は，すべて public に置かれている

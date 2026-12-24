@@ -48,7 +48,7 @@ const LINEUP_SCREENS: readonly LineupScreen[] = [
   { appName: 'Tsumugi', src: '/projects/tsumugi-screens/item-summary.webp', width: 840, height: 1827, device: 'phone', caption: '保存した記事の要約' },
   { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/sunset.webp', width: 840, height: 1826, device: 'phone', caption: '夕方のホーム画面' },
   { appName: 'TeleDeck', src: '/projects/teledeck-screens/ipad-main.webp', width: 1280, height: 960, device: 'ipad', caption: 'iPad と Mac の接続' },
-  { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/ios-home.webp', width: 840, height: 1827, device: 'phone', caption: 'iPhone の動画一覧' },
+  { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/ios-home.webp', width: 840, height: 1826, device: 'phone', caption: 'iPhone の動画一覧' },
 ];
 
 // ボタン 1 回で横へ送る量（見えている幅に対する割合）
