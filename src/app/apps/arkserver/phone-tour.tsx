@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Lock,
   Play,
+  RadioTower,
   Smartphone,
   type LucideIcon,
 } from 'lucide-react';
@@ -118,6 +119,20 @@ const SCREENS: PhoneScreen[] = [
     ],
     image: 'ios-player',
     alt: 'iPhone アプリの再生画面．動画の下にシークバー，10等分のサムネイル，画質とお気に入り，シャッフル・リピートなどのボタン，ほかの動画の一覧がある',
+  },
+  {
+    id: 'remote',
+    tab: 'リモコン',
+    step: '07 / REMOTE',
+    icon: RadioTower,
+    title: 'Mac の再生を，手元で操作する．',
+    copy: '動画を長押しして「Macで再生」を選ぶと，Mac で再生が始まり，iPhone には「Macリモコン」が開きます．',
+    points: [
+      ['ひと通りの操作', '再生・一時停止・10秒の送り戻し・シーク・音量・前後の動画．'],
+      ['場面から移動', '10等分のサムネイルを押すと，Mac の再生がその位置へ飛びます．「フィルムストリップ」なら，コマの帯をなぞって探せます．'],
+    ],
+    image: 'ios-remote',
+    alt: 'iPhone アプリの「Macリモコン」の画面．場面のサムネイル，「フィルムストリップで探す」のボタン，「Macで再生中」の題名とシークバー，再生・10秒送り戻し・前後の動画のボタンと音量がある',
   },
 ];
 
