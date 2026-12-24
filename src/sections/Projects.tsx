@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
@@ -27,9 +27,36 @@ import { CapabilityIndex } from './CapabilityIndex';
 import details from './WorkDetails.module.css';
 import styles from './Projects.module.css';
 
-// アイコンと実画面は初期状態では一切表示せず，「画面を表示」ボタンを押したときだけ <dialog> に開く．
+// 夜の路面に，つくったアプリの実画面を横に並べて立てる．画面を押すと，下の紹介がそのアプリに切り替わる．
+// 見どころの拡大や分解は，これまでどおり「画面を表示」の <dialog> で見せる．
 
 const TOTAL = WALL_APPS.length;
+
+interface LineupScreen {
+  appName: string;
+  src: string;
+  width: number;
+  height: number;
+  device: 'phone' | 'mac' | 'ipad';
+  caption: string;
+}
+
+// 横に並べる実画面（Hero で使っている画面とは別のもの．Subghost と Fomura は実画面がないので並べない）
+const LINEUP_SCREENS: readonly LineupScreen[] = [
+  { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/live-lockscreen.webp', width: 840, height: 1826, device: 'phone', caption: 'ロック画面に出る次のバス' },
+  { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/library.webp', width: 840, height: 525, device: 'mac', caption: 'Mac の動画ライブラリ' },
+  { appName: 'Tsumugi', src: '/projects/tsumugi-screens/item-summary.webp', width: 840, height: 1827, device: 'phone', caption: '保存した記事の要約' },
+  { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/sunset.webp', width: 840, height: 1826, device: 'phone', caption: '夕方のホーム画面' },
+  { appName: 'TeleDeck', src: '/projects/teledeck-screens/ipad-main.webp', width: 1280, height: 960, device: 'ipad', caption: 'iPad と Mac の接続' },
+  { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/ios-home.webp', width: 840, height: 1827, device: 'phone', caption: 'iPhone の動画一覧' },
+];
+
+// ボタン 1 回で横へ送る量（見えている幅に対する割合）
+const LINEUP_STEP_RATIO = 0.7;
+
+function getScrollBehavior(): ScrollBehavior {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches || isMotionPaused() ? 'instant' : 'smooth';
+}
 
 const AppVisualPanel = dynamic(() => import('./AppVisualPanel'), {
   loading: () => <p role="status" className="p-6 text-sm">画面を読み込んでいます…</p>,
@@ -41,6 +68,7 @@ export function Projects() {
   const [capability, setCapability] = useState<Capability | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
+  const lineupRef = useRef<HTMLUListElement>(null);
 
   const activeApp = WALL_APPS[activeIndex] ?? WALL_APPS[0];
   const activeMeta = getAppMeta(activeApp, PUBLIC_REPOSITORY_NAMES);
@@ -54,39 +82,83 @@ export function Projects() {
     }
   }, []);
 
-  const selectCapabilityApp = useCallback((app: SwiftApp) => {
-    const index = WALL_APPS.indexOf(app);
+  const showApp = useCallback((app: SwiftApp | undefined) => {
+    const index = app ? WALL_APPS.indexOf(app) : -1;
     if (index < 0) return;
     setActiveIndex(index);
     stageRef.current?.scrollIntoView({
       block: 'nearest',
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || isMotionPaused() ? 'instant' : 'smooth',
+      behavior: getScrollBehavior(),
     });
+  }, []);
+
+  const scrollLineup = useCallback((direction: -1 | 1) => {
+    const lineup = lineupRef.current;
+    lineup?.scrollBy({ left: direction * lineup.clientWidth * LINEUP_STEP_RATIO, behavior: getScrollBehavior() });
   }, []);
 
   const panelId = 'apps-showcase-panel';
   const activeTabId = `apps-tab-${activeIndex}`;
 
   return (
-    <section id="projects" data-testid="projects-section" className={styles.section}>
+    <section id="projects" data-puddle-scene="night" data-testid="projects-section" className={styles.section}>
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headerCard}>
-          <div className={styles.heading}>
-            <SectionHeading
-              label="01. Apps"
-              title="つくったアプリ"
-              count={SWIFT_APPS.length}
-              size="display"
-              description={`Swift でつくったアプリから，主な ${TOTAL} 本を紹介します．`}
-            />
+          <SectionHeading
+            label="01. Apps"
+            title="つくったアプリ"
+            count={SWIFT_APPS.length}
+            size="display"
+            align="start"
+            description={`Swift でつくったアプリから，主な ${TOTAL} 本を紹介します．`}
+          />
+          <div className={styles.lineupControls}>
+            <button type="button" aria-label="前の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(-1)}>
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="次の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(1)}>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
           </div>
+        </SurfaceCard>
+      </div>
 
+      {/* 横に並ぶ実画面．画面の幅いっぱいに流し，はみ出した分は横へスクロールする */}
+      <ul ref={lineupRef} id="apps-lineup" className={styles.lineup} data-testid="apps-lineup" aria-label="アプリの実画面">
+        {LINEUP_SCREENS.map(screen => (
+          <li key={screen.src} className={styles.lineupItem} data-device={screen.device}>
+            <button
+              type="button"
+              className={styles.lineupButton}
+              onClick={() => showApp(WALL_APPS.find(app => app.name === screen.appName))}
+            >
+              <span className={styles.lineupCaption}>
+                <span className={styles.lineupName}>{screen.appName}</span>
+                <span>{screen.caption}</span>
+              </span>
+              <img
+                src={screen.src}
+                alt=""
+                width={screen.width}
+                height={screen.height}
+                loading="lazy"
+                decoding="async"
+                className={styles.lineupShot}
+              />
+              <span className="sr-only">の紹介を見る</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="max-w-[1120px] mx-auto px-6">
+        <SurfaceCard variant="float">
           <div className={styles.browseTools}>
             <CapabilityIndex
               mode="list"
               activeId={capability?.id ?? null}
               onChange={setCapability}
-              onSelectApp={selectCapabilityApp}
+              onSelectApp={showApp}
             />
           </div>
         </SurfaceCard>
@@ -209,7 +281,7 @@ export function Projects() {
         </div>
 
         {/* そのほかの 11 本：同じ極細格子トーンの静かなテキスト目録 */}
-        <div className={styles.others} data-testid="other-apps-list">
+        <SurfaceCard variant="float" className={styles.others} data-testid="other-apps-list">
           <div className={styles.othersHeader}>
             <h3 className={styles.othersTitle}>そのほかの {OTHER_APPS.length} 本</h3>
             <Link href={OTHER_APPS_PATH} className={styles.othersMore}>
@@ -243,7 +315,7 @@ export function Projects() {
               );
             })}
           </ul>
-        </div>
+        </SurfaceCard>
       </div>
 
       <WorkPreviewDialog

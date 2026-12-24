@@ -153,18 +153,16 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" data-testid="contact-section" className="scroll-mt-24 relative isolate">
+    <section id="contact" data-puddle-scene="doorway" data-testid="contact-section" className="relative isolate">
       <div className="max-w-[1120px] mx-auto px-6 relative z-[1]">
-        <SurfaceCard variant="float">
-          <SectionHeading
-            label="07. Contact"
-            title="お問い合わせ"
-            description="お仕事のご相談や作品についてのご質問など，お気軽にご連絡ください．"
-          />
-        </SurfaceCard>
-
         <SurfaceCard variant="float" className={introStyles.layout}>
           <div className={introStyles.info}>
+            <SectionHeading
+              label="07. Contact"
+              title="お問い合わせ"
+              align="start"
+              description="お仕事のご相談や作品についてのご質問など，お気軽にご連絡ください．"
+            />
             <AvailabilityBadge availability={profile.availability} />
             {FEATURES.contactIntro && (
               <div className={introStyles.intro} data-testid="contact-entry">

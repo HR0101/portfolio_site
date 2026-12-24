@@ -1,177 +1,69 @@
-.section {
-  background: transparent;
-  color: var(--site-ink);
-}
+.section { color: var(--site-ink); }
 
-.introCard {
-  max-width: 760px;
-  margin: 0 auto clamp(40px, 5vw, 56px);
-}
+.section :global(.portfolio-section-heading) { margin-bottom: clamp(24px, 3vw, 36px); }
 
-.introCard :global(.portfolio-section-description) {
-  max-width: 600px;
-  margin: 16px auto 0;
-  font-size: clamp(17px, 1.6vw, 20px);
-  line-height: 1.6;
-}
+.chunk { color: var(--site-ink); }
 
-.chunk {
-  color: var(--site-ink);
-}
-
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(36px, 5vw, 64px);
-  align-items: stretch;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding-block: 12px;
-}
-
-/* 番号とラベル：細い等幅番号＋中抜き 1px カプセルバッジ */
-.cardHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.label {
-  letter-spacing: 0.05em;
-}
-
-.index {
-  /* 数字だけ細い等幅 */
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-
-.title {
-  margin: 0 0 10px;
-  font-size: clamp(22px, 2.4vw, 28px);
-  line-height: 1.22;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-/* 説明はゆったりとした行間（1.8）で 78% の文字濃度 */
-.description {
-  margin: 0;
-  max-width: 46em;
-  font-size: 15.5px;
-  font-weight: 400;
-  line-height: 1.8;
-  text-wrap: pretty;
-}
-
-.evidenceSlot {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid color-mix(in srgb, var(--site-card-line) 55%, transparent);
-}
-
-.chipList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.chip {
-  padding: 4px 12px;
-  border-radius: var(--site-radius-tag);
-  border: 1px solid var(--site-card-line);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--site-card-ink);
+.item {
+  padding-block: 14px 4px;
+  border-top: 1px solid var(--site-line);
 }
 
-.appEvidence {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.miniIcons {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.miniIcon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  object-fit: cover;
-  box-shadow: var(--site-shadow-product);
-}
-
-.evidenceBadge {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.title {
+  margin: 0 0 4px;
+  font-size: 18px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
 }
 
-/* 補足の 2 項目は「・」でつながず，行を分けて並べる */
-.evidenceText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.description {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
+  max-width: 46em;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
-.cardLink {
-  margin-top: auto;
-  padding-top: 16px;
+.link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  width: fit-content;
-  color: var(--site-card-ink);
-  font-size: 14px;
+  color: var(--site-ink);
+  font-size: 13px;
   font-weight: 600;
 }
 
-.cardLink:hover {
+.link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.cardLink:focus-visible {
+.link:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* 狭い画面は 1 列に積む */
-@media (max-width: 833px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
+@media (min-width: 1024px) {
+  /* プロフィールがすぐ右に並ぶ幅では，そこへの移動リンクは要らない */
+  .link[href='#profile'] { display: none; }
 
-  .title {
-    font-size: 22px;
+  /* 中身が画面より長いときは，最後まで読めたところで下端に留まる（bottom の sticky）．
+     短いときは画面いっぱいの高さを持たせ，見出しを上にそろえる */
+  .inner {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    min-height: 100svh;
+    padding-block: var(--site-section-space) 24px;
   }
 }

@@ -16,11 +16,10 @@ import {
   evaluateRippleHeight,
   getPuddleTheme,
   getRippleDecayFactor,
-  type PuddleAlleyMood,
   type PuddleDrop,
+  type PuddleScene,
   type PuddleStroke,
   type PuddleThemePalette,
-  type PuddleTimeLook,
 } from '../../../lib/animations/puddle';
 import {
   PUDDLE_RENDER_FRAGMENT_SHADER,
@@ -93,8 +92,8 @@ interface RenderUniforms {
   textRectCount: WebGLUniformLocation | null;
 }
 
-// 時間帯の色味がないとき（今までの見え方）
-const NEUTRAL_SKY_TINT = [1, 1, 1] as const;
+// 場面の色がないとき（テーマの色のまま）
+const NEUTRAL_TINT = [1, 1, 1] as const;
 
 export interface PuddleRenderExtras {
   wind?: number;
@@ -104,9 +103,8 @@ export interface PuddleRenderExtras {
   impactFlash?: number;
   // true のとき，円の外側を水面にする（Hero の空の弧に沿って下から満ちる水面）
   revealOutside?: boolean;
-  mood?: PuddleAlleyMood;
-  // 日本の今の時刻で変わる見え方（空の映り込みの色と路地の明かり．無ければ今までの夜の見え方）
-  timeLook?: PuddleTimeLook;
+  // いまの章の場面（空・路面の色と路地の明かり．無ければ夜の見え方）
+  scene?: PuddleScene;
   // 地面に映る 4 種類のネオン（4 つ × [中心 x, 中心 y（CSS px），大きさ，明るさ]）．無ければ描かない
   neonSigns?: Float32Array;
   // 浮かぶ文字のかたまり（[左, 上, 右, 下] × 個数．CSS px）．その後ろではネオンの映り込みを弱める
@@ -239,7 +237,7 @@ export class PuddleWebGLEngine {
   private readonly dropBuffer = new Float32Array(MAX_DROPS_PER_STEP * 4);
   private readonly accentBuffer = new Float32Array(MAX_DROPS_PER_STEP);
   private readonly worldAccentsBuffer = new Float32Array(12);
-  private readonly skyBuffer = new Float32Array(3);
+  private readonly tintBuffer = new Float32Array(3);
   private appliedTheme: PuddleThemePalette | null = null;
 
   private constructor(
@@ -499,7 +497,7 @@ export class PuddleWebGLEngine {
     const revealOriginV = extras?.revealOriginV ?? 0.5;
     const impactFlash = extras?.impactFlash ?? 0;
     const revealOutside = extras?.revealOutside === true;
-    const mood = extras?.mood ?? (theme.name === 'dark' ? PUDDLE_ALLEY_MOODS.dark[0] : PUDDLE_ALLEY_MOODS.light[0]);
+    const mood = extras?.scene?.mood ?? (theme.name === 'dark' ? PUDDLE_ALLEY_MOODS.dark[0] : PUDDLE_ALLEY_MOODS.light[0]);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
@@ -513,8 +511,6 @@ export class PuddleWebGLEngine {
     if (this.appliedTheme !== theme) {
       this.appliedTheme = theme;
       gl.uniform1f(renderUniforms.themeDark, theme.name === 'dark' ? 1 : 0);
-      gl.uniform3fv(renderUniforms.substrateBase, theme.substrateBase);
-      gl.uniform3fv(renderUniforms.substrateAlt, theme.substrateAlt);
       gl.uniform3fv(renderUniforms.groutOrGrain, theme.groutOrGrain);
       gl.uniform3fv(renderUniforms.specularColor, theme.specularColor);
       gl.uniform3fv(renderUniforms.distantWarm, theme.distantWarmLight);
@@ -548,18 +544,14 @@ export class PuddleWebGLEngine {
     gl.uniform2f(renderUniforms.revealOrigin, revealOriginU, revealOriginV);
     gl.uniform1f(renderUniforms.impactFlash, impactFlash);
     gl.uniform1f(renderUniforms.revealOutside, revealOutside ? 1 : 0);
-    // 空の映り込みの色と路地の明かりは，時刻で毎フレーム変わる（テーマの色に時間帯の色味を掛ける）
-    const tint = extras?.timeLook?.skyTint ?? NEUTRAL_SKY_TINT;
-    this.skyBuffer[0] = theme.skyZenith[0] * tint[0];
-    this.skyBuffer[1] = theme.skyZenith[1] * tint[1];
-    this.skyBuffer[2] = theme.skyZenith[2] * tint[2];
-    gl.uniform3fv(renderUniforms.skyZenith, this.skyBuffer);
-    this.skyBuffer[0] = theme.skyHorizon[0] * tint[0];
-    this.skyBuffer[1] = theme.skyHorizon[1] * tint[1];
-    this.skyBuffer[2] = theme.skyHorizon[2] * tint[2];
-    gl.uniform3fv(renderUniforms.skyHorizon, this.skyBuffer);
+    // 空の映り込みと路面の色は，時刻と章の場面で毎フレーム変わる（テーマの色に場面の色を掛ける）
+    const scene = extras?.scene;
+    this.setTintedColor(renderUniforms.skyZenith, theme.skyZenith, scene?.skyTint ?? NEUTRAL_TINT);
+    this.setTintedColor(renderUniforms.skyHorizon, theme.skyHorizon, scene?.horizonTint ?? NEUTRAL_TINT);
+    this.setTintedColor(renderUniforms.substrateBase, theme.substrateBase, scene?.groundTint ?? NEUTRAL_TINT);
+    this.setTintedColor(renderUniforms.substrateAlt, theme.substrateAlt, scene?.groundTint ?? NEUTRAL_TINT);
     gl.uniform1f(renderUniforms.wind, extras?.wind ?? 1);
-    gl.uniform1f(renderUniforms.lightsOn, extras?.timeLook?.lights ?? 1);
+    gl.uniform1f(renderUniforms.lightsOn, scene?.lights ?? 1);
     gl.uniform3fv(renderUniforms.moodWarm, mood.warmLight);
     gl.uniform3fv(renderUniforms.moodCool, mood.coolLight);
     gl.uniform3fv(renderUniforms.moodAccent, mood.accentLight);
@@ -573,6 +565,18 @@ export class PuddleWebGLEngine {
     }
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // テーマの色に場面の色を掛けて送る（0〜1 を超える値は，シェーダーの最後のトーンマッピングで収まる）
+  private setTintedColor(
+    location: WebGLUniformLocation | null,
+    color: readonly [number, number, number],
+    tint: readonly [number, number, number],
+  ): void {
+    this.tintBuffer[0] = color[0] * tint[0];
+    this.tintBuffer[1] = color[1] * tint[1];
+    this.tintBuffer[2] = color[2] * tint[2];
+    this.gl.uniform3fv(location, this.tintBuffer);
   }
 
   private deleteTarget(target: SimTarget): void {

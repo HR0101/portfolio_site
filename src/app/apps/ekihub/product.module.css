@@ -1,31 +1,30 @@
-/* EkiHub 専用の配色．アイコンと同じ，濃紺の地にティール（輪）と青紫（軸）． */
-.page {
-  --bg: #f4f6fa;
+/* 本物の EkiHub（公開テーマ VIOLET / SOFT POP）と同じ見た目：薄紫の地・白い面・濃い輪郭線・ぼかさずにずらした影．
+   EkiHub は明るい配色だけなので，サイトのダークモードでも同じ色で見せる．--site-* は中に置く共有の図の色 */
+.page[data-product-page][data-product-page] {
+  --bg: #ede9f5;
   --surface: #ffffff;
-  --line: #e1e6ef;
-  --text: #121a2b;
-  --muted: #586276;
-  --navy: #0b1220;
-  --navy-soft: #121c31;
-  --navy-line: #24314d;
-  --teal: #2fd3b5;
-  --teal-ink: #0f8f7b;
-  --indigo: #7c8bff;
-  --indigo-ink: #4f5bd5;
+  --sunken: #f3eff9;
+  --ink: #29223a;
+  --muted: #60526f;
+  --accent: #7350b5;
+  --wash: #e1d0f3;
+  --lilac: #d8c4f1;
+  --dash: #b29acb;
+  --outline: 2px solid var(--ink);
+  --pop: 4px 4px 0 var(--ink);
+  --site-surface: var(--surface);
+  --site-surface-soft: var(--surface);
+  --site-ink: var(--ink);
+  --site-muted: var(--muted);
+  --site-line: var(--ink);
+  --site-accent: var(--accent);
+  --site-accent-soft: #e9dff9;
+  --site-focus: var(--accent);
+  color-scheme: light;
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
   padding-top: 64px;
   overflow: clip;
-}
-
-:global(.dark) .page {
-  --bg: #070b14;
-  --surface: #0f1729;
-  --line: #1e2a44;
-  --text: #eef2fb;
-  --muted: #9aa5bd;
-  --teal-ink: #2fd3b5;
-  --indigo-ink: #a3adff;
 }
 
 .page h2 {
@@ -33,19 +32,20 @@
   word-break: auto-phrase;
   font-size: clamp(28px, 4vw, 50px);
   line-height: 1.4;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-weight: 900;
 }
 
-.page h2 span {
-  background: linear-gradient(90deg, var(--teal-ink), var(--indigo-ink));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+
+/* EkiHub の見出しと同じ，紫の文字に白と濃紫のずらした影 */
+.sectionIntro h2 span,
+.heroCopy h1 em {
+  color: var(--accent);
+  text-shadow: 2px 2px 0 var(--halo, var(--bg)), 4px 4px 0 var(--ink);
 }
 
 .page h3 {
-  font-weight: 650;
+  font-weight: 800;
 }
 
 .page p {
@@ -59,61 +59,57 @@
   justify-content: space-between;
   align-items: center;
   padding: 14px 28px;
-  border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
 
 .localNav a {
-  padding-block: 10px;
-  color: var(--muted);
+  padding: 10px 14px;
+  border: var(--outline);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .localNav span {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .eyebrow,
 .eyebrowDark {
+  /* 少し傾けたシール */
+  width: fit-content;
+  padding: 5px 12px;
+  border: var(--outline);
+  border-radius: 6px;
+  background: var(--accent);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #fff;
   font-size: 11px;
-  letter-spacing: 0.22em;
-  font-weight: 650;
-  color: var(--teal);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
 }
 
-.eyebrowDark {
-  color: var(--teal-ink);
-}
-
-/* ===== ヒーロー（濃紺の地に，スマホの実画面） ===== */
+/* ===== ヒーロー（ドット柄の白い面に，スマホの実画面） ===== */
 .hero {
+  --halo: var(--surface);
   position: relative;
-  margin: 28px auto 0;
-  max-width: 1200px;
-  border-radius: 36px;
-  background:
-    radial-gradient(80% 70% at 78% 40%, rgb(47 211 181 / 0.16), transparent 60%),
-    radial-gradient(60% 60% at 10% 100%, rgb(124 139 255 / 0.18), transparent 60%),
-    var(--navy);
-  color: #eef2fb;
+  margin: 14px auto 0;
+  width: calc(100% - 56px);
+  max-width: 1104px;
+  border: 3px solid var(--ink);
+  border-radius: 16px 16px 44px 16px;
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--ink);
   overflow: hidden;
 }
 
 .heroGrid {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(70% 70% at 60% 50%, #000, transparent);
-  animation: gridDrift 18s linear infinite;
-}
-
-@keyframes gridDrift {
-  to {
-    background-position: 44px 44px;
-  }
+  background: radial-gradient(circle, rgb(115 80 181 / 0.18) 1px, transparent 1.5px) 0 0 / 12px 12px;
 }
 
 .heroInner {
@@ -130,14 +126,13 @@
   white-space: nowrap;
   font-size: clamp(34px, 4.6vw, 58px);
   line-height: 1.25;
-  letter-spacing: -0.04em;
-  font-weight: 750;
+  letter-spacing: -0.05em;
+  font-weight: 900;
 }
 
 /* 1文字ずつ動かす文字は，親の background-clip: text では塗れないため単色にする */
 .heroCopy h1 em {
   font-style: normal;
-  color: var(--teal);
 }
 
 .appName {
@@ -156,14 +151,14 @@
 .appName span {
   font-size: 12px;
   font-weight: 500;
-  color: #8f9bb6;
+  color: var(--muted);
   font-family: var(--font-mono);
 }
 
 .lead {
   margin-top: 24px;
   font-size: clamp(15px, 1.6vw, 18px);
-  color: #c4cce0;
+  color: #473953;
 }
 
 .heroActions {
@@ -179,37 +174,44 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: 999px;
-  padding: 13px 22px;
+  min-height: 48px;
+  border: var(--outline);
+  border-radius: 6px;
+  padding: 11px 20px;
   font-size: 14px;
-  font-weight: 650;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  font-weight: 700;
+  box-shadow: var(--pop);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .primaryLink {
-  background: linear-gradient(90deg, var(--teal), #5ad8f0);
-  color: #062019;
-  box-shadow: 0 14px 30px -14px rgb(47 211 181 / 0.8);
-}
-
-.primaryLink:hover {
-  transform: translateY(-2px);
+  background: var(--accent);
+  color: #fff;
 }
 
 .secondaryLink {
-  border: 1px solid rgb(255 255 255 / 0.22);
-  color: inherit;
+  background: var(--surface);
+  color: var(--ink);
 }
 
-.secondaryLink:hover {
-  border-color: rgb(255 255 255 / 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .primaryLink:hover,
+  .secondaryLink:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
+
+.primaryLink:active,
+.secondaryLink:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 /* ===== 共通の節 ===== */
 .problem,
 .tourSection,
 .howItWorks,
-.themes,
 .mobile,
 .features,
 .stack,
@@ -224,7 +226,7 @@
 }
 
 .sectionIntro h2 {
-  margin-top: 14px;
+  margin-top: 20px;
 }
 
 .sectionIntro > p:not(:first-child) {
@@ -233,7 +235,7 @@
 }
 
 .sectionIntro strong {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -249,18 +251,17 @@
 
 .pipelineTrack {
   position: absolute;
-  left: 21px;
+  left: 20px;
   top: 8px;
   bottom: 8px;
-  width: 2px;
-  background: var(--line);
-  border-radius: 2px;
+  width: 4px;
+  background: var(--lilac);
 }
 
 .pipelineTrack span {
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--teal-ink), var(--indigo-ink));
+  background: var(--accent);
   transform-origin: top;
 }
 
@@ -283,22 +284,21 @@
   top: 0;
   width: 44px;
   height: 44px;
-  border-radius: 999px;
+  border-radius: 7px;
   display: grid;
   place-items: center;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
   background: var(--surface);
-  border: 2px solid var(--line);
-  color: var(--muted);
+  border: var(--outline);
+  color: var(--ink);
   transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease, transform 0.4s ease;
 }
 
 .pipelineStepReached .pipelineIndex {
-  border-color: var(--teal-ink);
-  color: var(--teal-ink);
-  transform: scale(1.06);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .pipelineStep h3,
@@ -317,11 +317,11 @@
 
 /* ===== 実際の画面の枠 ===== */
 .screenFrame {
-  border-radius: 26px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 30px 60px -36px rgb(11 18 32 / 0.45);
+  border: var(--outline);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .screenFrame img {
@@ -339,7 +339,7 @@
 }
 
 .screenFrame figcaption {
-  border-top: 1px solid var(--line);
+  border-top: var(--outline);
 }
 
 /* ===== ヒーローのスマホ ===== */
@@ -355,10 +355,8 @@
 .phoneFrame {
   border-radius: 44px;
   padding: 10px;
-  background: #05080f;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.12),
-    0 40px 80px -30px rgb(0 0 0 / 0.7);
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--dash);
 }
 
 .heroPhone img,
@@ -382,10 +380,11 @@
   left: -6%;
   bottom: 70px;
   width: 92%;
-  border-radius: 18px;
+  border: var(--outline);
+  border-radius: 9px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 28px 50px -24px rgb(0 0 0 / 0.65);
+  box-shadow: var(--pop);
   animation:
     floatIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both,
     floatBob 6s ease-in-out 2s infinite;
@@ -402,7 +401,7 @@
   bottom: 0;
   right: 0;
   padding: 0;
-  color: #8f9bb6;
+  color: var(--muted);
 }
 
 @keyframes phoneRise {
@@ -454,36 +453,38 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: 999px;
-  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 6px;
+  padding: 8px 14px;
   font-size: 13px;
-  font-weight: 650;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  font-weight: 700;
+  color: #503277;
+  background: var(--sunken);
+  border: var(--outline);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .tourTabs button span {
-  font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--teal-ink);
+  color: var(--accent);
 }
 
 .tourTabs button:hover {
-  color: var(--text);
-  border-color: var(--teal-ink);
+  background: var(--lilac);
+}
+
+.tourTabs button:hover span {
+  color: inherit;
 }
 
 .tourTabs button[aria-selected='true'] {
-  color: #eef2fb;
-  background: var(--navy);
-  border-color: var(--navy);
-  transform: translateY(-1px);
+  color: #fff;
+  background: var(--accent);
 }
 
 .tourTabs button[aria-selected='true'] span {
-  color: var(--teal);
+  color: #fff;
 }
 
 .tourPanel {
@@ -513,10 +514,10 @@
 }
 
 .tourStep {
-  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--teal-ink);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
 }
 
 .tourCopy h3 {
@@ -532,7 +533,7 @@
 .tourCopy h3 svg {
   flex-shrink: 0;
   margin-top: 6px;
-  color: var(--teal-ink);
+  color: var(--accent);
 }
 
 .tourCopy > p {
@@ -558,13 +559,13 @@
 .tourPoints svg {
   flex-shrink: 0;
   margin-top: 5px;
-  color: var(--teal-ink);
+  color: var(--accent);
 }
 
 .tourPoints strong {
   display: block;
-  color: var(--text);
-  font-weight: 650;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .tourShot {
@@ -573,11 +574,11 @@
 
 /* デスクトップで撮った画面は，ブラウザの窓に入れて見せる */
 .browser {
-  border-radius: 20px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 34px 70px -40px rgb(11 18 32 / 0.5);
+  border: var(--outline);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .browserBar {
@@ -585,22 +586,23 @@
   align-items: center;
   gap: 6px;
   padding: 10px 14px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  background: var(--lilac);
+  border-bottom: var(--outline);
 }
 
 .browserBar span {
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
+  border: var(--outline);
   border-radius: 999px;
-  background: var(--line);
+  background: var(--surface);
 }
 
 .browserBar p {
   margin-left: 10px;
   font-size: 11px;
-  font-family: var(--font-mono);
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--ink);
 }
 
 /* 横長の画面も縦長の画面も，同じ高さの窓の中央に収める */
@@ -609,7 +611,7 @@
   place-items: center;
   min-height: 300px;
   max-height: 560px;
-  background: linear-gradient(135deg, #ece9fb, #e3f4f3);
+  background: var(--bg);
 }
 
 .browserBody img {
@@ -621,49 +623,6 @@
 
 .tourShot figcaption {
   padding: 12px 4px 0;
-}
-
-.mapNote {
-  margin-top: 28px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* ===== 8つのテーマ ===== */
-.themeGrid {
-  margin-top: 44px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-
-.themeCard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.themeCard img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1440 / 400;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 18px;
-  border: 1px solid var(--line);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
-}
-
-.themeCard:hover img {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 40px -28px rgb(11 18 32 / 0.5);
-}
-
-.themeCard span {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
 }
 
 /* ===== スマホ ===== */
@@ -690,7 +649,7 @@
   margin-top: 48px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 18px;
 }
 
 .featureItem,
@@ -705,20 +664,21 @@
 .featureCard {
   width: 100%;
   height: 100%;
-  border-radius: 22px;
+  border-radius: 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 22px;
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  border: var(--outline);
+  box-shadow: var(--pop);
+  padding: 20px;
 }
 
-.featureCard:hover {
-  transform: translateY(-4px);
-  border-color: var(--teal-ink);
-}
 
 .featureCard svg {
-  color: var(--teal-ink);
+  box-sizing: content-box;
+  padding: 8px;
+  border: var(--outline);
+  border-radius: 7px;
+  background: var(--lilac);
+  color: var(--ink);
 }
 
 .featureCard h3 {
@@ -736,20 +696,28 @@
 /* ===== 技術 ===== */
 .stackTable {
   margin-top: 40px;
-  border-top: 1px solid var(--line);
+  padding: 4px 24px;
+  border: var(--outline);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .stackRow {
   display: grid;
   grid-template-columns: 160px 1fr;
   gap: 24px;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+
+.stackRow + .stackRow {
+  border-top: 2px dashed var(--dash);
 }
 
 .stackRow dt {
   font-size: 13px;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .stackRow dd {
@@ -760,7 +728,7 @@
 }
 
 .stackRow b {
-  font-weight: 650;
+  font-weight: 800;
 }
 
 .stackRow span {
@@ -775,28 +743,33 @@
 }
 
 .closing > div {
-  border-radius: 36px;
+  border: 3px solid var(--ink);
+  border-radius: 16px 16px 44px 16px;
   padding: clamp(48px, 7vw, 88px) 28px;
-  background:
-    radial-gradient(60% 80% at 50% 0%, rgb(47 211 181 / 0.18), transparent 70%),
-    var(--navy);
-  color: #eef2fb;
+  background: linear-gradient(135deg, var(--wash) 0 65%, #f1e9fb 65%);
+  box-shadow: 5px 5px 0 var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .closingIcon {
-  color: var(--teal);
+  color: var(--accent);
 }
 
 .closing h2 {
   margin-top: 16px;
 }
 
+/* 1文字ずつ動かす見出しは文字の間のどこでも折り返せるので，文節ごとに包んで読点が行頭に来ないようにする */
+.phrase {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .closing p {
   margin-top: 12px;
-  color: #c4cce0;
+  color: #473953;
 }
 
 .closing .heroActions {
@@ -805,12 +778,16 @@
 
 .backLink {
   margin-top: 28px;
+  padding-block: 10px;
   font-size: 13px;
-  color: #8f9bb6;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .backLink:hover {
-  color: #fff;
+  color: var(--accent);
 }
 
 /* ===== 小さな画面 ===== */
@@ -836,13 +813,40 @@
     font-size: clamp(30px, 8.4vw, 40px);
   }
 
-  .hero {
-    border-radius: 0;
-    margin-top: 0;
+  .page[data-product-page][data-product-page] {
+    --pop: 3px 3px 0 var(--ink);
   }
 
-  .featureGrid,
-  .themeGrid {
+  .hero {
+    width: calc(100% - 32px);
+    margin-top: 0;
+    border-radius: 12px 12px 28px 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .localNav {
+    padding-inline: 16px;
+  }
+
+  .localNav a {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
+  .heroInner {
+    padding: 32px 20px;
+  }
+
+  .sectionIntro h2 span,
+  .heroCopy h1 em {
+    text-shadow: 1px 1px 0 var(--halo, var(--bg)), 3px 3px 0 var(--ink);
+  }
+
+  .stackTable {
+    padding: 2px 16px;
+  }
+
+  .featureGrid {
     grid-template-columns: 1fr;
   }
 
@@ -872,7 +876,6 @@
 
 /* ===== 動きを減らす設定 ===== */
 @media (prefers-reduced-motion: reduce) {
-  .heroGrid,
   .heroPhone,
   .heroFloat,
   .tourPanel {
@@ -882,14 +885,10 @@
   .pipelineStep,
   .pipelineStepReached,
   .pipelineIndex,
-  .featureCard,
-  .tourTabs button,
-  .themeCard img {
+  .primaryLink,
+  .secondaryLink,
+  .tourTabs button {
     transition: none;
-  }
-
-  .themeCard:hover img {
-    transform: none;
   }
 }
 
@@ -904,3 +903,4 @@
 
 /* トップから移した路線図（HubConvergence）．仕組みの図の下に置く */
 .routeExhibit { max-width:1080px; margin:clamp(48px, 6vw, 80px) auto 0; padding-inline:24px; }
+.routeExhibit > div { border-width:2px; border-radius:12px; box-shadow:5px 5px 0 var(--ink); }

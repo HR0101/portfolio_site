@@ -653,7 +653,7 @@ describe('Web サービスとゲーム', () => {
   });
   it('EkiHub の路線図と単純化の注記は，紹介ページにあり，ホームには置かない', () => {
     assert.ok(ekihubHtml.includes('data-testid="ekihub-route-exhibit"'));
-    assert.ok(ekihubHtml.includes('東京・川崎・船橋から集合候補の新木場へ集まる説明図'));
+    assert.ok(ekihubHtml.includes('東京・川崎・船橋から集合候補の豊洲へ集まる説明図'));
     assert.ok(ekihubHtml.includes('説明用に単純化した例です．'));
     assert.ok(!homePageHtml.includes('data-testid="ekihub-route-exhibit"'));
   });
@@ -664,6 +664,12 @@ describe('Web サービスとゲーム', () => {
     assert.ok(homePageHtml.includes('EkiHub'));
     assert.ok(homePageHtml.includes('https://ekihub.jp/'));
     assert.ok(homePageHtml.includes('href="/games"'));
+    // 実画面は，ボタンを押さなくても 入力 → 提案 → 比較 の順に並んでいる
+    const flow = homePageHtml.match(/<ol[^>]+data-testid="ekihub-flow"[\s\S]*?<\/ol>/)?.[0] ?? '';
+    assert.deepEqual(
+      [...flow.matchAll(/<img[^>]+src="\/projects\/ekihub-screens\/([\w-]+)\.webp"/g)].map((match) => match[1]),
+      ['input', 'result', 'compare'],
+    );
     // ゲームのパネル（横に流れるギャラリー）はトップには置かない
     assert.ok(!homePageHtml.includes('works-game-panel'));
     assert.ok(!homePageHtml.includes('/projects/works/pittomart-softcream.webp'));
@@ -701,9 +707,11 @@ describe('Web サービスとゲーム', () => {
   });
 
   it('EkiHub の紹介ページは実際の画面を WebP で見せる', () => {
-    for (const shot of ['mob-result', 'bay-result', 'input', 'result', 'theme-glass']) {
+    for (const shot of ['mob-result', 'bay-result', 'input', 'result', 'times']) {
       assert.ok(ekihubHtml.includes(`/projects/ekihub-screens/${shot}.webp`), `${shot}.webp が見つかりません`);
     }
+    // 公開テーマは 1 つに統一されたので，テーマの紹介は出さない
+    assert.ok(!ekihubHtml.includes('theme-glass.webp'));
     // 画面の切り替えは WAI-ARIA のタブパターン
     assert.match(ekihubHtml, /role="tablist"/);
     assert.match(ekihubHtml, /role="tabpanel"/);
@@ -845,6 +853,21 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
     }
     // 再現であることを，画面の文でも示している
     assert.ok(homePageHtml.includes('再現です'));
+  });
+
+  it('Apps には実画面が横に並び，画像ファイルがすべて配信される', async () => {
+    const lineup = homePageHtml.match(/<ul[^>]+data-testid="apps-lineup"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    const sources = [...lineup.matchAll(/<img[^>]+src="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(sources.length >= 5);
+    // 表示が重くなる PNG は使わない
+    assert.ok(sources.every((src) => src.endsWith('.webp')));
+    const statuses = await Promise.all(sources.map(async (src) => (await fetch(`${BASE_URL}${src}`)).status));
+    assert.deepEqual(statuses, sources.map(() => 200));
+  });
+
+  it('章ごとの背景の場面が，夜 → 明け方 → 無地 → 夕方 → 深夜 → 玄関灯 の順に付いている', () => {
+    const scenes = [...homePageHtml.matchAll(/data-puddle-scene="(\w+)"/g)].map((match) => match[1]);
+    assert.deepEqual(scenes, ['night', 'dawn', 'plain', 'dusk', 'midnight', 'doorway']);
   });
 
   it('Apps に「できることから探す」の索引がある（閲覧モードの切替は固定表示が使えるときだけ，ブラウザで描かれる）', () => {

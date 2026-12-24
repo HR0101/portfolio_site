@@ -24,8 +24,7 @@
 
 .identity {
   display: grid;
-  justify-items: center;
-  text-align: center;
+  justify-items: start;
   gap: 12px;
 }
 
@@ -70,7 +69,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   align-items: baseline;
   gap: 16px;
   padding-block: 16px;
@@ -188,7 +187,6 @@
 
 .closing {
   display: flex;
-  justify-content: center;
   margin-top: 64px;
   padding-top: 32px;
   border-top: 1px solid var(--site-line);

@@ -47,7 +47,7 @@
   --site-card-highlight: transparent;
   --site-card-outer-ring: transparent;
 }
-.puddle-content-flow .post-about-prism-content > section,
+.puddle-content-flow :is(.post-about-prism-content, .plain-scene) > section,
 .puddle-content-flow > #contact {
   padding-block: var(--site-section-space);
   scroll-margin-block-start: var(--apple-nav-height, 44px);

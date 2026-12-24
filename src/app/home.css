@@ -50,6 +50,28 @@
   --glass-floor: rgb(10 19 29 / .66);
   --site-card-highlight: color-mix(in srgb, var(--city-light) 23%, transparent);
 }
+/* 無地の章（自己紹介・プロフィール）：背景の路面を隠し，上下の縁だけ前後の場面へ溶かす */
+.plain-scene {
+  --plain-surface: #eef1f3;
+  --plain-edge: clamp(72px, 9vw, 128px);
+  position: relative;
+  background: linear-gradient(180deg, transparent, var(--plain-surface) var(--plain-edge), var(--plain-surface) calc(100% - var(--plain-edge)), transparent);
+}
+.dark .plain-scene { --plain-surface: #0b0d10; }
+/* 広い画面では左に自己紹介，右にプロフィール．左は最後まで読めたところで画面に留まり，右だけが流れる */
+@media (min-width: 1024px) {
+  .plain-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    padding-inline: max(0px, calc((100% - 1120px) / 2));
+  }
+  .plain-scene > #about {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-block: 0;
+  }
+}
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-motion-paused]) .puddle-content-flow { transition: --city-light 1.2s ease; }
 }

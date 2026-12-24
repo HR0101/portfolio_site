@@ -26,6 +26,22 @@
   margin-top: clamp(16px, 1.6vw, 24px);
 }
 
+/* --- 左寄せ（align="start"） --- */
+.start:global(.portfolio-section-heading) {
+  max-width: none;
+  margin-inline: 0;
+  text-align: start;
+}
+
+.start :global(.portfolio-eyebrow),
+.start .titleRow {
+  justify-content: flex-start;
+}
+
+.start:global(.portfolio-section-heading) :global(.portfolio-section-description) {
+  margin-inline: 0;
+}
+
 /* --- 件数（count） --- */
 /* 語と件数を横に並べる枠．Apple ギャラリー見出しに合わせて中央に揃える */
 .titleRow {

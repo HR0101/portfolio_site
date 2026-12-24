@@ -52,7 +52,11 @@ const {
   getPuddleDeltaMs,
   getPuddleOriginFromFrame,
   getPuddleProfile,
+  createPuddleClockScene,
   getPuddleRevealProgress,
+  getPuddleSceneAtScroll,
+  PUDDLE_SCENE_FADE_VIEWPORTS,
+  PUDDLE_SCENES,
   getPuddleHorizon,
   getPuddleTimeLook,
   PUDDLE_TIME_LOOKS,
@@ -500,4 +504,52 @@ test('浮かぶ文字のかたまりは，見えている部分だけを面積�
   const many = Array.from({ length: 30 }, (_, index) => ({ left: index, top: 0, right: index + 10, bottom: 10 }));
   assert.equal(packPuddleTextRects(many, 1440, 900, out), PUDDLE_TEXT_RECT_MAX);
   assert.equal(packPuddleTextRects(many, 0, 900, out), 0);
+});
+
+test('getPuddleSceneAtScroll は章の中で同じ場面を保ち，境目の半画面分だけで次の場面へ混ぜる', () => {
+  const vh = 900;
+  const stops = [
+    { name: 'dawn', top: 3000 },
+    { name: 'night', top: 1000 },
+    { name: 'dusk', top: 5000 },
+  ];
+  // 画面の中央が y に来るスクロール位置
+  const at = (y, isDark = true, list = stops) =>
+    getPuddleSceneAtScroll(list, y - vh / 2, vh, createPuddleClockScene(PUDDLE_TIME_LOOKS.day, isDark), isDark);
+  const halfFade = (vh * PUDDLE_SCENE_FADE_VIEWPORTS) / 2;
+
+  for (const isDark of [true, false]) {
+    const scenes = isDark ? PUDDLE_SCENES.dark : PUDDLE_SCENES.light;
+    // 最初の章より上は，時計の場面のまま
+    assert.deepEqual(at(200, isDark).skyTint, PUDDLE_TIME_LOOKS.day.skyTint);
+    // 章の中はどこでも同じ場面（渡す順番によらない）
+    for (const y of [1000 + halfFade, 2000, 3000 - halfFade]) assert.deepEqual(at(y, isDark), scenes.night);
+    assert.deepEqual(at(4000, isDark), scenes.dawn);
+    assert.deepEqual(at(9000, isDark), scenes.dusk);
+    // 章の上端が画面の中央に来たとき，ちょうど半分ずつ
+    const middle = at(3000, isDark);
+    assert.ok(Math.abs(middle.lights - (scenes.night.lights + scenes.dawn.lights) / 2) < 1e-9);
+    assert.ok(Math.abs(middle.neon[1] - (scenes.night.neon[1] + scenes.dawn.neon[1]) / 2) < 1e-9);
+  }
+  // 知らない場面の名前や壊れた位置は無視する
+  assert.deepEqual(at(9000, true, [{ name: 'unknown', top: 0 }, { name: 'dusk', top: Number.NaN }]).skyTint, PUDDLE_TIME_LOOKS.day.skyTint);
+});
+
+test('PUDDLE_SCENES は続く章どうしで空の明るさか色がはっきり違い，値は有限で負にならない', () => {
+  const order = ['night', 'dawn', 'plain', 'dusk', 'midnight', 'doorway'];
+  for (const themeName of ['dark', 'light']) {
+    const scenes = PUDDLE_SCENES[themeName];
+    assert.deepEqual(Object.keys(scenes), order);
+    order.forEach((name, index) => {
+      const scene = scenes[name];
+      assert.equal(scene.neon.length, 4);
+      for (const value of [...scene.skyTint, ...scene.horizonTint, ...scene.groundTint, scene.lights, ...scene.neon]) {
+        assert.ok(Number.isFinite(value) && value >= 0);
+      }
+      const next = scenes[order[index + 1]];
+      if (!next) return;
+      const distance = scene.skyTint.reduce((sum, value, channel) => sum + Math.abs(value - next.skyTint[channel]), 0);
+      assert.ok(distance > 0.1, `${themeName} の ${name} と次の章の空が似すぎている`);
+    });
+  }
 });

@@ -279,11 +279,17 @@
 }
 .repositoryLink {
   display:flex;
-  justify-content:center;
   align-items:center;
   margin-top:24px;
 }
-.logOpening :global(.portfolio-section-heading) { margin:0 auto; }
+.logOpening :global(.portfolio-section-heading) { --heading-display-size:clamp(44px, 7.4vw, 104px); margin-bottom:0; }
+.logOpening .latest { justify-content:flex-start; margin:0; }
+/* 広い画面では，左に見出しと最近の更新，右に言語の割合 */
+@media (min-width:900px) {
+  .logOpening { grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows:auto 1fr; gap:20px clamp(40px, 7vw, 96px); }
+  .languageColumn { grid-column:2; grid-row:1 / span 2; align-self:end; }
+  .logOpening .latest { grid-column:1; align-self:end; }
+}
 .logOpening :global(.reveal-line) { display:none; }
 /* 言語の割合：100 個の点（1 点＝1%）．列ごとに上から埋め，1 つの言語が左から右へ続く塊になる */
 .languages { margin:0; font:600 13px/1.5 var(--font-mono); color:var(--site-ink); }

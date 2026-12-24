@@ -26,7 +26,7 @@ import {
   createPuddleStroke,
   createPuddleTouchDrop,
   createRaindrop,
-  getAlleyMoodAtScroll,
+  createPuddleClockScene,
   getFooterBottomClipPx,
   getNextRaindropIntervalMs,
   getPuddleCanvasSize,
@@ -36,6 +36,7 @@ import {
   getPuddleHorizon,
   getPuddleNeonFlicker,
   getPuddleNeonPlacements,
+  getPuddleSceneAtScroll,
   getPuddleTimeLook,
   getPuddleSimSize,
   getPuddleTheme,
@@ -44,7 +45,9 @@ import {
   shouldRenderPuddleFrame,
   type PuddleDrop,
   type PuddleHorizon,
-  type PuddleSectionAnchors,
+  type PuddleScene,
+  type PuddleSceneName,
+  type PuddleSceneStop,
   type PuddleStroke,
   type PuddleTextRect,
 } from '../../../lib/animations/puddle';
@@ -64,6 +67,8 @@ const POINTER_TOUCH_SELECTOR = 'a, button, summary, [role="button"]';
 const STROKE_ACCENT_DISTANCE_PX = 180;
 // 浮かぶ文字のかたまり（SurfaceCard の float）．その後ろでは地面のネオンの映り込みを弱める
 const TEXT_RECT_SELECTOR = '[data-surface="float"]';
+// 章ごとの場面を持つ要素（page.tsx と各章．名前は puddle.ts の PUDDLE_SCENES）
+const SCENE_SELECTOR = '[data-puddle-scene]';
 // 文字の位置（ページの中での位置）を測り直す間隔．スクロールの分は毎フレーム計算で足すので，測るのは登場の動き・開閉・固定表示への追従だけ
 const RESIZE_DEBOUNCE_MS = 150;
 // 空の弧の円が見つからないとき（Hero のないページ）の水面
@@ -100,12 +105,9 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
     // ページ共通水溜まり用のアンカー・波紋展開状態
     let heroBottomPx = 1440;
-    let sectionAnchors: PuddleSectionAnchors = {
-      aboutTop: 4600,
-      projectsTop: 2000,
-      skillsTop: 8200,
-      contactTop: 11200,
-    };
+    let aboutTopPx = 4600;
+    // 章ごとの場面（夜・明け方・夕方など）の始まり．章の要素の data-puddle-scene から読む
+    let sceneStops: PuddleSceneStop[] = [];
     let targetReveal = isPage ? 0 : 1;
     let displayReveal = isPage ? 0 : 1;
     // 空の弧の円（文書の座標）．Hero の .skyBridge から測る（data-sky-bridge）
@@ -162,13 +164,27 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     // 文字のかたまりの，ページの中での位置（スクロールしても変わらない座標）
     let textPageRects: PuddleTextRect[] = [];
 
-    const fillNeonSigns = (staticFrame: boolean) => {
+    // いまの場面：Hero は時計の時刻，そのあとは章の場面．時計で時間帯を選んでいる間は，空と明かりを全章で時計に合わせる
+    const getScene = (): PuddleScene => {
+      const clockScene = createPuddleClockScene(timeLook, isDark);
+      const scene = getPuddleSceneAtScroll(sceneStops, scrollY, cssHeight, clockScene, isDark);
+      if (getWorldTime().trialBand === null) return scene;
+      return {
+        ...scene,
+        skyTint: clockScene.skyTint,
+        horizonTint: clockScene.horizonTint,
+        groundTint: clockScene.groundTint,
+        lights: clockScene.lights,
+      };
+    };
+
+    const fillNeonSigns = (staticFrame: boolean, scene: PuddleScene) => {
       const placements = getPuddleNeonPlacements(scrollY, cssWidth, cssHeight);
       placements.forEach((placement, index) => {
         neonBuffer[index * 4] = placement.x;
         neonBuffer[index * 4 + 1] = placement.y;
         neonBuffer[index * 4 + 2] = placement.scale;
-        neonBuffer[index * 4 + 3] = getPuddleNeonFlicker(index, elapsedSec, staticFrame || reduced);
+        neonBuffer[index * 4 + 3] = getPuddleNeonFlicker(index, elapsedSec, staticFrame || reduced) * scene.neon[index];
       });
     };
 
@@ -206,12 +222,12 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
 
     const buildRenderExtras = (forStatic: boolean): PuddleRenderExtras => {
-      const mood = getAlleyMoodAtScroll(scrollY, sectionAnchors, isDark);
-      fillNeonSigns(forStatic);
+      const scene = getScene();
+      fillNeonSigns(forStatic, scene);
       updateTextRects();
       const targetWind = weather === 'clear' ? .12 : weather === 'rain' ? 1.65 : 1;
       wind = forStatic ? targetWind : wind + (targetWind - wind) * .05;
-      const common = { wind, mood, timeLook, neonSigns: neonBuffer, textRects: textRectBuffer, textRectCount };
+      const common = { wind, scene, neonSigns: neonBuffer, textRects: textRectBuffer, textRectCount };
       if (!isPage) {
         return { revealRadius: PUDDLE_FULL_REVEAL_RADIUS, ...common };
       }
@@ -260,17 +276,13 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       const sy = window.scrollY;
       const heroEl = document.getElementById('hero');
       const aboutEl = document.getElementById('about');
-      const projectsEl = document.getElementById('projects');
-      const skillsEl = document.getElementById('skills');
-      const contactEl = document.getElementById('contact');
       if (heroEl) heroBottomPx = heroEl.getBoundingClientRect().bottom + sy;
       skyCircle = measureSkyCircle(sy);
-      sectionAnchors = {
-        aboutTop: aboutEl ? aboutEl.getBoundingClientRect().top + sy : sectionAnchors.aboutTop,
-        projectsTop: projectsEl ? projectsEl.getBoundingClientRect().top + sy : sectionAnchors.projectsTop,
-        skillsTop: skillsEl ? skillsEl.getBoundingClientRect().top + sy : sectionAnchors.skillsTop,
-        contactTop: contactEl ? contactEl.getBoundingClientRect().top + sy : sectionAnchors.contactTop,
-      };
+      if (aboutEl) aboutTopPx = aboutEl.getBoundingClientRect().top + sy;
+      sceneStops = [...document.querySelectorAll<HTMLElement>(SCENE_SELECTOR)].map((element) => ({
+        name: element.dataset.puddleScene as PuddleSceneName,
+        top: element.getBoundingClientRect().top + sy,
+      }));
     };
 
     const updatePageScrollState = () => {
@@ -285,7 +297,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         ? getPuddleRevealProgress(
             scrollY,
             heroBottomPx,
-            sectionAnchors.aboutTop,
+            aboutTopPx,
             cssHeight || window.innerHeight,
           )
         : 1;
@@ -565,6 +577,14 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
     const resizeObserver = new ResizeObserver(debouncedSyncSize);
     resizeObserver.observe(canvas);
+    // 曲や GitHub の情報があとから入ると章の位置がずれるので，本文の高さが変わったときも測り直す
+    const contentFlow = isPage ? document.querySelector('.puddle-content-flow') : null;
+    const contentObserver = new ResizeObserver(() => {
+      measurePageAnchors();
+      textRectsMeasuredAt = Number.NEGATIVE_INFINITY;
+      if (inView && reduced && engine) drawStaticFrame();
+    });
+    if (contentFlow) contentObserver.observe(contentFlow);
     window.addEventListener('resize', debouncedSyncSize, { passive: true });
 
     let intersectionObserver: IntersectionObserver | null = null;
@@ -670,6 +690,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       window.clearTimeout(resizeTimerId);
       window.removeEventListener('resize', debouncedSyncSize);
       resizeObserver.disconnect();
+      contentObserver.disconnect();
       intersectionObserver?.disconnect();
       themeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);

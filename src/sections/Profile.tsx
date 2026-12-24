@@ -28,12 +28,13 @@ export function Profile() {
   }, siteConfig);
 
   return (
-    <section id="profile" data-testid="profile-section" className={`scroll-mt-24 relative isolate ${styles.section}`}>
+    <section id="profile" data-testid="profile-section" className={`relative isolate ${styles.section}`}>
       <div className="max-w-[1120px] mx-auto px-6 relative z-[1]">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading
             label="04. Profile"
             title="プロフィール"
+            align="start"
           />
         </SurfaceCard>
         <div className={styles.layout}>

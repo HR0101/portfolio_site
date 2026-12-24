@@ -314,14 +314,17 @@ export function GitHubActivity() {
     <section
       ref={githubRef}
       id="github"
+      data-puddle-scene="midnight"
       data-testid="github-section"
-      className="tinted scroll-mt-24"
+      className="tinted"
     >
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={devLogStyles.logOpening}>
           <SectionHeading
             label="06. GitHub"
             title="GitHub"
+            size="display"
+            align="start"
             description={STATIC_EXPORT
               ? `GitHub で公開している開発の記録です．言語の割合は${snapshotDate}に取得した情報を含みます．`
               : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリの言語と，直近 1 年の貢献を取得して表示しています．`}
@@ -333,7 +336,7 @@ export function GitHubActivity() {
               <time dateTime={latest.updatedAt}>{new Date(latest.updatedAt).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}</time>
             </p>
           )}
-          <div className="max-w-[760px] mx-auto">
+          <div className={devLogStyles.languageColumn}>
             <LanguageDots
               amounts={languageAmounts}
               basis={codeLanguages ? 'bytes' : 'repos'}

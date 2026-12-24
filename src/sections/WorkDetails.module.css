@@ -109,6 +109,8 @@
   cursor: pointer;
   transition: background-color .16s ease;
 }
+.actions > a.pillPrimary { padding-inline: 20px; color: var(--site-surface); font-weight: 600; text-shadow: none; }
+.actions > a.pillPrimary:hover { text-decoration: none; }
 .pillPrimary:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 3px; }
 @media (hover: hover) {
   .pillPrimary:hover { background-color: color-mix(in srgb, var(--site-ink) 82%, var(--signal, var(--site-ink))); }

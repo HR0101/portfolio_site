@@ -829,6 +829,109 @@ export function getAlleyMoodAtScroll(
   return moods[3];
 }
 
+// ===== 章ごとの場面（2026-12-24．ユーザー指定「章ごとに場面を変える」）=====
+// Hero は東京の今の時刻，そのあとの章は 夜 → 明け方 → 無地 → 夕方 → 深夜 → 玄関灯 と 1 日を進む．
+// 章の中では同じ場面を保ち，章の境目の半画面分だけで次の場面へ混ぜる（前の章と似た明るさが続かないようにする）．
+export type PuddleSceneName = 'night' | 'dawn' | 'plain' | 'dusk' | 'midnight' | 'doorway';
+
+export interface PuddleScene {
+  // 空の映り込み（天頂・地平線）と路面の色に掛ける色．時間帯の色味と違い，明るさも変える
+  skyTint: RgbTuple;
+  horizonTint: RgbTuple;
+  groundTint: RgbTuple;
+  // 路地の明かりの灯り方（0〜1）
+  lights: number;
+  // 4 色のネオン（ピンク・シアン・アンバー・紫）の濃さ
+  neon: readonly [number, number, number, number];
+  mood: PuddleAlleyMood;
+}
+
+// 章の上端（文書の座標）と，その章の場面
+export interface PuddleSceneStop {
+  name: PuddleSceneName;
+  top: number;
+}
+
+// 場面が入れ替わる幅（画面の高さに対する割合）
+export const PUDDLE_SCENE_FADE_VIEWPORTS = 0.5;
+
+export const PUDDLE_SCENES: Record<PuddleThemeName, Readonly<Record<PuddleSceneName, PuddleScene>>> = {
+  dark: {
+    night: { skyTint: [0.5, 0.6, 0.8], horizonTint: [0.55, 0.62, 0.8], groundTint: [0.7, 0.74, 0.84], lights: 0.9, neon: [1.05, 1.05, 0.6, 0.95], mood: PUDDLE_ALLEY_MOODS.dark[1] },
+    dawn: { skyTint: [7.5, 5.2, 4.2], horizonTint: [6.4, 3.4, 2.7], groundTint: [2.7, 2.5, 3.0], lights: 0.25, neon: [0.3, 0, 0, 0.35], mood: PUDDLE_ALLEY_MOODS.dark[1] },
+    plain: { skyTint: [1, 1, 1], horizonTint: [1, 1, 1], groundTint: [1, 1, 1], lights: 0.1, neon: [0, 0, 0, 0], mood: PUDDLE_ALLEY_MOODS.dark[1] },
+    dusk: { skyTint: [8.5, 2.3, 2.7], horizonTint: [11, 3.1, 0.55], groundTint: [2.7, 1.35, 1.0], lights: 0.5, neon: [0.55, 0, 1.15, 0], mood: PUDDLE_ALLEY_MOODS.dark[0] },
+    midnight: { skyTint: [0.3, 0.7, 0.75], horizonTint: [0.28, 0.6, 0.6], groundTint: [0.55, 0.68, 0.72], lights: 0.7, neon: [0, 0.5, 0, 0], mood: PUDDLE_ALLEY_MOODS.dark[2] },
+    doorway: { skyTint: [1, 0.65, 0.4], horizonTint: [1, 0.66, 0.4], groundTint: [1, 0.82, 0.67], lights: 0.6, neon: [0, 0, 0.78, 0], mood: PUDDLE_ALLEY_MOODS.dark[3] },
+  },
+  light: {
+    night: { skyTint: [0.7, 0.79, 0.92], horizonTint: [0.74, 0.82, 0.94], groundTint: [0.76, 0.83, 0.92], lights: 0.9, neon: [0.95, 0.95, 0.5, 0.85], mood: PUDDLE_ALLEY_MOODS.light[1] },
+    dawn: { skyTint: [1.14, 1.02, 1.1], horizonTint: [1.04, 0.95, 1.0], groundTint: [1.08, 1.0, 1.05], lights: 0.25, neon: [0.35, 0, 0, 0.4], mood: PUDDLE_ALLEY_MOODS.light[1] },
+    plain: { skyTint: [1, 1, 1], horizonTint: [1, 1, 1], groundTint: [1, 1, 1], lights: 0.1, neon: [0, 0, 0, 0], mood: PUDDLE_ALLEY_MOODS.light[1] },
+    dusk: { skyTint: [1.24, 0.98, 0.76], horizonTint: [1.04, 0.86, 0.68], groundTint: [1.08, 0.94, 0.8], lights: 0.5, neon: [0.5, 0, 1.1, 0], mood: PUDDLE_ALLEY_MOODS.light[0] },
+    midnight: { skyTint: [0.76, 0.88, 0.9], horizonTint: [0.78, 0.88, 0.88], groundTint: [0.8, 0.89, 0.9], lights: 0.7, neon: [0, 0.6, 0, 0], mood: PUDDLE_ALLEY_MOODS.light[2] },
+    doorway: { skyTint: [1.12, 1.0, 0.88], horizonTint: [1.0, 0.94, 0.84], groundTint: [1.02, 0.97, 0.89], lights: 1, neon: [0, 0, 1, 0], mood: PUDDLE_ALLEY_MOODS.light[3] },
+  },
+};
+
+function mixPuddleScenes(a: PuddleScene, b: PuddleScene, t: number): PuddleScene {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
+  return {
+    skyTint: lerpRgb(a.skyTint, b.skyTint, t),
+    horizonTint: lerpRgb(a.horizonTint, b.horizonTint, t),
+    groundTint: lerpRgb(a.groundTint, b.groundTint, t),
+    lights: lerpNumber(a.lights, b.lights, t),
+    neon: [
+      lerpNumber(a.neon[0], b.neon[0], t),
+      lerpNumber(a.neon[1], b.neon[1], t),
+      lerpNumber(a.neon[2], b.neon[2], t),
+      lerpNumber(a.neon[3], b.neon[3], t),
+    ],
+    mood: {
+      warmLight: lerpRgb(a.mood.warmLight, b.mood.warmLight, t),
+      coolLight: lerpRgb(a.mood.coolLight, b.mood.coolLight, t),
+      accentLight: lerpRgb(a.mood.accentLight, b.mood.accentLight, t),
+      lanternGlow: lerpNumber(a.mood.lanternGlow, b.mood.lanternGlow, t),
+      neonGlow: lerpNumber(a.mood.neonGlow, b.mood.neonGlow, t),
+    },
+  };
+}
+
+// Hero の場面：東京の今の時刻（時計で試している時間帯を含む）の空と明かりをそのまま使う
+export function createPuddleClockScene(look: PuddleTimeLook, isDark: boolean): PuddleScene {
+  return {
+    skyTint: look.skyTint,
+    horizonTint: look.skyTint,
+    groundTint: [1, 1, 1],
+    lights: look.lights,
+    neon: [1, 1, 1, 1],
+    mood: (isDark ? PUDDLE_ALLEY_MOODS.dark : PUDDLE_ALLEY_MOODS.light)[1],
+  };
+}
+
+// 画面の中央がどの章にあるかで場面を決める．stops は上から順（順でなくても並べ替える）．
+// 章のない所（最初の章より上）は base（Hero の場面）になる
+export function getPuddleSceneAtScroll(
+  stops: readonly PuddleSceneStop[],
+  scrollY: number,
+  viewportHeight: number,
+  base: PuddleScene,
+  isDark: boolean,
+): PuddleScene {
+  const height = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 1;
+  const centerY = (Number.isFinite(scrollY) ? scrollY : 0) + height / 2;
+  const fadePx = height * PUDDLE_SCENE_FADE_VIEWPORTS;
+  const scenes = isDark ? PUDDLE_SCENES.dark : PUDDLE_SCENES.light;
+  return stops
+    .filter((stop) => Number.isFinite(stop.top) && stop.name in scenes)
+    .sort((a, b) => a.top - b.top)
+    .reduce(
+      (scene, stop) => mixPuddleScenes(scene, scenes[stop.name], smoothstep01((centerY - stop.top) / fadePx + 0.5)),
+      base,
+    );
+}
+
 // フッターが画面下から入ってきた分だけ固定水溜まりを下端から正確にクリップする px 量を返す
 export function getFooterBottomClipPx(footerTopPx: number | null, viewportHeight: number): number {
   if (

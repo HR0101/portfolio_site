@@ -92,8 +92,11 @@ export default function HomePage() {
           <div className="post-about-prism-content">
             <Projects />
             <Works />
-            <About />
-            <Profile />
+            {/* 自己紹介とプロフィールは背景のない無地の面に置く */}
+            <div className="plain-scene" data-puddle-scene="plain">
+              <About />
+              <Profile />
+            </div>
             {FEATURES.lab && <LabTeaser />}
             <Skills />
             <GitHubActivity />

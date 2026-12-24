@@ -68,7 +68,7 @@ export function HubConvergence() {
   return (
     <div ref={exhibit.containerRef} className={styles.exhibit} data-testid="ekihub-route-exhibit" data-phase={exhibit.phase} data-instant={instant || exhibit.reduced} data-reduced={exhibit.reduced}>
       <p className={styles.title}>それぞれの駅から，集合候補へ．</p>
-      <svg viewBox="0 0 376 252" className={styles.diagram} role="img" aria-label="東京・川崎・船橋から集合候補の新木場へ集まる説明図">
+      <svg viewBox="0 0 376 252" className={styles.diagram} role="img" aria-label="東京・川崎・船橋から集合候補の豊洲へ集まる説明図">
         {hubRoutes.map((route, index) => {
           const end = getHubPoint(route, 1);
           const label = getHubStationLabel(route);
@@ -83,7 +83,7 @@ export function HubConvergence() {
         })}
         <circle className={styles.resultRing} cx={hubDestination.x} cy={hubDestination.y} r="18" />
         <circle className={styles.destination} cx={hubDestination.x} cy={hubDestination.y} r="8" />
-        <text className={styles.destinationName} x={hubResultLabels.name.x} y={hubResultLabels.name.y} textAnchor="middle">新木場</text>
+        <text className={styles.destinationName} x={hubResultLabels.name.x} y={hubResultLabels.name.y} textAnchor="middle">豊洲</text>
         <text className={styles.candidateLabel} x={hubResultLabels.caption.x} y={hubResultLabels.caption.y} textAnchor="middle">集合候補駅</text>
       </svg>
       <div className={styles.controls}>

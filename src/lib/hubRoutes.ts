@@ -1,5 +1,5 @@
 // 図の座標と時間は展示用．実際の線路・所要時間・利用者の位置ではない．
-export const hubDestination = { x: 240, y: 156, name: '新木場' };
+export const hubDestination = { x: 240, y: 156, name: '豊洲' };
 export const hubRoutes = [
   { name: '東京', start: { x: 48, y: 52 }, control: { x: 156, y: 52 } },
   { name: '川崎', start: { x: 48, y: 208 }, control: { x: 156, y: 208 } },

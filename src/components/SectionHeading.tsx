@@ -21,6 +21,8 @@ interface SectionHeadingProps {
   count?: number;
   // 見出しの語の大きさ．既定は今までどおり．'display' は大きな語（件数と組み合わせる）
   size?: 'default' | 'display';
+  // 見出しのそろえ方．章ごとに並べ方を変えるときに 'start'（左寄せ）を使う
+  align?: 'center' | 'start';
 }
 
 interface HeadingCountProps {
@@ -51,7 +53,7 @@ function HeadingCount({ count, delayMs }: HeadingCountProps) {
   );
 }
 
-export function SectionHeading({ figure, label, title, description, descriptionContent, count, size = 'default' }: SectionHeadingProps) {
+export function SectionHeading({ figure, label, title, description, descriptionContent, count, size = 'default', align = 'center' }: SectionHeadingProps) {
   const sectionNumber = label.match(/^(\d+)\./)?.[1];
   const timing = headingTiming(Array.from(title).length);
   const motionStyle = {
@@ -70,7 +72,7 @@ export function SectionHeading({ figure, label, title, description, descriptionC
   const safeCount = typeof count === 'number' && Number.isFinite(count) ? Math.max(0, Math.floor(count)) : undefined;
   const hasCount = safeCount !== undefined;
   // 渡さなかった見出しは，クラスも属性も今までと同じにする
-  const rootClassName = ['portfolio-section-heading', figure && styles.chapter, hasCount ? styles.withCount : '', isDisplay ? styles.display : ''].filter(Boolean).join(' ');
+  const rootClassName = ['portfolio-section-heading', figure && styles.chapter, hasCount ? styles.withCount : '', isDisplay ? styles.display : '', align === 'start' ? styles.start : ''].filter(Boolean).join(' ');
   // 件数は最後の文字が立ち上がり始めるころ（全体の遅れの上限は choreography の STAGGER_CAP_MS）に出す
   const countDelayMs = Math.round(staggerDelay(timing.lastCharacterIndex, { stepMs: timing.stepMs, startMs: HEADING_MOTION.titleMs }));
 
