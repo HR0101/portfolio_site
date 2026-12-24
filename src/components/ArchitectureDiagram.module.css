@@ -45,7 +45,7 @@
   font: 600 11px/1.4 var(--font-mono, ui-monospace, monospace);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--diagram-accent);
+  color: color-mix(in srgb, var(--diagram-accent) 80%, var(--diagram-ink));
 }
 
 .heading {

@@ -52,7 +52,7 @@ export function Hero() {
             <h1><span className="sr-only">{siteConfig.displayName}</span><RyutoWordmark /></h1>
             <p className={styles.lead}>次のバスを調べる．集合駅を決める．<br />日々の小さな手間を，アプリで減らす．</p>
             <div className={styles.actions}>
-              <a className={styles.cta} href="#projects">作品を見る <ArrowDown size={17} aria-hidden="true" /></a>
+              <a className={`${styles.cta} press-effect`} href="#projects">作品を見る <ArrowDown size={17} aria-hidden="true" /></a>
               {FEATURES.studio && (
                 <Link className={styles.source} href="/studio/">作品展示室へ <ArrowUpRight size={15} aria-hidden="true" /></Link>
               )}

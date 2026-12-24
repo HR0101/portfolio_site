@@ -9,7 +9,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { readFile, access } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
@@ -298,6 +298,30 @@ describe('アプリカタログ', () => {
     ];
     const responses = await Promise.all(assets.map(asset => fetch(`${BASE_URL}${asset}`, { method: 'HEAD' })));
     responses.forEach((response, index) => assert.equal(response.status, 200, `${assets[index]} が配信されません`));
+  });
+
+  it('曲線はトークンから選び，ダイアログは閉じる動きが終わってから中身を外す', async () => {
+    const srcUrl = new URL('../src/', import.meta.url);
+    // 読み込み画面（CSS の変数より先に動く）と，独立したデザインの BusTimeApp の Web 版は対象外
+    const excluded = ['disabled/', 'components/PageLoader.css', 'app/apps/bustimeapp/app/'];
+    const cssFiles = (await readdir(srcUrl, { recursive: true }))
+      .filter(file => file.endsWith('.css') && !excluded.some(prefix => file.startsWith(prefix)));
+    assert.ok(cssFiles.length > 0);
+    for (const file of cssFiles) {
+      const css = await readFile(new URL(file, srcUrl), 'utf8');
+      assert.doesNotMatch(css, /cubic-bezier\(\s*0?\.22\s*,\s*1\s*,\s*0?\.36\s*,\s*1\s*\)/, `${file} は --ease-out を使ってください`);
+      assert.doesNotMatch(css, /cubic-bezier\(\s*0?\.\d+\s*,\s*1\.\d+/, `${file} に弾む曲線があります`);
+    }
+
+    const [dialogSource, dialogStyles, projectsSource] = await Promise.all([
+      readFile(new URL('components/WorkPreviewDialog.tsx', srcUrl), 'utf8'),
+      readFile(new URL('components/WorkPreviewDialog.module.css', srcUrl), 'utf8'),
+      readFile(new URL('sections/Projects.tsx', srcUrl), 'utf8'),
+    ]);
+    assert.ok(dialogSource.includes('data-motion-dialog'));
+    assert.match(dialogSource, /allSettled\([\s\S]*onExited\(\)/);
+    assert.match(projectsSource, /onExited=\{clearPreview\}/);
+    assert.doesNotMatch(dialogStyles, /backdrop-filter/);
   });
 
   // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（トップのアイコンの壁に並ぶ）

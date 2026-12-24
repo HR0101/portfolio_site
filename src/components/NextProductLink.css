@@ -15,7 +15,7 @@
 /* 題名は，サイトの見出しと同じ調子（太さ 600・字間を詰める）．2026-12-04 に太くした */
 .next-product-name { height:1.2em; font-size:clamp(40px, 8vw, 104px); font-weight:600; line-height:1.2em; letter-spacing:-.045em; }
 /* 矢印の四角：ホバーで塗りが満ち，矢印が一度抜けて戻ってくる */
-.next-product-arrow { position:relative; display:grid; place-items:center; flex:none; width:clamp(48px, 5.6vw, 72px); aspect-ratio:1; margin-left:auto; overflow:hidden; border:1px solid var(--site-line); border-radius:4px; color:var(--site-ink); transition:color .45s, border-color .45s; }
+.next-product-arrow { position:relative; display:grid; place-items:center; flex:none; width:clamp(48px, 5.6vw, 72px); aspect-ratio:1; margin-left:auto; overflow:hidden; border:1px solid var(--site-line); border-radius:4px; color:var(--site-ink); transition:color var(--dur-slow) ease, border-color var(--dur-slow) ease; }
 .next-product-arrow::before { content:''; position:absolute; inset:0; border-radius:inherit; background:var(--site-accent); transform:scale(0); transition:transform .55s var(--site-ease); }
 .next-product-arrow svg { position:relative; }
 .next-product-link:is(:hover, :focus-visible) .next-product-arrow { color:var(--site-surface); border-color:transparent; }

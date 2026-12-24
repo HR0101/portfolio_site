@@ -84,10 +84,8 @@
   text-shadow: none;
   font-size: 15px;
   font-weight: 600;
-  transition: transform .16s ease, background-color .16s ease;
 }
 
-.cta:active { transform: scale(.98); }
 @media (hover: hover) {
   .cta:hover { background-color: color-mix(in srgb, var(--site-ink) 82%, var(--signal, var(--site-ink))); }
 }

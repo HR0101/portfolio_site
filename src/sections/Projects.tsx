@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
+import { TabUnderline } from '../components/TabUnderline';
 import { WorkPreviewDialog } from '../components/WorkPreviewDialog';
 import { siteConfig } from '../config/site';
 import {
@@ -26,6 +27,9 @@ import { isMotionPaused } from '../lib/motionPreference';
 import { CapabilityIndex } from './CapabilityIndex';
 import details from './WorkDetails.module.css';
 import styles from './Projects.module.css';
+
+// タブの文字から下線までの距離（px）
+const TAB_UNDERLINE_GAP = 2;
 
 // 夜の路面に，つくったアプリの実画面を横に並べて立てる．画面を押すと，下の紹介がそのアプリに切り替わる．
 // 見どころの拡大や分解は，これまでどおり「画面を表示」の <dialog> で見せる．
@@ -66,6 +70,8 @@ const AppVisualPanel = dynamic(() => import('./AppVisualPanel'), {
 
 export function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
+  // 閉じる動きのあいだも中身を残すため，開閉と表示中のアプリを分けて持つ
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewApp, setPreviewApp] = useState<SwiftApp | null>(null);
   const [capability, setCapability] = useState<Capability | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -99,6 +105,14 @@ export function Projects() {
     lineup?.scrollBy({ left: direction * lineup.clientWidth * LINEUP_STEP_RATIO, behavior: getScrollBehavior() });
   }, []);
 
+  const openPreview = (app: SwiftApp) => {
+    setPreviewApp(app);
+    setIsPreviewOpen(true);
+  };
+  const closePreview = useCallback(() => setIsPreviewOpen(false), []);
+  // 閉じ終わったら中身を外し，録画や再現の動きを裏で続けさせない
+  const clearPreview = useCallback(() => setPreviewApp(null), []);
+
   const panelId = 'apps-showcase-panel';
   const activeTabId = `apps-tab-${activeIndex}`;
 
@@ -115,10 +129,10 @@ export function Projects() {
             description={`Swift でつくったアプリから，主な ${TOTAL} 本を紹介します．`}
           />
           <div className={styles.lineupControls}>
-            <button type="button" aria-label="前の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(-1)}>
+            <button type="button" className="press-effect" aria-label="前の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(-1)}>
               <ArrowLeft size={18} aria-hidden="true" />
             </button>
-            <button type="button" aria-label="次の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(1)}>
+            <button type="button" className="press-effect" aria-label="次の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(1)}>
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -178,6 +192,7 @@ export function Projects() {
               role="tablist"
               aria-label={`主なアプリ ${TOTAL} 本の切替`}
             >
+              <TabUnderline activeKey={activeIndex} gap={TAB_UNDERLINE_GAP} />
               {WALL_APPS.map((app, index) => {
                 const [name, companion] = app.name.split(' × ');
                 const isSelected = index === activeIndex;
@@ -246,7 +261,7 @@ export function Projects() {
                 <button
                   type="button"
                   className={`${details.pillPrimary} press-effect`}
-                  onClick={() => setPreviewApp(activeApp)}
+                  onClick={() => openPreview(activeApp)}
                 >
                   <Eye size={15} aria-hidden="true" />
                   <span>{activeApp.screenshotSrc ? '画面を表示' : '概要を表示'}</span>
@@ -325,7 +340,7 @@ export function Projects() {
       </div>
 
       <WorkPreviewDialog
-        open={Boolean(previewApp)}
+        open={isPreviewOpen}
         title={previewApp?.name ?? ''}
         subtitle={
           previewApp
@@ -333,7 +348,8 @@ export function Projects() {
             : undefined
         }
         scene={previewApp?.scene}
-        onClose={() => setPreviewApp(null)}
+        onClose={closePreview}
+        onExited={clearPreview}
       >
         {previewApp && <AppVisualPanel key={previewApp.name} app={previewApp} />}
       </WorkPreviewDialog>

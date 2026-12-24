@@ -36,7 +36,6 @@
   border-radius: 50%;
   color: var(--site-ink);
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .lineupControls button:hover { background: var(--site-ink); color: var(--site-surface); }
 .lineupControls button:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 3px; }
@@ -177,6 +176,7 @@
 }
 
 .pillNav {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -202,7 +202,8 @@
 .pillTab[aria-selected='true'] {
   color: var(--site-card-ink);
 }
-.pillTab[aria-selected='true'] > span {
+/* 下線は TabUnderline が受け持つ．位置が決まるまでの間だけ，ここで引く */
+.pillNav:not([data-underline]) .pillTab[aria-selected='true'] > span {
   text-decoration: underline var(--signal, var(--site-ink)) 2px;
   text-underline-offset: 8px;
 }

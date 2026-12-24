@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, CloudDrizzle, CloudRain, Sun } f
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { PixelGhost } from '../app/apps/subghost/pixel-ghost';
 import { SurfaceCard } from './SurfaceCard';
+import { TabUnderline } from './TabUnderline';
 import { getJapanHour, getTimeBandAt, TIME_BANDS, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
 import {
   getWorldTime,
@@ -92,6 +93,9 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     detailHref: '/apps/tsumugi',
   },
 ];
+
+// 代表作品のタブの文字から下線までの距離（px）
+const TAB_UNDERLINE_GAP = 1;
 
 // 東京の時刻は分が変わったタイミングで更新する．
 const MINUTE_MS = 60_000;
@@ -326,6 +330,7 @@ export function HeroShowcase() {
         </div>
       </div>
       <div className={styles.tabBar} role="tablist" aria-label="代表作品を切り替え">
+        <TabUnderline activeKey={activeIndex} gap={TAB_UNDERLINE_GAP} />
         {SHOWCASE_PRODUCTS.map((product, index) => {
           const selected = index === activeIndex;
           return (

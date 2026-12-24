@@ -16,6 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Skills**：言語の名前を画面の幅いっぱいの大きな文字で並べる（絵・図・バッジは置かない）．技術の選択欄（`SkillExamples`）は文字と下線だけにする（ユーザー指定「やっぱりもっとシンプルでいいや」）．
 - **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：同梱フォント（`public/fonts/`．Space Grotesk・Geist Mono・Zen Kaku Gothic New）と，東京の時刻で変わる `--city-light` / `--signal`，ガラスの面．`zen-headings.woff2` は見出しに使う文字だけのサブセットなので，**見出しの文言を変えたら，文字の抜けを確かめて作り直す**．
 - **外したもの**（ユーザー指定）：線の三角錐（`TetraGlyph`・`tetraStroke`・`SkillTetraField` は削除．紹介ページの末尾のしるしは `RippleGlyph`），文字の後ろの色帯（マーカー），背景の高架と電車・横断歩道などの路面の模様，GitHub の横長ガラスボタン，問い合わせの便箋．
+- **開閉と下線**（2026-12-25）：ダイアログは `isPreviewOpen` と `previewApp` を分けて持ち，閉じる動きが終わってから `onExited` で中身を外す（先に外すと空の窓が薄れ，外し忘れると録画が裏で動き続ける）．Hero と Apps のタブの下線は `TabUnderline`．新しい動きの曲線は `--ease-out` などのトークンから選ぶ（以前からの直書きも一部に残る．`var()` を読めない TS の定数は値を直接書く）．E2E が確かめるのは，`--ease-out` とほぼ同じ曲線の直書きと，弾む曲線がないこと（`PageLoader.css`・BusTimeApp の Web 版・404 のリールは対象外）．
 - 「動きを止める」（`html[data-motion-paused='true']`．`lib/motionPreference.ts`）は `prefers-reduced-motion` と同じ扱いにする．新しい動きは両方に対応させる．
 
 ## ページの構成（2026-11-30．ユーザー指定の「案 A：王道・スッキリ再構成」）

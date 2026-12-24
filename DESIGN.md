@@ -139,7 +139,7 @@ spacing:
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
 | **Home Signal / Base Cobalt** | `color-mix(in srgb, var(--city-light) 82%, white)` / `#0094ff` | `color-mix(in srgb, var(--city-light) 23%, #142838)` / `#0094ff` | `--signal` / `--site-cobalt-accent` | ホームの強調色（`home.css` で `--site-cobalt-accent` へも割当）／基底差し色 |
-| **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px） |
+| **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px）．部品の角丸は変えない（丸めるのは角丸のない文字のリンクだけ `4px`） |
 | **Glass Surface / Border** | `home.css`：`rgb(10 19 29 / 0.66)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `white 62%`） | `home.css`：`rgb(244 249 250 / 0.75)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `white 92%`） | `--site-card` / `--site-card-line` | 落ち影なしの 1px 枠ガラス（ホーム `:is(.glass-dense, .glass-flat)` は `blur(14px)`・グレインなし・`28px` 角丸） |
 | **Card Text Hierarchy** | `rgb(255 255 255 / 0.98)` / `0.78` / `rgb(235 244 255 / 0.62)`（ホーム `--site-card-muted` は `ink 80%`） | `rgb(10 22 54 / 0.96)` / `0.78` / `0.62`（ホーム `--site-card-muted` は `ink 80%`） | `--site-card-ink` / `-secondary` / `-muted` | 透明度だけで作る情報階層（`.ink-tier-100` / `.ink-tier-78` / `.ink-tier-60`） |
 
@@ -180,6 +180,7 @@ spacing:
   - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: -0.015em` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
   - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）も基本本文 `400` を基準とします．
   - **最小文字サイズ下限**: 実画面の可読文字は原則 **`11px` 以上**．数値・時計・件数は **`font-variant-numeric: tabular-nums`** を必須とする．
+  - ホームの章ラベル（`01. Apps` など）は `--site-ink`．夜の路面の明るい所でも 4.5:1 を保つため，灰色にしない．
 
 ---
 
@@ -188,7 +189,7 @@ spacing:
 ### Surfaces（ガラス面＋透明層）
 1. **Glass Surfaces (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css) & [src/app/home.css](src/app/home.css):
    - **コンポジタ最適化（`refinements.css`）**: 背面 WebGL2 `PuddleBackdrop` の連続描画と競合しないよう，基底の `.glass` / `.glass-dense` / `.glass-flat` は `backdrop-filter: none`・`.glass-dense::after { content: none; display: none; }`（SVG フィルムグレイン無効）とし，極細 `1px` 境界（`--site-card-line`）と上辺ハイライト（`--site-card-highlight`）で輪郭を立てます．
-   - **ホーム水溜まり層（`home.css` `.puddle-content-flow`）**: `--glass-floor`（ライト `rgb(244 249 250 / .75)` / ダーク `rgb(10 19 29 / .66)`）へ `--city-light` と `--lamp` を混ぜた `150deg` グラデーションを `--site-card` に設定し，`:is(.glass-dense, .glass-flat)` にのみ `backdrop-filter: blur(14px)` と `inset 0 1px var(--site-card-highlight)` を適用します（`refinements.css` で境界線は `color-mix(in srgb, var(--site-ink) 14%, transparent)` に抑制）．
+   - **ホーム水溜まり層（`home.css` `.puddle-content-flow`）**: `--glass-floor`（ライト `rgb(244 249 250 / .75)` / ダーク `rgb(10 19 29 / .66)`）へ `--city-light` と `--lamp` を混ぜた `150deg` グラデーションを `--site-card` に設定し，`:is(.glass-dense, .glass-flat)` にのみ `backdrop-filter: blur(14px)` と `inset 0 1px var(--site-card-highlight)` を適用します．落ち影は付けません．枠（`color-mix(in srgb, var(--site-ink) 14%, transparent)`）・上辺ハイライト・外側の輪は，`home.css` の 1 か所だけで決めます．
    - **入れ子の角丸階層（`design-tokens.css`）**: 外枠カード（`.glass-dense`）**`28px`**（`--site-radius-card`）→ 内側パネル（`.glass`，操作枠・ステージ枠）**`16px`**（`--site-radius-panel`）→ カプセルバッジ・選択ピル **`9999px`**（`--site-radius-tag`）．
    - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表す．本文の一部に背景色を付けない．
 2. **象徴的な背景オーナメント**:
@@ -199,11 +200,13 @@ spacing:
 5. **作品のダイアログ（ホームの「画面を表示」）** — [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css) & `src/sections/appScenes/`:
    - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
    - 共通にするのは，窓の大きさ（幅 `1040px`・高さ `min(90dvh, 800px)`）と，閉じるボタン・下のリンクの位置です．
+   - 開くのは `--dur-base`，閉じるのは `--dur-fast`．閉じる動きが終わるまで中身を残し，終わったら外します（`onExited`）．`overlay` に対応しないブラウザでは，すぐに閉じます．面と背景にぼかしは使いません．
    - 動き続けるもの（Subghost のノッチ，Fomura の録画）には一時停止ボタンを付け，動きを止める設定では，内容の分かる 1 コマで静止します．再現・見本・シミュレータの画面は，画面の中に注記します．
 
 ### Buttons & Controls
 - ホームでは主要な操作に文字色と背景色を反転したボタンを使う．一覧や外部サイトへのリンクは文字と矢印で示し，操作領域の高さを `44px` 以上にする．
-- 押下時は `.press-effect` で `scale(0.95)`・`120ms`．色の切り替え（文字・背景・枠）も `.press-effect` が `--dur-fast` で受け持つ．ほかの項目も動かす部品は，自分の `transition` に `transform` と色を含める．`transition: all` は禁止し，遷移プロパティを明示する．
+- 選んでいるタブの下線は `TabUnderline` の 1 本の線で，文字の幅に合わせて隣のタブへ滑らせる（`--dur-base`・`--ease-in-out`）．折り返した別の行へはすぐ移す．
+- 押下時は `.press-effect` で `scale(0.95)`・`120ms`（紹介ページのボタンも同じ深さ）．色の切り替え（文字・背景・枠）も `.press-effect` が `--dur-fast` で受け持つ．ほかの項目も動かす部品は，自分の `transition` に `transform` と色を含める．`transition: all` は禁止し，遷移プロパティを明示する．
 
 ### Navigation & Forms
 - **Navbar**: Apple 準拠の固定高 `44px`・`max-w-[1024px]` スリムバー，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
@@ -221,8 +224,9 @@ spacing:
 - **横はみ出し防御**: `html, body` に `overflow-x: clip`（`position: sticky` を壊さない）と `viewportFit: 'cover'` を標準適用．
 - **モバイル基準**: `320px`・`390px` で横溢れゼロ，CTA と装飾（惑星等）は垂直領域を分離して干渉させない．
 - **動きの共通規約**:
-  - 曲線：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`，`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`，`--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`（`ease-in` は不使用）．
+  - 曲線：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`，`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`，`--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`（`ease-in` と弾む曲線は不使用．404 の数字のリールだけは，止まる手前でわずかに行き過ぎる）．新しく書く動きでは，曲線を直接書かず，この 3 つから選ぶ（`--site-ease` は `--ease-out` の別名）．
   - 時間：`--dur-press: 120ms` / `--dur-fast: 160ms` / `--dur-base: 240ms` / `--dur-slow: 420ms` / `--dur-enter: 640ms`．
+  - 開閉で高さ・余白を少しずつ動かさない．高さは一度に変え，動きは `opacity` と `transform`（`translate`・`scale`）で付ける．
   - OS の `prefers-reduced-motion: reduce` およびサイト内「動きを止める」スイッチ（`html[data-motion-paused="true"]`）の双方で全連続演出を静止させる．「動きを止める」の間は，登場の演出を一瞬で終わらせて最後の姿を見せる（`animation-play-state: paused` は，透明な最初のコマで止まって中身が消えるので使わない）．
 
 ---
