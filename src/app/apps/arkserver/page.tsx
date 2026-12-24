@@ -82,8 +82,8 @@ export default function ArkServerPage() {
           <details><summary>ライトとダークの外観を見比べる</summary><AppearanceWipe /></details>
         </div>
         <div className={styles.device} id="ark-iphone">
-          <h3>iPhone で見つけて、そのまま再生する</h3>
-          <p>VideoPlayer は同じ Wi-Fi の Mac を自動で見つけます。Mac のアルバムや動画を手元で開け、端末に保存した動画はつながらないときも見られます。</p>
+          <h3>iPhone で再生する、Mac を操作する</h3>
+          <p>VideoPlayer は同じ Wi-Fi の Mac を自動で見つけます。Mac のアルバムや動画を手元で開け、端末に保存した動画はつながらないときも見られます。Mac で再生しているときは、iPhone がリモコンになります。</p>
           <PhoneTour />
         </div>
         <div className={styles.device} id="ark-browser">

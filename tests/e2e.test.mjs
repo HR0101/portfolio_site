@@ -597,7 +597,7 @@ describe('アプリ専用ページ', () => {
     assert.match(arkHtml, /シミュレータ/);
     assert.match(arkHtml, /撮影用の合成映像/);
     assert.match(arkHtml, /aria-label="VideoPlayer（iPhone）の画面を選ぶ"/);
-    for (const shot of ['ios-lock', 'ios-albums', 'ios-home', 'ios-library', 'ios-variants', 'ios-player']) {
+    for (const shot of ['ios-lock', 'ios-albums', 'ios-home', 'ios-library', 'ios-variants', 'ios-player', 'ios-remote']) {
       const response = await fetch(`${BASE_URL}/projects/arkserver-screens/${shot}.webp`);
       assert.equal(response.status, 200, `${shot}.webp が配信されません`);
     }
@@ -615,7 +615,7 @@ describe('アプリ専用ページ', () => {
   });
 
   it('Ark Server の端末別セクション・ミニデモ・外観比較が揃っている', async () => {
-    for (const heading of ['Mac で整理して、見たい場面を探す', 'iPhone で見つけて、そのまま再生する', 'ブラウザで開いて、続きから見る']) {
+    for (const heading of ['Mac で整理して、見たい場面を探す', 'iPhone で再生する、Mac を操作する', 'ブラウザで開いて、続きから見る']) {
       assert.ok(arkHtml.includes(heading), `見出し「${heading}」が見つかりません`);
     }
     for (const demo of ['差分切り替え', 'シーン抽出', '10等分の頭出し', '明るい外観', '暗い外観']) {
