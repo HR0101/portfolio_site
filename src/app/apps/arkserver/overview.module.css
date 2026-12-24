@@ -9,6 +9,12 @@
   --gold-ink: var(--text);
   --teal: var(--muted);
   --gold: var(--muted);
+  /* 画面ツアーと試せるデモ（product.module.css）が使う，選択中の面と文字の色 */
+  --control-fill: var(--text);
+  --control-text: var(--bg);
+  --sea-a: var(--text);
+  --sea-b: var(--text);
+  --glow: 83 97 112;
   width: min(1160px, 90%);
   margin-inline: auto;
   padding-block: 64px 72px;
@@ -20,6 +26,7 @@
   --text: #edf0f3;
   --muted: #b4bec9;
   --bg: #101722;
+  --glow: 180 190 201;
 }
 .page p { color: var(--muted); line-height: 1.85; }
 .nav, .name, .links, .links a { display: flex; align-items: center; }

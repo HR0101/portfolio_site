@@ -1,6 +1,33 @@
 {
-  "generatedAt": "2026-11-23T11:35:05.052Z",
+  "generatedAt": "2026-12-03T13:07:03.806Z",
   "repos": [
+    {
+      "id": 1078327712,
+      "name": "ArkServer",
+      "htmlUrl": "https://github.com/HR0101/ArkServer",
+      "description": "自宅の Mac を個人用メディアサーバーにする SwiftUI 製 macOS アプリ",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-02T17:06:28Z",
+      "topics": [
+        "bonjour",
+        "macos",
+        "media-server",
+        "swiftui"
+      ]
+    },
+    {
+      "id": 1473414254,
+      "name": "gh-ci-bootstrap",
+      "htmlUrl": "https://github.com/HR0101/gh-ci-bootstrap",
+      "description": "新規リポジトリ作成時・初回 push 時に汎用 GitHub Actions CI と基本設定を自動生成するツール",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-03T10:04:20Z",
+      "topics": []
+    },
     {
       "id": 1468476225,
       "name": "homebrew-tap",
@@ -9,7 +36,7 @@
       "language": "Ruby",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-23T08:48:16Z",
+      "updatedAt": "2026-11-27T03:11:17Z",
       "topics": []
     },
     {
@@ -20,7 +47,7 @@
       "language": "Swift",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-20T10:30:57Z",
+      "updatedAt": "2026-11-30T09:08:28Z",
       "topics": [
         "claude-code",
         "codex-cli",
@@ -113,7 +140,7 @@
       "language": "TypeScript",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-19T19:49:24Z",
+      "updatedAt": "2026-11-26T06:00:09Z",
       "topics": []
     },
     {
@@ -124,102 +151,57 @@
       "language": "Python",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-14T14:32:30Z",
+      "updatedAt": "2026-11-29T18:42:12Z",
       "topics": [
         "agent-skills",
         "claude-code",
         "japanese",
         "seminar"
       ]
-    },
-    {
-      "id": 1455044472,
-      "name": "code-unclutter",
-      "htmlUrl": "https://github.com/HR0101/code-unclutter",
-      "description": "多粒度対応 自律型リファクタリング・スキルスイート (Codex / Claude Code / Gemini)",
-      "language": "Python",
-      "stargazersCount": 0,
-      "forksCount": 0,
-      "updatedAt": "2026-11-14T15:18:30Z",
-      "topics": [
-        "antigravity",
-        "claude",
-        "claude-code",
-        "claude-skill",
-        "clean-code",
-        "code-quality",
-        "code-unclutter",
-        "codex",
-        "codex-skill",
-        "gemini",
-        "refactoring"
-      ]
-    },
-    {
-      "id": 1453051946,
-      "name": "company-analysis",
-      "htmlUrl": "https://github.com/HR0101/company-analysis",
-      "description": "業界・希望職種・何次面接か（選考フェーズ）のパターンから選んで一次情報に基づく企業分析と選考対策を行うCodex / Claude両対応スキル＆プラグイン",
-      "language": "Python",
-      "stargazersCount": 1,
-      "forksCount": 0,
-      "updatedAt": "2026-11-11T03:02:12Z",
-      "topics": [
-        "career",
-        "claude",
-        "claude-code",
-        "claude-plugin",
-        "claude-skill",
-        "codex",
-        "codex-plugin",
-        "codex-skill",
-        "company-analysis",
-        "interview-prep"
-      ]
     }
   ],
   "events": [
     {
-      "id": "20999811261",
-      "type": "WatchEvent",
-      "repoName": "RNA4219/anything-frontend-art-direction",
-      "summary": "anything-frontend-art-direction にスターを付けた",
-      "createdAt": "2026-11-23T11:23:42Z"
-    },
-    {
-      "id": "28026322627",
-      "type": "CreateEvent",
-      "repoName": "HR0101/AttendanceSystem",
-      "summary": "AttendanceSystem にブランチを作成",
-      "createdAt": "2026-11-23T08:53:41Z"
-    },
-    {
-      "id": "28020192078",
-      "type": "DeleteEvent",
-      "repoName": "HR0101/AttendanceSystem",
-      "summary": "AttendanceSystem を更新",
-      "createdAt": "2026-11-23T08:10:31Z"
-    },
-    {
-      "id": "20985641078",
+      "id": "22118135167",
       "type": "PullRequestEvent",
-      "repoName": "HR0101/AttendanceSystem",
-      "summary": "AttendanceSystem のプルリクエストを更新",
-      "createdAt": "2026-11-23T08:44:18Z"
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T10:04:18Z"
     },
     {
-      "id": "20985626165",
+      "id": "22115392633",
       "type": "PullRequestEvent",
-      "repoName": "HR0101/AttendanceSystem",
-      "summary": "AttendanceSystem のプルリクエストを更新",
-      "createdAt": "2026-11-23T08:23:36Z"
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T09:36:00Z"
     },
     {
-      "id": "20985280471",
-      "type": "IssueCommentEvent",
-      "repoName": "HR0101/AttendanceSystem",
-      "summary": "AttendanceSystem を更新",
-      "createdAt": "2026-11-23T08:39:55Z"
+      "id": "22114599943",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T09:27:08Z"
+    },
+    {
+      "id": "29004004060",
+      "type": "PushEvent",
+      "repoName": "HR0101/ArkServer",
+      "summary": "ArkServer に1件のコミットをプッシュ",
+      "createdAt": "2026-12-02T01:07:54Z"
+    },
+    {
+      "id": "22111186133",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/gh-ci-bootstrap",
+      "summary": "gh-ci-bootstrap のプルリクエストを更新",
+      "createdAt": "2026-12-03T08:51:55Z"
+    },
+    {
+      "id": "22028389615",
+      "type": "PullRequestEvent",
+      "repoName": "HR0101/ArkServer",
+      "summary": "ArkServer のプルリクエストを更新",
+      "createdAt": "2026-12-02T16:52:03Z"
     }
   ],
   "calendar": null

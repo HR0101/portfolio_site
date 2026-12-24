@@ -7,6 +7,7 @@ import { ScreenTour } from './screen-tour';
 import { PhoneTour } from './phone-tour';
 import { MiniDemos } from './mini-demos';
 import { AppearanceWipe } from './appearance-wipe';
+import { SCREEN_DIR } from './screen-assets';
 import styles from './overview.module.css';
 
 const description = 'Mac に保存した動画と写真を、同じ Wi-Fi の iPhone やブラウザで楽しめる Ark Server の使い方と画面を紹介します。';
@@ -22,8 +23,6 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
-
-const SCREEN_DIR = '/projects/arkserver-screens';
 
 function RepositoryLink({ name }: { name: string }) {
   return (
