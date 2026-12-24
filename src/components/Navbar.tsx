@@ -27,18 +27,40 @@ type NavItem = {
   feature: { title: string; description: string; href: string; image: string; icon?: boolean };
 };
 
+// メガメニュー右側カードの登場遅延（ミリ秒）．リンク群のあと待たせすぎないよう 80ms に抑える
+const MEGA_FEATURE_DELAY_MS = 80;
+
 const appLinks = SWIFT_APPS.filter((app) => app.detailHref).map((app) => ({
   label: app.name, href: app.detailHref!, description: app.platform === 'macos' ? 'macOS アプリ' : 'iPhone アプリ',
 }));
 const featuredApp = {
-  title: 'BusTimeApp', description: '次に乗れるバスが、すぐわかる。',
+  title: 'BusTimeApp', description: '次に乗れるバスが，すぐわかる．',
   href: '/apps/bustimeapp', image: '/projects/bustimeapp.webp', icon: true,
 };
 const featuredWork = {
-  title: 'EkiHub', description: 'みんなが集まりやすい駅を探そう。',
+  title: 'EkiHub', description: 'みんなが集まりやすい駅を探そう．',
   href: '/apps/ekihub', image: '/projects/works/ekihub-hero.webp',
 };
 const NAV_ITEMS: NavItem[] = [
+  { id: 'projects', label: 'Apps', groups: [
+    { title: 'アプリ', links: [
+      { label: 'アプリ一覧', href: '#projects', description: 'iPhone・iPad・Mac の主なプロダクト' },
+      { label: 'その他のアプリ', href: OTHER_APPS_PATH, description: `残りの${OTHER_APPS.length}本をまとめて紹介` },
+      { label: 'ソースコード', href: siteConfig.githubUrl },
+    ] },
+    { title: 'プロダクトを見る', links: appLinks },
+  ], feature: featuredApp },
+  { id: 'works', label: 'Works', groups: [
+    { title: 'Web & Games', links: [
+      { label: '作品一覧', href: '#works', description: 'ブラウザで使える Web サービス' },
+      { label: 'ゲーム一覧', href: GAMES_PATH, description: 'ブラウザで遊べるゲーム' },
+      ...(FEATURES.lab ? [{ label: '実験室', href: LAB_PATH, description: '点・粒子・物理の小さな実験' }] : []),
+      ...WEB_WORKS.map((work) => ({ label: work.name, href: work.detailHref ?? work.url })),
+    ] },
+    { title: 'ブラウザであそぶ', links: GAME_WORKS.map((work) => ({
+      label: work.name, href: work.url, description: work.kind === 'game' ? 'ブラウザゲーム' : undefined,
+    })) },
+  ], feature: featuredWork },
   { id: 'about', label: 'About', groups: [
     { title: 'プロフィール', links: [
       { label: '自己紹介', href: '#about', description: 'Ryuto Hara について' },
@@ -61,25 +83,6 @@ const NAV_ITEMS: NavItem[] = [
     ] },
     { title: '技術を使ったプロダクト', links: appLinks.slice(0, 3) },
   ], feature: featuredWork },
-  { id: 'projects', label: 'Apps', groups: [
-    { title: 'アプリ', links: [
-      { label: 'アプリ一覧', href: '#projects', description: 'iPhone・iPad・Mac の主なプロダクト' },
-      { label: 'その他のアプリ', href: OTHER_APPS_PATH, description: `残りの${OTHER_APPS.length}本をまとめて紹介` },
-      { label: 'ソースコード', href: siteConfig.githubUrl },
-    ] },
-    { title: 'プロダクトを見る', links: appLinks },
-  ], feature: featuredApp },
-  { id: 'works', label: 'Works', groups: [
-    { title: 'Web & Games', links: [
-      { label: '作品一覧', href: '#works', description: 'ブラウザで使える Web サービス' },
-      { label: 'ゲーム一覧', href: GAMES_PATH, description: 'ブラウザで遊べるゲーム' },
-      ...(FEATURES.lab ? [{ label: '実験室', href: LAB_PATH, description: '点・粒子・物理の小さな実験' }] : []),
-      ...WEB_WORKS.map((work) => ({ label: work.name, href: work.detailHref ?? work.url })),
-    ] },
-    { title: 'ブラウザであそぶ', links: GAME_WORKS.map((work) => ({
-      label: work.name, href: work.url, description: work.kind === 'game' ? 'ブラウザゲーム' : undefined,
-    })) },
-  ], feature: featuredWork },
   { id: 'github', label: 'GitHub', groups: [
     { title: 'オープンソース', links: [
       { label: '開発アクティビティ', href: '#github', description: '日々の開発とコントリビューション' },
@@ -89,7 +92,7 @@ const NAV_ITEMS: NavItem[] = [
     { title: 'コードを読む', links: SWIFT_APPS.filter((app) => app.detailHref).map((app) => ({
       label: app.name, href: `${siteConfig.githubUrl}/${app.repositories[0].name}`,
     })) },
-  ], feature: { title: 'Subghost', description: 'AI CLI のタスク状態を、Mac のノッチに。', href: '/apps/subghost', image: '/projects/subghost.webp', icon: true } },
+  ], feature: { title: 'Subghost', description: 'AI CLI のタスク状態を，Mac のノッチに．', href: '/apps/subghost', image: '/projects/subghost.webp', icon: true } },
   { id: 'contact', label: 'Contact', groups: [
     { title: 'お問い合わせ', links: [
       { label: 'メッセージを送る', href: '#contact', description: 'ご相談・ご質問はこちらから' },
@@ -135,7 +138,7 @@ export function Navbar() {
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sectionIds = useMemo(() => ['hero', ...NAV_ITEMS.flatMap((item) => item.id === 'contact' ? ['profile', item.id] : [item.id])], []);
+  const sectionIds = useMemo(() => ['hero', ...NAV_ITEMS.flatMap((item) => item.id === 'about' ? [item.id, 'profile'] : [item.id])], []);
   const activeSectionId = useActiveSection(sectionIds);
   // プロフィールを読んでいる間は，その入口がある About に印を付ける．
   const activeNavId = activeSectionId === 'profile' ? 'about' : activeSectionId;
@@ -238,11 +241,11 @@ export function Navbar() {
         if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
       }}
     >
-      <div className="navbar-bar max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/#hero" data-magnetic onClick={closeMenu} aria-label="ホームへ戻る" className="inline-flex min-h-11 items-center font-semibold text-lg tracking-tight text-ink dark:text-night-ink">
-          {siteConfig.displayName}<span className="text-subtle">.</span>
+      <div className="navbar-bar max-w-[1120px] mx-auto px-6 h-11 flex items-center justify-between">
+        <Link href="/#hero" data-magnetic onClick={closeMenu} aria-label="ホームへ戻る" className="inline-flex min-h-11 items-center font-semibold text-[15px] tracking-[-0.02em] text-ink dark:text-night-ink">
+          {siteConfig.displayName}<span className="text-subtle dark:text-night-subtle">.</span>
         </Link>
-        <nav className="relative hidden md:flex items-center gap-1" aria-label="メインナビゲーション">
+        <nav className="relative hidden md:flex items-center gap-3" aria-label="メインナビゲーション">
           <span
             className="nav-section-marker"
             data-visible={sectionMarker.isVisible}
@@ -284,16 +287,16 @@ export function Navbar() {
                 }
               }}
             >
-              <RollLabel text={item.label} /><ChevronDown size={12} aria-hidden="true" />
+              <RollLabel text={item.label} /><ChevronDown size={10} aria-hidden="true" />
             </button>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub プロフィールを開く" className="group inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft transition-colors">
+          <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub プロフィールを開く" className="press-effect group inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft transition-colors">
             <GitHubIcon className="w-5 h-5" />
           </a>
           <ThemeToggle />
-          <button ref={menuButtonRef} type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-subtle dark:text-night-subtle md:hidden" aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMenuOpen((value) => !value); setOpenId(null); }}>
+          <button ref={menuButtonRef} type="button" className="press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle md:hidden" aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation" onClick={() => { setIsMenuOpen((value) => !value); setOpenId(null); }}>
             {/* 開閉が変わるたびに作り直し，回りながら三本線と×が入れ替わる */}
             <span key={isMenuOpen ? 'close' : 'open'} className="icon-swap" aria-hidden="true">
               {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -308,7 +311,7 @@ export function Navbar() {
         ref={(node) => { if (node) node.inert = !openId || isMenuOpen; }}
       >
         <div className="nav-collapse-inner">
-          <nav key={displayedId} id={`mega-panel-${displayedId}`} className="mega-layout max-w-6xl mx-auto px-6" data-switching={isSwitching} style={{ '--feature-delay': `${navLinkDelay(displayedItem.groups.reduce((count, group) => count + group.links.length, 0) - 1) + NAV_MOTION.linkStepMs}ms` } as CSSProperties} aria-label={`${displayedItem.label} の詳細`}>
+          <nav key={displayedId} id={`mega-panel-${displayedId}`} className="mega-layout max-w-[1120px] mx-auto px-6" data-switching={isSwitching} style={{ '--feature-delay': `${MEGA_FEATURE_DELAY_MS}ms` } as CSSProperties} aria-label={`${displayedItem.label} の詳細`}>
             {renderDetails(displayedItem)}
           </nav>
         </div>

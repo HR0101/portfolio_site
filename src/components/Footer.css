@@ -1,27 +1,59 @@
-.site-footer { overflow:clip; background:var(--site-surface-soft); color:var(--site-ink); padding:64px 24px 32px; }
-.site-footer-inner { max-width:1120px; margin:auto; }
-.site-footer-top { display:flex; justify-content:space-between; align-items:start; gap:32px; padding-bottom:48px; }
-.site-footer-brand > a { display:inline-block; font-size:24px; font-weight:700; letter-spacing:-.055em; }
+.site-footer {
+  position:relative;
+  z-index:10;
+  overflow-x:clip;
+  overflow-y:visible;
+  border-top:0;
+  color:var(--site-ink);
+  padding:64px 24px 32px;
+  /* 路地の終わり（2026-12-02）：フッターは雨の当たらない軒下の乾いた地面．
+     水溜まりの境界線を上端のグラデーションで柔らかく溶かし，上から玄関灯の暖かい光が落ちる */
+  --footer-lamp:rgb(255 196 128 / .1);
+  background:
+    radial-gradient(60% 220px at 50% 10%, var(--footer-lamp), transparent 72%),
+    var(--site-surface-soft);
+}
+.site-footer::before {
+  content:'';
+  position:absolute;
+  inset:auto 0 100%;
+  height:clamp(48px, 6vw, 76px);
+  pointer-events:none;
+  background:linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--site-surface-soft) 24%, transparent) 38%,
+    color-mix(in srgb, var(--site-surface-soft) 68%, transparent) 74%,
+    var(--site-surface-soft) 100%
+  );
+}
+.dark .site-footer { --footer-lamp:rgb(255 176 96 / .12); }
+.site-footer-inner { max-width:var(--apple-width-editorial, 980px); margin:auto; }
+.site-footer-top { display:flex; flex-direction:column; gap:32px; padding-bottom:40px; border-bottom:1px solid var(--site-line); }
+.site-footer-brand { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 24px; }
+.site-footer-brand > a { display:inline-flex; align-items:center; min-height:44px; font-size:21px; font-weight:600; letter-spacing:-.025em; }
 .site-footer-brand > a span { display:inline-block; color:var(--site-accent); transition:translate .45s cubic-bezier(.34, 1.56, .64, 1); }
 /* 名前にホバーすると，最後の点だけが小さく跳ねる */
 .site-footer-brand > a:is(:hover, :focus-visible) span { translate:0 -5px; }
-.site-footer-brand p { margin-top:12px; color:var(--site-muted); font-size:13px; }
-.site-footer-nav { display:flex; flex-wrap:wrap; gap:12px 24px; padding-top:8px; }
-.site-footer-nav a { color:var(--site-muted); font-size:12px; transition:color .2s; }
-.site-footer-nav a:is(:hover, :focus-visible) { color:var(--site-ink); }
+.site-footer-brand p { margin:0; color:var(--site-muted); font-size:13px; font-weight:400; }
+.site-footer-directory { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:24px 32px; }
+.site-footer-col-title { margin:0 0 8px; color:var(--site-ink); font-size:12px; font-weight:600; letter-spacing:-.01em; }
+.site-footer-col ul { margin:0; padding:0; list-style:none; display:grid; gap:2px; }
+.site-footer-directory a { display:inline-flex; align-items:center; min-height:44px; padding:4px 0; color:var(--site-muted); font-size:12px; font-weight:400; line-height:1.5; transition:color .2s; }
+.site-footer-directory a:is(:hover, :focus-visible) { color:var(--site-ink); }
 .site-footer-bottom { display:flex; align-items:end; justify-content:space-between; gap:24px; padding-top:24px; border-top:1px solid var(--site-line); }
 .site-footer-meta { color:var(--site-muted); font-size:11px; line-height:1.8; }
 .site-footer-meta p + p { margin-top:4px; }
-.site-footer-meta kbd { padding:2px 5px; border:1px solid var(--site-line); border-radius:5px; font:inherit; }
-.site-footer-social { display:flex; align-items:center; gap:2px; }
+.site-footer-meta kbd { padding:2px 5px; border:1px solid var(--site-line); border-radius:2px; font:inherit; }
+.site-footer-social { display:flex; flex-wrap:wrap; align-items:center; gap:8px 4px; }
 /* 上の段（名前・ひとこと・リンク）は，画面に入るところで順に浮かび上がる */
 @supports (animation-timeline: view()) {
-  .site-footer-brand > *, .site-footer-nav a { animation:footer-rise linear both; animation-timeline:view(); animation-range:entry 10% entry 90%; }
+  .site-footer-brand > *, .site-footer-directory a { animation:footer-rise linear both; animation-timeline:view(); animation-range:entry 10% entry 90%; }
 }
 /* ホバーで使う translate とぶつからないよう，transform で動かす */
 @keyframes footer-rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
 /* 大きな名前：HTMLを残したまま準備し，描画に成功したら粒子へ置き換える． */
-.footer-wordmark { position:relative; overflow:hidden; margin:-.15em 0 28px -.04em; padding-top:.15em; padding-bottom:.09em; color:var(--site-ink); font-size:clamp(56px, 18vw, 246px); font-weight:700; line-height:.92; letter-spacing:-.07em; white-space:nowrap; user-select:none; }
+.footer-wordmark { position:relative; overflow:hidden; margin:-.15em 0 28px -.04em; padding-top:.15em; padding-bottom:.09em; color:var(--site-ink); font-size:clamp(38px, 12.2vw, 168px); font-weight:700; line-height:.92; letter-spacing:-.07em; white-space:nowrap; user-select:none; }
 .footer-wordmark-text { position:relative; display:flex; }
 .footer-wordmark-canvas { position:absolute; left:calc(-1 * var(--particle-padding)); top:calc(-1 * var(--particle-padding)); width:calc(100% + 2 * var(--particle-padding)); height:calc(100% + 2 * var(--particle-padding)); max-width:none; opacity:0; pointer-events:none; }
 .footer-wordmark[data-particle-ready] { overflow:visible; }
@@ -33,26 +65,58 @@
 .footer-wordmark-char.is-accent { color:var(--site-accent); }
 /* 日本時間の時計：コロンが静かに瞬き，分が変わると数字が下から差し替わる */
 .footer-clock { display:inline-flex; align-items:baseline; gap:8px; margin-right:12px; color:var(--site-muted); font-size:11px; white-space:nowrap; }
-.footer-clock-time { display:inline-flex; color:var(--site-ink); font:400 12px/1 var(--font-mono); font-variant-numeric:tabular-nums; }
+/* 時計は押せる（時間帯を試す）．押せると分かるよう，細い線の枠と，今の時間帯の名前・しるしを添える．
+   見える枠は 32px，押せる範囲は ::before で上下に広げて 44px にする（行の高さは変えない） */
+.footer-clock-button { position:relative; display:inline-flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; border:1px solid var(--site-line); border-radius:4px; background:none; color:inherit; font:inherit; cursor:pointer; transition:border-color var(--dur-fast) ease, background-color var(--dur-fast) ease; }
+.footer-clock-button::before { content:''; position:absolute; inset:-6px 0; }
+.footer-clock-band { display:inline-flex; align-items:center; gap:4px; padding-left:8px; border-left:1px solid var(--site-line); color:var(--site-ink); font-size:11px; }
+.footer-clock-button[data-time-trial] { border-color:var(--site-accent); }
+.footer-clock-button[data-time-trial] :is(.footer-clock-time, .footer-clock-band) { color:var(--site-accent); }
+/* 背景の動きを一時停止するボタン：時計ボタンと高さ・線・押し心地をそろえる（見える枠 32px・押せる範囲 44px） */
+.footer-motion-button { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:32px; margin-right:8px; padding:4px 10px; border:1px solid var(--site-line); border-radius:4px; background:none; color:var(--site-muted); font-size:11px; white-space:nowrap; cursor:pointer; transition:border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.footer-motion-button::before { content:''; position:absolute; inset:-6px 0; }
+.footer-motion-button[data-motion-paused='true'] { border-color:var(--site-accent); color:var(--site-accent); }
+@media (hover:hover) and (pointer:fine) {
+  .footer-clock-button:hover, .footer-motion-button:hover { border-color:var(--site-muted); background:color-mix(in srgb, var(--site-ink) 5%, transparent); color:var(--site-ink); }
+}
+.footer-clock-time { display:inline-flex; color:var(--site-ink); font:600 12px/1 var(--font-mono); font-variant-numeric:tabular-nums; }
 .footer-clock-digits { display:inline-block; animation:footer-clock-tick .6s var(--site-ease) both; }
 .footer-clock-colon { animation:footer-clock-blink 2s steps(1, end) infinite; }
 @keyframes footer-clock-tick { from { opacity:0; translate:0 60%; } to { opacity:1; translate:0 0; } }
 @keyframes footer-clock-blink { 50% { opacity:.25; } }
+@media (max-width:833px) {
+  .site-footer-directory { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; }
+}
 @media (max-width:600px) {
   .site-footer { padding-top:48px; }
-  .site-footer-top { flex-direction:column; gap:28px; padding-bottom:32px; }
-  .site-footer-nav { gap:12px 20px; }
+  .site-footer-top { gap:28px; padding-bottom:32px; }
   /* 右下に固定した「先頭へ戻る」ボタンと重ならないよう，下に余白を取る */
   .site-footer { padding-bottom:96px; }
   .site-footer-bottom { flex-direction:column-reverse; align-items:start; gap:16px; }
   .footer-wordmark { margin-bottom:20px; }
   .footer-clock { margin-right:4px; }
 }
+@media (max-width:480px) {
+  .site-footer-directory { grid-template-columns:minmax(0, 1fr); gap:20px; }
+}
 @media (prefers-reduced-motion:reduce) {
-  .site-footer-nav a { transition:none; }
-  .site-footer-nav a:is(:hover, :focus-visible) { translate:none; }
+  .site-footer-directory a { transition:none; }
+  .site-footer-directory a:is(:hover, :focus-visible) { translate:none; }
   .footer-wordmark-char, .footer-wordmark.is-visible .footer-wordmark-char:hover { translate:none; rotate:none; transition:none; }
-  .footer-clock-digits, .footer-clock-colon, .site-footer-brand > *, .site-footer-nav a { animation:none; }
+  .footer-clock-digits, .footer-clock-colon, .site-footer-brand > *, .site-footer-directory a { animation:none; }
+  .footer-clock-button, .footer-motion-button { transition:none; }
   .site-footer-brand > a span { transition:none; }
   .site-footer-brand > a:is(:hover, :focus-visible) span { translate:none; }
 }
+html[data-motion-paused='true'] .site-footer-directory a,
+html[data-motion-paused='true'] .footer-clock-button,
+html[data-motion-paused='true'] .footer-motion-button,
+html[data-motion-paused='true'] .site-footer-brand > a span { transition:none; }
+html[data-motion-paused='true'] .site-footer-directory a:is(:hover, :focus-visible),
+html[data-motion-paused='true'] .site-footer-brand > a:is(:hover, :focus-visible) span { translate:none; }
+html[data-motion-paused='true'] .footer-wordmark-char,
+html[data-motion-paused='true'] .footer-wordmark.is-visible .footer-wordmark-char:hover { translate:none; rotate:none; transition:none; }
+html[data-motion-paused='true'] .footer-clock-digits,
+html[data-motion-paused='true'] .footer-clock-colon,
+html[data-motion-paused='true'] .site-footer-brand > *,
+html[data-motion-paused='true'] .site-footer-directory a { animation:none !important; opacity:1; transform:none; }

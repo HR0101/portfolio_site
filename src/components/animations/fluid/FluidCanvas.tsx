@@ -6,6 +6,13 @@ import {
   FLUID_MEASURE_FRAMES,
   FLUID_QUALITY_TIERS,
   FLUID_STROKE_GAP_MS,
+  FLUID_TAP_SCALE,
+  FLUID_TOUCH_GAP_MS,
+  FLUID_TOUCH_SCALE,
+  FLUID_TOUCH_SELECTOR,
+  FLUID_TOUCH_STRENGTH,
+  getFluidBurst,
+  getFluidScrollSplash,
   advanceFluidVelocity,
   getFluidBrushRadiusPx,
   getFluidLayerOpacity,
@@ -15,16 +22,20 @@ import {
   getNextQualityTier,
   isFluidAsleep,
   isFluidStroke,
+  isFluidTap,
   pickInitialQualityTier,
   shouldSkipFrame,
   type FluidPoint,
+  type FluidSplash,
   type FluidVelocity,
 } from '../../../lib/animations/fluid';
+import { subscribeToScroll } from '../../../lib/scrollObserver';
 import { PRELOADING_CLASS } from '../../../lib/preloader';
 import { createFluidEngine, type FluidEngine } from './fluidEngine';
 import styles from './FluidCanvas.module.css';
 
 // 流体カーソルの本体（WebGL）．FluidCursor が最初のマウスの動きのあとに別チャンクとして読み込む．
+// マウスの移動のほか，押す（放射状のしぶき）・リンクやボタンにさわる（小さなしぶき）・スクロール（ページに引きずられる筋）でも同じ流体が反応する．
 // 動きが止まってバッファの重みが十分薄れたら描画を止めて眠り（canvas も隠す），次のマウスの動きで起きる．
 
 // 大きさの変化を受けて作り直すまでの待ち時間（ms）．ウィンドウを引き伸ばしている間は作り直さない
@@ -33,10 +44,14 @@ const RESIZE_DEBOUNCE_MS = 150;
 const MEASURE_MAX_FRAME_MS = 100;
 // 画面の大きさがこれ以上変わったら作り直す（px）
 const RESIZE_THRESHOLD_PX = 1;
+// スクロールの筋を出すのは，カーソルがこの時間内に動いていたときだけ（ms．放っておいたカーソルの下では出さない）
+const SCROLL_POINTER_FRESH_MS = 4000;
 
 interface FluidCanvasProps {
-  // 最初に動いたときのマウスの位置
+  // 最初に動いたときのマウスの位置（タップで起きたときは，タップした位置）
   startPoint: FluidPoint;
+  // タップで起きたとき true．起きてすぐ，その位置に波紋を出す
+  startWithTap?: boolean;
   // 使えない環境だったとき（WebGL2 が無い等）に呼ぶ．呼ばれた側が canvas を外し，二度と出さない
   onUnavailable: () => void;
 }
@@ -45,10 +60,11 @@ interface DeviceMemoryNavigator extends Navigator {
   deviceMemory?: number;
 }
 
-export default function FluidCanvas({ startPoint, onUnavailable }: FluidCanvasProps) {
+export default function FluidCanvas({ startPoint, startWithTap = false, onUnavailable }: FluidCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // 最初の描画時の値だけを使う（親の再描画で効果を作り直さない）
   const startPointRef = useRef(startPoint);
+  const startWithTapRef = useRef(startWithTap);
   const onUnavailableRef = useRef(onUnavailable);
 
   useEffect(() => {
@@ -182,7 +198,69 @@ export default function FluidCanvas({ startPoint, onUnavailable }: FluidCanvasPr
       if (!frame && engine && !document.hidden) frame = requestAnimationFrame(tick);
     };
 
-    // document に張るリスナーは，この passive な pointermove の 1 本だけ
+    // しぶき（押す・さわる・スクロール）：同じ流体へ足して，起こす
+    const addSplashes = (splashes: readonly FluidSplash[]) => {
+      if (!engine || splashes.length === 0 || root.classList.contains(PRELOADING_CLASS)) return;
+      engine.splash(splashes);
+      lastBrushMs = performance.now();
+      setShown(true);
+      canvas.style.opacity = '1';
+      requestFrame();
+    };
+
+    // 押したとき：押した点から外へ広がる（マウスの左ボタンだけ）．筋の向きは押すたびに少し回す
+    let burstTurn = 0;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      burstTurn += 0.7;
+      addSplashes(getFluidBurst({ x: event.clientX, y: event.clientY }, 1, 1, burstTurn));
+    };
+
+    // 指でタップしたとき（スマホ・タブレット・ペン）：動かさずに短く離したら，その場所に波紋．なぞる・スクロールでは出さない
+    let touchDown: (FluidPoint & { timeMs: number }) | null = null;
+    const handleTouchDown = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') return;
+      touchDown = { x: event.clientX, y: event.clientY, timeMs: performance.now() };
+    };
+    const handleTouchUp = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' || !touchDown) return;
+      const up = { x: event.clientX, y: event.clientY, timeMs: performance.now() };
+      const isTap = isFluidTap(touchDown, up);
+      touchDown = null;
+      if (!isTap) return;
+      burstTurn += 0.7;
+      addSplashes(getFluidBurst(up, FLUID_TAP_SCALE, 1, burstTurn));
+    };
+
+    // リンクやボタンにさわったとき：小さなしぶき（同じものの中を動くあいだは出さない）
+    let touchedElement: Element | null = null;
+    let lastTouchMs = Number.NEGATIVE_INFINITY;
+    const handlePointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+      const touchable = event.target.closest(FLUID_TOUCH_SELECTOR);
+      if (!touchable || touchable === touchedElement) {
+        if (!touchable) touchedElement = null;
+        return;
+      }
+      touchedElement = touchable;
+      const nowMs = performance.now();
+      if (nowMs - lastTouchMs < FLUID_TOUCH_GAP_MS) return;
+      lastTouchMs = nowMs;
+      addSplashes(getFluidBurst({ x: event.clientX, y: event.clientY }, FLUID_TOUCH_SCALE, FLUID_TOUCH_STRENGTH, nowMs / 300));
+    };
+
+    // スクロールしたとき：カーソルの下の流体が，ページに引きずられて筋を引く（カーソルが最近動いていたときだけ）
+    let lastScrollY = window.scrollY;
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      const deltaY = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+      if (performance.now() - lastEventMs > SCROLL_POINTER_FRESH_MS) return;
+      const scrollSplash = getFluidScrollSplash(pointer, deltaY);
+      if (scrollSplash) addSplashes([scrollSplash]);
+    };
+
+    // document に張るリスナーは，passive な pointermove・pointerdown・pointerover と，共有のスクロールの購読
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       if (root.classList.contains(PRELOADING_CLASS)) return;
@@ -222,7 +300,18 @@ export default function FluidCanvas({ startPoint, onUnavailable }: FluidCanvasPr
     }
 
     document.addEventListener('pointermove', handlePointerMove, { passive: true, signal });
+    document.addEventListener('pointerdown', handlePointerDown, { passive: true, signal });
+    document.addEventListener('pointerover', handlePointerOver, { passive: true, signal });
+    document.addEventListener('pointerdown', handleTouchDown, { passive: true, signal });
+    document.addEventListener('pointerup', handleTouchUp, { passive: true, signal });
+    document.addEventListener('pointercancel', () => { touchDown = null; }, { passive: true, signal });
+    // スクロールの購読はサイト全体で 1 本（subscribeToScroll）
+    const unsubscribeScroll = subscribeToScroll(handleScroll);
+    signal.addEventListener('abort', unsubscribeScroll);
     document.addEventListener('visibilitychange', handleVisibilityChange, { signal });
+
+    // タップで起きたときは，そのタップの場所にすぐ波紋を出す
+    if (startWithTapRef.current) addSplashes(getFluidBurst(startPointRef.current, FLUID_TAP_SCALE, 1, burstTurn));
 
     // WebGL のコンテキストが失われたら止め，戻ったら作り直す（失われている間は何も出さない）
     canvas.addEventListener('webglcontextlost', (event) => {

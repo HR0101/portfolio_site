@@ -13,10 +13,10 @@
 /* Contribution Graph の吹き出し：マスの上に現れ，隣のマスへは滑って移る */
 .contribution-tooltip { position: absolute; z-index: 5; pointer-events: none; translate: -50% calc(-100% - 10px); transition: left .18s cubic-bezier(.22, 1, .36, 1), top .18s cubic-bezier(.22, 1, .36, 1); animation: contribution-tooltip-in .28s cubic-bezier(.34, 1.56, .64, 1) both; }
 .contribution-tooltip::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; background: var(--color-ink); rotate: 45deg; translate: -50% 0; border-radius: 1px; }
-.contribution-tooltip-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 10px; background: var(--color-ink); color: #fff; font-size: 11px; line-height: 1.4; white-space: nowrap; box-shadow: 0 10px 24px -14px rgb(0 0 0 / 45%); }
+.contribution-tooltip-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 4px; background: var(--color-ink); color: #fff; font-size: 11px; line-height: 1.4; white-space: nowrap; box-shadow: 0 10px 24px -14px rgb(0 0 0 / 45%); }
 /* 日付が変わったら，吹き出しの面はそのままで文字だけを差し替える */
 .contribution-tooltip-body > * { animation: contribution-tooltip-swap .25s ease both; }
-.contribution-tooltip-body strong { font-weight: 600; }
+.contribution-tooltip-body strong { font-weight: 700; }
 .contribution-tooltip-body span { color: #c9ced6; font-size: 10px; }
 .dark .contribution-tooltip::after, .dark .contribution-tooltip-body { background: #f5f5f7; }
 .dark .contribution-tooltip-body { color: #1d1d1f; }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { DotPillLink } from '../components/animations/DotPillLink';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { useInView } from '../hooks/useInView';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { resizeArtworkUrl } from '../lib/edge/appleMusic';
@@ -10,6 +10,8 @@ import { fetchRecentMusic, type RecentMusicResponse } from '../services/musicSer
 import { staggerDelay } from '../lib/choreography';
 import styles from './RecentMusic.module.css';
 
+// Profile 内の基本仕様ブロックを監視し，取得前・未設定時は空のカードや余分な高さを出さない
+export const RECENT_MUSIC_OBSERVER_SELECTOR = '[data-testid="profile-specs"]';
 const MUSIC_ROW_STEP_MS = 40;
 // 大きなジャケット（CSS 上で約 184px）を 2 倍の細かさで出すための取得サイズ
 const SLEEVE_ARTWORK_SIZE = 360;
@@ -22,11 +24,11 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const clampPointer = (value: number) => Math.min(POINTER_RANGE, Math.max(-POINTER_RANGE, value));
 
 // 最近聴いた曲：いちばん上の曲を大きなレコード盤つきのジャケットで見せ，下の一覧で選んだ曲に切り替える．
-// 5 曲ぶんの場面は常に DOM に置き（読み上げ・検索のため），選んだ 1 曲だけを重ねて出す．
+// 15 曲ぶんの場面は常に DOM に置き（読み上げ・検索のため），選んだ 1 曲だけを重ねて出す．
 // 切り替えは CSS の transition なので，連続して選んでも現在の状態から続く．
 export function RecentMusic() {
-  // 集計行を監視し，読み込み用の枠や高さをページへ追加しない．
-  const { isInView } = useInView<HTMLDListElement>(0, false, '[data-testid="profile-stats"]', '200px');
+  // 基本情報行を監視し，読み込み用の枠や高さをページへ追加しない．
+  const { isInView } = useInView<HTMLDListElement>(0, false, RECENT_MUSIC_OBSERVER_SELECTOR, '200px');
   const [data, setData] = useState<RecentMusicResponse | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   // 最初の描画のあと 1 度だけ true にして，レコード盤をジャケットの陰から滑り出させる
@@ -72,8 +74,14 @@ export function RecentMusic() {
   const total = tracks.length;
 
   return (
-    <div className={styles.block} data-testid="recent-music" data-ready={isReady ? 'true' : 'false'}>
-      <h3 className={styles.heading}>最近聴いた曲</h3>
+    <SurfaceCard
+      padding="lg"
+      className={styles.card}
+    >
+      <div className={styles.block} data-testid="recent-music" data-ready={isReady ? 'true' : 'false'}>
+        <div className={styles.headingRow}>
+          <h3 className={`${styles.heading} ink-tier-100`}>最近聴いた曲</h3>
+        </div>
 
       <div
         className={styles.stage}
@@ -127,16 +135,17 @@ export function RecentMusic() {
                 {track.album && <p className={styles.trackAlbum}>{track.album}</p>}
                 {track.url && (
                   <div className={styles.open}>
-                    <DotPillLink
+                    <a
                       href={track.url}
-                      external
-                      size="sm"
+                      className="portfolio-text-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       tabIndex={isActive ? undefined : -1}
                       aria-label={`${track.title}を Apple Music で開く`}
-                      icon={<ArrowUpRight size={14} aria-hidden="true" />}
                     >
                       Apple Music で開く
-                    </DotPillLink>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
                   </div>
                 )}
               </div>
@@ -171,7 +180,8 @@ export function RecentMusic() {
           </li>
         ))}
       </ol>
-      <p className={styles.note}>Apple Music の再生履歴です．数分おきに更新されます．</p>
-    </div>
+        <p className={`${styles.note} ink-tier-60`}>Apple Music の再生履歴です．数分おきに更新されます．</p>
+      </div>
+    </SurfaceCard>
   );
 }

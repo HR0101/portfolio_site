@@ -1,11 +1,18 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { CARD_ENTRANCE_DURATION_MS, CARD_ENTRANCE_EASING, cardEntranceFrames, type CardDirection } from '../lib/cardMotion';
 import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 
-// 詳細ページの静的な見出しやカードを、一度だけスクロールに合わせて現す。
-// 既存の Reveal や操作デモとは別の要素を動かし、JS 無効時も内容を隠さない。
+// 詳細ページの静的な見出しやカードを，一度だけスクロールに合わせて現す．
+// 3 列グリッドのカードが左右にすれ違って衝突しないよう，カードは下からの短い縦フェード（blur 4px）に統一する．
+const PRODUCT_CARD_DURATION_MS = 300;
+const PRODUCT_CARD_STAGGER_MS = 100;
+const PRODUCT_CARD_MAX_STAGGER_INDEX = 3;
+const PRODUCT_CARD_OFFSET_PX = 12;
+const PRODUCT_CARD_BLUR_PX = 4;
+const PRODUCT_HEADING_DURATION_MS = 520;
+const PRODUCT_MOTION_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
+
 export function ProductMotion() {
   const marker = useRef<HTMLSpanElement>(null);
 
@@ -17,21 +24,6 @@ export function ProductMotion() {
     const elements = Array.from(root.querySelectorAll<HTMLElement>('[data-product-enter]'));
     const completed = new WeakSet<Element>();
     const animations = new Set<Animation>();
-    const markedCards = new Set<HTMLElement>();
-    // Mark cards before they intersect so a navigation snapshot can recognize
-    // them even when the destination has not been visited yet.
-    elements.forEach(element => {
-      const siblings = (element.closest('ul') ?? element.parentElement)?.querySelectorAll('[data-product-enter]');
-      const index = siblings ? Array.from(siblings).indexOf(element) : 0;
-      const declared = element.dataset.productEnter;
-      const variant = declared === 'left' || declared === 'right' || declared === 'heading'
-        ? declared
-        : element.matches('h1, h2, h3, p, span') ? '' : index % 2 === 0 ? 'left' : 'right';
-      if (variant === 'left' || variant === 'right') {
-        element.dataset.cardReveal = variant;
-        markedCards.add(element);
-      }
-    });
     let observer: IntersectionObserver | undefined;
 
     const configure = () => {
@@ -49,19 +41,23 @@ export function ProductMotion() {
           if (!element.animate) return;
           const siblings = (element.closest('ul') ?? element.parentElement)?.querySelectorAll('[data-product-enter]');
           const index = siblings ? Array.from(siblings).indexOf(element) : 0;
-          const variant = element.dataset.cardReveal || element.dataset.productEnter || '';
-          const isCard = variant === 'left' || variant === 'right';
-          const from: Keyframe = variant === 'left'
-            ? { opacity: 0.1, translate: '-32px 0' }
-            : variant === 'right'
-              ? { opacity: 0.1, translate: '32px 0' }
-              : variant === 'heading'
-                ? { opacity: 0.1, translate: '0 30px', clipPath: 'inset(0 0 100% 0)' }
-                : { opacity: 0.15, translate: '0 38px', scale: '0.96' };
-          const animation = element.animate(
-            isCard ? cardEntranceFrames(variant as CardDirection, window.innerWidth <= 760) : [from, { opacity: 1, translate: '0 0', scale: '1', clipPath: 'inset(0)' }],
-            { duration: isCard ? CARD_ENTRANCE_DURATION_MS : 950, delay: Math.min(index, 3) * (isCard ? 140 : 100), easing: isCard ? CARD_ENTRANCE_EASING : 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' },
-          );
+          const declared = element.dataset.productEnter || '';
+          const isHeading = declared === 'heading' || element.matches('h1, h2, h3, p, span');
+          const keyframes: Keyframe[] = isHeading
+            ? [
+                { opacity: 0.1, transform: 'translateY(18px)', clipPath: 'inset(0 0 100% 0)' },
+                { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0)' },
+              ]
+            : [
+                { opacity: 0, transform: `translateY(${PRODUCT_CARD_OFFSET_PX}px)`, filter: `blur(${PRODUCT_CARD_BLUR_PX}px)` },
+                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
+              ];
+          const animation = element.animate(keyframes, {
+            duration: isHeading ? PRODUCT_HEADING_DURATION_MS : PRODUCT_CARD_DURATION_MS,
+            delay: Math.min(index, PRODUCT_CARD_MAX_STAGGER_INDEX) * PRODUCT_CARD_STAGGER_MS,
+            easing: PRODUCT_MOTION_EASING,
+            fill: 'backwards',
+          });
           animations.add(animation);
           animation.onfinish = () => animations.delete(animation);
           animation.oncancel = () => animations.delete(animation);
@@ -76,7 +72,6 @@ export function ProductMotion() {
     return () => {
       observer?.disconnect();
       animations.forEach((animation) => animation.cancel());
-      markedCards.forEach(element => { delete element.dataset.cardReveal; });
       motion.removeEventListener('change', configure);
       unsubscribeMotion();
     };

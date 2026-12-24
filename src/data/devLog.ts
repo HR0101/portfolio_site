@@ -11,30 +11,30 @@ export interface DevLogEntry {
   };
 }
 
-// git log の cb6a1d9 を基準とした作業ツリーの差分を確認して手動で記録する．
-// API やコミット日時から生成せず，新しい日付の記録を先頭へ追加する．
+// このサイトで実際に変更した内容を，新しい順に3件掲載する。
 export const devLog: readonly DevLogEntry[] = [
   {
-    id: 'processExhibits',
-    date: '2026-11-09',
-    title: '制作工程の再現と操作録画を追加',
-    change: 'Skills に BusTimeApp の工程の再現，Works に EkiHub の路線図の再現，Apps に BusTimeApp の操作録画を追加しました．',
-    benefit: '入力から結果までの流れとアプリの操作を，再現・録画の注記と一緒に確認できます．',
-    link: { href: '/#skills', label: '制作工程を見る' },
+    id: 'appOverview',
+    date: '2026-12-13',
+    title: '作品紹介を短く，読みやすく',
+    change: '主なアプリの紹介を，どんなときにどう使うかがわかる短い文章にまとめました．',
+    benefit: '作品を切り替えても，対応 OS や使った技術を同じ位置で確認できます．',
+    link: { href: '/#projects', label: 'アプリを選ぶ' },
   },
   {
-    id: 'appEntrances',
-    date: '2026-11-09',
-    title: 'アプリとゲームの入口を整理',
-    change: 'Apps はアイコン素材のある6本の壁にし，残り11本を「その他のアプリ」，ゲームを専用ページへ分けました．',
-    benefit: 'トップの展示に加え，別ページでその他のアプリとゲームをそれぞれ一覧できます．',
-    link: { href: '/apps/others', label: 'その他のアプリを見る' },
+    id: 'tokyoLight',
+    date: '2026-12-12',
+    title: '東京の時間に合わせて光を変える',
+    change: '東京の時刻に合わせて，水面に映る光と時計の文字色が変わるようにしました．',
+    benefit: '東京の時計を開くと，朝から夜までの光と雨の強さを試せます．',
+    link: { href: '/#hero', label: '時計のあるトップへ' },
   },
   {
-    id: 'sharedDesign',
-    date: '2026-11-09',
-    title: '共通の色・影・文字の太さを調整',
-    change: '共通トークンの操作色を1色の青にし，カードの影を外して製品画像用の影を定義し，共通見出しとフォームのラベルを600にそろえました．',
-    benefit: '共通トークンを使う部分では，操作先を青，情報の区切りを面と細い線で見分けられます．',
+    id: 'skillExamples',
+    date: '2026-12-12',
+    title: '使った技術と作品をつなぐ',
+    change: 'ウィジェットに次の便を出すときは WidgetKit，筋トレの姿勢を読み取るときは MediaPipe を使っています．',
+    benefit: '技術名から，その技術が実際に役立つ場面をたどれます．',
+    link: { href: '/#skill-examples', label: '使用例を見る' },
   },
 ];

@@ -1,9 +1,9 @@
 // 自己紹介の「点の図形」の計算（画面に触れない純粋関数．テストは tests/anim-about-figures.test.mjs）．
-// 同じ数の粒が，章ごとに別の立体（脳・携帯・チップ・つながった 2 つの輪）の表面へ並び替わる．
+// 全 4 章で同じ数の粒（24,000 個）が「脳」の外殻を形成し（実在の脳のモデル＝OpenGameArt「Brain and Skull」CC0 の表面から取る．無いときは式で組んだ脳），章ごとに視点角と 3D ワイヤーフレーム粒子形状（tetra / cube / cross / octa）を切り替える．
 // 座標は中心が原点，縦横とも -1〜1 の箱（y は下向きが正，z は手前が正）．同じ入力からは必ず同じ並びになる．
 
-// 図形を作る点の数（どの図形も同じ数．並び替えのため）
-export const FIGURE_POINT_COUNT = 7800;
+// 図形を作る点の数（どの図形も同じ数で並び替える）．参考サイトの細かさに合わせ，粒を小さく多くして脳のしわを細かく刻む
+export const FIGURE_POINT_COUNT = 24000;
 
 // 1 章を読ませる長さと，次の章へ並び替える長さの比（並び替えを 1 としたときの，読ませる長さ）
 export const HOLD_SHARE = 1.6;
@@ -26,20 +26,22 @@ export const CAMERA_DISTANCE = 3.4;
 export const SPHERE_RADIUS = 0.8;
 export const BRAIN_VIEW_X = 0.08;
 export const BRAIN_VIEW_Y = 0.56;
-// 面からのわずかな浮き沈み（箱の座標）．粒が 1 枚の面にそろいすぎないようにする
-const SURFACE_JITTER = 0.012;
-// 板の形（携帯・チップ）の粒の配り方：手前の面・奥の面はまばらに，側面・ピン・面の上の線は濃く置く
-const FACE_DENSITY = 0.3;
-const BACK_DENSITY = 0.12;
-const EDGE_DENSITY = 2.4;
-const PIN_DENSITY = 2.2;
-const DETAIL_WEIGHT = 0.42;
-// 寝かせた輪を手前へ起こす角度（ラジアン）
-const RING_LEAN = 0.5;
-// 線の法線を数値で求めるときの刻み
-const NORMAL_STEP = 0.001;
 
 export type AboutFigureKind = 'learn' | 'apps' | 'hardware' | 'trust';
+
+// 各章の脳の標準カメラ角（上下・左右の傾き．ラジアン．x が負で上から見下ろす）．参考サイトの流れに合わせ，
+// 1 章目は真横，2 章目は少し上からの正面（2 つの半球），3 章目は斜め上，4 章目は反対側の真横を見せる
+export const FIGURE_VIEWS: Readonly<Record<AboutFigureKind, { readonly x: number; readonly y: number }>> = {
+  learn: { x: BRAIN_VIEW_X, y: BRAIN_VIEW_Y },
+  apps: { x: -0.22, y: 1.5708 },
+  hardware: { x: -0.5, y: 0.3 },
+  trust: { x: -0.12, y: 3.3 },
+};
+
+// tone（0〜1）から 4 色区分番号（0..3）と溝の奥判定を返す（脳と全彫刻で共通）
+export const getFigureColorBucket = (tone: number): 0 | 1 | 2 | 3 => (tone < 0.3 ? 0 : tone < 0.58 ? 1 : tone < 0.82 ? 2 : 3);
+export const isFigureCrevice = (tone: number): boolean =>
+  tone < 0.1 || (tone >= 0.3 && tone < 0.4) || (tone >= 0.58 && tone < 0.66) || (tone >= 0.82 && tone < 0.88);
 
 // 立体の図形：表面に置いた粒の位置と，その場所の面の向き（外向きの法線）
 export interface AboutFigure {
@@ -49,7 +51,17 @@ export interface AboutFigure {
   normals: Float32Array;
   // 色の決め方に使う値（0〜1．長さは粒の数）．小さい値は白，大きい値はほかの章の色になる
   tones: Float32Array;
+  // 部位（長さは粒の数．BRAIN_REGION_*．脳幹は淡く描き，大きな溝は脳葉の境目の弧として色を寄せる）．無いときはすべて面
+  regions?: Uint8Array;
 }
+
+// 部位の番号：0 が大脳・小脳の面，1 が脳幹，2 が大きな溝（脳葉の境目），3 が内側の殻（縁だけを描き，外形の内側に沿う金の弧になる）
+export const BRAIN_REGION_SURFACE = 0;
+export const BRAIN_REGION_STEM = 1;
+export const BRAIN_REGION_GROOVE = 2;
+export const BRAIN_REGION_INNER = 3;
+// 4 が左右の大脳半球の割れ目の壁（淡く描き，光のにじみに入れない）
+export const BRAIN_REGION_MEDIAL = 4;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 
@@ -70,143 +82,6 @@ export function createRandom(seed: number): () => number {
   };
 }
 
-// ===== 図形の部品 =====
-// 表面の 1 区画：広さ（粒を配る割合）と，その上の 1 点（位置と面の向き）を返す関数
-interface Patch {
-  area: number;
-  sample: (random: () => number) => [number, number, number, number, number, number];
-}
-
-// 平面上の線（0〜1 の位置の点を返す）
-interface Stroke {
-  length: number;
-  at: (t: number) => [number, number];
-}
-
-function line(x1: number, y1: number, x2: number, y2: number): Stroke {
-  return { length: Math.hypot(x2 - x1, y2 - y1), at: t => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t] };
-}
-
-function arc(cx: number, cy: number, radius: number, from: number, to: number): Stroke {
-  return {
-    length: Math.abs(to - from) * radius,
-    at: t => [cx + Math.cos(from + (to - from) * t) * radius, cy + Math.sin(from + (to - from) * t) * radius],
-  };
-}
-
-// 角の丸い四角の外周（中心・幅・高さ・角の半径）
-function roundedRect(cx: number, cy: number, width: number, height: number, radius: number): Stroke[] {
-  const left = cx - width / 2, right = cx + width / 2, top = cy - height / 2, bottom = cy + height / 2;
-  const quarter = Math.PI / 2;
-  return [
-    line(left + radius, top, right - radius, top),
-    arc(right - radius, top + radius, radius, -quarter, 0),
-    line(right, top + radius, right, bottom - radius),
-    arc(right - radius, bottom - radius, radius, 0, quarter),
-    line(right - radius, bottom, left + radius, bottom),
-    arc(left + radius, bottom - radius, radius, quarter, quarter * 2),
-    line(left, bottom - radius, left, top + radius),
-    arc(left + radius, top + radius, radius, quarter * 2, quarter * 3),
-  ];
-}
-
-// 角の丸い四角の内側か
-function insideRoundedRect(x: number, y: number, halfWidth: number, halfHeight: number, radius: number): boolean {
-  const dx = Math.abs(x) - (halfWidth - radius), dy = Math.abs(y) - (halfHeight - radius);
-  if (dx <= 0 || dy <= 0) return Math.abs(x) <= halfWidth && Math.abs(y) <= halfHeight;
-  return dx * dx + dy * dy <= radius * radius;
-}
-
-// 平らな面（z が一定の，角の丸い四角）．facing は面の向き（1 が手前，-1 が奥），density は粒の濃さ（1 が標準）
-function facePatch(cx: number, cy: number, halfWidth: number, halfHeight: number, radius: number, z: number, facing: number, density = 1): Patch {
-  return {
-    area: halfWidth * halfHeight * 4 * density,
-    sample: random => {
-      let x = 0, y = 0;
-      // 角の外に出た点は取り直す（角は小さいので，数回で決まる）
-      for (let attempt = 0; attempt < 8; attempt += 1) {
-        x = (random() * 2 - 1) * halfWidth; y = (random() * 2 - 1) * halfHeight;
-        if (insideRoundedRect(x, y, halfWidth, halfHeight, radius)) break;
-      }
-      return [cx + x, cy + y, z, 0, 0, facing];
-    },
-  };
-}
-
-// 線を奥行き方向へ伸ばした帯（側面）．面の向きは，線に直角で中心から遠ざかる向き．density は粒の濃さ
-function bandPatch(stroke: Stroke, zFrom: number, zTo: number, density = 1): Patch {
-  const originX = 0, originY = 0;
-  return {
-    area: stroke.length * Math.abs(zTo - zFrom) * density,
-    sample: random => {
-      const t = random();
-      const [x, y] = stroke.at(t);
-      const [aheadX, aheadY] = stroke.at(Math.min(1, t + NORMAL_STEP));
-      const [behindX, behindY] = stroke.at(Math.max(0, t - NORMAL_STEP));
-      let normalX = aheadY - behindY, normalY = -(aheadX - behindX);
-      const length = Math.hypot(normalX, normalY) || 1;
-      normalX /= length; normalY /= length;
-      if (normalX * (x - originX) + normalY * (y - originY) < 0) { normalX = -normalX; normalY = -normalY; }
-      return [x, y, zFrom + (zTo - zFrom) * random(), normalX, normalY, 0];
-    },
-  };
-}
-
-// 面の上に描いた線（画面の中の部品など）．weight は，線の長さ 1 あたりの広さ（粒の濃さ）
-function tracePatch(stroke: Stroke, z: number, facing: number, weight: number): Patch {
-  return {
-    area: stroke.length * weight,
-    sample: random => {
-      const [x, y] = stroke.at(random());
-      return [x, y, z, 0, 0, facing];
-    },
-  };
-}
-
-// 輪（トーラス）．plane が 'xy' なら画面と同じ向き，'xz' なら床と同じ向きに寝かせる
-function torusPatch(cx: number, radius: number, tube: number, plane: 'xy' | 'xz'): Patch {
-  const turn = Math.PI * 2;
-  return {
-    area: turn * radius * turn * tube,
-    sample: random => {
-      const around = random() * turn, across = random() * turn;
-      const ringX = Math.cos(around), ringY = Math.sin(around);
-      const out = Math.cos(across), up = Math.sin(across);
-      const x = (radius + tube * out) * ringX, y = (radius + tube * out) * ringY, z = tube * up;
-      const normalX = out * ringX, normalY = out * ringY, normalZ = up;
-      if (plane === 'xy') return [cx + x, y, z, normalX, normalY, normalZ];
-      // 寝かせた輪は，手前へ少し起こす（正面から見ても輪の形が読める）
-      const cos = Math.cos(RING_LEAN), sin = Math.sin(RING_LEAN);
-      return [cx + x, z * cos + y * sin, y * cos - z * sin, normalX, normalZ * cos + normalY * sin, normalY * cos - normalZ * sin];
-    },
-  };
-}
-
-// 区画の広さに比例して粒を配り，合計をちょうど count にする
-function samplePatches(patches: Patch[], count: number, random: () => number): AboutFigure {
-  const total = patches.reduce((sum, patch) => sum + patch.area, 0) || 1;
-  // 切り捨てで配るので，合計は count 以下．余りは先頭の区画から 1 つずつ足す
-  const shares = patches.map(patch => Math.floor(patch.area / total * count));
-  let rest = count - shares.reduce((sum, share) => sum + share, 0);
-  for (let index = 0; rest > 0; index = (index + 1) % shares.length) {
-    shares[index] += 1;
-    rest -= 1;
-  }
-  const points = new Float32Array(count * 3), normals = new Float32Array(count * 3), tones = new Float32Array(count);
-  let cursor = 0;
-  patches.forEach((patch, patchIndex) => {
-    for (let step = 0; step < shares[patchIndex]; step += 1) {
-      const [x, y, z, normalX, normalY, normalZ] = patch.sample(random);
-      const lift = (random() - 0.5) * SURFACE_JITTER;
-      points.set([x + normalX * lift, y + normalY * lift, z + normalZ * lift], cursor * 3);
-      normals.set([normalX, normalY, normalZ], cursor * 3);
-      tones[cursor] = random();
-      cursor += 1;
-    }
-  });
-  return { points, normals, tones };
-}
-
 // 中心からの角度の順（同じ角度なら内側から）に並べ直す．図形から図形へ，粒が渦を巻くように流れる
 function sortByAngle(figure: AboutFigure): AboutFigure {
   const count = figure.points.length / 3;
@@ -215,14 +90,16 @@ function sortByAngle(figure: AboutFigure): AboutFigure {
   const radius = (index: number) => Math.hypot(figure.points[index * 3], figure.points[index * 3 + 1]);
   order.sort((a, b) => angle(a) - angle(b) || radius(a) - radius(b) || a - b);
   const points = new Float32Array(count * 3), normals = new Float32Array(count * 3), tones = new Float32Array(count);
+  const regions = figure.regions ? new Uint8Array(count) : undefined;
   order.forEach((source, target) => {
     tones[target] = figure.tones[source];
+    if (regions && figure.regions) regions[target] = figure.regions[source];
     for (let axis = 0; axis < 3; axis += 1) {
       points[target * 3 + axis] = figure.points[source * 3 + axis];
       normals[target * 3 + axis] = figure.normals[source * 3 + axis];
     }
   });
-  return { points, normals, tones };
+  return regions ? { points, normals, tones, regions } : { points, normals, tones };
 }
 
 // ===== 学ぶ：脳（参考サイト dala.craftedbygc.com の脳輪郭・皮質の溝・小脳・脳幹・4 色分布に極限まで合わせた造形）=====
@@ -541,70 +418,932 @@ function createBrain(count: number): AboutFigure {
   return { points, normals, tones };
 }
 
-// アプリ：携帯（角の丸い板．手前の面に，上の切り欠き・カード・一覧の行・下の線）
-function createPhone(count: number, random: () => number): AboutFigure {
-  const halfWidth = 0.5, halfHeight = 0.96, corner = 0.18, halfDepth = 0.07;
-  const screen = halfDepth + 0.004;
-  const details = [
-    ...roundedRect(0, -0.78, 0.3, 0.07, 0.035),
-    ...roundedRect(0, -0.3, 0.72, 0.52, 0.08),
-    line(-0.36, 0.14, 0.36, 0.14),
-    line(-0.36, 0.32, 0.2, 0.32),
-    line(-0.36, 0.5, 0.28, 0.5),
-    line(-0.17, 0.82, 0.17, 0.82),
-  ];
-  return samplePatches([
-    // 面はまばらに，側面と画面の中の部品は濃く置く（形が読めるように）
-    facePatch(0, 0, halfWidth, halfHeight, corner, halfDepth, 1, FACE_DENSITY),
-    facePatch(0, 0, halfWidth, halfHeight, corner, -halfDepth, -1, BACK_DENSITY),
-    ...roundedRect(0, 0, halfWidth * 2, halfHeight * 2, corner).map(stroke => bandPatch(stroke, -halfDepth, halfDepth, EDGE_DENSITY)),
-    ...details.map(stroke => tracePatch(stroke, screen, 1, DETAIL_WEIGHT)),
-  ], count, random);
+// ===== 学ぶ：実在の脳のモデルから粒を取る =====
+// 元は OpenGameArt「Brain and Skull」（作者 Drummyfish．CC0）の「brain」の部品で，scripts/generate-brain-mesh.mjs が
+// src/lib/brainMesh.ts（自動生成）へ書き出す．このファイルはそのデータを引数で受け取り，表面から粒を取る（import はしない）．
+export interface BrainMeshData {
+  readonly vertexCount: number;
+  readonly triangleCount: number;
+  readonly positionRange: number;
+  readonly positions: string;
+  readonly normals: string;
+  readonly concavity: string;
+  readonly indices: string;
 }
 
-// 組込み：チップ（平たい箱．4 辺のピン，上の面に中の回路と向きの印）
-function createChip(count: number, random: () => number): AboutFigure {
-  const body = 0.58, halfDepth = 0.11, pinLength = 0.3, pinHalf = 0.035;
-  const top = halfDepth + 0.004;
-  const pinOffsets = [-0.4, -0.24, -0.08, 0.08, 0.24, 0.4];
-  // ピンは細い板：上の面と下の面に粒を置く
-  const pins = pinOffsets.flatMap(offset => [
-    [offset, -body - pinLength / 2, pinHalf, pinLength / 2],
-    [offset, body + pinLength / 2, pinHalf, pinLength / 2],
-    [-body - pinLength / 2, offset, pinLength / 2, pinHalf],
-    [body + pinLength / 2, offset, pinLength / 2, pinHalf],
-  ]).flatMap(([cx, cy, halfWidth, halfHeight]) => [
-    facePatch(cx, cy, halfWidth, halfHeight, 0, pinHalf, 1, PIN_DENSITY),
-    facePatch(cx, cy, halfWidth, halfHeight, 0, -pinHalf, -1, PIN_DENSITY),
-  ]);
-  const details = [...roundedRect(0, 0, 0.56, 0.56, 0.05), arc(-0.4, -0.4, 0.05, 0, Math.PI * 2)];
-  return samplePatches([
-    facePatch(0, 0, body, body, 0.08, halfDepth, 1, FACE_DENSITY),
-    facePatch(0, 0, body, body, 0.08, -halfDepth, -1, BACK_DENSITY),
-    ...roundedRect(0, 0, body * 2, body * 2, 0.08).map(stroke => bandPatch(stroke, -halfDepth, halfDepth, EDGE_DENSITY)),
-    ...pins,
-    ...details.map(stroke => tracePatch(stroke, top, 1, DETAIL_WEIGHT)),
-  ], count, random);
+interface DecodedBrainMesh {
+  positions: Float32Array;
+  normals: Float32Array;
+  // 面の向きを，まわりの頂点となめらかにならした値．粒の向き（縁の判定と色）に使い，細かなしわで縁取りがまだらにならないようにする
+  smoothNormals: Float32Array;
+  concavity: Float32Array;
+  indices: Uint32Array;
+  // 頂点が脳幹か（1）．形を変える前の高さで決める
+  stem?: Uint8Array;
+  // 頂点が大きな溝（脳葉の境目）か（1）
+  groove?: Uint8Array;
 }
 
-// 信頼：鎖のようにつながった 2 つの輪（片方は画面と同じ向き，もう片方は床と同じ向き）
-function createRings(count: number, random: () => number): AboutFigure {
-  const radius = 0.56, tube = 0.13, offset = 0.3;
-  return samplePatches([torusPatch(-offset, radius, tube, 'xy'), torusPatch(offset, radius, tube, 'xz')], count, random);
-}
+// 面の向きをならす回数（多いほど大きな形の向きだけが残る）
+const MESH_NORMAL_SMOOTH_PASSES = 12;
 
-const FIGURE_SEEDS: Record<AboutFigureKind, number> = { learn: 11, apps: 23, hardware: 37, trust: 53 };
-
-// 章の図形を作る（同じ kind・count なら同じ結果）
-export function createAboutFigure(kind: AboutFigureKind, count = FIGURE_POINT_COUNT): AboutFigure {
-  const total = Math.max(1, Math.floor(count));
-  const random = createRandom(FIGURE_SEEDS[kind]);
-  switch (kind) {
-    case 'learn': return sortByAngle(createBrain(total));
-    case 'apps': return sortByAngle(createPhone(total, random));
-    case 'hardware': return sortByAngle(createChip(total, random));
-    case 'trust': return sortByAngle(createRings(total, random));
+// 頂点の面の向きを，三角形でつながる頂点の平均へ少しずつ寄せてならす
+function smoothVertexNormals(normals: Float32Array, indices: Uint32Array, vertexCount: number): Float32Array {
+  const neighbors: number[][] = Array.from({ length: vertexCount }, () => []);
+  for (let index = 0; index < indices.length; index += 3) {
+    const a = indices[index], b = indices[index + 1], c = indices[index + 2];
+    neighbors[a].push(b, c); neighbors[b].push(a, c); neighbors[c].push(a, b);
   }
+  let current = Float32Array.from(normals);
+  for (let pass = 0; pass < MESH_NORMAL_SMOOTH_PASSES; pass += 1) {
+    const next = new Float32Array(current.length);
+    for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+      let x = current[vertex * 3], y = current[vertex * 3 + 1], z = current[vertex * 3 + 2];
+      for (const other of neighbors[vertex]) {
+        x += current[other * 3]; y += current[other * 3 + 1]; z += current[other * 3 + 2];
+      }
+      const [nx, ny, nz] = normalize3(x, y, z);
+      next[vertex * 3] = nx; next[vertex * 3 + 1] = ny; next[vertex * 3 + 2] = nz;
+    }
+    current = next;
+  }
+  return current;
+}
+
+// 粗い多角形のモデルを丸く見せる，面のふくらませ方（Phong tessellation の強さ．0 で平らな面のまま）
+const MESH_PHONG_ALPHA = 0.6;
+// 粒の候補を，粒の数の何倍取るか（多いほど均等に並ぶ）
+const MESH_CANDIDATE_RATIO = 8;
+// 粒どうしの間隔：最初の半径（表面積 ÷ 粒の数の平方根に対する倍率）と，足りないときに縮める割合
+const MESH_START_RADIUS = 1.1;
+const MESH_RADIUS_SHRINK = 0.9;
+const MESH_MAX_ROUNDS = 40;
+// この深さより深い場所の粒を「溝」として，小さく淡く描く（0 が脳回の尾根，1 が脳溝の底）
+const MESH_SULCUS_FROM = 0.66;
+// 左右の大脳半球を少し離して，大脳縦裂（真ん中の割れ目）をはっきり見せる（片側へずらす量．箱の座標）．
+// 上半分の大脳だけに効かせ，小脳と脳幹は動かさない
+const MESH_HEMISPHERE_GAP = 0.008;
+const MESH_GAP_FADE_FROM_Y = 0.02;
+const MESH_GAP_FADE_TO_Y = 0.24;
+const MESH_CEREBELLUM_FRONT = 0.1;
+const MESH_TENT_BASE = 0.12;
+const MESH_TENT_X0 = 0.25;
+const MESH_TENT_SLOPE = 0.12;
+// 真ん中の割れ目に面した粒（もとの左右の位置がこの幅より内側）は，向きを割れ目の側へ向けて「内側の壁」にする．
+// 前や上から見たとき，左右の半球それぞれの縁取りとして光り，2 つに分かれて見える
+const MESH_MEDIAL_BAND = 0.07;
+
+// 割れ目の壁とみなす，内側の壁の向きへの寄せ具合（0〜1）
+const MESH_MEDIAL_DIM_FROM = 0.6;
+// 内側の殻へ並べる粒の割合と，縮める倍率（少ない粒では作らない）
+const MESH_INNER_SHARE = 0.2;
+const MESH_INNER_SCALE = 0.82;
+const MESH_INNER_MIN_COUNT = 200;
+// 候補 1 つの値の数（位置 3・面の向き 3・溝の深さ・脳幹か・大きな溝か）
+const CANDIDATE_STRIDE = 9;
+
+const MESH_SEED = 2027;
+const INT16_SCALE = 32767;
+const INT8_SCALE = 127;
+const UINT8_SCALE = 255;
+
+function decodeBase64(text: string): Uint8Array {
+  const binary = atob(text);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+// 生成データ（整数を base64 にしたもの）を，計算に使える数の並びへ戻す．形が合わなければ例外を投げる
+export function decodeBrainMesh(mesh: BrainMeshData): DecodedBrainMesh {
+  const { vertexCount, triangleCount, positionRange } = mesh;
+  if (!(vertexCount > 0) || !(triangleCount > 0) || !(positionRange > 0)) throw new Error('脳のモデルの大きさが不正です');
+  const positionBytes = decodeBase64(mesh.positions);
+  const normalBytes = decodeBase64(mesh.normals);
+  const concavityBytes = decodeBase64(mesh.concavity);
+  const indexBytes = decodeBase64(mesh.indices);
+  if (positionBytes.length !== vertexCount * 6 || normalBytes.length !== vertexCount * 3
+    || concavityBytes.length !== vertexCount || indexBytes.length !== triangleCount * 6) {
+    throw new Error('脳のモデルのデータの長さが合いません');
+  }
+  const positionView = new DataView(positionBytes.buffer, positionBytes.byteOffset, positionBytes.byteLength);
+  const normalView = new DataView(normalBytes.buffer, normalBytes.byteOffset, normalBytes.byteLength);
+  const indexView = new DataView(indexBytes.buffer, indexBytes.byteOffset, indexBytes.byteLength);
+  const positions = new Float32Array(vertexCount * 3);
+  const normals = new Float32Array(vertexCount * 3);
+  const concavity = new Float32Array(vertexCount);
+  for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+    const [nx, ny, nz] = normalize3(
+      normalView.getInt8(vertex * 3) / INT8_SCALE,
+      normalView.getInt8(vertex * 3 + 1) / INT8_SCALE,
+      normalView.getInt8(vertex * 3 + 2) / INT8_SCALE,
+    );
+    normals.set([nx, ny, nz], vertex * 3);
+    for (let axis = 0; axis < 3; axis += 1) {
+      positions[vertex * 3 + axis] = (positionView.getInt16((vertex * 3 + axis) * 2, true) / INT16_SCALE) * positionRange;
+    }
+    concavity[vertex] = concavityBytes[vertex] / UINT8_SCALE;
+  }
+  const indices = new Uint32Array(triangleCount * 3);
+  for (let index = 0; index < indices.length; index += 1) {
+    const value = indexView.getUint16(index * 2, true);
+    if (value >= vertexCount) throw new Error('脳のモデルの三角形が存在しない頂点を指しています');
+    indices[index] = value;
+  }
+  return { positions, normals, smoothNormals: smoothVertexNormals(normals, indices, vertexCount), concavity, indices };
+}
+
+// ===== 細かなしわをならす（参考サイトの脳は，大きな脳葉と深い溝だけが見える，なめらかな面）=====
+// 寄せる（λ）・戻す（μ）を交互にくり返す平滑化（Taubin）．縮ませずに細かな凹凸だけを消し，外側溝・左右の割れ目・小脳との境は残す
+const MESH_SURFACE_SMOOTH_PASSES = 16;
+const MESH_SMOOTH_LAMBDA = 0.5;
+const MESH_SMOOTH_MU = -0.53;
+// 大きな溝（脳葉の境目）の見つけ方：凹みの量をならす回数と，溝とする頂点の割合
+const MESH_GROOVE_SMOOTH_PASSES = 3;
+const MESH_GROOVE_SHARE = 0.28;
+
+// 三角形の辺でつながる頂点（重なりなし）
+function collectMeshNeighbors(indices: Uint32Array, vertexCount: number): number[][] {
+  const sets = Array.from({ length: vertexCount }, () => new Set<number>());
+  for (let index = 0; index < indices.length; index += 3) {
+    const a = indices[index], b = indices[index + 1], c = indices[index + 2];
+    sets[a].add(b); sets[a].add(c); sets[b].add(a); sets[b].add(c); sets[c].add(a); sets[c].add(b);
+  }
+  return sets.map((set) => [...set]);
+}
+
+// 頂点の面の向き（まわりの三角形の向きを面積で重みづけして平均）．元の向き（reference）と外向きをそろえる
+function computeMeshNormals(positions: Float32Array, indices: Uint32Array, reference: Float32Array): Float32Array {
+  const sums = new Float32Array(positions.length);
+  for (let index = 0; index < indices.length; index += 3) {
+    const a = indices[index] * 3, b = indices[index + 1] * 3, c = indices[index + 2] * 3;
+    const ux = positions[b] - positions[a], uy = positions[b + 1] - positions[a + 1], uz = positions[b + 2] - positions[a + 2];
+    const vx = positions[c] - positions[a], vy = positions[c + 1] - positions[a + 1], vz = positions[c + 2] - positions[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const vertex of [a, b, c]) { sums[vertex] += nx; sums[vertex + 1] += ny; sums[vertex + 2] += nz; }
+  }
+  let agreement = 0;
+  for (let offset = 0; offset < sums.length; offset += 3) {
+    agreement += sums[offset] * reference[offset] + sums[offset + 1] * reference[offset + 1] + sums[offset + 2] * reference[offset + 2];
+  }
+  const sign = agreement < 0 ? -1 : 1;
+  const normals = new Float32Array(positions.length);
+  for (let offset = 0; offset < sums.length; offset += 3) {
+    const [nx, ny, nz] = normalize3(sums[offset] * sign, sums[offset + 1] * sign, sums[offset + 2] * sign);
+    normals[offset] = nx; normals[offset + 1] = ny; normals[offset + 2] = nz;
+  }
+  return normals;
+}
+
+// 細かなしわをならした脳の面（位置と面の向きを作り直す．溝の深さ・三角形の並びは元のまま）
+function smoothBrainSurface(mesh: DecodedBrainMesh): DecodedBrainMesh {
+  const vertexCount = mesh.positions.length / 3;
+  const neighbors = collectMeshNeighbors(mesh.indices, vertexCount);
+  let positions = Float32Array.from(mesh.positions);
+  for (let pass = 0; pass < MESH_SURFACE_SMOOTH_PASSES; pass += 1) {
+    for (const factor of [MESH_SMOOTH_LAMBDA, MESH_SMOOTH_MU]) {
+      const next = new Float32Array(positions.length);
+      for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+        const around = neighbors[vertex];
+        for (let axis = 0; axis < 3; axis += 1) {
+          const here = positions[vertex * 3 + axis];
+          if (around.length === 0) { next[vertex * 3 + axis] = here; continue; }
+          let total = 0;
+          for (const other of around) total += positions[other * 3 + axis];
+          next[vertex * 3 + axis] = here + factor * (total / around.length - here);
+        }
+      }
+      positions = next;
+    }
+  }
+  // 外形を参考サイトの脳の輪郭へ寄せる（面の上で粒を選ぶ前に行うので，引き伸ばした所も均等に並ぶ）
+  const stem = markBrainStem(positions, 3, vertexCount);
+  // ふくらませる前に，ならしたあとも残る大きな溝（脳葉の境目）を見つけておく
+  const groove = markBrainGrooves(positions, mesh, neighbors, stem);
+  puffBrainHemispheres(positions, 3, vertexCount, stem);
+  warpToReferenceOutline(positions, 3, vertexCount, stem);
+  fitBrainWidth(positions, 3, vertexCount, stem);
+  shortenBrainStem(positions, 3, vertexCount, stem);
+  const normals = computeMeshNormals(positions, mesh.indices, mesh.normals);
+  return { ...mesh, positions, normals, smoothNormals: smoothVertexNormals(normals, mesh.indices, vertexCount), stem, groove };
+}
+
+// 大きな溝の印：まわりの頂点の平均より内側へ凹んでいる量をならし，凹みの大きいほうから MESH_GROOVE_SHARE の割合を溝とする
+function markBrainGrooves(positions: Float32Array, mesh: DecodedBrainMesh, neighbors: number[][], stem: Uint8Array): Uint8Array {
+  const vertexCount = positions.length / 3;
+  const normals = computeMeshNormals(positions, mesh.indices, mesh.normals);
+  let values = new Float32Array(vertexCount);
+  for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+    const around = neighbors[vertex];
+    if (around.length === 0) continue;
+    let mx = 0, my = 0, mz = 0, edge = 0;
+    for (const other of around) {
+      mx += positions[other * 3]; my += positions[other * 3 + 1]; mz += positions[other * 3 + 2];
+      edge += Math.hypot(positions[other * 3] - positions[vertex * 3], positions[other * 3 + 1] - positions[vertex * 3 + 1], positions[other * 3 + 2] - positions[vertex * 3 + 2]);
+    }
+    const count = around.length;
+    const dx = mx / count - positions[vertex * 3], dy = my / count - positions[vertex * 3 + 1], dz = mz / count - positions[vertex * 3 + 2];
+    values[vertex] = (dx * normals[vertex * 3] + dy * normals[vertex * 3 + 1] + dz * normals[vertex * 3 + 2]) / (edge / count || 1);
+  }
+  for (let pass = 0; pass < MESH_GROOVE_SMOOTH_PASSES; pass += 1) {
+    const next = new Float32Array(vertexCount);
+    for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+      const around = neighbors[vertex];
+      let total = values[vertex];
+      for (const other of around) total += values[other];
+      next[vertex] = total / (around.length + 1);
+    }
+    values = next;
+  }
+  const sorted = Array.from(values).filter((_, vertex) => !stem[vertex]).sort((a, b) => b - a);
+  const threshold = sorted[Math.floor(sorted.length * MESH_GROOVE_SHARE)] ?? Infinity;
+  const groove = new Uint8Array(vertexCount);
+  for (let vertex = 0; vertex < vertexCount; vertex += 1) groove[vertex] = !stem[vertex] && values[vertex] > 0 && values[vertex] >= threshold ? 1 : 0;
+  return groove;
+}
+
+// 同じデータを何度も戻さないよう，戻した結果を覚えておく（カードの図形と固定表示の図形で共有する）
+const decodedMeshCache = new WeakMap<BrainMeshData, DecodedBrainMesh>();
+function getDecodedMesh(mesh: BrainMeshData): DecodedBrainMesh {
+  let decoded = decodedMeshCache.get(mesh);
+  if (!decoded) {
+    decoded = smoothBrainSurface(decodeBrainMesh(mesh));
+    decodedMeshCache.set(mesh, decoded);
+  }
+  return decoded;
+}
+
+// 三角形の上の 1 点（重心座標 a, b, c）の位置・面の向き・溝の深さを，頂点の値から求める（位置は面をふくらませて丸くする）
+function sampleTriangle(mesh: DecodedBrainMesh, triangle: number, a: number, b: number, c: number, out: Float32Array, offset: number) {
+  const { positions, normals, smoothNormals, concavity, indices } = mesh;
+  const i = indices[triangle * 3], j = indices[triangle * 3 + 1], k = indices[triangle * 3 + 2];
+  const weights = [a, b, c], vertices = [i, j, k];
+  let px = 0, py = 0, pz = 0;
+  for (let corner = 0; corner < 3; corner += 1) {
+    const vertex = vertices[corner];
+    px += weights[corner] * positions[vertex * 3];
+    py += weights[corner] * positions[vertex * 3 + 1];
+    pz += weights[corner] * positions[vertex * 3 + 2];
+  }
+  // 各頂点の接平面へ写した位置の平均へ寄せる（Phong tessellation）
+  let qx = 0, qy = 0, qz = 0, nx = 0, ny = 0, nz = 0, depth = 0;
+  for (let corner = 0; corner < 3; corner += 1) {
+    const vertex = vertices[corner], weight = weights[corner];
+    const vx = positions[vertex * 3], vy = positions[vertex * 3 + 1], vz = positions[vertex * 3 + 2];
+    const ax = normals[vertex * 3], ay = normals[vertex * 3 + 1], az = normals[vertex * 3 + 2];
+    const distance = (px - vx) * ax + (py - vy) * ay + (pz - vz) * az;
+    qx += weight * (px - distance * ax);
+    qy += weight * (py - distance * ay);
+    qz += weight * (pz - distance * az);
+    nx += weight * smoothNormals[vertex * 3]; ny += weight * smoothNormals[vertex * 3 + 1]; nz += weight * smoothNormals[vertex * 3 + 2];
+    depth += weight * concavity[vertex];
+  }
+  const [unitX, unitY, unitZ] = normalize3(nx, ny, nz);
+  out[offset] = px + (qx - px) * MESH_PHONG_ALPHA;
+  out[offset + 1] = py + (qy - py) * MESH_PHONG_ALPHA;
+  out[offset + 2] = pz + (qz - pz) * MESH_PHONG_ALPHA;
+  out[offset + 3] = unitX; out[offset + 4] = unitY; out[offset + 5] = unitZ;
+  out[offset + 6] = depth;
+  out[offset + 7] = mesh.stem ? (a * mesh.stem[i] + b * mesh.stem[j] + c * mesh.stem[k] >= 0.5 ? 1 : 0) : 0;
+  out[offset + 8] = mesh.groove ? (a * mesh.groove[i] + b * mesh.groove[j] + c * mesh.groove[k] >= 0.5 ? 1 : 0) : 0;
+}
+
+// ===== 形を参考サイトの脳の輪郭へ寄せる =====
+// 真横から見た輪郭を，参考サイトの画面（真横の脳．ユーザーが示したスクリーンショット）から測った外形へ放射状に引き伸ばして合わせる．
+// 中のしわ・左右の割れ目などの並びはそのまま，外形だけが参考サイトのような丸くふっくらした脳になる．脳幹は付け根ごと動かす
+// 輪郭を調べる角度の刻み数
+const OUTLINE_BINS = 144;
+// 引き伸ばしの倍率の上下限（極端な変形を防ぐ）
+const OUTLINE_MIN_FACTOR = 0.6;
+const OUTLINE_MAX_FACTOR = 1.8;
+// これより下（y が大きい）は脳幹として，付け根の動きに合わせて平行に動かす
+const OUTLINE_STEM_FROM_Y = 0.45;
+// 参考サイトの真横の外形：外接箱の中心から見た角度（-π〜π を 72 等分した各区間の中央．y は下向き）ごとの半径を，前後の長さで割った値．
+// 参考の画面の外形を測った値（脳幹は除く．高さは前後の長さの約 0.79 倍）
+const BRAIN_SIDE_OUTLINE = [
+  0.4586, 0.4553, 0.4553, 0.4438, 0.4372, 0.4315, 0.4249, 0.4176, 0.411, 0.4102, 0.4053, 0.3946,
+  0.3888, 0.3864, 0.3806, 0.3757, 0.379, 0.3847, 0.3905, 0.3938, 0.4028, 0.4094, 0.4143, 0.4167,
+  0.4192, 0.4258, 0.429, 0.4331, 0.4389, 0.4495, 0.4479, 0.4479, 0.4684, 0.4758, 0.484, 0.4897,
+  0.4996, 0.5037, 0.4979, 0.4988, 0.4988, 0.5152, 0.516, 0.5226, 0.5094, 0.4717, 0.4422, 0.4258,
+  0.3929, 0.3585, 0.3486, 0.3404, 0.3659, 0.3651, 0.3675, 0.3716, 0.3979, 0.3888, 0.3815, 0.3888,
+  0.3782, 0.3716, 0.4102, 0.4381, 0.4553, 0.4947, 0.5103, 0.5152, 0.4988, 0.5111, 0.4971, 0.4807,
+] as const;
+// 外形の比べ方：角度ごとの半径を，この次数までの波（フーリエ級数）でならしてから比べる（細かな出入りで外形がぎざぎざにならない）
+const OUTLINE_HARMONICS = 10;
+// 半球ごとに，丸い外形（超楕円体）へ寄せてふっくらさせる割合と，その丸さ（指数．2 で楕円体，大きいほど箱に近い）
+const MESH_PUFF = 0.5;
+const MESH_PUFF_POWER = 2;
+// 内側（割れ目の側）へ向かう向きを，丸めの計算でどれだけ数えるか（0 で内側は平らなまま）
+const MESH_PUFF_MEDIAL = 0.25;
+// 脳幹の付け根の近く（この幅だけ上まで）は，ふくらませる量を減らして脳幹とのつながりを保つ
+const MESH_PUFF_STEM_FADE = 0.15;
+// 前から見たときの，いちばん広い所の幅と，高さ（脳幹を除く）の比（参考サイトの前から見た脳の外形へ楕円を当てはめて測った値）
+const BRAIN_FRONT_ASPECT = 1.17;
+
+// 参考の外形の半径（前後の長さに対する割合）を，角度から補間して返す
+function referenceSideRadius(angle: number): number {
+  const bins = BRAIN_SIDE_OUTLINE.length;
+  const position = ((angle + Math.PI) / (Math.PI * 2)) * bins - 0.5;
+  const lower = Math.floor(position);
+  const mix = position - lower;
+  const at = (bin: number) => BRAIN_SIDE_OUTLINE[((bin % bins) + bins) % bins];
+  return at(lower) * (1 - mix) + at(lower + 1) * mix;
+}
+
+// 角度ごとの半径（円周の並び）を，低い次数の波だけ残してならす．空いた区間（0）は，となりの値で埋めてから
+function lowPassOutline(radii: Float64Array): Float64Array {
+  const bins = radii.length;
+  const filled = Float64Array.from(radii);
+  for (let pass = 0; pass < bins && filled.some((value) => value <= 0); pass += 1) {
+    for (let bin = 0; bin < bins; bin += 1) {
+      if (filled[bin] > 0) continue;
+      const before = filled[(bin + bins - 1) % bins], after = filled[(bin + 1) % bins];
+      if (before > 0 || after > 0) filled[bin] = Math.max(before, after);
+    }
+  }
+  const result = new Float64Array(bins);
+  for (let harmonic = 0; harmonic <= OUTLINE_HARMONICS; harmonic += 1) {
+    let cosine = 0, sine = 0;
+    for (let bin = 0; bin < bins; bin += 1) {
+      const angle = ((bin + 0.5) / bins) * Math.PI * 2;
+      cosine += filled[bin] * Math.cos(harmonic * angle);
+      sine += filled[bin] * Math.sin(harmonic * angle);
+    }
+    const weight = harmonic === 0 ? 1 / bins : 2 / bins;
+    for (let bin = 0; bin < bins; bin += 1) {
+      const angle = ((bin + 0.5) / bins) * Math.PI * 2;
+      result[bin] += weight * (cosine * Math.cos(harmonic * angle) + sine * Math.sin(harmonic * angle));
+    }
+  }
+  return result;
+}
+
+const binPosition = (angle: number) => ((angle + Math.PI) / (Math.PI * 2)) * OUTLINE_BINS - 0.5;
+
+// 円周の並び（区間ごとの値）を，角度から線形に補間して読む
+function readOutline(values: Float64Array, angle: number): number {
+  const position = binPosition(angle);
+  const lower = Math.floor(position);
+  const mix = position - lower;
+  const at = (bin: number) => values[((bin % OUTLINE_BINS) + OUTLINE_BINS) % OUTLINE_BINS];
+  return at(lower) * (1 - mix) + at(lower + 1) * mix;
+}
+
+// 脳幹（脳の下へ伸びる柱）の頂点の印．形を変える前の高さで決める
+function markBrainStem(points: Float32Array, stride: number, count: number): Uint8Array {
+  const stem = new Uint8Array(count);
+  for (let index = 0; index < count; index += 1) stem[index] = points[index * stride + 1] > OUTLINE_STEM_FROM_Y ? 1 : 0;
+  return stem;
+}
+
+// 左右の大脳半球をそれぞれ丸い外形（超楕円体）へ寄せて，ふっくらさせる（しわの名残りや，前頭葉の先のとがりが丸くなる）
+function puffBrainHemispheres(points: Float32Array, stride: number, count: number, stem: Uint8Array): void {
+  for (const side of [-1, 1]) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let index = 0; index < count; index += 1) {
+      if (stem[index] || Math.sign(points[index * stride + 2] || 1) !== side) continue;
+      for (let axis = 0; axis < 3; axis += 1) {
+        min[axis] = Math.min(min[axis], points[index * stride + axis]);
+        max[axis] = Math.max(max[axis], points[index * stride + axis]);
+      }
+    }
+    if (!(max[0] > min[0]) || !(max[1] > min[1]) || !(max[2] > min[2])) continue;
+    const center = min.map((value, axis) => (value + max[axis]) / 2);
+    const radius = min.map((value, axis) => (max[axis] - value) / 2);
+    for (let index = 0; index < count; index += 1) {
+      const offset = index * stride;
+      if (stem[index] || Math.sign(points[offset + 2] || 1) !== side) continue;
+      const q = [0, 1, 2].map((axis) => (points[offset + axis] - center[axis]) / radius[axis]);
+      // 真ん中の割れ目に面した側（内側）は丸めない（左右の半球が割れ目で平らに向き合ったまま，すき間が開かない）
+      const lateral = q[2] * side;
+      const reach = [q[0], q[1], lateral > 0 ? lateral : lateral * MESH_PUFF_MEDIAL];
+      const norm = Math.pow(reach.reduce((total, value) => total + Math.pow(Math.abs(value), MESH_PUFF_POWER), 0), 1 / MESH_PUFF_POWER);
+      if (!(norm > 1e-6)) continue;
+      const amount = MESH_PUFF * (1 - smoothstep(OUTLINE_STEM_FROM_Y - MESH_PUFF_STEM_FADE, OUTLINE_STEM_FROM_Y, points[offset + 1]));
+      const scale = 1 + (1 / norm - 1) * amount;
+      for (let axis = 0; axis < 3; axis += 1) points[offset + axis] = center[axis] + q[axis] * scale * radius[axis];
+    }
+  }
+}
+
+// 点（x, y, z, … を stride ごとに並べたもの．脳のモデルの頂点）の真横の外形を，参考サイトの輪郭へ合わせる．
+// 面の向きは，動かしたあとの面から作り直す（smoothBrainSurface）
+export function warpToReferenceOutline(points: Float32Array, stride: number, count: number, stem = markBrainStem(points, stride, count)): void {
+  // 大脳と小脳（脳幹を除く）の外接箱と中心
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let index = 0; index < count; index += 1) {
+    if (stem[index]) continue;
+    const x = points[index * stride], y = points[index * stride + 1];
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  if (!(maxX > minX) || !(maxY > minY)) return;
+  const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+  // 参考サイトの外形を，前後の長さを合わせて同じ中心へ置く（高さは参考の比率になる）
+  const length = maxX - minX;
+  const target = new Float64Array(OUTLINE_BINS), model = new Float64Array(OUTLINE_BINS);
+  for (let bin = 0; bin < OUTLINE_BINS; bin += 1) {
+    target[bin] = referenceSideRadius(-Math.PI + ((bin + 0.5) / OUTLINE_BINS) * Math.PI * 2) * length;
+  }
+  // モデルの輪郭（角度ごとの最大半径）
+  for (let index = 0; index < count; index += 1) {
+    if (stem[index]) continue;
+    const x = points[index * stride] - centerX, y = points[index * stride + 1] - centerY;
+    const bin = Math.min(OUTLINE_BINS - 1, Math.max(0, Math.round(binPosition(Math.atan2(y, x)))));
+    model[bin] = Math.max(model[bin], Math.hypot(x, y));
+  }
+  const targetSmooth = lowPassOutline(target), modelSmooth = lowPassOutline(model);
+  const factors = new Float64Array(OUTLINE_BINS);
+  for (let bin = 0; bin < OUTLINE_BINS; bin += 1) {
+    const ratio = modelSmooth[bin] > 0 ? targetSmooth[bin] / modelSmooth[bin] : 1;
+    factors[bin] = Math.min(OUTLINE_MAX_FACTOR, Math.max(OUTLINE_MIN_FACTOR, ratio));
+  }
+  const factorAt = (x: number, y: number) => readOutline(factors, Math.atan2(y - centerY, x - centerX));
+  // 脳幹の付け根（脳幹の中心の x，y は付け根の高さ）が動く量
+  let stemX = 0, stemCount = 0;
+  for (let index = 0; index < count; index += 1) {
+    if (stem[index]) { stemX += points[index * stride]; stemCount += 1; }
+  }
+  stemX = stemCount > 0 ? stemX / stemCount : centerX;
+  const rootFactor = factorAt(stemX, OUTLINE_STEM_FROM_Y);
+  const rootShiftX = (stemX - centerX) * (rootFactor - 1), rootShiftY = (OUTLINE_STEM_FROM_Y - centerY) * (rootFactor - 1);
+
+  for (let index = 0; index < count; index += 1) {
+    const offset = index * stride;
+    const x = points[offset], y = points[offset + 1];
+    if (stem[index]) {
+      points[offset] = x + rootShiftX;
+      points[offset + 1] = y + rootShiftY;
+      continue;
+    }
+    const factor = factorAt(x, y);
+    points[offset] = centerX + (x - centerX) * factor;
+    points[offset + 1] = centerY + (y - centerY) * factor;
+  }
+}
+
+// 前から見た外形：上端（0）から下端（1）までの高さの割合ごとの，半分の幅（いちばん広い所を 1 とする）．
+// 参考サイトの前から見た脳の外側の縁へ，上下で半径の違う楕円を当てはめた値（画面の上下は少し切れていたので，楕円で補った．
+// 誤差は 15px）．上から 69% の所がいちばん広い
+const FRONT_WIDEST_AT = 0.69;
+const FRONT_BOTTOM_WIDTH = 0.25;
+const FRONT_TOP_WIDTH = 0.1;
+// 脳幹の長さの倍率（参考サイトの脳幹は短く淡い）
+const STEM_LENGTH_SCALE = 0.62;
+
+// 脳幹を，付け根（脳幹のいちばん上）へ向けて縮める
+function shortenBrainStem(points: Float32Array, stride: number, count: number, stem: Uint8Array): void {
+  let rootY = Infinity;
+  for (let index = 0; index < count; index += 1) if (stem[index]) rootY = Math.min(rootY, points[index * stride + 1]);
+  if (!Number.isFinite(rootY)) return;
+  for (let index = 0; index < count; index += 1) {
+    if (stem[index]) points[index * stride + 1] = rootY + (points[index * stride + 1] - rootY) * STEM_LENGTH_SCALE;
+  }
+}
+// 高さを刻む数（行ごとに幅を合わせる）
+const FRONT_ROWS = 48;
+// 内側の面とみなす，左右の位置の小さいほうからの割合
+const FRONT_MEDIAL_QUANTILE = 0.03;
+// 行ごとの倍率の上下限
+const FRONT_MIN_FACTOR = 0.5;
+const FRONT_MAX_FACTOR = 2.4;
+
+function readFrontProfile(t: number): number {
+  const clamped = clamp01(t);
+  // 上の楕円は上端で FRONT_TOP_WIDTH，下の楕円は下端で FRONT_BOTTOM_WIDTH の幅になる半径
+  const above = clamped < FRONT_WIDEST_AT;
+  const edge = above ? FRONT_TOP_WIDTH : FRONT_BOTTOM_WIDTH;
+  const reach = (above ? FRONT_WIDEST_AT : 1 - FRONT_WIDEST_AT) / Math.sqrt(1 - edge * edge);
+  const distance = Math.abs(clamped - FRONT_WIDEST_AT) / reach;
+  return Math.sqrt(Math.max(0, 1 - distance * distance));
+}
+
+// 前から見た外形を参考サイトの形へ合わせる：高さの行ごとに，左右だけを伸び縮みさせて半分の幅をそろえる
+// （真横から見た外形は変わらない）．いちばん広い所の幅は，高さ（脳幹を除く）の BRAIN_FRONT_ASPECT 倍
+function fitBrainWidth(points: Float32Array, stride: number, count: number, stem: Uint8Array): void {
+  let minY = Infinity, maxY = -Infinity;
+  for (let index = 0; index < count; index += 1) {
+    if (stem[index]) continue;
+    minY = Math.min(minY, points[index * stride + 1]);
+    maxY = Math.max(maxY, points[index * stride + 1]);
+  }
+  if (!(maxY > minY)) return;
+  const height = maxY - minY;
+  const rowOf = (y: number) => Math.min(FRONT_ROWS - 1, Math.max(0, Math.floor(((y - minY) / height) * FRONT_ROWS)));
+  const model = new Float64Array(FRONT_ROWS);
+  for (let index = 0; index < count; index += 1) {
+    if (stem[index]) continue;
+    const row = rowOf(points[index * stride + 1]);
+    model[row] = Math.max(model[row], Math.abs(points[index * stride + 2]));
+  }
+  // 行ごとの幅を，となりの行とならす（空いた行はとなりで埋める）
+  const smoothed = new Float64Array(FRONT_ROWS);
+  for (let row = 0; row < FRONT_ROWS; row += 1) {
+    let total = 0, weight = 0;
+    for (let offset = -2; offset <= 2; offset += 1) {
+      const value = model[row + offset];
+      if (value > 0) { total += value; weight += 1; }
+    }
+    smoothed[row] = weight > 0 ? total / weight : 0;
+  }
+  // 割れ目に面した内側の面（左右の位置がいちばん小さい所）は動かさず，そこから外側だけを伸ばす（割れ目が広がらない）
+  const medial: number[] = [];
+  for (let index = 0; index < count; index += 1) if (!stem[index]) medial.push(Math.abs(points[index * stride + 2]));
+  medial.sort((a, b) => a - b);
+  const medialZ = medial[Math.floor(medial.length * FRONT_MEDIAL_QUANTILE)] ?? 0;
+  const halfWidth = (BRAIN_FRONT_ASPECT * height) / 2;
+  const factors = new Float64Array(FRONT_ROWS);
+  for (let row = 0; row < FRONT_ROWS; row += 1) {
+    const target = halfWidth * readFrontProfile((row + 0.5) / FRONT_ROWS);
+    const reach = smoothed[row] - medialZ;
+    factors[row] = reach > 0 ? Math.min(FRONT_MAX_FACTOR, Math.max(FRONT_MIN_FACTOR, (target - medialZ) / reach)) : 1;
+  }
+  for (let index = 0; index < count; index += 1) {
+    const offset = index * stride;
+    if (stem[index]) continue;
+    // 行の間は線形に補間して，段がつかないようにする
+    const position = ((points[offset + 1] - minY) / height) * FRONT_ROWS - 0.5;
+    const lower = Math.min(FRONT_ROWS - 1, Math.max(0, Math.floor(position)));
+    const upper = Math.min(FRONT_ROWS - 1, lower + 1);
+    const mix = clamp01(position - lower);
+    const factor = factors[lower] * (1 - mix) + factors[upper] * mix;
+    const z = points[offset + 2], distance = Math.abs(z);
+    if (distance > medialZ) points[offset + 2] = Math.sign(z) * (medialZ + (distance - medialZ) * factor);
+  }
+}
+
+// 脳の粒：外側の面に粒を並べ，その一部（MESH_INNER_SHARE）は，同じ形を少し縮めた内側の殻に並べる．
+// 内側の殻は縁だけを描くので，外形の内側に沿って金の弧が走る（参考サイトの，縁の内側にもう 1 本見える金の筋）
+function createBrainFromMesh(mesh: DecodedBrainMesh, count: number, seed = MESH_SEED): AboutFigure {
+  const innerCount = count >= MESH_INNER_MIN_COUNT ? Math.round(count * MESH_INNER_SHARE) : 0;
+  const outer = sampleBrainSurface(mesh, count - innerCount, seed);
+  if (innerCount === 0) return outer;
+  const inner = sampleBrainSurface(mesh, innerCount, seed + 1);
+  // 縮める中心：外側の面（脳幹を除く）の外接箱の中心
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let index = 0; index < outer.tones.length; index += 1) {
+    if (outer.regions?.[index] === BRAIN_REGION_STEM) continue;
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], outer.points[index * 3 + axis]);
+      max[axis] = Math.max(max[axis], outer.points[index * 3 + axis]);
+    }
+  }
+  const center = min.map((value, axis) => (value + max[axis]) / 2);
+  const innerRegions = inner.regions ?? new Uint8Array(innerCount);
+  for (let index = 0; index < innerCount; index += 1) {
+    if (innerRegions[index] === BRAIN_REGION_STEM) continue;
+    innerRegions[index] = BRAIN_REGION_INNER;
+    for (let axis = 0; axis < 3; axis += 1) {
+      inner.points[index * 3 + axis] = center[axis] + (inner.points[index * 3 + axis] - center[axis]) * MESH_INNER_SCALE;
+    }
+  }
+  const join = <T extends Float32Array | Uint8Array>(a: T, b: T, make: (length: number) => T): T => {
+    const joined = make(a.length + b.length);
+    joined.set(a); joined.set(b, a.length);
+    return joined;
+  };
+  return {
+    points: join(outer.points, inner.points, (length) => new Float32Array(length)),
+    normals: join(outer.normals, inner.normals, (length) => new Float32Array(length)),
+    tones: join(outer.tones, inner.tones, (length) => new Float32Array(length)),
+    regions: join(outer.regions ?? new Uint8Array(outer.tones.length), innerRegions, (length) => new Uint8Array(length)),
+  };
+}
+
+// 表面に面積どおりに候補を散らし，近すぎる候補を捨てながら間隔をそろえて count 個を選ぶ（青色雑音の並び）
+function sampleBrainSurface(mesh: DecodedBrainMesh, count: number, seed: number): AboutFigure {
+  const random = createRandom(seed);
+  const { positions, indices } = mesh;
+  const triangleCount = indices.length / 3;
+  const cumulative = new Float64Array(triangleCount);
+  let totalArea = 0;
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const a = indices[triangle * 3] * 3, b = indices[triangle * 3 + 1] * 3, c = indices[triangle * 3 + 2] * 3;
+    const ux = positions[b] - positions[a], uy = positions[b + 1] - positions[a + 1], uz = positions[b + 2] - positions[a + 2];
+    const vx = positions[c] - positions[a], vy = positions[c + 1] - positions[a + 1], vz = positions[c + 2] - positions[a + 2];
+    totalArea += 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    cumulative[triangle] = totalArea;
+  }
+
+  const candidateCount = Math.max(count * MESH_CANDIDATE_RATIO, 64);
+  const candidates = new Float32Array(candidateCount * CANDIDATE_STRIDE);
+  for (let candidate = 0; candidate < candidateCount; candidate += 1) {
+    const target = random() * totalArea;
+    let low = 0, high = triangleCount - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (cumulative[middle] < target) low = middle + 1; else high = middle;
+    }
+    const root = Math.sqrt(random()), spread = random();
+    const offset = candidate * CANDIDATE_STRIDE;
+    sampleTriangle(mesh, low, 1 - root, root * (1 - spread), root * spread, candidates, offset);
+    // 大脳の左右の半球を離す（小脳テントより下の小脳と，脳幹はそのまま）
+    const x = candidates[offset], y = candidates[offset + 1], z = candidates[offset + 2];
+    const inCerebellum = x > MESH_CEREBELLUM_FRONT && y > MESH_TENT_BASE - MESH_TENT_SLOPE * (x - MESH_TENT_X0);
+    if (!inCerebellum) {
+      const split = 1 - smoothstep(MESH_GAP_FADE_FROM_Y, MESH_GAP_FADE_TO_Y, y);
+      const side = z >= 0 ? 1 : -1;
+      candidates[offset + 2] = z + side * MESH_HEMISPHERE_GAP * split;
+      const medial = split * (1 - smoothstep(0, MESH_MEDIAL_BAND, Math.abs(z)));
+      // 割れ目の壁の粒は，淡く描く印を付ける（前から見たとき，割れ目が明るい線ではなく暗い谷に見える）
+      if (medial > MESH_MEDIAL_DIM_FROM && candidates[offset + 7] < 0.5) candidates[offset + 8] = 2;
+      if (medial > 0.001) {
+        const [nx, ny, nz] = normalize3(
+          candidates[offset + 3] * (1 - medial),
+          candidates[offset + 4] * (1 - medial),
+          candidates[offset + 5] * (1 - medial) - side * medial,
+        );
+        candidates[offset + 3] = nx; candidates[offset + 4] = ny; candidates[offset + 5] = nz;
+      }
+    }
+  }
+
+
+  const chosen: number[] = [];
+  const taken = new Uint8Array(candidateCount);
+  let radius = Math.sqrt(totalArea / count) * MESH_START_RADIUS;
+  for (let round = 0; round < MESH_MAX_ROUNDS && chosen.length < count; round += 1, radius *= MESH_RADIUS_SHRINK) {
+    // 選んだ粒を，半径と同じ大きさの升目へ入れ直す
+    const grid = new Map<number, number[]>();
+    const cellOf = (value: number) => Math.floor(value / radius) + 512;
+    const keyOf = (x: number, y: number, z: number) => (x * 1024 + y) * 1024 + z;
+    const add = (candidate: number) => {
+      const key = keyOf(cellOf(candidates[candidate * CANDIDATE_STRIDE]), cellOf(candidates[candidate * CANDIDATE_STRIDE + 1]), cellOf(candidates[candidate * CANDIDATE_STRIDE + 2]));
+      const cell = grid.get(key);
+      if (cell) cell.push(candidate); else grid.set(key, [candidate]);
+    };
+    chosen.forEach(add);
+    const radiusSquared = radius * radius;
+    for (let candidate = 0; candidate < candidateCount && chosen.length < count; candidate += 1) {
+      if (taken[candidate]) continue;
+      const x = candidates[candidate * CANDIDATE_STRIDE], y = candidates[candidate * CANDIDATE_STRIDE + 1], z = candidates[candidate * CANDIDATE_STRIDE + 2];
+      const cx = cellOf(x), cy = cellOf(y), cz = cellOf(z);
+      let free = true;
+      for (let dx = -1; dx <= 1 && free; dx += 1) {
+        for (let dy = -1; dy <= 1 && free; dy += 1) {
+          for (let dz = -1; dz <= 1 && free; dz += 1) {
+            const cell = grid.get(keyOf(cx + dx, cy + dy, cz + dz));
+            if (!cell) continue;
+            for (const other of cell) {
+              const ox = candidates[other * CANDIDATE_STRIDE] - x, oy = candidates[other * CANDIDATE_STRIDE + 1] - y, oz = candidates[other * CANDIDATE_STRIDE + 2] - z;
+              if (ox * ox + oy * oy + oz * oz < radiusSquared) { free = false; break; }
+            }
+          }
+        }
+      }
+      if (!free) continue;
+      taken[candidate] = 1;
+      chosen.push(candidate);
+      add(candidate);
+    }
+  }
+  // それでも足りないとき（候補が少なすぎるなど）は，残りの候補を順に足して必ず count 個にする
+  for (let candidate = 0; candidate < candidateCount && chosen.length < count; candidate += 1) {
+    if (!taken[candidate]) { taken[candidate] = 1; chosen.push(candidate); }
+  }
+
+  const points = new Float32Array(count * 3), normals = new Float32Array(count * 3), tones = new Float32Array(count);
+  const regions = new Uint8Array(count);
+  for (let index = 0; index < count; index += 1) {
+    const candidate = chosen[index % chosen.length] * CANDIDATE_STRIDE;
+    const mark = candidates[candidate + 8];
+    regions[index] = candidates[candidate + 7] > 0.5 ? BRAIN_REGION_STEM
+      : mark > 1.5 ? BRAIN_REGION_MEDIAL : mark > 0.5 ? BRAIN_REGION_GROOVE : BRAIN_REGION_SURFACE;
+    const x = candidates[candidate], y = candidates[candidate + 1], z = candidates[candidate + 2];
+    points.set([x, y, z], index * 3);
+    normals.set([candidates[candidate + 3], candidates[candidate + 4], candidates[candidate + 5]], index * 3);
+    const inSulcus = candidates[candidate + 6] > MESH_SULCUS_FROM;
+    tones[index] = (inSulcus ? TONE_SULCUS_BUCKETS : TONE_BUCKETS)[getScatterColorBucket(hash01(index * 7 + 3))];
+  }
+  return { points, normals, tones, regions };
+}
+
+// ===== 色の分け方（参考サイト dala.craftedbygc.com の見え方に合わせる）=====
+// 視線に対して横を向いた面（輪郭や溝の壁）は章の色（1 章目は金）で縁取り，こちらを向いた面は白を基調に色の粒を散らす．
+// 色の区分は 0 が白（ライトは墨色），1 が章の色，2・3 がほかの宝石色（About.tsx の CHAPTER_PALETTE_SLOTS で実際の色へ）
+// 縁とみなす向き（視線方向の成分．0 が真横，1 が正面）と，その境目の揺らぎ（粒ごとにずらして境目を自然にする）
+export const SURFACE_RIM_UNTIL = 0.4;
+export const SURFACE_BLEND_UNTIL = 0.6;
+export const SURFACE_EDGE_JITTER = 0.2;
+
+// 1 粒の色の区分を，面の向き（facing）と粒ごとの値（pick・jitter．どちらも 0〜1）から決める
+export function getSurfaceColorBucket(facing: number, pick: number, jitter: number): 0 | 1 | 2 | 3 {
+  const edge = clamp01(facing) + (jitter - 0.5) * SURFACE_EDGE_JITTER;
+  if (edge < SURFACE_RIM_UNTIL) return pick < 0.76 ? 1 : pick < 0.87 ? 2 : pick < 0.95 ? 0 : 3;
+  if (edge < SURFACE_BLEND_UNTIL) return pick < 0.44 ? 1 : pick < 0.74 ? 0 : pick < 0.88 ? 2 : 3;
+  return pick < 0.62 ? 0 : pick < 0.74 ? 3 : pick < 0.86 ? 2 : 1;
+}
+
+// 立体から崩れて空間へ散った粒の色の区分（面の向きに関係なく，章の色を多めに混ぜる）
+export function getScatterColorBucket(pick: number): 0 | 1 | 2 | 3 {
+  return pick < 0.42 ? 1 : pick < 0.66 ? 0 : pick < 0.84 ? 2 : 3;
+}
+
+// ===== 脳の粒の見え方（参考サイトの画面 3 枚の色を数えた割合に合わせる）=====
+// どの角度から見ても同じ決まりで描けるよう，色は「いまの視線に対する面の向き」から毎回決める（粒ごとの値は固定なので，ちらつかない）．
+// 色見本：0 白，1 金，2 紫，3 ティール，4 橙，5 マゼンタ，6 珊瑚，7 青（参考サイトの画面の色の中央値を明るくしたもの）
+export const BRAIN_SWATCHES = ['#f3eaf6', '#ffcf3d', '#a24dff', '#3fc9bb', '#ffa552', '#e07ad6', '#f08c9c', '#6a8cff'] as const;
+// 面の向き（視線方向の成分．0 が真横，1 が正面）の区切り：縁・中間・内側・中心．境目は粒ごとに揺らす
+export const BRAIN_RIM_UNTIL = 0.5;
+export const BRAIN_MID_UNTIL = 0.85;
+export const BRAIN_CENTER_FROM = 0.92;
+export const BRAIN_BAND_JITTER = 0.16;
+// 向こう側を向いた面も，この向きまでは縁として描く（輪郭の外側の縁取り）
+export const BRAIN_BACK_LIMIT = 0.25;
+// 区切りごとの色見本の割合（合計 1．縁は金，内側は白が多い）
+const BRAIN_SWATCH_WEIGHTS: readonly (readonly number[])[] = [
+  [0.15, 0.52, 0.13, 0.07, 0.03, 0.05, 0.02, 0.03],
+  [0.38, 0.32, 0.08, 0.07, 0.055, 0.045, 0.03, 0.02],
+  [0.54, 0.08, 0.09, 0.15, 0.04, 0.04, 0.03, 0.03],
+  [0.4, 0.08, 0.15, 0.15, 0.05, 0.05, 0.04, 0.08],
+];
+// 中心（正面を向いた面）の粒は，この割合だけを描く（参考サイトの，正面が暗く抜けて縁が密に見える見え方）
+export const BRAIN_CENTER_KEEP = 0.7;
+// 粒（正四面体）の大きさ：中心から頂点まで（図形の半分の大きさに対する割合．参考サイトの粒＝前後の長さの約 1%）
+export const BRAIN_TETRA_SIZE = 0.01;
+// 粒の大きさのばらつき（倍率の幅）
+const BRAIN_SIZE_SPREAD = 0.3;
+// 粒（正四面体）の向き：頂点の 1 つを手前へ向けた姿勢（三角形の中に Y 字が見える）からの，粒ごとのずれ（ラジアン）
+const BRAIN_SPIN_SPREAD = 0.7;
+const BRAIN_PITCH_SPREAD = 0.5;
+
+export interface BrainTraits {
+  // 色見本を選ぶ値・区切りの揺らぎ・中心で描くかの値・大きさ（どれも 0〜1）
+  picks: Float32Array;
+  jitters: Float32Array;
+  keeps: Float32Array;
+  sizes: Float32Array;
+  // 粒の向き（projectParticleShape の spin・pitch）
+  spins: Float32Array;
+  pitches: Float32Array;
+}
+
+// 脳の粒ごとの固定の値（同じ数と種なら同じ値）
+export function createBrainTraits(count: number, seed = 811): BrainTraits {
+  const total = Math.max(0, Math.floor(count));
+  const random = createRandom(seed);
+  const traits: BrainTraits = {
+    picks: new Float32Array(total), jitters: new Float32Array(total), keeps: new Float32Array(total),
+    sizes: new Float32Array(total), spins: new Float32Array(total), pitches: new Float32Array(total),
+  };
+  const tetra = PARTICLE_SHAPES.tetra;
+  for (let index = 0; index < total; index += 1) {
+    traits.picks[index] = random();
+    traits.jitters[index] = random();
+    traits.keeps[index] = random();
+    traits.sizes[index] = random();
+    traits.spins[index] = tetra.baseSpin + (random() - 0.5) * BRAIN_SPIN_SPREAD;
+    traits.pitches[index] = tetra.basePitch + (random() - 0.5) * BRAIN_PITCH_SPREAD;
+  }
+  return traits;
+}
+
+// 面の向きから区切り（0 縁，1 中間，2 内側，3 中心）を決める．向こう側を向きすぎた粒は -1（描かない）．
+// 大きな溝の粒（inGroove）は，正面を向いていても中間の区切りにする（参考サイトの，脳葉の境目に沿って内側にも走る金の弧）
+export function getBrainBand(facing: number, jitter: number, inGroove = false): -1 | 0 | 1 | 2 | 3 {
+  if (!(facing >= -BRAIN_BACK_LIMIT)) return -1;
+  const edge = facing + (jitter - 0.5) * BRAIN_BAND_JITTER;
+  if (edge < BRAIN_RIM_UNTIL) return 0;
+  if (edge < BRAIN_MID_UNTIL || inGroove) return 1;
+  return edge < BRAIN_CENTER_FROM ? 2 : 3;
+}
+
+// 左下の手前から当たる光（参考サイトの，脳の左下が白く明るく光る見え方．3 枚とも画面の左下が光っている）．
+// 視線の座標での面の向き（x 右・y 下・z 手前）から 0〜1 を返す
+const BRAIN_LIGHT_DIRECTION = normalize3(-0.62, 0.6, 0.5);
+export const BRAIN_LIGHT_FROM = 0.74;
+// 光が当たった粒の色（白を 7 割，残りは金）と，大きくする量
+const BRAIN_LIGHT_WHITE_SHARE = 0.7;
+export const BRAIN_LIGHT_GROW = 0.4;
+export function getBrainHighlight(nx: number, ny: number, nz: number): number {
+  const amount = nx * BRAIN_LIGHT_DIRECTION[0] + ny * BRAIN_LIGHT_DIRECTION[1] + nz * BRAIN_LIGHT_DIRECTION[2];
+  return Number.isFinite(amount) ? clamp01((amount - BRAIN_LIGHT_FROM) / (1 - BRAIN_LIGHT_FROM)) : 0;
+}
+
+// 光が当たった粒の色見本（白か金）
+export function getBrainHighlightSwatch(pick: number): number {
+  return pick < BRAIN_LIGHT_WHITE_SHARE ? 0 : 1;
+}
+
+// 区切りと粒ごとの値から，色見本の番号を選ぶ
+export function getBrainSwatch(band: number, pick: number): number {
+  const weights = BRAIN_SWATCH_WEIGHTS[Math.min(3, Math.max(0, Math.floor(band)))];
+  let total = 0;
+  for (let swatch = 0; swatch < weights.length; swatch += 1) {
+    total += weights[swatch];
+    if (pick < total) return swatch;
+  }
+  return 0;
+}
+
+// 中心の区切りの粒を間引くか（間引いた粒も，崩れて空間へ散るときには現れる）．内側の殻（inner）は縁と中間だけを描く
+export function isBrainParticleShown(band: number, keep: number, inner = false): boolean {
+  if (inner) return band >= 0 && band <= 1;
+  return band >= 0 && (band < 3 || keep < BRAIN_CENTER_KEEP);
+}
+
+// 区切りごとの粒の大きさ（縁ほど少し大きく，縁取りを太く明るく見せる）
+const BRAIN_BAND_SCALES = [1.08, 1.04, 1, 0.96] as const;
+
+// 粒の大きさの倍率（区切りの大きさ × 粒ごとの値で 1 ± 幅の半分）
+export function getBrainParticleScale(size: number, band = 2): number {
+  return BRAIN_BAND_SCALES[Math.min(3, Math.max(0, Math.floor(band)))] * (1 + (clamp01(size) - 0.5) * BRAIN_SIZE_SPREAD);
+}
+
+// 正面を向いた面の粒は，この割合だけを描く（参考サイトのように，縁は密に，正面は間をあけて暗く見せる）．
+// 描かない粒も消えるわけではなく，崩れて空間へ散るときには現れる
+export const SURFACE_INTERIOR_KEEP = 0.72;
+
+export interface SurfaceLook {
+  // 色の区分（0..3）
+  buckets: Uint8Array;
+  // 1 なら，立体の上では描かない（正面の間引き）
+  hidden: Uint8Array;
+  // 手前の脳回に隠れる粒（正面の間引きとは別に扱う）
+  occluded: Uint8Array;
+}
+
+const DEPTH_GRID_SIZE = 104;
+const DEPTH_GRID_SPAN = 2.6;
+const VIEW_STEP = 0.022;
+
+// Each camera has its own reusable depth grid. Model colors stay put while
+// foreground lobes hide the particles behind them as the camera orbits.
+export function createBrainVisibility(figure: AboutFigure) {
+  const count = figure.tones.length;
+  // 外側の面と内側の殻は，それぞれの中でだけ手前・奥を比べる（内側の殻の縁は，外側の面に隠さず透かして見せる）
+  const layerOf = (index: number) => (figure.regions?.[index] === BRAIN_REGION_INNER ? 1 : 0);
+  const depth = [new Float32Array(DEPTH_GRID_SIZE ** 2), new Float32Array(DEPTH_GRID_SIZE ** 2)];
+  const cellIds = new Uint16Array(count);
+  const projectedDepth = new Float32Array(count);
+  const occluded = new Uint8Array(count);
+  let previousX = Infinity, previousY = Infinity;
+  const cell = (coordinate: number) => Math.min(DEPTH_GRID_SIZE - 2, Math.max(
+    1, Math.floor((coordinate / DEPTH_GRID_SPAN + 0.5) * DEPTH_GRID_SIZE),
+  ));
+
+  return (tiltX: number, tiltY: number) => {
+    if (Math.abs(tiltX - previousX) < VIEW_STEP && Math.abs(tiltY - previousY) < VIEW_STEP) return occluded;
+    previousX = tiltX;
+    previousY = tiltY;
+    depth[0].fill(-Infinity);
+    depth[1].fill(-Infinity);
+    const sinX = Math.sin(tiltX), cosX = Math.cos(tiltX);
+    const sinY = Math.sin(tiltY), cosY = Math.cos(tiltY);
+    for (let index = 0; index < count; index += 1) {
+      const offset = index * 3;
+      const x = figure.points[offset], y = figure.points[offset + 1], z = figure.points[offset + 2];
+      const yawedZ = z * cosY - x * sinY;
+      const cameraZ = y * sinX + yawedZ * cosX;
+      const scale = CAMERA_DISTANCE / Math.max(CAMERA_DISTANCE * 0.25, CAMERA_DISTANCE - cameraZ);
+      const col = cell((x * cosY + z * sinY) * scale);
+      const row = cell((y * cosX - yawedZ * sinX) * scale);
+      const center = row * DEPTH_GRID_SIZE + col;
+      cellIds[index] = center;
+      projectedDepth[index] = cameraZ;
+      const layer = depth[layerOf(index)];
+      for (let dy = -1; dy <= 1; dy += 1) {
+        const firstCell = center + dy * DEPTH_GRID_SIZE - 1;
+        for (let dx = 0; dx <= 2; dx += 1) {
+          const neighbor = firstCell + dx;
+          layer[neighbor] = Math.max(layer[neighbor], cameraZ);
+        }
+      }
+    }
+    for (let index = 0; index < count; index += 1) {
+      occluded[index] = depth[layerOf(index)][cellIds[index]] - projectedDepth[index] > 0.12 ? 1 : 0;
+    }
+    return occluded;
+  };
+}
+
+// 章の基準の視点（view）から見たときの，すべての粒の色と間引き．揺れやカーソルの視差で色がちらつかないよう，視点ごとに 1 度だけ決める
+export function createSurfaceLook(figure: AboutFigure, view: { readonly x: number; readonly y: number }): SurfaceLook {
+  const count = figure.normals.length / 3;
+  const buckets = new Uint8Array(count);
+  const hidden = new Uint8Array(count);
+  const occluded = createBrainVisibility(figure)(view.x, view.y);
+  for (let index = 0; index < count; index += 1) {
+    const facing = rotatePoint(figure.normals[index * 3], figure.normals[index * 3 + 1], figure.normals[index * 3 + 2], view.x, view.y).z;
+    const jitter = hash01(index * 17 + 11);
+    buckets[index] = getSurfaceColorBucket(facing, hash01(index * 13 + 5), jitter);
+    const edge = clamp01(facing) + (jitter - 0.5) * SURFACE_EDGE_JITTER;
+    hidden[index] = edge >= SURFACE_BLEND_UNTIL && hash01(index * 19 + 7) >= SURFACE_INTERIOR_KEEP ? 1 : 0;
+  }
+  return { buckets, hidden, occluded };
+}
+
+// 章の図形を作る（全章で同じ脳の立体を共有し，同じ入力なら同じ結果）．
+// mesh（実在の脳のモデル）があればその表面から粒を取り，無いとき・読めないときは式で組んだ脳に戻す
+export function createAboutFigure(_kind: AboutFigureKind, count = FIGURE_POINT_COUNT, mesh?: BrainMeshData): AboutFigure {
+  const total = Math.max(1, Math.floor(count));
+  if (mesh) {
+    try {
+      return sortByAngle(createBrainFromMesh(getDecodedMesh(mesh), total));
+    } catch {
+      // データが壊れていても自己紹介は止めず，式の脳で描く
+    }
+  }
+  return sortByAngle(createBrain(total));
 }
 
 // 点ごとの性質（出発の遅れ 0〜1，揺らぎの位相，大きさ 0〜1，奥行き -1〜1）．図形によらず同じ
@@ -904,6 +1643,120 @@ export function projectTetra(spin: number, pitch: number, out: number[]): number
   return out;
 }
 
+// ===== 章ごとの 3D ワイヤーフレーム粒子形状（正四面体 / 立方体 / 3軸クロス / 八面体）=====
+export type ParticleShapeKind = 'tetra' | 'cube' | 'cross' | 'octa';
+
+export interface ParticleShapeDef {
+  readonly kind: ParticleShapeKind;
+  readonly vertices: ReadonlyArray<readonly [number, number, number]>;
+  readonly edges: ReadonlyArray<readonly [number, number]>;
+  readonly sizeScale: number;
+  readonly baseSpin: number;
+  readonly basePitch: number;
+}
+
+const CUBE_VERTICES: ReadonlyArray<readonly [number, number, number]> = [
+  [-TETRA_UNIT, -TETRA_UNIT, -TETRA_UNIT],
+  [TETRA_UNIT, -TETRA_UNIT, -TETRA_UNIT],
+  [TETRA_UNIT, TETRA_UNIT, -TETRA_UNIT],
+  [-TETRA_UNIT, TETRA_UNIT, -TETRA_UNIT],
+  [-TETRA_UNIT, -TETRA_UNIT, TETRA_UNIT],
+  [TETRA_UNIT, -TETRA_UNIT, TETRA_UNIT],
+  [TETRA_UNIT, TETRA_UNIT, TETRA_UNIT],
+  [-TETRA_UNIT, TETRA_UNIT, TETRA_UNIT],
+];
+const CUBE_EDGES: ReadonlyArray<readonly [number, number]> = [
+  [0, 1], [1, 2], [2, 3], [3, 0],
+  [4, 5], [5, 6], [6, 7], [7, 4],
+  [0, 4], [1, 5], [2, 6], [3, 7],
+];
+
+const CROSS_CORE = 0.34;
+const CROSS_VERTICES: ReadonlyArray<readonly [number, number, number]> = [
+  [-1, 0, 0], [1, 0, 0],
+  [0, -1, 0], [0, 1, 0],
+  [0, 0, -1], [0, 0, 1],
+  [-CROSS_CORE, 0, -CROSS_CORE],
+  [CROSS_CORE, 0, -CROSS_CORE],
+  [CROSS_CORE, 0, CROSS_CORE],
+  [-CROSS_CORE, 0, CROSS_CORE],
+];
+const CROSS_EDGES: ReadonlyArray<readonly [number, number]> = [
+  [0, 1], [2, 3], [4, 5],
+  [6, 7], [7, 8], [8, 9], [9, 6],
+];
+
+const OCTA_EXTENT = 0.74;
+const OCTA_VERTICES: ReadonlyArray<readonly [number, number, number]> = [
+  [0, -1, 0],
+  [0, 1, 0],
+  [OCTA_EXTENT, 0, 0],
+  [0, 0, OCTA_EXTENT],
+  [-OCTA_EXTENT, 0, 0],
+  [0, 0, -OCTA_EXTENT],
+];
+const OCTA_EDGES: ReadonlyArray<readonly [number, number]> = [
+  [2, 3], [3, 4], [4, 5], [5, 2],
+  [0, 2], [0, 3], [0, 4], [0, 5],
+  [1, 2], [1, 3], [1, 4], [1, 5],
+];
+
+export const PARTICLE_SHAPES: Readonly<Record<ParticleShapeKind, ParticleShapeDef>> = {
+  tetra: {
+    kind: 'tetra',
+    vertices: TETRA_VERTICES,
+    edges: TETRA_EDGES,
+    sizeScale: 1,
+    baseSpin: 0.785,
+    basePitch: -0.62,
+  },
+  cube: {
+    kind: 'cube',
+    vertices: CUBE_VERTICES,
+    edges: CUBE_EDGES,
+    sizeScale: 0.78,
+    baseSpin: 0.62,
+    basePitch: -0.48,
+  },
+  cross: {
+    kind: 'cross',
+    vertices: CROSS_VERTICES,
+    edges: CROSS_EDGES,
+    sizeScale: 1.04,
+    baseSpin: 0.58,
+    basePitch: -0.52,
+  },
+  octa: {
+    kind: 'octa',
+    vertices: OCTA_VERTICES,
+    edges: OCTA_EDGES,
+    sizeScale: 0.82,
+    baseSpin: 0.42,
+    basePitch: -0.34,
+  },
+};
+
+export const CHAPTER_PARTICLE_SHAPES: Readonly<Record<AboutFigureKind, ParticleShapeKind>> = {
+  learn: 'tetra',
+  apps: 'cube',
+  hardware: 'cross',
+  trust: 'octa',
+};
+
+// 任意の 3D ワイヤーフレーム粒子形状を spin・pitch 回転させて画面上の 2D 頂点座標配列（out）へ書き込む
+export function projectParticleShape(shape: ParticleShapeKind, spin: number, pitch: number, out: number[]): number[] {
+  const vertices = PARTICLE_SHAPES[shape].vertices;
+  const cosSpin = Math.cos(spin), sinSpin = Math.sin(spin), cosPitch = Math.cos(pitch), sinPitch = Math.sin(pitch);
+  out.length = vertices.length * 2;
+  for (let index = 0; index < vertices.length; index += 1) {
+    const [x, y, z] = vertices[index];
+    const turnedZ = z * cosSpin - x * sinSpin;
+    out[index * 2] = x * cosSpin + z * sinSpin;
+    out[index * 2 + 1] = y * cosPitch - turnedZ * sinPitch;
+  }
+  return out;
+}
+
 // ===== マウスによる 3D カメラ視点と背景三角の奥行きパララックス =====
 export const CAMERA_MOUSE_YAW = 0.16;
 export const CAMERA_MOUSE_PITCH = 0.11;
@@ -911,6 +1764,18 @@ export const CAMERA_MOUSE_PAN_X = 0.032;
 export const CAMERA_MOUSE_PAN_Y = 0.028;
 export const DUST_PARALLAX_X = 0.095;
 export const DUST_PARALLAX_Y = 0.098;
+export const ABOUT_FIGURE_CENTER_Y = 0.55;
+
+// Fit the mesh's maximum projected radius, with room for the wire edges and
+// for the pointer to repel nearby particles.
+export function getAboutFigureHalf(width: number, height: number, centerX: number, zoom = 1): number {
+  const edgeGap = 24;
+  const projectedRadius = 1.06;
+  const roomX = width * (Math.min(centerX, 1 - centerX) - CAMERA_MOUSE_PAN_X);
+  const roomY = height * (Math.min(ABOUT_FIGURE_CENTER_Y, 1 - ABOUT_FIGURE_CENTER_Y) - CAMERA_MOUSE_PAN_Y);
+  const fittedHalf = (Math.min(roomX, roomY) - edgeGap) / projectedRadius;
+  return Math.max(0, Math.min(height * 0.46 * zoom, fittedHalf));
+}
 
 export interface CameraParallax {
   yaw: number;

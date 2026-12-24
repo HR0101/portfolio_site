@@ -18,16 +18,16 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <section className="min-h-[70vh] flex items-center justify-center px-6 py-24">
+    <section className="min-h-[70dvh] flex items-center justify-center px-6 py-24">
       <div className="max-w-md text-center">
         {/* つながりが途切れた雲が，ふわりと漂う */}
         <span className="error-cloud" aria-hidden="true">
           <CloudOff strokeWidth={1.5} />
         </span>
-        <p className="hero-enter mt-8 text-sm font-semibold tracking-widest text-subtle dark:text-night-subtle uppercase" style={{ animationDelay: '0.2s' }}>
+        <p className="hero-enter mt-8 text-sm font-bold tracking-widest text-subtle dark:text-night-subtle uppercase" style={{ animationDelay: '0.2s' }}>
           Something went wrong
         </p>
-        <h1 className="hero-enter mt-4 text-3xl md:text-4xl font-semibold tracking-tight" style={{ animationDelay: '0.3s' }}>
+        <h1 className="hero-enter mt-4 text-3xl md:text-4xl font-bold tracking-tight" style={{ animationDelay: '0.3s' }}>
           問題が発生しました
         </h1>
         <p className="hero-enter mt-4 text-subtle dark:text-night-subtle leading-relaxed" style={{ animationDelay: '0.4s' }}>
@@ -38,14 +38,14 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           <button
             type="button"
             onClick={reset}
-            className="group press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white bg-accent-strong shadow-soft hover:shadow-soft-lg transition-all duration-300"
+            className="group press-effect inline-flex items-center gap-2 px-6 py-3 rounded font-bold text-white dark:text-night bg-ink dark:bg-night-ink hover:bg-ink/85 dark:hover:bg-night-ink/85 transition-[background-color,transform] duration-200"
           >
             <RefreshCw className="w-4 h-4 transition-transform duration-700 group-hover:rotate-180" aria-hidden="true" />
             もう一度読み込む
           </button>
           <a
             href="/"
-            className="group press-effect inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold border border-soft dark:border-night-border text-ink dark:text-night-ink hover:border-ink dark:hover:border-night-ink hover:text-ink dark:hover:text-night-ink transition-colors duration-300"
+            className="group press-effect inline-flex items-center gap-2 px-6 py-3 rounded font-bold border border-soft dark:border-night-border text-ink dark:text-night-ink hover:border-ink dark:hover:border-night-ink hover:text-ink dark:hover:text-night-ink transition-colors duration-300"
           >
             <Home className="w-4 h-4 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true" />
             トップへ戻る

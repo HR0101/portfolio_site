@@ -62,8 +62,8 @@
 .bottomLinks { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; margin-top: 24px; }
 .bottomLinks a { min-height: 44px; display: flex; align-items: center; color: var(--site-accent); font-size: 14px; }
 .teaser { padding: var(--site-section-space) 0; scroll-margin-top: 112px; }
-.teaserHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
-.teaserHead h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; margin-bottom: 16px; }
+.teaserHead { border-top:1px solid var(--site-line); padding-top:clamp(28px, 4vw, 56px); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.teaserHead h2 { margin:0 0 14px; font-size:clamp(32px, 4.8vw, 72px); font-weight:400; line-height:1.16; letter-spacing:-.045em; }
 .teaserHead p:not(.kicker) { font-size: 15px; line-height: 1.9; color: var(--site-muted); }
 .teaserHead a { display: inline-flex; min-height: 44px; gap: 20px; align-items: center; color: var(--site-accent); font-size: 14px; }
 .teaserCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }

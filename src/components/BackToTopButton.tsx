@@ -36,7 +36,7 @@ export function BackToTopButton() {
       tabIndex={isVisible ? 0 : -1}
       aria-hidden={!isVisible}
       data-testid="back-to-top"
-      className={`back-to-top group fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-50 w-12 h-12 rounded-full bg-white dark:bg-night-soft border border-soft dark:border-night-border shadow-soft flex items-center justify-center ${isVisible ? 'is-visible' : 'pointer-events-none'}`}
+      className={`back-to-top group fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-50 w-12 h-12 glass flex items-center justify-center ${isVisible ? 'is-visible' : 'pointer-events-none'}`}
     >
       {/* 読了率を示す円形プログレス */}
       <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 44 44" aria-hidden="true">

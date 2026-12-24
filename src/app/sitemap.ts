@@ -18,6 +18,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 1,
     },
+    ...(FEATURES.studio
+      ? [{ url: `${siteConfig.siteUrl}/studio/`, changeFrequency: 'monthly' as const, priority: 0.7 }]
+      : []),
     {
       url: `${siteConfig.siteUrl}/apps/bustimeapp/app/`,
       lastModified: new Date(),

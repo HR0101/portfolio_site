@@ -1,7 +1,7 @@
 "use client";
 
-import React from 'react';
-import { useScrollLinked } from '../hooks/useScrollLinked';
+import React, { useCallback, useRef } from 'react';
+import { useScrollLinkedEffect } from '../hooks/useScrollLinked';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface ParallaxLayerProps {
@@ -22,20 +22,33 @@ export function ParallaxLayer({
   horizontalDistancePx = 0,
   className = '',
 }: ParallaxLayerProps) {
-  const { ref, progress } = useScrollLinked<HTMLDivElement>('through');
   const prefersReducedMotion = usePrefersReducedMotion();
+  const innerRef = useRef<HTMLDivElement | null>(null);
 
-  // 進捗 0〜1 を -0.5〜0.5 に変換し，画面中央で移動量が 0 になるようにする
-  const centeredProgress = progress - 0.5;
-  const translateY = prefersReducedMotion ? 0 : centeredProgress * distancePx;
-  const translateX = prefersReducedMotion ? 0 : centeredProgress * horizontalDistancePx;
+  const applyProgress = useCallback(
+    (progress: number) => {
+      const inner = innerRef.current;
+      if (!inner) return;
+      // 進捗 0〜1 を -0.5〜0.5 に変換し，画面中央で移動量が 0 になるようにする
+      const centeredProgress = progress - 0.5;
+      const translateY = prefersReducedMotion ? 0 : centeredProgress * distancePx;
+      const translateX = prefersReducedMotion ? 0 : centeredProgress * horizontalDistancePx;
+      inner.style.transform = `translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, 0)`;
+    },
+    [distancePx, horizontalDistancePx, prefersReducedMotion],
+  );
+
+  const ref = useScrollLinkedEffect<HTMLDivElement>('through', applyProgress);
+  const initialY = prefersReducedMotion ? 0 : -0.5 * distancePx;
+  const initialX = prefersReducedMotion ? 0 : -0.5 * horizontalDistancePx;
 
   return (
     <div ref={ref} className={className}>
       <div
+        ref={innerRef}
         className="w-full h-full will-change-transform"
         style={{
-          transform: `translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, 0)`,
+          transform: `translate3d(${initialX.toFixed(1)}px, ${initialY.toFixed(1)}px, 0)`,
         }}
       >
         {children}

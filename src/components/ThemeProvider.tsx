@@ -1,23 +1,16 @@
 "use client";
 
-import React, { createContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import {
+  ThemeContext,
+  type Theme,
+  type ThemeContextType,
+  type ThemeRevealOrigin,
+} from '../lib/themeContext';
+import { isMotionPaused } from '../lib/motionPreference';
 
-export type Theme = 'light' | 'dark';
-
-// 新しい配色を広げ始める画面上の位置（ビューポート座標）
-export interface ThemeRevealOrigin {
-  x: number;
-  y: number;
-}
-
-export interface ThemeContextType {
-  theme: Theme;
-  // origin を渡すと，その位置から新しい配色が円形に広がる（省略時は画面の中央から）
-  toggleTheme: (origin?: ThemeRevealOrigin) => void;
-}
-
-export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+export { ThemeContext, type Theme, type ThemeContextType, type ThemeRevealOrigin };
 
 // 円が画面の端まで広がりきる時間（ミリ秒）
 const THEME_REVEAL_DURATION_MS = 1080;
@@ -37,7 +30,8 @@ function applyThemeClass(theme: Theme): void {
 function canRevealThemeChange(): boolean {
   return (
     typeof document.startViewTransition === 'function' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !isMotionPaused()
   );
 }
 
@@ -51,6 +45,9 @@ function revealThemeChange(commit: () => void, origin?: ThemeRevealOrigin): void
 
   root.classList.add(THEME_SWITCHING_CLASS);
   const transition = document.startViewTransition(commit);
+  // 画面サイズが変わると，撮影したレイヤーの寸法と円の半径が無効になる．
+  const skipReveal = () => transition.skipTransition();
+  window.addEventListener('resize', skipReveal, { once: true });
   transition.ready
     .then(() => {
       // ナビゲーションは別の層で撮られるため，同じ円を重ねて広げる（画面の左上に固定されているので座標はそのまま使える）
@@ -64,23 +61,26 @@ function revealThemeChange(commit: () => void, origin?: ThemeRevealOrigin): void
     .catch(() => {
       // 撮影に失敗しても配色の切り替え自体は commit で済んでいる
     });
-  transition.finished.finally(() => root.classList.remove(THEME_SWITCHING_CLASS));
+  transition.finished.finally(() => {
+    window.removeEventListener('resize', skipReveal);
+    root.classList.remove(THEME_SWITCHING_CLASS);
+  });
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // 白を基調とするため，デフォルトは light
-  const [theme, setTheme] = useState<Theme>('light');
+  // デフォルトは dark（2026-12-01．ユーザー指定．layout.tsx のちらつき防止スクリプトと同じ判定）
+  const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
-    // 明示的に dark が保存されている場合のみダークモードで初期化する
-    let initialTheme: Theme = 'light';
+    // 明示的に light が保存されている場合のみライトモードで初期化する
+    let initialTheme: Theme = 'dark';
     try {
       const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'dark') {
-        initialTheme = 'dark';
+      if (savedTheme === 'light') {
+        initialTheme = 'light';
       }
     } catch {
-      // localStorage が使えない環境ではデフォルト（ライト）のまま
+      // localStorage が使えない環境ではデフォルト（ダーク）のまま
     }
     setTheme(initialTheme);
   }, []);

@@ -8,7 +8,7 @@ import {
   History,
   Languages,
   MapPin,
-  Palette,
+  MousePointerClick,
   QrCode,
   Scale,
   TrainFront,
@@ -48,19 +48,7 @@ const EKIHUB_URL = 'https://ekihub.jp/';
 // 実際の画面（public/projects/ekihub-screens/）の画像名と寸法
 const SCREEN_DIR = '/projects/ekihub-screens';
 
-// 8つのテーマ（ekihub.jp はページを開くたびにランダムで1つ選ぶ）
-const themes = [
-  { id: 'glass', name: 'GLASS / AURORA' },
-  { id: 'violet', name: 'VIOLET / SOFT POP' },
-  { id: 'clay', name: 'CLAY / TOY' },
-  { id: 'mobile', name: 'MOBILE / FRIENDLY' },
-  { id: 'soft', name: 'SOFT / NEUMORPHIC' },
-  { id: 'retro', name: 'RETRO / DESKTOP' },
-  { id: 'terminal', name: 'TERMINAL / MONO' },
-  { id: 'y2k', name: 'Y2K / CHROME' },
-];
-
-// 画面にある機能（2026年10月の ekihub.jp で確認したもの）
+// 画面にある機能（2026年12月の ekihub.jp で確認したもの）
 const features = [
   { icon: Users, title: '人数で重み付け', text: '同じ駅から何人来るかを選ぶと，その人数ぶん重みを付けて中心を考えます．' },
   { icon: Scale, title: '重視ポイント', text: '「近さ重視」「公平さ重視」「バランス」に加え，運賃をどれだけ重く見るかも選べます．' },
@@ -70,15 +58,15 @@ const features = [
   { icon: MapPin, title: '周辺スポット', text: 'カテゴリを選んで，集合駅の近くのお店や公園を Google マップで探せます．' },
   { icon: TrainFront, title: '鉄道運行情報', text: '首都圏の ODPT 提供路線について，最新の運行情報をその場で確かめられます．' },
   { icon: Languages, title: '4言語', text: '日本語・英語・中国語・韓国語を切り替えられます．' },
-  { icon: Palette, title: '8つのテーマ', text: '開くたびにランダムで選ばれ，メニューから好きなものに切り替えられます．' },
-  { icon: History, title: '履歴とマイグループ', text: '過去の検索をそのまま再実行．よく集まる顔ぶれはグループとして保存できます．' },
+  { icon: MousePointerClick, title: '動く使い方ガイド', text: '駅の入力から候補の比較，共有まで，5段階の操作イメージで流れを確かめられます．' },
+  { icon: History, title: '履歴とマイグループ', text: '過去の検索をそのまま再実行．Google でログインすると，よく集まる顔ぶれをグループとして保存できます．' },
 ];
 
 // 使っている技術と，選んだ理由
 const stack = [
   ['画面と API', 'Next.js（App Router）・React・TypeScript', '画面の配信と /api/* の応答を1プロセスで担い，算出ロジックはフレームワークから切り離す．'],
-  ['地図', 'Leaflet', 'API キーなしで動き，経路線や重心の重ね描きを自由にできる．'],
-  ['駅データ', 'OpenStreetMap ＋ 国土数値情報', '全国の駅位置と，主要駅を見分けるための乗降客数を公的なオープンデータから．'],
+  ['地図', 'Leaflet ＋ 地理院タイル ＋ OpenRailwayMap', 'API キーなしで動き，淡い背景地図に鉄道路線と位置関係を重ねられる．'],
+  ['駅データ', 'station_database ＋ 国土数値情報', '全国の営業中の駅・路線・読みと，主要駅を見分けるための乗降客数を，公開データから．'],
   ['運行情報', '公共交通オープンデータ（ODPT）', '首都圏の提供路線について，最新の運行状況を表示する．'],
   ['配信', 'Cloudflare ＋ 常時無料の VM', 'CDN と WAF を前に置き，独自ドメイン ekihub.jp で公開している．'],
 ];
@@ -129,7 +117,7 @@ export default function EkiHubPage() {
             <div className={styles.heroPhone} data-morph-target>
               <img
                 src={`${SCREEN_DIR}/mob-result.webp`}
-                alt="スマホで見た EkiHub の結果画面．提案された中心駅は新木場．平均所要時間42分，時間のばらつき±17.2"
+                alt="スマホで見た EkiHub の結果画面．提案された中心駅は豊洲．平均所要時間19分，時間のばらつき±9.5"
                 width={840}
                 height={1818}
                 loading="eager"
@@ -139,9 +127,9 @@ export default function EkiHubPage() {
             <div className={styles.heroFloat}>
               <img
                 src={`${SCREEN_DIR}/times.webp`}
-                alt="各最寄駅からの所要時間．東京20分，川崎62分，船橋45分"
-                width={840}
-                height={243}
+                alt="各最寄駅からの所要時間．東京6分，川崎27分，船橋25分"
+                width={1400}
+                height={402}
               />
             </div>
             <figcaption>実際の画面（東京・川崎・船橋で検索）</figcaption>
@@ -160,16 +148,16 @@ export default function EkiHubPage() {
               横浜と千葉の真ん中は，東京湾の上です．地図上の重心は，線路がつながっているかを知りません．
             </p>
             <p>
-              実際に2駅を入れると，EkiHub の答えは<strong>豊洲</strong>でした．重心からは14.3km離れていますが，線路でたどったときの2人の所要時間のばらつきは<strong>±1.5分</strong>に収まります．距離の真ん中ではなく，時間の真ん中を選ぶからです．
+              実際に2駅を入れると，EkiHub の答えは<strong>豊洲</strong>でした．重心からは14.4km離れていますが，線路でたどったときの2人の所要時間のばらつきは<strong>±2分</strong>に収まります．距離の真ん中ではなく，時間の真ん中を選ぶからです．
             </p>
           </Reveal>
           <ScrollZoom className={styles.problemShot} fromScale={0.88} fromTiltDeg={10}>
             <figure className={styles.screenFrame}>
               <img
                 src={`${SCREEN_DIR}/bay-result.webp`}
-                alt="横浜と千葉で検索した EkiHub の結果．提案された中心駅は豊洲．時間のばらつき±1.5，重心までの距離14.3km"
-                width={840}
-                height={1412}
+                alt="横浜と千葉で検索した EkiHub の結果．提案された中心駅は豊洲．時間のばらつき±2，重心までの距離14.4km"
+                width={842}
+                height={1324}
                 loading="lazy"
               />
               <figcaption>横浜・千葉で検索した実際の画面</figcaption>
@@ -189,9 +177,6 @@ export default function EkiHubPage() {
           </p>
         </Reveal>
         <ScreenTour />
-        <p className={styles.mapNote}>
-          地図の欄は，背景地図の配信元が API キーを求めるようになり，撮影時点で「API KEY REQUIRED」の透かしが出ていたため，ここでは写していません．
-        </p>
       </section>
 
       <section className={styles.howItWorks}>
@@ -208,33 +193,6 @@ export default function EkiHubPage() {
         </div>
       </section>
 
-      <section className={styles.themes}>
-        <Reveal className={styles.sectionIntro}>
-          <p className={styles.eyebrowDark}>EIGHT THEMES</p>
-          <h2>
-            同じ画面を，<span>8つの表情で．</span>
-          </h2>
-          <p>ekihub.jp はページを開くたびにテーマをランダムで選びます．どれも同じ機能のまま，見た目だけが着替わります．</p>
-        </Reveal>
-        <ul className={styles.themeGrid}>
-          {themes.map((theme, index) => (
-            <li key={theme.id}>
-              <Reveal delayMs={(index % 2) * 90} variant="up" className={styles.themeCard}>
-                <img
-                  src={`${SCREEN_DIR}/theme-${theme.id}.webp`}
-                  alt={`テーマ ${theme.name} で表示した EkiHub のトップ画面`}
-                  width={840}
-                  height={233}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span>{theme.name}</span>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className={styles.mobile}>
         <div className={styles.mobileGrid}>
           <Reveal className={styles.sectionIntro}>
@@ -243,7 +201,7 @@ export default function EkiHubPage() {
               スマホでも，<span>そのまま．</span>
             </h2>
             <p>
-              集合場所を決めるのは，たいてい移動中かグループの連絡の途中です．画面幅に合わせて入力と結果を縦に並べ直し，片手でも操作できるようにしています．
+              集合場所を決めるのは，たいてい移動中かグループの連絡の途中です．画面幅に合わせて入力と結果を別のページに分け，片手でも操作できるようにしています．
             </p>
           </Reveal>
           <div className={styles.mobilePhones}>
@@ -262,7 +220,7 @@ export default function EkiHubPage() {
               <div className={styles.phoneFrame}>
                 <img
                   src={`${SCREEN_DIR}/mob-result.webp`}
-                  alt="スマホで見た EkiHub の結果画面．提案された中心駅は新木場"
+                  alt="スマホで見た EkiHub の結果画面．提案された中心駅は豊洲"
                   width={840}
                   height={1818}
                   loading="lazy"
@@ -299,7 +257,7 @@ export default function EkiHubPage() {
         <Reveal className={styles.sectionIntro}>
           <p className={styles.eyebrowDark}>UNDER THE HOOD</p>
           <h2>
-            キー不要の地図と，<span>公的なデータで．</span>
+            キー不要の地図と，<span>公開データで．</span>
           </h2>
         </Reveal>
         <dl className={styles.stackTable}>
@@ -315,12 +273,12 @@ export default function EkiHubPage() {
         </dl>
         <ArchitectureDiagram
           spec={EKIHUB_ARCH_DIAGRAM}
-          paper="var(--bg)"
-          surface="var(--surface)"
-          accent="var(--teal, #14b8a6)"
-          ink="var(--ink, var(--site-ink))"
-          muted="var(--muted, var(--site-muted))"
-          line="var(--line, var(--site-line))"
+          paper="var(--surface)"
+          surface="var(--sunken)"
+          accent="var(--accent)"
+          ink="var(--ink)"
+          muted="var(--muted)"
+          line="var(--ink)"
         />
       </section>
 
@@ -328,7 +286,8 @@ export default function EkiHubPage() {
         <Reveal variant="scale">
           <Globe2 className={styles.closingIcon} size={30} aria-hidden="true" />
           <h2>
-            <SplitTextReveal text="次の集まりは，EkiHub で．" />
+            <SplitTextReveal className={styles.phrase} text="次の集まりは，" />
+            <SplitTextReveal className={styles.phrase} text="EkiHub で．" />
           </h2>
           <p>インストールも登録もいりません．ブラウザで ekihub.jp を開くだけです．</p>
           <div className={styles.heroActions}>

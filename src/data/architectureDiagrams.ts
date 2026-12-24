@@ -1,41 +1,5 @@
 import type { ArchitectureDiagramSpec } from '../components/ArchitectureDiagram';
 
-// Skills セクション：EkiHub の実構造に基づく Web 構成図（ダミー localhost 枠を置換）
-export const SKILLS_WEB_DIAGRAM: ArchitectureDiagramSpec = {
-  slug: 'skills-web-ekihub',
-  width: 440,
-  height: 112,
-  title: 'EkiHub の処理フロー',
-  desc: '複数の最寄駅を入力し，路線グラフと所要時間の公平性探索を経て中心駅候補を返す構成図．',
-  nodes: [
-    { id: 'input', x: 4, y: 16, w: 120, h: 80, tag: 'INPUT', title: '複数の最寄駅', sub: '出発地・人数' },
-    { id: 'engine', x: 160, y: 16, w: 128, h: 80, tag: 'NEXT.JS', title: '公平性探索', sub: '路線 × 時間', focal: true },
-    { id: 'output', x: 324, y: 16, w: 112, h: 80, tag: 'RESULT', title: '中心駅候補', sub: 'ekihub.jp' },
-  ],
-  edges: [
-    { d: 'M 124 56 L 154 56', accent: true },
-    { d: 'M 288 56 L 318 56', accent: true },
-  ],
-};
-
-// Skills セクション：FraTerm の実構造に基づく Python パイプライン図（汎用 Data → Script → Done を置換）
-export const SKILLS_PYTHON_DIAGRAM: ArchitectureDiagramSpec = {
-  slug: 'skills-python-fraterm',
-  width: 440,
-  height: 112,
-  title: 'FraTerm の動画変換パイプライン',
-  desc: '動画フレームをデコード・縮小し，輝度から文字へ変換して端末に再生する構成図．',
-  nodes: [
-    { id: 'video', x: 4, y: 16, w: 120, h: 80, tag: 'FRAME', title: '動画フレーム', sub: 'デコード・縮小' },
-    { id: 'convert', x: 160, y: 16, w: 128, h: 80, tag: 'FRATERM', title: '輝度→文字変換', sub: 'Python CLI', focal: true },
-    { id: 'tty', x: 324, y: 16, w: 112, h: 80, tag: 'TTY', title: '端末で再生', sub: 'ANSI 出力' },
-  ],
-  edges: [
-    { d: 'M 124 56 L 154 56', accent: true },
-    { d: 'M 288 56 L 318 56', accent: true },
-  ],
-};
-
 // BusTimeApp 詳細ページ：アプリ・Widget・Live Activity・Siri が共通の便判断を共有する構成
 export const BUSTIME_ARCH_DIAGRAM: ArchitectureDiagramSpec = {
   slug: 'bustimeapp-architecture',
@@ -69,10 +33,10 @@ export const EKIHUB_ARCH_DIAGRAM: ArchitectureDiagramSpec = {
   height: 276,
   eyebrow: 'ARCHITECTURE',
   title: 'オープンデータと公平性算出エンジンの構成',
-  desc: 'OpenStreetMap・国土数値情報と公共交通オープンデータ（ODPT）を Next.js の算出エンジンで処理し，Leaflet 地図と共有出力へ返す構成図．',
-  caption: '算出ロジックをフレームワークから分離し，API キー不要の Leaflet 地図と公的オープンデータで ekihub.jp を構成しています．',
+  desc: 'station_database・国土数値情報と公共交通オープンデータ（ODPT）を Next.js の算出エンジンで処理し，Leaflet 地図と共有出力へ返す構成図．',
+  caption: '算出ロジックをフレームワークから分離し，API キー不要の Leaflet 地図とオープンデータで ekihub.jp を構成しています．',
   nodes: [
-    { id: 'opendata', x: 16, y: 36, w: 188, h: 80, tag: 'OPEN DATA', title: 'OSM・国土数値情報', sub: '駅位置・乗降客数' },
+    { id: 'opendata', x: 16, y: 36, w: 188, h: 80, tag: 'OPEN DATA', title: '駅データ・国土数値情報', sub: '駅位置・乗降客数' },
     { id: 'odpt', x: 16, y: 160, w: 188, h: 80, tag: 'LIVE API', title: '公共交通データ ODPT', sub: '首都圏の鉄道運行情報', dashed: true },
     { id: 'engine', x: 276, y: 88, w: 196, h: 100, tag: 'NEXT.JS /API', title: '集合駅 算出エンジン', sub: '公平性・時間・運賃評価', focal: true },
     { id: 'map', x: 548, y: 36, w: 196, h: 80, tag: 'MAP UI', title: 'Leaflet 地図描画', sub: 'キー不要・経路と重心' },
@@ -110,19 +74,19 @@ export const SUBGHOST_ARCH_DIAGRAM: ArchitectureDiagramSpec = {
   ],
 };
 
-// Tsumugi 詳細ページ：オンデバイス既定診断と任意 AI 診断・織り可視化の構成
+// Tsumugi 詳細ページ：Apple Intelligence の既定診断と端末内ルールベース診断・織り可視化の構成
 export const TSUMUGI_ARCH_DIAGRAM: ArchitectureDiagramSpec = {
   slug: 'tsumugi-architecture',
   width: 760,
   height: 276,
   eyebrow: 'ARCHITECTURE',
-  title: '端末内完結を既定にした診断と可視化の構成',
-  desc: '共有シートから保存した記事本文を既定では端末内のルールベース診断で評価し，任意設定時のみ AI 診断を併用して織り可視化と検索へつなぐ構成図．',
-  caption: '既定の診断は外部送信を行わず端末内で完結し，判定できない項目はスコアから除外して再計算します．',
+  title: 'Apple Intelligence による診断と可視化の構成',
+  desc: '共有シートから保存した記事本文を既定では Apple Intelligence で診断し，使えないときは端末内のルールベース診断に切り替えて，織り可視化と検索へつなぐ構成図．',
+  caption: '使えるモデルから順に試し，最後は端末内のルールベース診断で補います．判定できない項目はスコアから除外して再計算します．',
   nodes: [
     { id: 'share', x: 16, y: 96, w: 168, h: 84, tag: 'ENTRY', title: '共有シート保存', sub: '記事本文を端末へ保持' },
-    { id: 'local', x: 244, y: 28, w: 224, h: 92, tag: 'ON-DEVICE DEFAULT', title: '端末内ルールベース診断', sub: '5項目信頼度 × トピック半減期', focal: true },
-    { id: 'ai', x: 244, y: 160, w: 224, h: 84, tag: 'OPTIONAL', title: '任意の AI 詳細診断', sub: '自身の API キー登録時のみ', dashed: true },
+    { id: 'local', x: 244, y: 28, w: 224, h: 92, tag: 'DEFAULT', title: 'Apple Intelligence 診断', sub: '5項目信頼度 × トピック半減期', focal: true },
+    { id: 'ai', x: 244, y: 160, w: 224, h: 84, tag: 'FALLBACK', title: '端末内ルールベース診断', sub: '使えないとき・設定で選択時', dashed: true },
     { id: 'weave', x: 532, y: 36, w: 212, h: 80, tag: 'VISUAL', title: '織りの可視化（経×緯）', sub: '信頼度 × 鮮度スコア' },
     { id: 'search', x: 532, y: 160, w: 212, h: 80, tag: 'LIBRARY', title: '全文保持・検索', sub: 'タグ × 意味の近さ' },
   ],

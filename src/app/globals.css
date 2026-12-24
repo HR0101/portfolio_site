@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+@source not "../disabled";
 @variant dark (&:where(.dark, .dark *));
 
 /* ─────────────────────────────────────
@@ -13,13 +14,13 @@
   --color-body: #333336;         /* 本文の文字（apple.com で最も多く使われている色） */
   --color-subtle: #6e6e73;       /* 補足・メタ情報の文字 */
 
-  /* ダーク（切り替え時） */
-  --color-night: #000000;        /* ページ背景（純黒） */
-  --color-night-soft: #1d1d1f;   /* カード背景 */
+  /* ダーク（既定テーマ） */
+  --color-night: #000000;        /* ページ背景（純黒：Apple.com / Hero 天頂と統一） */
+  --color-night-soft: #1d1d1f;   /* 補助面・フッター */
   --color-night-border: #424245; /* 区切り線 */
-  --color-night-ink: #f5f5f7;    /* 見出しの文字 */
+  --color-night-ink: #f5f5f7;    /* 見出し・本文の文字 */
   --color-night-body: #e8e8ed;   /* 本文の文字 */
-  --color-night-subtle: #86868b; /* 副次的な文字 */
+  --color-night-subtle: #aeaeb2; /* 副次的な文字（--site-muted と統一） */
 
   /* アクセント（Apple の青） */
   --color-accent: #0066cc;        /* リンク・ラベルなどの文字 */
@@ -50,26 +51,49 @@
 html {
   /* アンカーリンクのスムーズスクロール */
   scroll-behavior: smooth;
-  /* 固定ヘッダーの高さぶん，スクロール位置を調整する */
-  scroll-padding-top: 5rem;
+  /* 44px 固定ナビの高さ＋余白 12px ぶん，スクロール位置を調整する */
+  scroll-padding-top: 3.5rem;
+  /* sticky を壊さずに横方向のはみ出しを防ぐ */
+  overflow-x: clip;
+  scrollbar-color: var(--site-line) transparent;
 }
 
 body {
   font-family: var(--font-sans);
+  /* Apple 基準の読み口：本文は 17px・太さ 400（500 は使わず，強調と見出しの 600 と明確に分ける） */
+  font-size: 17px;
+  font-weight: 400;
   /* 和文の約物を詰めて，かなと漢字の間隔を整える */
   font-feature-settings: 'palt' 1;
-  letter-spacing: 0.01em;
-  line-height: 1.8;
+  letter-spacing: -0.015em;
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-/* 見出しは行間を詰め，改行位置を自然にする */
+/* 製品ごとの紹介ページ（/apps/<app>/）は，配色と書体をページの中で完結させているので，
+   本文の太さは以前の 400，操作とキーボードの輪郭の色は以前の青のまま（ホームは 2026-12-04 から白と黒だけ） */
+[data-product-page] {
+  --site-accent: var(--color-accent);
+  --site-focus: var(--color-accent-strong);
+  --site-accent-soft: #e9f0fa;
+  font-weight: 400;
+}
+
+.dark [data-product-page] {
+  --site-accent: var(--color-accent-dark);
+  --site-focus: var(--color-accent-dark);
+  --site-accent-soft: #182d47;
+}
+
+/* 見出しは Apple 調のタイトな字詰めと太さ 600 を基本にする */
 h1,
 h2,
 h3,
 h4 {
-  line-height: 1.4;
-  letter-spacing: 0.005em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -111,7 +135,7 @@ button:disabled,
 :focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
-  border-radius: 0.5rem;
+  border-radius: 4px;
 }
 
 .dark :focus-visible {
@@ -154,15 +178,11 @@ button:disabled,
 }
 
 /* ─────────────────────────────────────
-   文字を選択したときの色（アクセントの青をごく淡く敷く）
+   文字を選択したときの色（墨色をごく淡く敷く．2026-12-04．白と黒だけ）
    ───────────────────────────────────── */
 ::selection {
-  background: color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
+  background: color-mix(in srgb, var(--site-ink) 18%, transparent);
   color: inherit;
-}
-
-.dark ::selection {
-  background: color-mix(in srgb, var(--color-accent-dark) 32%, transparent);
 }
 
 /* ─────────────────────────────────────
@@ -277,6 +297,34 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   animation: themeIconIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+/* 状態切替アイコンのクロスフェード（両アイコンを DOM に残し，連打時の途中反転も滑らかに戻す） */
+.icon-crossfade {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.icon-crossfade-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+  pointer-events: none;
+  transition:
+    opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+    transform 300ms cubic-bezier(0.2, 0, 0, 1),
+    filter 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.icon-crossfade-layer[data-active='true'] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
 /* ─────────────────────────────────────
    スクロール連動フェードイン（Reveal コンポーネント用）
    ───────────────────────────────────── */
@@ -345,18 +393,19 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    Contribution Graph（草）の色階調
    レベル 0（活動なし）〜 4（最多）
    ───────────────────────────────────── */
-/* GitHub 本家と同じ緑の階調（Primer のコントリビューション配色をそのまま使う） */
-.contrib-0 { background-color: #ebedf0; }
-.contrib-1 { background-color: #9be9a8; }
-.contrib-2 { background-color: #40c463; }
-.contrib-3 { background-color: #30a14e; }
-.contrib-4 { background-color: #216e39; }
+/* 草の色は灰の階調（2026-12-04．ユーザー指定「白と黒だけ」．以前は世界の緑青の段階）．
+   活動が多いほど墨色（ダークは白）に近づく */
+.contrib-0 { background-color: #ebebed; }
+.contrib-1 { background-color: #c7c7cc; }
+.contrib-2 { background-color: #8e8e93; }
+.contrib-3 { background-color: #48484a; }
+.contrib-4 { background-color: #1d1d1f; }
 
-.dark .contrib-0 { background-color: #161b22; }
-.dark .contrib-1 { background-color: #0e4429; }
-.dark .contrib-2 { background-color: #006d32; }
-.dark .contrib-3 { background-color: #26a641; }
-.dark .contrib-4 { background-color: #39d353; }
+.dark .contrib-0 { background-color: #1c1c1e; }
+.dark .contrib-1 { background-color: #3a3a3c; }
+.dark .contrib-2 { background-color: #636366; }
+.dark .contrib-3 { background-color: #aeaeb2; }
+.dark .contrib-4 { background-color: #f5f5f7; }
 
 /* 本家と同じく，マスの縁にごく薄い輪郭を重ねて粒を締める */
 [class*='contrib-'] {
@@ -728,6 +777,12 @@ html.is-theme-switching::view-transition-old(site-navbar) {
     transition: none;
   }
 
+  .icon-crossfade-layer {
+    transform: none;
+    filter: none;
+    transition: opacity var(--dur-press) ease;
+  }
+
   .cursor-glow {
     display: none;
   }
@@ -770,7 +825,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    ───────────────────────────────────── */
 .tile {
   background-color: var(--color-mist);
-  border-radius: 1.75rem; /* 28px：apple.com で最も使われている角丸 */
+  border-radius: var(--site-radius-card); /* 20px：静かな一枚のカードと同じ */
 }
 
 .dark .tile {
@@ -945,22 +1000,22 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    カーソル・クリックまわりの演出
    ───────────────────────────────────── */
 
-/* クリック地点から静かに広がる波紋 */
+/* クリック地点から静かに広がる波紋（GPU の transform のみで拡大） */
 @keyframes rippleSpread {
   0% {
     opacity: 0.5;
-    width: 0;
-    height: 0;
+    transform: translate(-50%, -50%) scale(0);
   }
   100% {
     opacity: 0;
-    width: 260px;
-    height: 260px;
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
 .click-ripple {
-  transform: translate(-50%, -50%);
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%) scale(0);
   animation: rippleSpread 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -1021,20 +1076,19 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 }
 
 /* ===== Web & Games セクション ===== */
+/* 強調の語は，色のグラデーションをやめて墨色のまま（下線は Works.module.css の .accent::after が引く）．2026-12-04．白と黒だけ */
 .works-ekihub-accent {
-  background: linear-gradient(90deg, #14b8a6, #6366f1);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 /* 実画面を収めるブラウザの枠 */
 .works-browser {
   overflow: hidden;
-  border-radius: 22px;
+  /* カードの中の枠なので，カード（20px）より 1 段小さい角丸 */
+  border-radius: var(--site-radius-panel);
   border: 1px solid var(--color-soft);
   background: #fff;
-  box-shadow: 0 30px 70px -30px rgb(15 23 42 / 0.35);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.35);
 }
 
 .dark .works-browser {
@@ -1267,9 +1321,10 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   white-space: nowrap;
   will-change: transform;
   font-size: clamp(56px, 11vw, 150px);
-  font-weight: 700;
+  /* 見出しの題名と同じ調子（太さ 400・字間を詰める）．2026-11-21 の世界観の統一 */
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
 }
 
 .velocity-marquee-track span {
@@ -1278,15 +1333,10 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   gap: 0.5em;
 }
 
-.velocity-marquee-track i {
-  font-style: normal;
-  font-size: 0.4em;
-  color: var(--color-accent-strong);
-}
 
 .velocity-marquee-track .is-outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-ink) 45%, transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
 
 .velocity-marquee-track .is-filled {
@@ -1338,7 +1388,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 .typing-terminal {
   width: min(100%, 560px);
   margin: 26px auto 0;
-  border-radius: 16px;
+  border-radius: 4px;
   background: #1d1d1f;
   color: #f5f5f7;
   text-align: left;
@@ -1362,39 +1412,47 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   padding: 10px 14px 0;
 }
 
+/* 窓の丸は灰（2026-12-04．白と黒だけ．以前は世界の色） */
 .typing-terminal-bar span {
   width: 9px;
   height: 9px;
   border-radius: 999px;
-  background: #ff5f57;
+  background: color-mix(in srgb, currentColor 42%, transparent);
 }
 
 .typing-terminal-bar span:nth-child(2) {
-  background: #febc2e;
+  background: color-mix(in srgb, currentColor 30%, transparent);
 }
 
 .typing-terminal-bar span:nth-child(3) {
-  background: #28c840;
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .typing-terminal-line,
 .typing-terminal-output p {
   padding: 0 16px;
-  white-space: pre;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   overflow: hidden;
   text-overflow: clip;
 }
 
 .typing-terminal-line {
-  display: flex;
-  align-items: center;
   min-height: 22px;
   margin-top: 10px;
 }
 
 .typing-terminal-prompt {
-  color: #7ee787;
+  color: color-mix(in srgb, currentColor 62%, transparent);
   margin-right: 0.6em;
+}
+
+.typing-terminal-command {
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .typing-terminal-caret {
@@ -1402,6 +1460,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   width: 0.55em;
   height: 1.15em;
   margin-left: 1px;
+  vertical-align: -0.18em;
   background: #f5f5f7;
   animation: caretBlink 1s step-end infinite;
 }
@@ -1519,7 +1578,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   place-items: center;
   width: 0.36em;
   height: 0.36em;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--site-surface-raised);
   border: 1px solid var(--site-line);
   color: var(--site-accent);
@@ -1577,7 +1636,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   place-items: center;
   width: 88px;
   height: 88px;
-  border-radius: 28px;
+  border-radius: 4px;
   background: var(--site-surface-raised);
   border: 1px solid var(--site-line);
   color: var(--site-accent);
@@ -1607,9 +1666,13 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 
 /* ===== ⌘K の操作パネル ===== */
 
-/* 背景は静かに暗くなる */
+/* 背景とパネル本体は高頻度操作向けに短く開く（行スタガーは入れない） */
 .command-palette-backdrop {
-  animation: paletteBackdropIn 0.25s ease both;
+  animation: paletteBackdropIn 150ms ease-out both;
+}
+
+.command-palette-panel {
+  animation: palettePanelIn 150ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes paletteBackdropIn {
@@ -1618,14 +1681,25 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   }
 }
 
-/* 閉じるときは，パネルが少し縮みながら上へ抜け，背景も明るく戻る */
+@keyframes palettePanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 閉じるときは開きよりさらに短く（120ms），わずかに縮みながら抜ける */
 .command-palette-backdrop.is-closing {
   pointer-events: none;
-  animation: paletteBackdropOut 0.18s ease both;
+  animation: paletteBackdropOut 120ms ease-out both;
 }
 
 .command-palette-backdrop.is-closing .command-palette-panel {
-  animation: palettePanelOut 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: palettePanelOut 120ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes paletteBackdropOut {
@@ -1637,7 +1711,7 @@ html.is-theme-switching::view-transition-old(site-navbar) {
 @keyframes palettePanelOut {
   to {
     opacity: 0;
-    transform: translateY(-8px) scale(0.96);
+    transform: translateY(-4px) scale(0.99);
   }
 }
 
@@ -1652,52 +1726,35 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   top: 0;
   left: 8px;
   right: 8px;
-  border-radius: 16px;
+  border-radius: 4px;
   background: var(--color-mist);
   pointer-events: none;
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.24s cubic-bezier(0.2, 0, 0, 1),
+    height 0.24s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark .command-palette-highlight {
   background: var(--color-night);
 }
 
-/* 開いた直後，候補が上から順に浮かぶ */
-.command-palette-item {
-  animation: paletteItemIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--item-index, 0) * 24ms + 60ms);
-}
-
-@keyframes paletteItemIn {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-
 /* 選んでいる行のアイコンだけ，少し前へ出る */
 .command-palette-icon {
   transition:
-    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.2s;
+    translate 0.2s cubic-bezier(0.2, 0, 0, 1),
+    color 0.15s;
 }
 
 [data-active='true'] > .command-palette-icon {
   translate: 3px 0;
-  color: var(--color-accent);
-}
-
-.dark [data-active='true'] > .command-palette-icon {
-  color: var(--color-accent-dark);
+  color: var(--site-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .command-palette-backdrop,
+  .command-palette-panel,
   .command-palette-backdrop.is-closing,
-  .command-palette-backdrop.is-closing .command-palette-panel,
-  .command-palette-item {
+  .command-palette-backdrop.is-closing .command-palette-panel {
     animation: none;
   }
 
@@ -1709,4 +1766,171 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   [data-active='true'] > .command-palette-icon {
     translate: none;
   }
+}
+
+/* お問い合わせフォームのプレースホルダ・補助文：ライトモードの水溜まり背景上でも >=4.5:1 を保つ */
+.contact-input::placeholder,
+#contact :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--site-ink) 78%, transparent);
+  opacity: 1;
+}
+
+:root:not(.dark) .contact-input,
+:root:not(.dark) #contact :is(input, textarea) {
+  background: rgb(255 255 255 / 0.88);
+}
+
+:root:not(.dark) #contact-message-hint {
+  color: var(--color-body);
+}
+
+/* サイト内「動きを止める」スイッチ（WCAG 2.2.2）：連続アニメーションを止め，登場前は可視状態にする */
+html[data-motion-paused='true'] {
+  scroll-behavior: auto;
+}
+
+html[data-motion-paused='true'] *,
+html[data-motion-paused='true'] *::before,
+html[data-motion-paused='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+html[data-motion-paused='true'] :is(
+  .reveal,
+  .reveal-line,
+  .hero-enter,
+  .animate-pop-in,
+  .animate-char-rise,
+  .kinetic-char,
+  .kinetic-char-wave,
+  .phrase-reveal,
+  .typing-terminal,
+  .reveal :is([data-stagger], .stagger-item),
+  .stagger-child,
+  [data-testid='scroll-timeline'] li > div
+) {
+  animation: none !important;
+  transition: none;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+html[data-motion-paused='true'] :where(img[data-image-reveal]) {
+  opacity: 1;
+  animation: none !important;
+}
+
+html[data-motion-paused='true'] :is(
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-gradient,
+  .animate-bob,
+  .animate-wiggle,
+  .animate-spin-slow,
+  .animate-glow-pulse,
+  .animate-caret,
+  .animate-marquee,
+  .confetti-piece,
+  .theme-toggle-icon,
+  .icon-swap,
+  .animate-dot-pulse,
+  .animate-toast,
+  .shimmer-sweep::after,
+  .group:hover .animate-wiggle,
+  .group:hover .shimmer-sweep::after,
+  .typing-terminal-caret,
+  .works-games-intro,
+  .not-found-reel-track,
+  .not-found-compass,
+  .not-found-compass svg,
+  .error-cloud,
+  .command-palette-backdrop,
+  .command-palette-panel,
+  .command-palette-backdrop.is-closing,
+  .command-palette-backdrop.is-closing .command-palette-panel
+) {
+  animation: none !important;
+}
+
+html[data-motion-paused='true'] :is(
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-blur,
+  .reveal-flip,
+  .tilt-card
+) {
+  transform: none !important;
+  filter: none !important;
+  transition: none;
+}
+
+html[data-motion-paused='true'] .velocity-marquee-track {
+  transform: none !important;
+  will-change: auto;
+}
+
+html[data-motion-paused='true'] :is(
+  .cursor-glow,
+  .click-ripple,
+  .tilt-card-holo,
+  .spotlight-card::after,
+  .not-found-reel::before,
+  .not-found-reel::after
+) {
+  display: none;
+}
+
+html[data-motion-paused='true'] :is(
+  .back-to-top-arrow,
+  .arrow-swap svg,
+  .motion-arrow,
+  .scroll-progress,
+  .press-effect,
+  .skip-link,
+  .digit-roll-track,
+  .underline-grow,
+  .works-game-shot img,
+  .rotating-words,
+  .rotating-word,
+  .roll-label-front,
+  .roll-label-back,
+  .typing-terminal-output p.is-visible,
+  .command-palette-highlight,
+  .command-palette-icon
+) {
+  transition: none;
+}
+
+html[data-motion-paused='true'] .back-to-top {
+  transform: none;
+  transition: opacity var(--dur-fast) ease;
+}
+
+html[data-motion-paused='true'] :is(
+  .press-effect:active,
+  .works-game-panel:hover .works-game-shot img,
+  .roll-label-host:hover .roll-label-front,
+  .roll-label-host:hover .roll-label-back,
+  .roll-label-host:focus-visible .roll-label-front,
+  .roll-label-host:focus-visible .roll-label-back
+) {
+  transform: none;
+}
+
+html[data-motion-paused='true'] [data-active='true'] > .command-palette-icon {
+  translate: none;
+}
+
+html[data-motion-paused='true'] .icon-crossfade-layer {
+  transform: none;
+  filter: none;
+  transition: opacity var(--dur-press) ease;
+}
+
+html[data-motion-paused='true']::view-transition-group(*),
+html[data-motion-paused='true']::view-transition-old(*),
+html[data-motion-paused='true']::view-transition-new(*) {
+  animation: none !important;
 }

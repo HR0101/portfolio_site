@@ -1,4 +1,4 @@
-/* DotPillLink：点つきの丸いボタン．左の小さな点から円が広がり，ピル全体を塗って，文字が反転する．
+/* DotPillLink：点つきのボタン（2026-12-04 から角丸 4px）．左の小さな点から円が広がり，ピル全体を塗って，文字が反転する．
    塗りは .fill（同じ並びの反転の層）を clip-path: circle() で切り出して見せる．動かすのは clip-path と transform だけ． */
 .pill {
   --pill-pad-x: 20px;
@@ -18,11 +18,10 @@
   box-sizing: border-box;
   max-width: 100%;
   min-height: 44px;
-  border: 1px solid var(--site-line);
-  border-radius: 999px;
-  background: var(--site-surface-raised);
+  /* 面と線は .glass（静かな一枚の操作の部品．角丸 12px）が受け持つ */
+  border-radius: var(--site-radius-panel);
   color: var(--site-ink);
-  font: 600 var(--pill-font-size) / 1.4 var(--font-sans);
+  font: 700 var(--pill-font-size) / 1.4 var(--font-sans);
   letter-spacing: 0.04em;
   text-decoration: none;
   isolation: isolate;
@@ -42,6 +41,7 @@
   inset: -1px;
   padding: 0 calc(var(--pill-pad-x) + 1px);
   border-radius: inherit;
+  /* 広がる塗りは墨色で，文字は反転する（2026-12-04．白と黒だけ） */
   background: var(--site-ink);
   color: var(--site-surface);
   clip-path: circle(0% at var(--pill-dot-x) 50%);

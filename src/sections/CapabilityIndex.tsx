@@ -27,7 +27,8 @@ const RESULT_STEP_MS = 30;
 export function BrowseModeSwitch({ mode, onChange }: { mode: AppBrowseMode; onChange: (mode: AppBrowseMode) => void }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const groupProps = {
-    className: styles.modes,
+    // 面は濡れたガラス（refinements.css）
+    className: `${styles.modes} glass`,
     'data-mode': mode,
     role: 'radiogroup',
     'aria-label': 'アプリの閲覧モード',
@@ -96,7 +97,14 @@ export function CapabilityIndex({ mode, activeId, onChange, onSelectApp }: Capab
             }
             onChange(next);
             setExpanded(Boolean(next));
-          }}>{capability.label}</button>
+          }} aria-label={capability.label}>
+            {capability.shortLabel ? (
+              <>
+                <span className={styles.fullLabel}>{capability.label}</span>
+                <span className={styles.shortLabel}>{capability.shortLabel}</span>
+              </>
+            ) : capability.label}
+          </button>
           </span>
         ))}
       </div>
@@ -104,7 +112,7 @@ export function CapabilityIndex({ mode, activeId, onChange, onSelectApp }: Capab
         results.current = node;
         // React 18 は inert の真偽値を DOM に渡さないため，属性を直接切り替える．
         node?.toggleAttribute('inert', !isExpanded);
-      }} id={resultsId} className={styles.results} data-expanded={isExpanded} aria-hidden={!isExpanded}>
+      }} id={resultsId} className={`${styles.results} glass-dense`} data-expanded={isExpanded} aria-hidden={!isExpanded}>
         {displayed && <>
           <div className={styles.resultHeading}>
             <p>{displayed.capability.label}：{displayed.apps.length}本</p>

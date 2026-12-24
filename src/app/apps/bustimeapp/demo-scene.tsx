@@ -16,12 +16,12 @@ import styles from './product.module.css';
 
 // 実際の操作の開始時刻に合わせたチャプター（秒）。
 const STEPS = [
-  { time: 0, title: '経路と条件を選ぶ', text: '出発地と行き先を切り替え、出発・到着の条件を確認。次に乗れる便が、その場で変わります。' },
-  { time: 17, title: '出発前に、知らせてもらう', text: '乗る便を選んで、5分前・10分前・15分前の通知へ。Live Activityの設定も、同じ画面から。' },
-  { time: 29, title: '一日の便を見渡す', text: '時刻表へ切り替え、先の時間帯までスクロール。乗りたい便から、通知設定を開けます。' },
-  { time: 44, title: '見た目を、自分の好みに', text: '時刻に合わせた背景やカードの濃さを調整。毎日使う画面を、読みやすく心地よく。' },
+  { time: 0, title: '経路と条件を選ぶ', text: '出発地と行き先を入れ替え、出発・到着の条件を選ぶ。おすすめの便が、その場で変わります。' },
+  { time: 12.3, title: '出発前に、知らせてもらう', text: '乗る便を選んで、出発前の通知へ。「いつもの便」の登録やLive Activityも、同じ画面から。' },
+  { time: 20.9, title: '一日の便を見渡す', text: '時刻表へ切り替え、先の時間帯までスクロール。乗りたい便から、通知設定を開けます。' },
+  { time: 29.8, title: '見た目を、自分の好みに', text: '背景の種類やカードの濃さを調整。毎日使う画面を、読みやすく心地よく。' },
 ];
-const DURATION = 56.4;
+const DURATION = 39.4;
 // 場面を固定する位置（サイトのナビゲーションの高さ）
 const SCENE_PIN_TOP = 64;
 // スクロールで動画を進める条件・動きを減らす設定・録画の枠が育つ条件（幅 1000px 以上かつ高さ 760px 以上）
@@ -230,7 +230,7 @@ export function DemoScene() {
       onLoadedMetadata={() => seek(appliedRef.current)}
       onSeeked={() => { if (scrollMode) seek(appliedRef.current); }}
       onTimeUpdate={() => { if (!scrollMode && videoRef.current?.duration) { const value = videoRef.current.currentTime / videoRef.current.duration; appliedRef.current = value; setProgress(value); } }}>
-      {shouldLoad && <source src="/projects/bustimeapp-walkthrough-1222.mp4" type="video/mp4" />}
+      {shouldLoad && <source src="/projects/bustimeapp-walkthrough-0752.mp4" type="video/mp4" />}
     </video>
     {growing && scrollMode && <div className={styles.reelPlay} aria-hidden="true">
       <span className={styles.reelPlayIcon}>

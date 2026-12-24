@@ -296,7 +296,7 @@ export function HeroUniverse({ apps }: { apps: OrbitApp[] }) {
         aria-label="RHを回す" aria-describedby={dragDescriptionId} disabled={!ready}>
         <span className={styles.dragHint} aria-hidden="true">ドラッグで回転</span>
       </button>
-      <span id={dragDescriptionId} className="sr-only">RHの文字をドラッグして回転できます。矢印キーでも向きを変えられます。離すと元の向きに戻ります。</span>
+      <span id={dragDescriptionId} className="sr-only">RHの文字をドラッグして回転できます．矢印キーでも向きを変えられます．離すと元の向きに戻ります．</span>
       {apps.map((app, index) => (
         <div key={app.name} ref={node => { satellites.current[index] = node; }}
           className={`${styles.satellite} ${styles[`position${index}`]}`} data-orbit-app={app.name}

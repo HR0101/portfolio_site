@@ -112,12 +112,12 @@ html.is-preloading .page-loader *::after {
   grid-column: 1;
   grid-row: 1;
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.16em;
   white-space: nowrap;
   transition:
-    transform 0.5s var(--site-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-    opacity 0.3s ease;
+    transform 0.38s var(--site-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.24s ease;
 }
 
 .page-loader-count {
@@ -129,7 +129,7 @@ html.is-preloading .page-loader *::after {
   align-items: center;
   gap: 8px;
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .page-loader-spinner {
@@ -211,11 +211,17 @@ html.is-preloading .page-loader *::after {
   transition-delay: 0.12s;
 }
 
-/* 行が抜ける動き：古い行（上）から 24ms ずつ遅らせる．最後の行まで 0.24 + 8 × 0.024 ≒ 0.43s で，閉じる時間（0.5s）に収まる */
+/* 地図は，点が球へ巻き付き終わってから（閉じる時間 0.38s × 0.72 ≒ 0.27s．PageLoader.tsx の MAP_WRAP_SHARE）薄れる */
+.page-loader[data-phase='closing'] .page-loader-map {
+  transition-duration: 0.11s;
+  transition-delay: 0.27s;
+}
+
+/* 行が抜ける動き：古い行（上）から 18ms ずつ遅らせる．最後の行まで 0.18 + 8 × 0.018 ≒ 0.32s で，閉じる時間（0.38s）に収まる */
 .page-loader[data-phase='closing'] .page-loader-feed li,
 .page-loader[data-phase='opening'] .page-loader-feed li {
-  animation: page-loader-feed-out 0.24s var(--site-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
-  animation-delay: calc(var(--row, 0) * 24ms);
+  animation: page-loader-feed-out 0.18s var(--site-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: calc(var(--row, 0) * 18ms);
 }
 
 @keyframes page-loader-feed-out {

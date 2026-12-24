@@ -1,15 +1,20 @@
 .section {
   padding-block: var(--site-section-space);
   color: var(--site-ink);
-  font-weight: 400;
+  font-weight: 500;
   overflow-wrap: anywhere;
   text-wrap: pretty;
   word-break: auto-phrase;
 }
 
+.headingCard {
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
 .layout {
   display: grid;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
 }
 
 .identityColumn,
@@ -23,11 +28,11 @@
   gap: 12px;
 }
 
-.identity h3 {
-  font-size: clamp(32px, 4vw, 40px);
+.identity .displayName {
+  font-size: clamp(32px, 4vw, 44px);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -.03em;
+  line-height: 1.15;
+  letter-spacing: -.025em;
 }
 
 .japaneseName {
@@ -54,7 +59,8 @@
 
 .content {
   display: grid;
-  gap: 48px;
+  /* 枠がないので，まとまりの間は余白を広めに取って分ける */
+  gap: 80px;
 }
 
 .specs {
@@ -63,26 +69,27 @@
 
 .row {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   align-items: baseline;
   gap: 16px;
-  padding-block: 12px;
+  padding-block: 16px;
   position: relative;
   border-bottom: 1px solid transparent;
 }
 
 .row dt,
-.additional h4 {
+.additional h3 {
   color: var(--site-muted);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .row dd {
   min-width: 0;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
 }
 
 .additional {
@@ -138,7 +145,7 @@
   order: -1;
   margin: 0;
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
@@ -153,7 +160,7 @@
 .timeline h3,
 .narrative h3 {
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.5;
   letter-spacing: -.02em;
 }
@@ -170,32 +177,30 @@
   margin-bottom: 32px;
 }
 
+.narrative {
+  max-width: 68ch;
+}
+
 .narrative p {
   white-space: pre-line;
 }
 
 .closing {
+  display: flex;
   margin-top: 64px;
-  padding-top: 24px;
+  padding-top: 32px;
   border-top: 1px solid var(--site-line);
   font-size: 15px;
   line-height: 1.8;
 }
 
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-    gap: 64px;
-  }
-}
-
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .row {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     gap: 12px;
   }
 }
@@ -310,8 +315,24 @@
   .handle:hover::after { opacity: 1; }
   .closing a:hover .closingArrow { transform: none; }
 }
-
-/* 年表：配置の transform と点灯の transform は別要素へ割り当てます． */
+:global(html[data-motion-paused='true']) .section .identity :is(.wordMask > span, .handleText, .role),
+:global(html[data-motion-paused='true']) .section .row :is(dt, dd),
+:global(html[data-motion-paused='true']) .section .stat :is(.dateMask > span, .languageWords),
+:global(html[data-motion-paused='true']) .section .row::after,
+:global(html[data-motion-paused='true']) .section .stat::before {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+:global(html[data-motion-paused='true']) .stat :global(.digit-roll-track) { transition: none; }
+:global(html[data-motion-paused='true']) .handle::after { transition: opacity var(--dur-press) ease; transform: none; opacity: 0; }
+:global(html[data-motion-paused='true']) .handle:focus-visible::after { opacity: 1; }
+:global(html[data-motion-paused='true']) .closingArrow { transition: none; }
+:global(html[data-motion-paused='true']) .closing a:focus-visible .closingArrow { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  :global(html[data-motion-paused='true']) .handle:hover::after { opacity: 1; }
+  :global(html[data-motion-paused='true']) .closing a:hover .closingArrow { transform: none; }
+}
 .timelineLine { transition: none; }
 .timelineTip { transition: opacity var(--dur-fast) ease; }
 .timelineDot {
@@ -356,4 +377,20 @@
   .timelineRoot .timelineDot::after { animation: none; opacity: 0; }
   .timelineTip { display: none; }
   .timelineRoot .timelineLine { transform: scaleY(1) !important; }
+}
+:global(html[data-motion-paused='true']) .timelineRoot .milestone :is(.timelineCard, .milestoneDescription, .timelineTag, .timelineDot) {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+:global(html[data-motion-paused='true']) .timelineRoot .timelineDot::after { animation: none !important; opacity: 0; }
+:global(html[data-motion-paused='true']) .timelineTip { display: none; }
+:global(html[data-motion-paused='true']) .timelineRoot .timelineLine { transform: scaleY(1) !important; }
+
+.note {
+  max-width: 29em;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 2;
+  text-wrap: balance;
 }

@@ -25,7 +25,7 @@ const weatherDetails = [
   { icon: Wind, title: '見えない風を、見える動きに。', text: '風が強まると雲が速く流れ、雨や雪は斜めに。海には白波が立ちやすくなります。' },
   { icon: MoonStar, title: '同じ夜は、ひとつもない。', text: '日付から月の満ち欠けを近似し、海に落ちる月明かりにも反映。星の瞬きや流れ星も、小さな楽しみに。' },
   { icon: Waves, title: '待つあいだも、海は動く。', text: '沖から寄せる波、波打ち際の泡、水面のきらめき。時刻に応じた潮位の演出や、水平線を渡る船も添えました。' },
-  { icon: Sparkles, title: '季節も、空気も。', text: '春の淡い桃色、夏の青、秋の橙、冬の白い青。季節に応じて空の色と昼の長さを調整し、霧や雷も描きます。' },
+  { icon: Sparkles, title: '季節も、空気も。', text: '春の淡い桃色、夏の青、秋の赤、冬の白い青。季節に応じて空の色と昼の長さを調整し、霧や雷も描きます。' },
 ];
 
 // App Store のページ（apps.ts の BusTimeApp に一本化．無ければボタンを出さない）
@@ -77,7 +77,7 @@ export default function BusTimeAppPage() {
           <AppIconCube />
           <figure className={styles.heroScreen} data-morph-surface>
             <div className={styles.phone} data-morph-target>
-              <img src="/projects/bustimeapp-screens/morning.webp" alt="BusTimeAppの朝のホーム画面。経路、検索条件、次の便まであと8分と表示" width={840} height={1826} fetchPriority="high" />
+              <img src="/projects/bustimeapp-screens/morning.webp" alt="BusTimeAppの朝のホーム画面。経路、日付と時刻、あと8分で出るおすすめの便を表示" width={840} height={1826} fetchPriority="high" />
             </div>
             <figcaption>実際のアプリ画面</figcaption>
           </figure>

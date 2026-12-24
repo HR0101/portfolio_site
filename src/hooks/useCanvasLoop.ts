@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 
 // Canvas 展示の共通ループ．時間だけを動力にし，次の約束を 1 か所で守る：
 // - 画面内（一部でも見えている）かつタブが見えている間だけ描く．戻ったとき，止まっていた時間を一気に消化しない．
@@ -78,7 +79,7 @@ export function useCanvasLoop(options: CanvasLoopOptions) {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     let inView = false;
     const updateAvailability = () => setAvailable(inView && !document.hidden);
-    const updateMotion = () => setReduced(media.matches);
+    const updateMotion = () => setReduced(media.matches || isMotionPaused());
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
@@ -101,11 +102,13 @@ export function useCanvasLoop(options: CanvasLoopOptions) {
     resize();
     document.addEventListener('visibilitychange', onVisibility);
     media.addEventListener('change', updateMotion);
+    const unsubscribeMotion = subscribeMotionPreference(updateMotion);
     return () => {
       resizeObserver.disconnect();
       intersection.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       media.removeEventListener('change', updateMotion);
+      unsubscribeMotion();
     };
   }, [maxDpr, visibilityThreshold, redraw]);
 

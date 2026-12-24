@@ -1,6 +1,11 @@
 /* 最近聴いた曲：いちばん上の曲を，レコード盤つきの大きなジャケットで見せ，下の一覧で選んだ曲へ切り替える．
    動かすのは transform と opacity だけ．切り替えは transition なので，連続して選んでも現在の状態から続く． */
 
+/* 背景の水溜まりの上に乗るカード枠：ぼかし光を角丸の内側へきれいに収める */
+.card {
+  overflow: clip;
+}
+
 .block {
   /* 列の数と，ジャケットの大きさは，画面ではなくこの欄の幅で決める（Profile の欄は，画面の幅より狭い） */
   container-type: inline-size;
@@ -8,10 +13,18 @@
   animation: music-arrive var(--dur-base) var(--ease-out) both;
 }
 
-.heading {
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 20px;
+}
+
+.heading {
+  margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ===== 大きな場面（5 曲ぶんを同じ場所に重ね，選んだ 1 曲だけを出す） ===== */
@@ -87,7 +100,7 @@
   z-index: 2;
   width: var(--sleeve);
   height: var(--sleeve);
-  border-radius: 10px;
+  border-radius: 2px;
   overflow: hidden;
   background: var(--site-surface-soft);
   box-shadow: var(--site-shadow-product);
@@ -212,7 +225,7 @@
   color: var(--site-muted);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 
@@ -221,7 +234,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
   -webkit-box-orient: vertical;
@@ -231,7 +244,7 @@
 .trackArtist {
   margin: 6px 0 0;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -241,7 +254,7 @@
   overflow: hidden;
   color: var(--site-muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -283,7 +296,7 @@
   min-height: 56px;
   padding: 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -310,7 +323,7 @@
 .rowArtwork {
   width: 40px;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 2px;
   object-fit: cover;
   opacity: 0.7;
   transition: opacity var(--dur-fast) ease;
@@ -335,14 +348,14 @@
 
 .rowTitle {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
 }
 
 .rowMeta {
   color: var(--site-muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -350,7 +363,7 @@
   margin: 12px 0 0;
   color: var(--site-muted);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
 }
 
@@ -443,4 +456,34 @@
   .discFace {
     animation: none;
   }
+}
+
+:global(html[data-motion-paused='true']) .block,
+:global(html[data-motion-paused='true']) .row {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+:global(html[data-motion-paused='true']) .slide,
+:global(html[data-motion-paused='true']) .slide[data-active='true'] {
+  transition: opacity var(--dur-fast) ease, visibility 0s linear 0s;
+}
+
+:global(html[data-motion-paused='true']) .sleeveWrap,
+:global(html[data-motion-paused='true']) .info,
+:global(html[data-motion-paused='true']) .sleeve {
+  transform: none !important;
+  transition: none;
+}
+
+:global(html[data-motion-paused='true']) .disc,
+:global(html[data-motion-paused='true']) .block[data-ready='true'] .slide[data-active='true'] .disc,
+:global(html[data-motion-paused='true']) .block[data-ready='true'] .stage:hover .slide[data-active='true'] .disc {
+  transform: translateX(calc(var(--sleeve) * 0.3)) !important;
+  transition: none;
+}
+
+:global(html[data-motion-paused='true']) .discFace {
+  animation: none !important;
 }

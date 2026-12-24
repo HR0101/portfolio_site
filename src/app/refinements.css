@@ -2,20 +2,20 @@
 :root {
   --portfolio-ease: var(--site-ease);
 }
-.portfolio-eyebrow { display:flex; align-items:center; gap:12px; font-size:11px; font-weight:600; letter-spacing:.12em; color:var(--site-muted); }
-.portfolio-section-number { display:inline-flex; align-items:center; gap:12px; color:var(--site-accent); font-family:var(--font-mono); font-size:10px; letter-spacing:.04em; }
-.portfolio-section-number::after { content:''; width:26px; height:1px; background:currentColor; opacity:.45; }
+.portfolio-eyebrow { display:flex; justify-content:center; align-items:center; gap:8px; font-size:14px; font-weight:600; letter-spacing:-.01em; color:var(--site-muted); }
+.portfolio-section-number { display:inline-flex; align-items:center; gap:8px; color:var(--heading-accent, var(--site-accent)); font-family:var(--font-mono); font-size:12px; letter-spacing:.02em; opacity:.72; }
+.portfolio-section-number::after { display:none; }
 .portfolio-hero { padding: 150px 24px 70px; text-align: center; background: radial-gradient(ellipse at 50% 60%, #edf5fc 0%, transparent 62%); }
 .dark .portfolio-hero { background: radial-gradient(ellipse at 50% 60%, #102333 0%, transparent 62%); }
 .portfolio-hero-copy { max-width: 980px; margin: auto; }
 .portfolio-hero h1 { margin: 26px 0; font-size: clamp(48px, 7vw, 88px); font-weight: 700; line-height: 1.17; letter-spacing: -.055em; }
 .portfolio-hero h1 .hero-accent { color: #417fa9; }
 .dark .portfolio-hero h1 .hero-accent { color: #93c8eb; }
-.portfolio-hero-lead { font-size: clamp(17px, 2vw, 23px); font-weight: 400; }
+.portfolio-hero-lead { font-size: clamp(17px, 2vw, 23px); font-weight: 500; }
 .portfolio-hero-description { margin-top: 12px; font-size: 15px; color: var(--color-subtle); }
 .dark .portfolio-hero-description { color: #a1a1a6; }
 .portfolio-hero-actions { display: flex; justify-content: center; align-items: center; gap: 28px; margin-top: 30px; flex-wrap: wrap; }
-.portfolio-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 11px 22px; border-radius: 999px; background: var(--color-accent); color: #fff; font-size: 17px; font-weight: 400; transition: background .2s, transform .2s; }
+.portfolio-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 11px 22px; border-radius: 999px; background: var(--color-accent); color: #fff; font-size: 17px; font-weight: 600; transition: background .2s, transform .2s; }
 .portfolio-primary:hover { background: var(--color-accent-strong); transform: translateY(-2px); }
 .portfolio-primary:active { transform: scale(.95); }
 .portfolio-text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; color: var(--color-accent); }
@@ -29,25 +29,56 @@
 .portfolio-stats { display: flex; justify-content: center; gap: 48px; max-width: 850px; margin: auto; padding-top: 30px; border-top: 1px solid #86868b26; }
 .portfolio-stats > div { display: flex; flex-direction: column-reverse; gap: 5px; }
 .portfolio-stats dt { color: var(--color-subtle); font-size: 10px; }
-.portfolio-stats dd { font-size: 19px; font-weight: 600; letter-spacing: -.025em; }
+.portfolio-stats dd { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
 .dark .portfolio-stats dt { color: #a1a1a6; }
-.portfolio-section-heading { margin-bottom: clamp(40px, 5vw, 64px); }
-.portfolio-section-heading h2 { margin-top: 16px; font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.03em; line-height: 1.3; font-weight: 600; }
-.portfolio-section-description { margin-top: 24px; max-width: 700px; font-size: 17px; line-height: 1.9; color: var(--site-muted); }
+.portfolio-section-heading { text-align:center; max-width:760px; margin-inline:auto; margin-bottom:clamp(44px, 5vw, 64px); }
+.portfolio-section-heading .reveal-line { display:none; }
+/* 題名は Apple のギャラリー見出しと同じく中央揃え・600 ウェイト・負の字間でまとめる */
+.portfolio-section-heading h2 { margin-top:10px; font-size:clamp(32px, 4vw, 48px); letter-spacing:-.025em; line-height:1.1; font-weight:600; }
+.portfolio-section-description { margin:16px auto 0; max-width:640px; font-size:clamp(17px, 1.7vw, 21px); font-weight:400; line-height:1.55; letter-spacing:-.01em; color:var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
-.principle-section { overflow:hidden; padding:clamp(90px, 11vw, 160px) 24px; background:var(--site-surface); }
+/* 連続水溜まり背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
+/* ホームでは面の輪郭を抑え，章の境目は余白で示す． */
+.puddle-content-flow {
+  position: relative;
+  z-index: 2;
+  --site-section-space: clamp(52px, 6.5vw, 88px);
+  --site-card-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
+  --site-card-highlight: transparent;
+  --site-card-outer-ring: transparent;
+}
+.puddle-content-flow :is(.post-about-prism-content, .plain-scene) > section,
+.puddle-content-flow > #contact {
+  padding-block: var(--site-section-space);
+  scroll-margin-block-start: var(--apple-nav-height, 44px);
+}
+.puddle-content-flow .portfolio-section-description {
+  text-wrap: balance;
+  line-height: 1.7;
+  font-size: clamp(15px, 1.5vw, 18px);
+}
+@media (max-width: 600px) {
+  .puddle-content-flow section[data-testid] > .mx-auto { padding-inline: 20px; }
+  .puddle-content-flow .portfolio-section-heading {
+    --heading-display-size: clamp(28px, 8.4vw, 38px);
+  }
+}
+.post-about-prism-band { position:relative; isolation:isolate; background:transparent; }
+.post-about-prism-stage { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:clip; }
+.post-about-prism-sticky { position:sticky; top:0; height:100svh; overflow:hidden; }
+.post-about-prism-content { position:relative; z-index:1; }
+.principle-section { position:relative; isolation:isolate; overflow:hidden; padding:clamp(90px, 11vw, 160px) 24px; background:transparent; }
 /* 上の罫線は背景の線として引き，見出しが現れたところで左から伸ばす */
-.principle-inner { position:relative; isolation:isolate; max-width:1120px; margin:auto; padding:32px 0 0;  }
+.principle-inner { position:relative; z-index:1; isolation:isolate; max-width:1120px; margin:auto; padding:32px 0 0;  }
 .principle-inner::before, .principle-footer::before { content:''; position:absolute; inset:0 0 auto; height:1px; background:var(--site-line); transform:scaleX(0); transform-origin:left; transition:transform var(--dur-enter) var(--ease-out); }
 .principle-inner:has(> .principle-heading.reveal-visible)::before, .principle-footer.reveal-visible::before { transform:scaleX(1); }
 .principle-heading { display:flex; justify-content:space-between; gap:16px; color:var(--site-muted); font:10px/1.5 var(--font-mono); letter-spacing:.14em; }
 .principle-heading span:last-child { color:var(--site-accent); }
-.principle-watermark { position:absolute; z-index:-1; right:-.08em; top:32px; color:color-mix(in srgb, var(--site-ink) 4%, transparent); font-size:clamp(100px, 22vw, 300px); font-weight:750; letter-spacing:-.09em; line-height:1; pointer-events:none; }
-.principle-copy { max-width:900px; margin:clamp(80px, 10vw, 150px) 0 clamp(75px, 9vw, 120px); font-size:clamp(25px, 3.5vw, 44px); font-weight:600; line-height:1.8; letter-spacing:-.04em; }
+.principle-copy { max-width:900px; margin:clamp(80px, 10vw, 150px) 0 clamp(75px, 9vw, 120px); font-size:clamp(25px, 3.5vw, 44px); font-weight:700; line-height:1.8; letter-spacing:-.04em; }
 .principle-evidence { margin-bottom:48px; }
 .principle-evidence-list { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:32px; margin:16px 0 0; padding:0; list-style:none; }
 .principle-evidence-list li { display:flex; flex-direction:column; min-width:0; padding-top:20px; border-top:1px solid var(--site-line); }
-.principle-evidence-list p { margin:0 0 16px; color:var(--site-ink); font-size:15px; font-weight:400; line-height:1.9; overflow-wrap:anywhere; }
+.principle-evidence-list p { margin:0 0 16px; color:var(--site-ink); font-size:15px; font-weight:500; line-height:1.9; overflow-wrap:anywhere; }
 .principle-evidence-link { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:44px; margin-top:auto; color:var(--site-accent); font-size:13px; line-height:1.8; }
 .principle-evidence-link:hover { text-decoration:underline; text-underline-offset:4px; }
 .principle-evidence-year { color:var(--site-muted); font:12px/1.8 var(--font-mono); }
@@ -65,7 +96,7 @@
 [data-testid='navbar'] { background: rgb(255 255 255 / .86); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #86868b1f; }
 .dark [data-testid='navbar'] { background: rgb(18 18 20 / .86); border-bottom-color: #ffffff1a; }
 [data-testid='navbar'] nav a { font-size: 12px; }
-[data-testid='navbar'] nav a > span[aria-hidden] { height: 1px; bottom: 5px; background: var(--color-accent); }
+[data-testid='navbar'] nav a > span[aria-hidden] { height: 1px; bottom: 5px; background: var(--site-ink); }
 #mobile-navigation a { font-size: 19px; padding-block: 12px; }
 .tile { border: 1px solid color-mix(in srgb, var(--site-line) 65%, transparent); box-shadow: var(--site-shadow-card); }
 .portfolio-technologies { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
@@ -93,18 +124,13 @@
 .product-card-screen { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 .product-screen-frame.is-phone .product-card-screen { border-radius:20px; }
 .product-screen-frame.is-wide .product-card-screen { border-radius:9px; }
-.works-web-card { border-color:var(--site-line); border-radius:var(--site-radius-panel); background:linear-gradient(145deg, var(--site-surface-raised) 58%, color-mix(in srgb, #41ad9e 8%, var(--site-surface-raised))); box-shadow:var(--site-shadow-card); }
+.works-web-card { border-color:var(--site-line); border-radius:var(--site-radius-card); background:linear-gradient(145deg, var(--site-surface-raised) 58%, color-mix(in srgb, #41ad9e 8%, var(--site-surface-raised))); box-shadow:var(--site-shadow-card); }
 .works-browser { border-color:var(--site-line); }
 .works-browser-bar { background:var(--site-surface-soft); border-color:var(--site-line); }
 .dark .works-browser-bar { background:#252831; border-color:var(--site-line); }
 .dark .works-browser-bar p { color:var(--site-muted); }
 .works-game-panel { border-radius:var(--site-radius-card); box-shadow:var(--site-shadow-card); }
-#contact { background: var(--color-mist); }
-.dark #contact { background: #101012; }
-#contact form { padding: 32px; border-radius: var(--site-radius-card); background: var(--site-surface-raised); border: 1px solid var(--site-line); box-shadow: var(--site-shadow-card); }
-#contact .tile { background: white; }
-.dark #contact .tile { background: var(--color-night-soft); }
-footer { border-top: 1px solid #86868b26; }
+footer:not(.site-footer) { border-top: 1px solid #86868b26; }
 /* Motion supports reading: one short reveal, no looping ornament on cards. */
 .tile .animate-wiggle, .tile .animate-spin-slow, .tile .animate-glow-pulse { animation: none; }
 .tile .shimmer-sweep::after { display: none; }
@@ -121,9 +147,7 @@ footer { border-top: 1px solid #86868b26; }
   .portfolio-section-description { font-size: 15px; }
   .principle-heading span:last-child { display:none; }
   .principle-copy { font-size:clamp(23px, 6.5vw, 30px); line-height:1.8; }
-  .principle-watermark { top:48px; font-size:28vw; }
   .product-card-visual { height: 270px; }
-  #contact form { padding: 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-flip, .reveal-blur { opacity: 1; transform: none; transition: none; }
@@ -199,4 +223,161 @@ footer { border-top: 1px solid #86868b26; }
   .portfolio-section-heading .reveal-line { transform:none; transition:none; }
   .portfolio-section-heading h2 [aria-hidden] > span { opacity:1; animation:none !important; transform:none; }
   .product-card { transition:none; }
+}
+
+/* ===== 主なボタンの塗り替わり（2026-11-21 の世界観の統一） =====
+   自己紹介の丸いボタンと同じ動き：ホバー（とキーボードのフォーカス）で，下から楕円の面がせり上がって塗り替わる．
+   ボタンの中に <span class="world-wipe-fill" aria-hidden="true" /> を 1 つ置く．塗りの色は --wipe-color（既定は青を沈めた色）．
+   操作の色（青）はそのままで，動きだけをそろえる */
+.world-wipe { position:relative; overflow:hidden; isolation:isolate; }
+.world-wipe-fill {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:var(--wipe-color, color-mix(in srgb, var(--site-ink) 72%, var(--site-accent)));
+  clip-path:ellipse(120% 180% at 50% 310%);
+  transition:clip-path 500ms cubic-bezier(.5, 1, .89, 1);
+}
+.world-wipe:focus-visible .world-wipe-fill { clip-path:ellipse(120% 180% at 50% 100%); }
+@media (hover:hover) and (pointer:fine) {
+  .world-wipe:hover .world-wipe-fill { clip-path:ellipse(120% 180% at 50% 100%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .world-wipe-fill { transition:none; }
+}
+
+/* ===== ガラスサーフェス（GPU / コンポジタ最適化版） =====
+   背面の WebGL2 PuddleBackdrop が連続描画するため，量産カードへの backdrop-filter・
+   SVG feTurbulence・mix-blend-mode を廃止し，高可読性の半透明面＋1px 罫線＋上辺ハイライトで質感を保つ．
+   - .glass：操作部品（ボタン・帯・タグ・連絡先）．角丸 12px
+   - .glass-dense：文字の多い入れ物（フォーム・パネル・各種 SurfaceCard）．角丸 20px
+   - .glass-tinted：主アクセントのピル（コバルト発光） */
+:where(.glass-dense) {
+  position: relative;
+}
+:root :is(.glass, .glass-dense, .glass-flat) {
+  border: 1px solid var(--site-card-line);
+  border-radius: var(--site-radius-card);
+  background: var(--site-card);
+  box-shadow:
+    0 0 0 1px var(--site-card-outer-ring),
+    inset 0 1px 0 0 var(--site-card-highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--site-card-ink);
+}
+:root .glass-dense::after {
+  content: none;
+  display: none;
+}
+:root .glass {
+  border-radius: var(--site-radius-panel);
+}
+:root .glass-tinted {
+  border: 1px solid var(--site-cobalt-accent);
+  border-radius: 999px;
+  background: var(--site-cobalt-accent);
+  box-shadow: 0 0 18px rgb(0 148 255 / 0.28);
+  color: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --wipe-color: rgb(255 255 255 / 0.2);
+}
+:root :is(.glass, .glass-dense)[aria-pressed=true],
+:root :is(.glass, .glass-dense)[aria-checked=true],
+:root :is(.glass, .glass-dense)[aria-current=true] {
+  border-color: var(--site-cobalt-accent);
+  background: var(--site-cobalt-accent);
+  box-shadow: 0 0 16px rgb(0 148 255 / 0.34);
+  color: #ffffff;
+}
+:root .capsule-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 2px 12px;
+  border: 1px solid var(--site-badge-border);
+  border-radius: 9999px;
+  background: var(--site-badge-bg);
+  color: var(--site-badge-ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root .ink-tier-100 {
+  color: var(--site-card-ink);
+}
+:root .ink-tier-78 {
+  color: var(--site-card-ink-secondary);
+}
+:root .ink-tier-60 {
+  color: var(--site-card-muted);
+}
+:root :is(a, button, label).glass:focus-visible,
+:root .glass:has(> :is(a, button):focus-visible),
+:root .glass-tinted:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+  border-color: var(--site-ink);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root :is(.glass, .glass-dense, .glass-flat) {
+    background: var(--site-surface);
+    border-color: var(--site-card-line-hover);
+  }
+}
+@media (hover:hover) and (pointer:fine) {
+  :root :is(a, button, label).glass:hover,
+  :root .glass:has(> :is(a, button):hover) { border-color: var(--site-card-line-hover); }
+  :root .glass-tinted:hover { background: color-mix(in srgb, var(--site-ink) 86%, var(--site-surface)); }
+}
+
+/* 白と黒だけ（2026-12-04．ユーザー指定）：リンクの文字は本文と同じ墨色なので，文の中のリンクは下線で見分ける．
+   ボタンの形をしたリンク（.glass など）と，自前の下線（::after）を持つリンクは除く */
+main :is(p, dd, figcaption) > a:not(.glass, .glass-dense, .glass-tinted, [class*='line-sweep'], [class*='Link']) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+}
+
+/* サイト内「動きを止める」スイッチ時は SectionHeading 等を初期状態で静止表示する */
+html[data-motion-paused='true'] :is(.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-flip, .reveal-blur) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .principle-inner::before,
+html[data-motion-paused='true'] .principle-footer::before {
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .principle-footer > span {
+  opacity: 1;
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-app-link img,
+html[data-motion-paused='true'] .portfolio-primary,
+html[data-motion-paused='true'] .product-card,
+html[data-motion-paused='true'] .world-wipe-fill {
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-app-link:hover img,
+html[data-motion-paused='true'] .portfolio-primary:hover {
+  transform: none;
+}
+html[data-motion-paused='true'] .portfolio-section-heading :is(.portfolio-eyebrow, .portfolio-section-number, .portfolio-section-description, .phrase-reveal) {
+  opacity: 1;
+  filter: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-section-heading .reveal-line {
+  transform: none;
+  transition: none;
+}
+html[data-motion-paused='true'] .portfolio-section-heading h2 [aria-hidden] > span {
+  opacity: 1;
+  animation: none !important;
+  transform: none;
 }

@@ -122,8 +122,8 @@ export function PlanetTail() {
       });
       planet.setDetail(0);
       planet.setHeroVisibility(0);
-      // 暗い球の本体と白い点のまま（自己紹介のカードの中と同じ見え方で，最後まで変えない）
-      planet.setTone(0);
+      // ライトはページの色の点（ヒーロー・アプリ紹介と同じ見え方），ダークは白い点と暗い球の本体．最後まで変えない
+      planet.setTone(document.documentElement.classList.contains('dark') ? 0 : 1);
       planet.setFrame(state.frame);
       lastFrame = state.frame;
       // 名前の場所へ向かう進み具合と同時に，惑星がほどけて文字になる．粒子で描かれていないときは，ほどけない

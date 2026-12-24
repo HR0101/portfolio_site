@@ -34,6 +34,8 @@ const COUNTER_SMOOTHING_MS = 90;
 const COUNTER_SNAP_THRESHOLD = 99.5;
 // 開き終わったあと，DOM から外すまでの余裕（ms）
 const UNMOUNT_MARGIN_MS = 100;
+// 閉じる時間のうち，地図が球へ巻き付くのに使う割合（残りで薄れる．PageLoader.css の遅れとそろえる）
+const MAP_WRAP_SHARE = 0.72;
 
 // 左右に流れる文字の列：左は使っている技術，右はつくったもの
 const STACK_LINES = ['Swift', 'SwiftUI', 'TypeScript', 'Next.js', 'Python', 'C', 'Arduino', 'Xcode', 'GitHub'];
@@ -181,6 +183,14 @@ export function PageLoader() {
         panel.style.setProperty('--logo-dy', `${window.innerHeight / 2 - (bounds.top + bounds.height / 2)}px`);
       }
       setPhase('closing');
+      // 地図の点が，そのまま球へ巻き付いて点の惑星になる（薄れるのは巻き付いたあと．PageLoader.css）
+      const wrapStart = performance.now();
+      const wrapFrame = (now: number) => {
+        const wrap = Math.min(1, (now - wrapStart) / (PRELOADER_CLOSE_MS * MAP_WRAP_SHARE));
+        dotMap?.draw(PERCENT_FULL, now, wrap);
+        if (wrap < 1) frameId = window.requestAnimationFrame(wrapFrame);
+      };
+      frameId = window.requestAnimationFrame(wrapFrame);
       timeoutIds.push(window.setTimeout(open, PRELOADER_CLOSE_MS));
     };
 

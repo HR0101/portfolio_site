@@ -76,11 +76,17 @@ function replaceGlobal(t, name, value) {
 
 function contactHarness(t, reducedMotion = false) {
   const fields = new Map(['name', 'email', 'message'].map((name) => {
-    const field = { animations: [], focusCount: 0, focus() { this.focusCount++; }, animate(frames, options) {
-      const animation = { frames, options, cancelled: false, cancel() { this.cancelled = true; } };
-      this.animations.push(animation);
-      return animation;
-    } };
+    const field = {
+      animations: [],
+      focusCount: 0,
+      focus() { this.focusCount++; },
+      scrollIntoView(options) { this.scrollOptions = options; },
+      animate(frames, options) {
+        const animation = { frames, options, cancelled: false, cancel() { this.cancelled = true; } };
+        this.animations.push(animation);
+        return animation;
+      },
+    };
     return [`contact-${name}`, field];
   }));
   replaceGlobal(t, 'document', { documentElement: {}, getElementById: (id) => fields.get(id) });
@@ -114,6 +120,8 @@ test('エラー再送信で揺れを再生し直し，最初の項目へフォ�
     assert.deepEqual(field.animations[1].frames.map((frame) => frame.transform), ['translateX(0px)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-2px)', 'translateX(0px)']);
   }
   assert.equal(contact.fields.get('contact-name').focusCount, 2);
+  assert.deepEqual(contact.fields.get('contact-name').scrollOptions, { block: 'nearest', behavior: 'instant' });
+  assert.equal(contact.fields.get('contact-email').scrollOptions, undefined);
   const tree = contact.change('name', 'テスト');
   assert.equal(find(tree, (node) => node.props.id === 'contact-name').props['aria-invalid'], false);
   assert.equal(find(tree, (node) => node.props.id === 'contact-email').props['aria-invalid'], true);

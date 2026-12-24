@@ -52,7 +52,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     period: '2026.08 – 09',
     title: '日常に溶け込む常駐アプリへ',
     description:
-      'ノッチで AI CLI を見張る Subghost，通知とウィジェットまで作り込んだ BusTimeApp，記事を端末内で診断する Tsumugi．',
+      'ノッチで AI CLI を見張る Subghost，通知とウィジェットまで作り込んだ BusTimeApp，記事の信頼度と鮮度を診断する Tsumugi．',
     apps: ['Subghost', 'BusTimeApp', 'Tsumugi', 'Ark Server'],
   },
   {

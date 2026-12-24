@@ -11,9 +11,10 @@
   margin: 0 auto;
   max-width: 1440px;
   font-size: clamp(20px, calc(88cqw / var(--statement-units)), 64px);
-  font-weight: 600;
+  /* 見出しの題名と同じ調子（太さ 400・字間を詰める）．2026-11-21 の世界観の統一 */
+  font-weight: 400;
   line-height: 1.5;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;

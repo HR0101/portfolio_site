@@ -13,7 +13,7 @@
 
 .heading h3 {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .heading p {
@@ -43,14 +43,14 @@
 .entry h4 {
   margin-bottom: 8px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.6;
 }
 
 .entry p {
   max-width: 800px;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
@@ -97,6 +97,14 @@
 .repoCard:focus-visible .repoName > svg { opacity:1; transform:translate(2px, -2px); }
 .repoDescription { min-block-size:2.5rem; }
 .repoMetadata { min-block-size:1rem; }
+/* トピック（GitHub の topics．最大 3 つ） */
+.repoTopics { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.repoTopics > span { padding:2px 8px; border-radius:var(--site-radius-tag); background:var(--site-surface-soft); color:var(--site-muted); font:600 11px/1.6 var(--font-mono); }
+/* 紹介ページへの入口．カードの外の兄弟なので，カードの下端に席を空けて重ねる */
+.repoCard[data-has-page='true'] { padding-bottom:64px; }
+.repoPageLink { position:absolute; left:12px; bottom:10px; z-index:1; display:inline-flex; align-items:center; gap:4px; min-block-size:44px; padding-inline:8px; color:var(--site-accent); font-size:13px; font-weight:600; transition:transform var(--dur-fast) var(--ease-out); }
+.repoPageLink > svg { transition:transform var(--dur-fast) var(--ease-out); }
+.repoPageLink:focus-visible { border-radius:8px; }
 .repoDisclosure { display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden; transition:grid-template-rows var(--dur-press) var(--ease-out), opacity var(--dur-press) ease, visibility 0s var(--dur-press); }
 .repoDisclosure[data-open='true'] { grid-template-rows:1fr; opacity:1; visibility:visible; transition-duration:var(--dur-base), var(--dur-fast), 0s; transition-delay:0s; }
 .repoDisclosureInner { min-height:0; overflow:hidden; }
@@ -110,10 +118,49 @@
 .noticeSlot > div { min-height:0; overflow:hidden; }
 .notice { margin-bottom:32px; opacity:0; transform:translateY(-4px); transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
 .noticeSlot[data-open='true'] .notice { opacity:1; transform:none; }
-.contributions { min-block-size:244px; }
+.contributions { min-block-size:244px; --contrib-empty-line:rgb(27 31 36 / .16); }
+.contributions[data-fallback-empty='true'] { min-block-size:0; }
+:global(.dark) .contributions { --contrib-empty-line:rgb(255 255 255 / .16); }
+/* 狭い画面では 52 週のグラフが横スクロール可能であることを伝える */
+.scrollHint { color:var(--site-muted); font-size:11px; letter-spacing:.02em; }
+.scrollChartWrap { scrollbar-width:thin; }
+@media (max-width:767px) {
+  .scrollChartWrap {
+    -webkit-mask-image:linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    mask-image:linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  }
+  /* 右端のぼかし（28px）に，最新の週と凡例が隠れないよう，中身の末尾に同じ幅の余白を置く．
+     668px は代替画像の最小幅 640px + 余白 28px */
+  .scrollChartWrap > * { box-sizing:border-box; padding-inline-end:28px; }
+  .scrollChartWrap > :first-child { min-width:668px; }
+}
+.fallbackNotice { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding-block:8px; }
+/* 枠を外したので，貢献が 0 の日のマスには淡い 1px の縁を付け，水の上でも格子の形を見せる */
+.contributions :global(.contrib-0) { box-shadow:inset 0 0 0 1px var(--contrib-empty-line); }
+/* 草の面（.tile）も外し，マスと文字だけを水の上へ置く */
+.contributions .graphTile:global(.tile):global(.tile) { padding:0; border:0; border-radius:0; background:transparent; }
+/* トークン未設定時の外部画像（白地）は，ライトでは乗算で白地を消し，ダークでは反転して暗い地にしてから重ねる */
+.contributions img { mix-blend-mode:multiply; }
+:global(.dark) .contributions img { filter:invert(1) hue-rotate(180deg); mix-blend-mode:screen; }
 .graphTile { min-block-size:204px; }
+/* 列の最小幅を 0 にして，グラフの幅で枠が広がるのを防ぐ（広がると，カードからはみ出して横スクロールもできない） */
+.contributionStage { display:grid; grid-template-columns:minmax(0, 1fr); min-block-size:204px; }
+.contributionSkeleton, .contributionWipe { grid-area:1 / 1; }
+.contributionSkeleton { display:flex; flex-direction:column; min-block-size:204px; padding-bottom:8px; pointer-events:none; }
+.skeletonSummary { width:184px; height:16px; margin-bottom:16px; border-radius:4px; background:color-mix(in srgb, var(--site-ink) 12%, transparent); }
+.skeletonGridWrap { display:flex; gap:3px; overflow:hidden; margin-top:17px; }
+.skeletonWeekdays { display:flex; flex-direction:column; gap:3px; width:23px; flex-shrink:0; }
+.skeletonWeekday { height:10px; font-size:10px; line-height:10px; color:var(--site-muted); opacity:.65; }
+.skeletonWeeks { display:flex; gap:3px; flex:1; min-width:0; overflow:hidden; }
+.skeletonWeek { display:flex; flex-direction:column; gap:3px; flex-shrink:0; }
+.skeletonCell { display:block; width:10px; height:10px; border-radius:2px; background:color-mix(in srgb, var(--site-ink) 10%, transparent); }
+.skeletonLegend { width:112px; height:10px; margin-top:12px; margin-left:auto; border-radius:3px; background:color-mix(in srgb, var(--site-ink) 10%, transparent); }
+@media (prefers-reduced-motion:no-preference) {
+  .skeletonSummary, .skeletonLegend, .skeletonCell { animation:contributionSkeletonPulse 1.4s ease-in-out var(--skeleton-delay, 0ms) infinite alternate; }
+}
+@keyframes contributionSkeletonPulse { from { opacity:.45; } to { opacity:.9; } }
 .contributionWipe { opacity:1; transition:opacity var(--dur-fast) ease; }
-.contributions[data-loading='true'] .contributionWipe { opacity:0; }
+.contributions[data-loading='true'] .contributionWipe { opacity:0; visibility:hidden; }
 .contributionCell { transition:transform var(--dur-press) var(--ease-out), opacity var(--dur-fast) ease; }
 .activityList { min-block-size:480px; }
 .activity[data-loading='true'] .activityList { opacity:0; }
@@ -128,13 +175,16 @@
 .tooltip { position:absolute; z-index:5; pointer-events:none; translate:-50% calc(-100% - 10px); transform-origin:50% calc(100% + 10px); opacity:0; transform:scale(.96); transition:opacity 80ms ease, transform 80ms var(--ease-out); }
 .tooltip[data-open='true'] { opacity:1; transform:scale(1); transition-duration:var(--dur-press); }
 .tooltip::after { content:''; position:absolute; left:50%; bottom:-4px; width:8px; height:8px; background:var(--site-ink); transform:translateX(-50%) rotate(45deg); border-radius:1px; }
-.tooltipBody { position:relative; z-index:1; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border-radius:10px; background:var(--site-ink); color:var(--site-surface); font-size:11px; line-height:1.4; white-space:nowrap; box-shadow:0 10px 24px -14px rgb(0 0 0 / 45%); }
-.tooltipBody strong { font-weight:600; }
+.tooltipBody { position:relative; z-index:1; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border-radius:4px; background:var(--site-ink); color:var(--site-surface); font-size:11px; line-height:1.4; white-space:nowrap; box-shadow:0 10px 24px -14px rgb(0 0 0 / 45%); }
+.tooltipBody strong { font-weight:700; }
 .tooltipBody > span { opacity:.75; font-size:10px; }
 @starting-style { .tooltip[data-open='true'] { opacity:0; transform:scale(.96); } }
 
 @media (hover:hover) and (pointer:fine) {
-  .repoCard:hover { transform:translateY(-3px); border-color:color-mix(in srgb, var(--site-ink) 25%, var(--site-line)); }
+  /* 紹介ページの入口に重ねているあいだも，カードと入口を一緒に浮かせる（入口へ移ったときに沈まない） */
+  .repoCard:hover, .repoEntrance:has(.repoPageLink:hover) .repoCard { transform:translateY(-3px); border-color:color-mix(in srgb, var(--site-ink) 25%, var(--site-line)); }
+  .repoEntrance:has(.repoCard:hover) .repoPageLink, .repoPageLink:hover { transform:translateY(-3px); }
+  .repoPageLink:hover > svg { transform:translate(2px, -2px); }
   .repoCard:hover .repoNameText::after { transform:scaleX(1); }
   .repoCard:hover .repoName > svg { opacity:1; transform:translate(2px, -2px); }
   .repoToggle:hover { border-color:var(--site-ink); }
@@ -148,8 +198,8 @@
   .repoEntrance { --repo-delay:var(--repo-delay-1); }
   .repoStage[data-repos-visible='false'] .repoEntrance { opacity:0; }
   .repoStage[data-repos-visible='true'][data-loading='false'] .repoEntrance { animation:repoArrive var(--dur-slow) var(--ease-out) var(--repo-delay) backwards; }
-  .repoStage[data-repos-visible='true'][data-loading='false'] :is(.repoName, .repoDescription, .repoMetadata) { animation:repoContentArrive var(--dur-fast) ease backwards; animation-delay:var(--repo-delay); }
-  .repoStage[data-repos-visible='true'][data-loading='false'] .repoDescription { animation-delay:calc(var(--repo-delay) + var(--repo-inner-step)); }
+  .repoStage[data-repos-visible='true'][data-loading='false'] :is(.repoName, .repoDescription, .repoTopics, .repoMetadata) { animation:repoContentArrive var(--dur-fast) ease backwards; animation-delay:var(--repo-delay); }
+  .repoStage[data-repos-visible='true'][data-loading='false'] :is(.repoDescription, .repoTopics) { animation-delay:calc(var(--repo-delay) + var(--repo-inner-step)); }
   .repoStage[data-repos-visible='true'][data-loading='false'] .repoMetadata { animation-delay:calc(var(--repo-delay) + var(--repo-inner-step) * 2); }
   /* 展開は CSS transition．途中の連打でも現在の位置から戻せる． */
   .repoEntrance[data-extra-repo='true'] { opacity:0; transform:translateY(8px); transition:opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out); }
@@ -174,8 +224,9 @@
 @keyframes eventIconArrive { from { opacity:0; transform:scale(.9); } to { opacity:1; transform:scale(1); } }
 
 @media (prefers-reduced-motion:reduce) {
-  .repoEntrance, .repoName, .repoDescription, .repoMetadata, .eventRow, .eventIcon, .contributionCell { animation:none !important; opacity:1; transform:none; }
-  .repoCard:is(:hover, :focus-visible, :active), .repoToggle:active, .repoName > svg, .contributionCell:hover { transform:none; }
+  .repoEntrance, .repoName, .repoDescription, .repoTopics, .repoMetadata, .eventRow, .eventIcon, .contributionCell, .skeletonSummary, .skeletonLegend, .skeletonCell { animation:none !important; opacity:1; transform:none; }
+  .repoCard:is(:hover, :focus-visible, :active), .repoToggle:active, .repoName > svg, .contributionCell:hover, .repoPageLink, .repoPageLink > svg { transform:none; }
+  .repoEntrance:has(.repoPageLink:hover) .repoCard, .repoEntrance:has(.repoCard:hover) .repoPageLink { transform:none; }
   .repoDisclosure, .noticeSlot { transition:none; }
   .notice { transform:none; transition:opacity var(--dur-fast) ease; }
   .contributionWipe { clip-path:none; }
@@ -187,3 +238,114 @@
   .tooltip, .tooltip[data-open='true'] { transform:none; transition-property:opacity; }
   @starting-style { .tooltip[data-open='true'] { transform:none; } }
 }
+:global(html[data-motion-paused='true']) .repoEntrance,
+:global(html[data-motion-paused='true']) .repoName,
+:global(html[data-motion-paused='true']) .repoDescription,
+:global(html[data-motion-paused='true']) .repoTopics,
+:global(html[data-motion-paused='true']) .repoMetadata,
+:global(html[data-motion-paused='true']) .eventRow,
+:global(html[data-motion-paused='true']) .eventIcon,
+:global(html[data-motion-paused='true']) .contributionCell,
+:global(html[data-motion-paused='true']) .skeletonSummary,
+:global(html[data-motion-paused='true']) .skeletonLegend,
+:global(html[data-motion-paused='true']) .skeletonCell { animation:none !important; opacity:1; transform:none; }
+:global(html[data-motion-paused='true']) .repoCard:is(:hover, :focus-visible, :active),
+:global(html[data-motion-paused='true']) .repoToggle:active,
+:global(html[data-motion-paused='true']) .repoName > svg,
+:global(html[data-motion-paused='true']) .contributionCell:hover,
+:global(html[data-motion-paused='true']) .repoPageLink,
+:global(html[data-motion-paused='true']) .repoPageLink > svg,
+:global(html[data-motion-paused='true']) .repoEntrance:has(.repoPageLink:hover) .repoCard,
+:global(html[data-motion-paused='true']) .repoEntrance:has(.repoCard:hover) .repoPageLink { transform:none; }
+:global(html[data-motion-paused='true']) .repoDisclosure,
+:global(html[data-motion-paused='true']) .noticeSlot { transition:none; }
+:global(html[data-motion-paused='true']) .notice { transform:none; transition:opacity var(--dur-fast) ease; }
+:global(html[data-motion-paused='true']) .contributionWipe { clip-path:none; }
+:global(html[data-motion-paused='true']) .graphLabels { opacity:1; transition:none; }
+:global(html[data-motion-paused='true']) .repoCard,
+:global(html[data-motion-paused='true']) .repoToggle { transition:border-color var(--dur-fast) ease; }
+:global(html[data-motion-paused='true']) .repoToggle > svg { transition:none; }
+:global(html[data-motion-paused='true']) .repoNameText::after { transform:none; opacity:0; transition:opacity var(--dur-fast) ease; }
+:global(html[data-motion-paused='true']) .repoCard:is(:hover, :focus-visible) .repoNameText::after { opacity:1; }
+:global(html[data-motion-paused='true']) .tooltip,
+:global(html[data-motion-paused='true']) .tooltip[data-open='true'] { transform:none; transition-property:opacity; }
+@starting-style { :global(html[data-motion-paused='true']) .tooltip[data-open='true'] { transform:none; } }
+
+.logOpening {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr);
+  gap:28px;
+  margin-bottom:clamp(28px, 4vw, 40px);
+}
+.repositoryLink {
+  display:flex;
+  align-items:center;
+  margin-top:24px;
+}
+.logOpening :global(.portfolio-section-heading) { --heading-display-size:clamp(44px, 7.4vw, 104px); margin-bottom:0; }
+.logOpening .latest { justify-content:flex-start; margin:0; }
+/* 広い画面では，左に見出しと最近の更新，右に言語の割合 */
+@media (min-width:900px) {
+  .logOpening { grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows:auto 1fr; gap:20px clamp(40px, 7vw, 96px); }
+  .languageColumn { grid-column:2; grid-row:1 / span 2; align-self:end; }
+  .logOpening .latest { grid-column:1; align-self:end; }
+}
+.logOpening :global(.reveal-line) { display:none; }
+/* 言語の割合：100 個の点（1 点＝1%）．列ごとに上から埋め，1 つの言語が左から右へ続く塊になる */
+.languages { margin:0; font:600 13px/1.5 var(--font-mono); color:var(--site-ink); }
+.languages figcaption { margin-bottom:12px; color:var(--site-muted); }
+.dotField { display:grid; grid-template-rows:repeat(4, auto); grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:4px; }
+.dotField > i { display:block; aspect-ratio:1; border-radius:50%; background:var(--site-line); }
+.languages[data-lit='true'] .dotField > i { background:var(--dot-color); }
+.languages[data-highlight='true'] .dotField > i:not([data-active='true']) { opacity:.2; }
+.languageLegend { margin:12px 0 0; padding:0; list-style:none; }
+.languageLegend > li { display:flex; align-items:center; gap:8px; padding-block:6px; border-top:1px solid var(--site-line); }
+.languageSwatch { inline-size:8px; block-size:8px; flex:none; border-radius:50%; background:var(--dot-color); }
+.languageName { flex:1; min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.languageShare { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.languageCount { color:var(--site-muted); }
+.languages[data-highlight='true'] .languageLegend > li:not([data-active='true']) { color:var(--site-muted); }
+.languageLegend > li { transition:color var(--dur-fast) ease; }
+@media (prefers-reduced-motion:no-preference) {
+  /* 画面に入ると，左の列から順に灯る（遅れは languageDots.ts の languageDotDelay．480ms で頭打ち） */
+  .dotField > i { transform:scale(.6); transition:background-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) ease; }
+  .languages[data-lit='true'] .dotField > i { transform:none; transition-delay:var(--dot-delay), var(--dot-delay), 0s; }
+  .languages[data-highlight='true'] .dotField > i { transition-delay:0s; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dotField > i, .languageLegend > li { transition:none; transform:none; }
+}
+:global(html[data-motion-paused='true']) .dotField > i,
+:global(html[data-motion-paused='true']) .languageLegend > li { transition:none; transform:none; }
+
+.terminal {
+  min-height: 208px;
+  margin-block-start: 32px;
+}
+
+.terminal :global(.typing-terminal) {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  border-radius: var(--site-radius-panel);
+  animation: none;
+  opacity: 1;
+}
+
+.terminal :global(.typing-terminal-line),
+.terminal :global(.typing-terminal-output) p {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.latest {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+  font-size: 13px;
+  color: var(--site-muted);
+}
+.latest a, .latest time { font: 13px var(--font-mono); overflow-wrap: anywhere; }
+.latest a { color: var(--site-ink); }

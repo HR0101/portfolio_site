@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 import { getRecordingPolicy, getRemainingRecordingHold, recordingHoldMs, type RecordingIntent } from '../lib/recordingPlayback';
-import styles from './Projects.module.css';
+import styles from './AppVisualPanel.module.css';
 
 const recordingSrc = '/projects/bustimeapp-demo-clean.mp4';
 const recordingWidth = 1080;
@@ -32,6 +33,7 @@ export function BusRecording({ poster, suspended = false }: { poster: string; su
     const track = node?.closest('[data-app-track]');
     if (!node || !tile || !track) return;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const isReduced = () => media.matches || isMotionPaused();
     let inView = false;
     let wasPinned = track.hasAttribute('data-pin');
     const update = () => {
@@ -40,7 +42,7 @@ export function BusRecording({ poster, suspended = false }: { poster: string; su
         open: tile.getAttribute('data-open') === 'true',
         inView,
         hidden: document.hidden,
-        reduced: media.matches,
+        reduced: isReduced(),
       };
       // 開閉・可視性の変化が来た時点で即停止し，デコードを続けない．
       const nextPolicy = getRecordingPolicy({ ...next, intent: 'auto' });
@@ -64,7 +66,7 @@ export function BusRecording({ poster, suspended = false }: { poster: string; su
     mutation.observe(tile, { attributes: true, attributeFilter: ['data-open'] });
     mutation.observe(track, { attributes: true, attributeFilter: ['data-pin'] });
     const onMotionChange = () => {
-      if (media.matches) {
+      if (isReduced()) {
         videoRef.current?.pause();
         setIntent('pause');
         setHasFrame(false);
@@ -77,11 +79,13 @@ export function BusRecording({ poster, suspended = false }: { poster: string; su
     onMotionChange();
     document.addEventListener('visibilitychange', update);
     media.addEventListener('change', onMotionChange);
+    const unsubscribeMotion = subscribeMotionPreference(onMotionChange);
     return () => {
       visibility.disconnect();
       mutation.disconnect();
       document.removeEventListener('visibilitychange', update);
       media.removeEventListener('change', onMotionChange);
+      unsubscribeMotion();
     };
   }, []);
 
@@ -156,7 +160,7 @@ export function BusRecording({ poster, suspended = false }: { poster: string; su
           onError={() => { videoRef.current?.pause(); setFailed(true); setIntent('pause'); setHasFrame(false); }}
         />
       </span>
-      <span className={styles.recordingControls}>
+      <span className={`${styles.recordingControls} glass-dense`}>
         <span>実際の操作録画</span>
         <button type="button" className="press-effect" aria-label="BusTimeApp の操作録画の再生" aria-pressed={shouldPlay} disabled={suspended} onClick={toggle}>
           {shouldPlay ? '一時停止' : failed ? '再試行' : '再生'}

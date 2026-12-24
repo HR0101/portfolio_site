@@ -337,4 +337,55 @@ test('出すページ：共通レイアウトのページだけ．紹介ペー�
   // 前方一致で巻き込まない
   assert.equal(isFluidPath('/applications'), true);
   assert.equal(isFluidPath('/apps-old'), true);
+  // /labo とその配下は自前の全画面背景を持つため出さない
+  assert.equal(isFluidPath('/labo'), false);
+  assert.equal(isFluidPath('/labo/'), false);
+  assert.equal(isFluidPath('/labo/prism'), false);
+  assert.equal(isFluidPath('/labo/prism/'), false);
+  assert.equal(isFluidPath('/laboratory'), true);
+});
+
+test('押したときのしぶきは，押した点から外へ広がり，速さは上限を超えない', () => {
+  const { getFluidBurst, FLUID_CLICK_RAYS, FLUID_MAX_VELOCITY: maxVelocity } = fluid;
+  const burst = getFluidBurst({ x: 100, y: 200 });
+  assert.equal(burst.length, FLUID_CLICK_RAYS);
+  for (const splash of burst) {
+    assert.equal(splash.fromX, 100);
+    assert.equal(splash.fromY, 200);
+    // 外向き：線の向きと速さの向きがそろう
+    assert.ok((splash.toX - splash.fromX) * splash.velocityX + (splash.toY - splash.fromY) * splash.velocityY > 0);
+    assert.ok(Math.hypot(splash.velocityX, splash.velocityY) <= maxVelocity + 1e-9);
+  }
+  // さわったときの小さなしぶきは，押したときより小さく弱い
+  const touch = getFluidBurst({ x: 0, y: 0 }, fluid.FLUID_TOUCH_SCALE, fluid.FLUID_TOUCH_STRENGTH);
+  assert.ok(touch[0].radiusPx < burst[0].radiusPx);
+  assert.ok(Math.hypot(touch[0].velocityX, touch[0].velocityY) < Math.hypot(burst[0].velocityX, burst[0].velocityY));
+  assert.deepEqual(getFluidBurst({ x: Number.NaN, y: 0 }), []);
+  assert.deepEqual(getFluidBurst({ x: 0, y: 0 }, 0), []);
+});
+
+test('スクロールのしぶきは，小さい動きでは出ず，ページの動きと同じ向き（下へ進むと上へ）に流れる', () => {
+  const { getFluidScrollSplash, FLUID_SCROLL_MIN_PX, FLUID_SCROLL_MAX_LENGTH_PX, FLUID_MAX_VELOCITY: maxVelocity } = fluid;
+  assert.equal(getFluidScrollSplash({ x: 10, y: 10 }, FLUID_SCROLL_MIN_PX / 2), null);
+  const down = getFluidScrollSplash({ x: 10, y: 300 }, 40);
+  assert.ok(down.toY < down.fromY && down.velocityY < 0);
+  const up = getFluidScrollSplash({ x: 10, y: 300 }, -40);
+  assert.ok(up.toY > up.fromY && up.velocityY > 0);
+  const fast = getFluidScrollSplash({ x: 10, y: 300 }, 5000);
+  assert.ok(Math.abs(fast.toY - fast.fromY) <= FLUID_SCROLL_MAX_LENGTH_PX);
+  assert.ok(Math.abs(fast.velocityY) <= maxVelocity);
+  assert.equal(getFluidScrollSplash({ x: 10, y: 300 }, Number.NaN), null);
+});
+
+test('スマホのタップ：短く動かさずに離したときだけ波紋にし，動きを減らす設定では出さない', () => {
+  const { isFluidTap, isFluidTouchEnvironmentAllowed, FLUID_TAP_MAX_MOVE_PX, FLUID_TAP_MAX_MS } = fluid;
+  const down = { x: 100, y: 100, timeMs: 1000 };
+  assert.equal(isFluidTap(down, { x: 104, y: 103, timeMs: 1120 }), true);
+  assert.equal(isFluidTap(down, { x: 100, y: 100 + FLUID_TAP_MAX_MOVE_PX + 20, timeMs: 1120 }), false);
+  assert.equal(isFluidTap(down, { x: 100, y: 100, timeMs: 1000 + FLUID_TAP_MAX_MS + 1 }), false);
+  assert.equal(isFluidTap(down, { x: Number.NaN, y: 100, timeMs: 1100 }), false);
+  const base = { featureEnabled: true, reducedMotion: false, preloading: false, pathAllowed: true };
+  assert.equal(isFluidTouchEnvironmentAllowed(base), true);
+  assert.equal(isFluidTouchEnvironmentAllowed({ ...base, reducedMotion: true }), false);
+  assert.equal(isFluidTouchEnvironmentAllowed({ ...base, pathAllowed: false }), false);
 });

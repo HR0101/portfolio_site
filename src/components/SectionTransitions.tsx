@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { SECTION_NAVIGATION_EVENT, type SectionNavigationRequest } from '../lib/sectionNavigation';
 import { CARD_ENTRANCE_DURATION_MS, CARD_ENTRANCE_EASING, cardEntranceFrames, type CardDirection } from '../lib/cardMotion';
 import { animateViewportTransition, replayHeaderClick, SECTION_EFFECTS, TRANSITION_EASING, viewportFrames } from '../lib/transitionEffects';
+import { isMotionPaused, subscribeMotionPreference } from '../lib/motionPreference';
 
 interface LandingCard {
   element: HTMLElement;
@@ -33,7 +34,9 @@ export function SectionTransitions() {
     const main = document.getElementById('main-content');
     if (!main) return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isReducedMotion = () => media.matches || isMotionPaused();
     let active: Navigation | null = null;
+    let resizingUntil = 0;
 
     const finish = (run: Navigation) => {
       if (active !== run) return;
@@ -78,7 +81,7 @@ export function SectionTransitions() {
         heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), { once: true });
       }
       heading.focus({ preventScroll: true });
-      if (!media.matches && root.classList.contains('is-section-switching')) {
+      if (!isReducedMotion() && root.classList.contains('is-section-switching')) {
         run.cards = Array.from(run.target.querySelectorAll<HTMLElement>('[data-card-reveal]'))
           .filter(element => {
             const rect = element.getBoundingClientRect();
@@ -131,7 +134,7 @@ export function SectionTransitions() {
       active = run;
       const begin = () => {
         if (active !== run) return;
-        if (media.matches || Math.abs(target.getBoundingClientRect().top - 80) < 12 || root.classList.contains('is-theme-switching')) {
+        if (isReducedMotion() || performance.now() < resizingUntil || Math.abs(target.getBoundingClientRect().top - 80) < 12 || root.classList.contains('is-theme-switching')) {
           commit(run);
           finish(run);
           return;
@@ -154,7 +157,7 @@ export function SectionTransitions() {
               commit(run);
             });
             void run.transition.ready.then(() => {
-              if (active !== run || media.matches) return;
+              if (active !== run || isReducedMotion()) return;
               animateViewportTransition(SECTION_EFFECTS[target.id] ?? 'slide', root.dataset.sectionDirection === 'up' ? -1 : 1)
                 .forEach(animation => run.animations.add(animation));
               run.cards.forEach(({ name, direction }, index) => {
@@ -172,7 +175,7 @@ export function SectionTransitions() {
           }
         });
       };
-      if (delayMs && !media.matches) run.timer = window.setTimeout(begin, delayMs);
+      if (delayMs && !isReducedMotion()) run.timer = window.setTimeout(begin, delayMs);
       else run.frame = window.requestAnimationFrame(begin);
     };
 
@@ -207,7 +210,14 @@ export function SectionTransitions() {
     const onMotionChange = () => {
       const run = active;
       cancel();
-      if (media.matches && run && !run.committed) commit(run);
+      if (isReducedMotion() && run && !run.committed) commit(run);
+    };
+    // レイアウトと水面の再計算中は画面を撮影せず，移動先だけを確定する．
+    const onResize = () => {
+      resizingUntil = performance.now() + 350;
+      const run = active;
+      cancel();
+      if (run && !run.committed) commit(run);
     };
 
     // Scroll-driven entrance applies to section surfaces, including their
@@ -220,7 +230,7 @@ export function SectionTransitions() {
       observer?.disconnect();
       sceneAnimations.forEach(animation => animation.cancel());
       sceneAnimations.clear();
-      if (media.matches || CSS.supports('animation-timeline', 'view()') || !('IntersectionObserver' in window)) return;
+      if (isReducedMotion() || CSS.supports('animation-timeline', 'view()') || !('IntersectionObserver' in window)) return;
       observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
@@ -244,9 +254,13 @@ export function SectionTransitions() {
     window.addEventListener('touchmove', cancel, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('popstate', cancel);
-    window.addEventListener('resize', cancel);
+    window.addEventListener('resize', onResize);
     media.addEventListener('change', onMotionChange);
     media.addEventListener('change', configureScenes);
+    const unsubscribeMotionPause = subscribeMotionPreference(() => {
+      onMotionChange();
+      configureScenes();
+    });
     return () => {
       cancel();
       observer?.disconnect();
@@ -258,9 +272,10 @@ export function SectionTransitions() {
       window.removeEventListener('touchmove', cancel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('popstate', cancel);
-      window.removeEventListener('resize', cancel);
+      window.removeEventListener('resize', onResize);
       media.removeEventListener('change', onMotionChange);
       media.removeEventListener('change', configureScenes);
+      unsubscribeMotionPause();
     };
   }, [pathname]);
 

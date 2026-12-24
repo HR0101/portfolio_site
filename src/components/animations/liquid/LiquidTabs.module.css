@@ -8,7 +8,7 @@
 .goo { position:absolute; z-index:0; inset:calc(-1 * var(--liquid-bleed, 24px)); pointer-events:none; opacity:0; }
 .goo[data-ready=true] { opacity:1; }
 /* 面の色は選択中の面（サイトのトークン）．ライト・ダークは変数が切り替える．角丸は --liquid-radius で変えられる */
-.drop { position:absolute; left:0; top:0; border-radius:var(--liquid-radius, 999px); background:var(--liquid-color, var(--site-surface)); transform-origin:50% 50%; }
+.drop { position:absolute; left:0; top:0; border-radius:var(--liquid-radius, 2px); background:var(--liquid-color, var(--site-surface)); transform-origin:50% 50%; }
 /* 後続の雫は，動いている間だけ見える（止まったら先頭の雫 1 つに戻る） */
 .trail { visibility:hidden; }
 .goo[data-moving=true] .trail { visibility:visible; }

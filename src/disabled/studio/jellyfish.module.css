@@ -1,0 +1,143 @@
+.shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #040c1e 0%, #01040b 65%, #000104 100%);
+  color: #dbe8f8;
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+:global(body):has(.shell) :global(.site-footer),
+:global(body):has(.shell) :global(.site-navbar),
+:global(body):has(.shell) :global(.scroll-progress-bar) {
+  display: none;
+}
+
+.stageFrame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(3 9 21) 0%, rgb(0 2 6) 100%);
+  cursor: crosshair;
+  transition:
+    width 320ms var(--ease-out),
+    height 320ms var(--ease-out),
+    border-radius 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Minimal top utility controls positioned cleanly away from the authentic 3-line telemetry HUD */
+.utilityBar {
+  position: fixed;
+  top: max(36px, calc(env(safe-area-inset-top) + 28px));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.utilBtn,
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgb(58 78 112 / 42%);
+  border-radius: 999px;
+  background: rgb(5 12 26 / 74%);
+  backdrop-filter: blur(10px);
+  color: #bfd3ea;
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', monospace;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    border-color 150ms var(--ease-out),
+    background 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 100ms var(--ease-out);
+}
+
+.utilBtn:hover,
+.backBtn:hover {
+  border-color: rgb(96 196 255 / 58%);
+  color: #eff7ff;
+}
+
+.utilBtn:active,
+.backBtn:active {
+  transform: scale(0.96);
+}
+
+.utilBtn[aria-pressed='true'] {
+  border-color: rgb(76 219 255 / 65%);
+  background: rgb(22 72 110 / 48%);
+  color: #82ecff;
+}
+
+/* Authentic top scientific telemetry HUD inside the canvas frame */
+.telemetryHud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 12px 16px 8px;
+  pointer-events: none;
+  color: #a9bfd8;
+  font-size: clamp(10px, 1.05vw, 12.5px);
+  line-height: 1.48;
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgb(30 110 210 / 35%);
+}
+
+
+.hudRowPrimary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #d4e4f7;
+}
+
+.hudRowSecondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  white-space: pre;
+}
+
+.hudDim {
+  color: #7c95b4;
+}
+
+.hudBright {
+  color: #cce8ff;
+}
+
+@media (max-width: 720px) {
+  .utilityBar {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    justify-content: center;
+  }
+}

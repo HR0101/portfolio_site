@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { ThemeContext, Theme } from '../components/ThemeProvider';
+import { ThemeContext, type Theme } from '../lib/themeContext';
 
 export type { Theme };
 

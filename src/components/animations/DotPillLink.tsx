@@ -42,7 +42,8 @@ function PillFace({ children, icon, fill = false }: PillFaceProps) {
 // next/link を包んでいる．外部リンクのときは，新しいタブで開く．
 export function DotPillLink({ href, children, icon, size = 'md', external, className = '', ...anchorProps }: DotPillLinkProps) {
   const isExternal = external ?? EXTERNAL_URL_PATTERN.test(href);
-  const classNames = [styles.pill, 'press-effect', className].filter(Boolean).join(' ');
+  // 面は refinements.css の .glass（2026-12-04 から不透明の硬い面）
+  const classNames = [styles.pill, 'glass', 'press-effect', className].filter(Boolean).join(' ');
   const content = (
     <>
       <PillFace icon={icon}>{children}</PillFace>

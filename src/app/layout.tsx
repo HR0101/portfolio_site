@@ -17,6 +17,7 @@ import { SectionTransitions } from '../components/SectionTransitions';
 import { PageLoader } from '../components/PageLoader';
 import { FluidCursor } from '../components/animations/fluid/FluidCursor';
 import { preloaderBootScript } from '../lib/preloader';
+import { motionBootScript } from '../lib/motionPreference';
 import { siteConfig } from '../config/site';
 
 
@@ -68,13 +69,11 @@ export const metadata: Metadata = {
   },
 };
 
-// ブラウザの UI 色（ライト・ダークで切り替える）
+// ブラウザの UI 色．既定はダークなので，ダークのページ背景（--color-night）にそろえる
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfaf9' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1020' },
-  ],
-  colorScheme: 'light dark',
+  themeColor: '#000000',
+  colorScheme: 'dark light',
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -83,10 +82,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ja" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="ja" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* 初期表示時のテーマちらつき（フラッシュ）防止スクリプト．
-            デフォルトはライトモードで，明示的に dark が保存されている場合のみダーク表示にする．
+            デフォルトはダークモード（html に最初から .dark を付けて配信する．JS が無効でもダーク）で，
+            明示的に light が保存されている場合のみライト表示にする（2026-12-01．ユーザー指定）．
             同じ判定が ThemeProvider にもあるため，変更時は両方を合わせること */}
         <script
           dangerouslySetInnerHTML={{
@@ -94,10 +94,10 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('theme');
-                  if (saved === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
+                  if (saved === 'light') {
                     document.documentElement.classList.remove('dark');
+                  } else {
+                    document.documentElement.classList.add('dark');
                   }
                 } catch (e) {}
               })();
@@ -107,6 +107,7 @@ export default function RootLayout({
         {/* 読み込み画面の起動スクリプト．初回の訪問のときだけ html に is-preloading を付ける．
             最初の描画から読み込み画面を出すため，<head> の先頭側で実行する（lib/preloader.ts） */}
         <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
       </head>
       <body className="bg-cream dark:bg-night text-ink dark:text-night-ink antialiased transition-colors min-h-screen flex flex-col">
         {/* 初めて開いたときだけ出る読み込み画面（2 回目以降は何も出ない） */}
@@ -115,7 +116,7 @@ export default function RootLayout({
           {/* キーボード操作でヘッダーを読み飛ばすためのリンク */}
           <a
             href="#main-content"
-            className="skip-link inline-flex min-h-11 items-center px-4 rounded-full bg-white dark:bg-night-soft border border-soft dark:border-night-border text-sm font-semibold shadow-soft"
+            className="skip-link inline-flex min-h-11 items-center px-4 rounded bg-white dark:bg-night-soft border border-soft dark:border-night-border text-sm font-bold shadow-soft"
           >
             本文へスキップ
           </a>

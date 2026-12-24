@@ -1,40 +1,44 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Link from 'next/link';
 import {
-  Activity,
   AlertTriangle,
-  ChevronDown,
-  ExternalLink,
-  FolderPlus,
-  GitCommit,
-  GitFork,
-  GitPullRequest,
-  Star,
+  ArrowUpRight,
 } from 'lucide-react';
+import { GitHubIcon } from '../components/icons/GitHubIcon';
+import { TypingTerminal, type TerminalLine } from '../components/TypingTerminal';
+import { formatRelativeTime } from '../lib/format';
 import { RollingNumber } from '../components/RollingNumber';
 import { ContributionTooltip } from '../components/ContributionTooltip';
 import { useInView } from '../hooks/useInView';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { clamp, subscribeToScroll } from '../lib/scrollObserver';
-import { diagonalDelay, staggerDelay } from '../lib/choreography';
 import { contributionCellDelay } from '../lib/worksGithubMotion';
 import { SectionHeading } from '../components/SectionHeading';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { siteConfig } from '../config/site';
-import { formatRelativeTime } from '../lib/format';
-import { findTaglineByRepository } from '../data/apps';
+import {
+  LANGUAGE_DOT_COUNT,
+  OTHER_LANGUAGE_NAME,
+  allocateLanguageDots,
+  countRepositoryLanguages,
+  expandLanguageDots,
+  languageDotDelay,
+  type LanguageAmount,
+} from '../lib/languageDots';
 import githubSnapshot from '../data/github-snapshot.json';
 import { devLog } from '../data/devLog';
 import { FEATURES } from '../config/features';
 import devLogStyles from './DevLog.module.css';
 import {
   fetchActivity,
+  type GitHubEvent,
   fetchContributions,
   fetchRepos,
   type ApiStatus,
   type ContributionCalendar,
-  type GitHubEvent,
+  type GitHubLanguage,
   type GitHubRepo,
 } from '../services/githubService';
 
@@ -60,41 +64,21 @@ function shouldShowMonthLabel(
 }
 
 // Contribution Graph をスクロールで現すときの，先頭に付ける余白（進捗の割合）
-const CONTRIBUTION_REVEAL_LEAD = 0.15;
+const CONTRIBUTION_REVEAL_LEAD = 0.18;
 
-// 言語ごとの表示色（GitHub の言語カラーに準拠）
-const LANGUAGE_COLORS: Record<string, string> = {
-  Swift: '#f05138',
-  Python: '#3572a5',
-  C: '#555555',
-  'C++': '#f34b7d',
-  TypeScript: '#3178c6',
-  JavaScript: '#f1e05a',
-  HTML: '#e34c26',
-  CSS: '#563d7c',
-  'Jupyter Notebook': '#da5b0b',
-  Go: '#00add8',
-  Rust: '#dea584',
-  Kotlin: '#a97bff',
-};
-const DEFAULT_LANGUAGE_COLOR = '#8b949e';
 
-// 折りたたみ時に表示するリポジトリ件数
-const INITIAL_DISPLAY_REPOS = 6;
-// アクティビティの表示件数の上限
-const MAX_DISPLAY_EVENTS = 6;
-// ローディング中に表示するスケルトンカードの数
-const SKELETON_COUNT = 6;
-const REPO_INNER_STEP_MS = 30;
-const EXTRA_REPO_STEP_MS = 30;
-const EXTRA_REPO_CAP_MS = 180;
-const ACTIVITY_STEP_MS = 40;
 const NOTICE_EXIT_MS = 160;
-const CONTRIBUTION_ENTER_RATIO = 0.55;
+const CONTRIBUTION_ENTER_RATIO = 0.32;
+const SKELETON_WEEK_COUNT = 52;
+const SKELETON_DAY_COUNT = 7;
 const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 const snapshotDate = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric',
 }).format(new Date(githubSnapshot.generatedAt));
+const formatSnapshotDate = (iso: string) => new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric',
+}).format(new Date(iso));
+
 
 // 複数 API の状態から，利用者へ知らせるべき最も重大な状態を選ぶ
 function aggregateApiStatus(statuses: ApiStatus[]): ApiStatus {
@@ -104,94 +88,164 @@ function aggregateApiStatus(statuses: ApiStatus[]): ApiStatus {
   return 'success';
 }
 
-// イベント種別に対応するアイコン
-function eventIcon(eventType: string) {
-  switch (eventType) {
-    case 'PushEvent':
-      return GitCommit;
-    case 'CreateEvent':
-    case 'PublicEvent':
-      return FolderPlus;
-    case 'WatchEvent':
-      return Star;
-    case 'ForkEvent':
-      return GitFork;
-    case 'PullRequestEvent':
-    case 'IssuesEvent':
-      return GitPullRequest;
-    default:
-      return Activity;
-  }
+
+
+// 言語の点の濃さ（墨色の割合）．多い言語ほど濃い．「その他」はいちばん淡い．
+// 2026-12-04．ユーザー指定「白と黒だけ」で，GitHub の言語の色をやめて灰の階調にした（言語の区別は凡例の名前と割合で伝える）
+const LANGUAGE_SHADES = [100, 74, 52, 36, 24] as const;
+const OTHER_LANGUAGE_SHADE = 14;
+
+// 何番目の言語か（多い順）から，点と凡例の色を決める
+function getLanguageShade(index: number, name: string): string {
+  const share = name === OTHER_LANGUAGE_NAME
+    ? OTHER_LANGUAGE_SHADE
+    : LANGUAGE_SHADES[Math.min(index, LANGUAGE_SHADES.length - 1)];
+  return `color-mix(in srgb, var(--site-ink) ${share}%, transparent)`;
 }
 
-// 登場は外側，ホバー・押下はリンク本体が担当する．
-function RepositoryCard({ repo, index, extra = false }: { repo: GitHubRepo; index: number; extra?: boolean }) {
-  const languageColor = LANGUAGE_COLORS[repo.language] ?? DEFAULT_LANGUAGE_COLOR;
-  const delayStyle = {
-    '--repo-delay-1': `${diagonalDelay(index, 1)}ms`,
-    '--repo-delay-2': `${diagonalDelay(index, 2)}ms`,
-    '--repo-delay-3': `${diagonalDelay(index, 3)}ms`,
-    '--extra-delay': `${staggerDelay(index, { stepMs: EXTRA_REPO_STEP_MS, capMs: EXTRA_REPO_CAP_MS })}ms`,
-    '--repo-inner-step': `${REPO_INNER_STEP_MS}ms`,
-  } as CSSProperties;
+// 言語の割合を 100 個の点で見せる．点は列ごとに上から埋めるので，1 つの言語が左から右へ続く塊になる．
+// コード量（バイト数）が取れないときは，掲載リポジトリの件数で割合を出す．
+function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; basis: 'bytes' | 'repos'; asOf?: string }) {
+  const groups = useMemo(() => allocateLanguageDots(amounts), [amounts]);
+  const dots = useMemo(() => expandLanguageDots(groups), [groups]);
+  // 取得前も同じ場所に点を並べておき（灯っていない状態），取得後に灯す
+  const { ref, isInView } = useInView<HTMLElement>();
+  const [active, setActive] = useState<number | null>(null);
+  const ready = groups.length > 0;
+  const caption = basis === 'bytes'
+    ? `公開リポジトリの言語（コード量．GitHub の集計${asOf ? `，${formatSnapshotDate(asOf)}時点` : ''}）`
+    : '掲載リポジトリの主な言語（リポジトリの数）';
+  // 凡例に重ねたときだけ，その言語の点を残して他を淡くする（マウスのみ．情報は凡例の文字にもある）
+  const highlight = (event: PointerEvent<HTMLLIElement>, index: number) => {
+    if (event.pointerType === 'mouse') setActive(index);
+  };
 
   return (
-    <div className={`${devLogStyles.repoEntrance} h-full`} style={delayStyle} data-extra-repo={extra}>
-      <a href={repo.htmlUrl} target="_blank" rel="noopener noreferrer" className={`${devLogStyles.repoCard} github-repo press-effect tile group relative overflow-hidden h-full flex flex-col p-5`}>
-        <div className={`${devLogStyles.repoName} flex items-center justify-between gap-2`}>
-          <h3 className="font-semibold truncate">
-            <span className={devLogStyles.repoNameText}>{repo.name}</span>
-            <span className="sr-only">（新しいタブで開く）</span>
-          </h3>
-          <ExternalLink className="w-4 h-4 shrink-0 text-slate-400" aria-hidden="true" />
-        </div>
-        <p className={`${devLogStyles.repoDescription} mt-2 text-sm text-subtle dark:text-night-subtle line-clamp-2 flex-grow`}>
-          {repo.description || findTaglineByRepository(repo.name) || '説明はまだありません．'}
-        </p>
-        <div className={`${devLogStyles.repoMetadata} mt-4 flex items-center gap-4 text-xs text-subtle dark:text-night-subtle`}>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: languageColor }} aria-hidden="true" />
-            {repo.language}
-          </span>
-          <span className="flex items-center gap-1">
-            <Star className="w-3.5 h-3.5" aria-hidden="true" />
-            <RollingNumber value={repo.stargazersCount} />
-          </span>
-          <span className="flex items-center gap-1">
-            <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
-            <RollingNumber value={repo.forksCount} />
-          </span>
-          <span className="ml-auto">{formatRelativeTime(repo.updatedAt)}</span>
-        </div>
-      </a>
+    <figure ref={ref} className={devLogStyles.languages} data-lit={isInView && ready} data-highlight={active !== null}>
+      <figcaption>{caption}</figcaption>
+      <div className={devLogStyles.dotField} aria-hidden="true">
+        {Array.from({ length: LANGUAGE_DOT_COUNT }, (_, index) => {
+          const groupIndex = dots[index];
+          const group = groupIndex === undefined ? undefined : groups[groupIndex];
+          return (
+            <i
+              key={index}
+              data-active={active === groupIndex}
+              style={{
+                '--dot-color': group && groupIndex !== undefined ? getLanguageShade(groupIndex, group.name) : 'var(--site-line)',
+                '--dot-delay': `${languageDotDelay(index)}ms`,
+              } as CSSProperties}
+            />
+          );
+        })}
+      </div>
+      <ul className={devLogStyles.languageLegend} aria-label="言語ごとの割合">
+        {groups.map((group, index) => (
+          <li
+            key={group.name}
+            data-active={active === index}
+            onPointerEnter={(event) => highlight(event, index)}
+            onPointerLeave={() => setActive(null)}
+          >
+            <span className={devLogStyles.languageSwatch} style={{ '--dot-color': getLanguageShade(index, group.name) } as CSSProperties} aria-hidden="true" />
+            <span className={devLogStyles.languageName}>{group.name}</span>
+            <span className={devLogStyles.languageShare}>
+              {group.dots}%
+              {basis === 'repos' && <span className={devLogStyles.languageCount}>（{group.size}件）</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
+// ターミナルの演出：ビルドの様子のあと，GitHub の実際の記録（公開リポジトリの数・最近の活動）を打ち出す
+const BUILD_LINE: TerminalLine = {
+  command: 'xcodebuild -scheme Subghost build',
+  output: ['CompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler', '** BUILD SUCCEEDED **'],
+};
+// 最近の活動として打ち出す件数
+const RECENT_EVENT_LINES = 3;
+const TAIL_LINES: TerminalLine[] = [
+  {
+    command: 'git push origin main',
+    output: [
+      'Enumerating objects: 19, done.',
+      'Writing objects: 100% (11/11), 3.21 KiB | 3.21 MiB/s, done.',
+      'To https://github.com/HR0101/portfolio_site.git',
+      '   629c13e..c39d579  main -> main',
+    ],
+  },
+  {
+    command: 'curl -sI https://ekihub.jp | head -1',
+    output: ['HTTP/2 200'],
+  },
+];
+
+// ターミナルに打ち出す行（GitHub の値が届くまでは，取れた分だけ）
+function buildTerminalLines(repoCount: number | null, events: GitHubEvent[]): TerminalLine[] {
+  const lines: TerminalLine[] = [BUILD_LINE];
+  if (repoCount !== null) {
+    lines.push({ command: `gh repo list ${siteConfig.githubUsername} --visibility public --limit 200 | wc -l`, output: [String(repoCount)] });
+  }
+  if (events.length > 0) {
+    lines.push({
+      command: `gh api users/${siteConfig.githubUsername}/events --jq '.[:${events.length}]'`,
+      output: events.map((event) => `${formatRelativeTime(event.createdAt).padEnd(5, '　')} ${event.repoName.replace(`${siteConfig.githubUsername}/`, '')}  ${event.summary}`),
+    });
+  }
+  return [...lines, ...TAIL_LINES];
+}
+
+function ActivityTerminal({ repoCount }: { repoCount: number | null }) {
+  const { ref, isInView } = useInView<HTMLDivElement>();
+  const [events, setEvents] = useState<GitHubEvent[]>([]);
+  useEffect(() => {
+    if (!isInView) return;
+    let active = true;
+    fetchActivity().then((activity) => {
+      if (active) setEvents(activity.events.slice(0, RECENT_EVENT_LINES));
+    }).catch(() => { /* オフライン時もビルドと公開の演出は残す． */ });
+    return () => { active = false; };
+  }, [isInView]);
+  const lines = useMemo(() => buildTerminalLines(repoCount, events), [repoCount, events]);
+  return (
+    <div ref={ref} className={devLogStyles.terminal}>
+      {isInView && (
+        <TypingTerminal
+          lines={lines}
+          prompt="~/HR0101 %"
+          accessibleText="ターミナルの演出です．ビルドのあと，GitHub の公開リポジトリの数と最近の活動を打ち出します．"
+        />
+      )}
     </div>
   );
 }
 
 export function GitHubActivity() {
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
-  const [events, setEvents] = useState<GitHubEvent[]>([]);
+  const [codeLanguages, setCodeLanguages] = useState<GitHubLanguage[] | null>(null);
+  const [languagesAt, setLanguagesAt] = useState<string | undefined>(undefined);
   const [calendar, setCalendar] = useState<ContributionCalendar | null>(null);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
   const [apiStatus, setApiStatus] = useState<ApiStatus | 'loading'>('loading');
-  // すべてのリポジトリを展開表示しているかどうか
-  const [isShowingAllRepos, setIsShowingAllRepos] = useState(false);
 
-  // リポジトリ・アクティビティ・草データをまとめて読み込む
+  // リポジトリ（言語の割合）と草データをまとめて読み込む
   const loadData = useCallback(async () => {
     setApiStatus('loading');
     try {
-      const [reposResult, activityResult, contribResult] = await Promise.all([
+      const [reposResult, contribResult] = await Promise.all([
         fetchRepos(),
-        fetchActivity(),
         fetchContributions(),
       ]);
       setRepos(reposResult.repos);
-      setEvents(activityResult.events.slice(0, MAX_DISPLAY_EVENTS));
+      setCodeLanguages(reposResult.languages && reposResult.languages.length > 0 ? reposResult.languages : null);
+      setLanguagesAt(reposResult.languagesAt);
       setCalendar(contribResult.calendar);
       setApiStatus(
         aggregateApiStatus([
           reposResult.apiStatus,
-          activityResult.apiStatus,
           contribResult.apiStatus,
         ]),
       );
@@ -201,22 +255,25 @@ export function GitHubActivity() {
     }
   }, []);
 
+  // ヒーローの集計は先に取得し，数百個のグラフ要素はこの章の手前で組み立てる．
+  const { ref: githubRef, isInView: nearGithub } = useInView<HTMLElement>(0, false, undefined, '900px');
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (nearGithub) void loadData();
+  }, [loadData, nearGithub]);
 
-  const { ref: repoRef, isInView: reposVisible } = useInView<HTMLDivElement>();
   const { ref: contributionRef, isInView: contributionVisible } = useInView<HTMLDivElement>();
-  const { ref: activityRef, isInView: activityVisible } = useInView<HTMLDivElement>();
   const contributionClipRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   // マスに重ねたときの吹き出しを置く枠
   const contributionTileRef = useRef<HTMLDivElement | null>(null);
 
+  const latest = apiStatus === 'success'
+    ? repos.filter(repo => repo.htmlUrl.startsWith(siteConfig.githubUrl + '/') && Number.isFinite(Date.parse(repo.updatedAt)))
+      .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0]
+    : undefined;
   const isLoading = apiStatus === 'loading';
   const [noticeStatus, setNoticeStatus] = useState<ApiStatus | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(false);
-  const hasMoreRepos = repos.length > INITIAL_DISPLAY_REPOS;
 
   useEffect(() => {
     if (apiStatus === 'offline' || apiStatus === 'rate_limited') {
@@ -241,33 +298,59 @@ export function GitHubActivity() {
     let revealed = 0;
     return subscribeToScroll(() => {
       const bounds = container.getBoundingClientRect();
-      const progress = clamp((window.innerHeight - bounds.top) / (window.innerHeight * CONTRIBUTION_ENTER_RATIO + bounds.height));
+      const progress = clamp((window.innerHeight - bounds.top) / (window.innerHeight * CONTRIBUTION_ENTER_RATIO + bounds.height * 0.4));
       revealed = Math.max(revealed, clamp(progress + CONTRIBUTION_REVEAL_LEAD));
       node.style.setProperty('--contribution-clip', `${((1 - revealed) * 100).toFixed(1)}%`);
     });
   }, [contributionRef, reducedMotion, isLoading]);
 
+  // 言語の割合の元：コード量があればそれを，無ければ掲載リポジトリの件数を使う
+  const languageAmounts = useMemo<LanguageAmount[]>(
+    () => codeLanguages ?? countRepositoryLanguages(repos),
+    [codeLanguages, repos],
+  );
+
   return (
     <section
+      ref={githubRef}
       id="github"
+      data-puddle-scene="midnight"
       data-testid="github-section"
-      className="tinted scroll-mt-24 py-24 md:py-32 bg-mist dark:bg-night-soft/40"
+      className="tinted"
     >
-      <div className="max-w-6xl mx-auto px-6">
-        <SectionHeading
-          label="05. GitHub Integration"
-          title="GitHub アクティビティ"
-          description={STATIC_EXPORT
-            ? `GitHubで公開している開発の記録です．リポジトリと最近の活動は${snapshotDate}に取得した情報を表示しています．`
-            : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリと最近の活動を取得して表示しています．`}
-        />
+      <div className="max-w-[1120px] mx-auto px-6">
+        <SurfaceCard variant="float" className={devLogStyles.logOpening}>
+          <SectionHeading
+            label="06. GitHub"
+            title="GitHub"
+            size="display"
+            align="start"
+            description={STATIC_EXPORT
+              ? `GitHub で公開している開発の記録です．言語の割合は${snapshotDate}に取得した情報を含みます．`
+              : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリの言語と，直近 1 年の貢献を取得して表示しています．`}
+          />
+          {latest && (
+            <p className={devLogStyles.latest}>
+              最近更新されたリポジトリ
+              <a href={latest.htmlUrl} target="_blank" rel="noopener noreferrer">{latest.name} ↗</a>
+              <time dateTime={latest.updatedAt}>{new Date(latest.updatedAt).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}</time>
+            </p>
+          )}
+          <div className={devLogStyles.languageColumn}>
+            <LanguageDots
+              amounts={languageAmounts}
+              basis={codeLanguages ? 'bytes' : 'repos'}
+              asOf={codeLanguages ? languagesAt : undefined}
+            />
+          </div>
+        </SurfaceCard>
 
         {/* API 接続状態の通知バナー */}
         <div className={devLogStyles.noticeSlot} data-open={noticeVisible}>
           <div>
             {noticeStatus && (
               <div
-                className={`${devLogStyles.notice} flex items-start gap-3 p-4 rounded-2xl bg-mist dark:bg-night-soft border border-soft dark:border-night-border text-subtle dark:text-night-subtle`}
+                className={`${devLogStyles.notice} glass-dense flex items-start gap-3 p-4 text-subtle dark:text-night-subtle`}
                 role="status"
               >
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -281,48 +364,58 @@ export function GitHubActivity() {
           </div>
         </div>
 
-        {/* 骨格と取得後のカードは同じグリッド領域を使い，交差させる． */}
-        <div ref={repoRef} className={devLogStyles.repoStage} data-loading={isLoading} data-repos-visible={reposVisible} aria-busy={isLoading} aria-live="polite">
-          <div className={`${devLogStyles.repoSkeleton} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`}>
-            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-              <div key={index} className={`${devLogStyles.skeletonCard} tile`} aria-hidden="true" />
-            ))}
-          </div>
-          <div className={`${devLogStyles.repoContent} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5`}>
-            {repos.slice(0, INITIAL_DISPLAY_REPOS).map((repo, index) => <RepositoryCard key={repo.id} repo={repo} index={index} />)}
-          </div>
-        </div>
-        <div className={devLogStyles.repoDisclosure} data-open={isShowingAllRepos} inert={!isShowingAllRepos ? true : undefined}>
-          <div className={devLogStyles.repoDisclosureInner}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-5">
-              {repos.slice(INITIAL_DISPLAY_REPOS).map((repo, index) => <RepositoryCard key={repo.id} repo={repo} index={index} extra />)}
-            </div>
-          </div>
-        </div>
-
-        {/* すべて表示 / 折りたたみの切替ボタン */}
-        <div className={`${devLogStyles.repoToggleSlot} mt-8 text-center`}>
-          {!isLoading && hasMoreRepos && (
-            <button
-              type="button"
-              onClick={() => setIsShowingAllRepos((prev) => !prev)}
-              data-attract
-              className={`${devLogStyles.repoToggle} press-effect group inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold border border-soft dark:border-night-border text-ink dark:text-night-ink`}
-              aria-expanded={isShowingAllRepos}
-            >
-              {isShowingAllRepos ? '表示を減らす' : `すべてのリポジトリを表示（全${repos.length}件）`}
-              <ChevronDown className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
         {/* Contribution Graph（草） */}
-        <div ref={contributionRef} className={`${devLogStyles.contributions} mt-14`} data-graph-visible={contributionVisible && !isLoading} data-loading={isLoading}>
-          <h3 className="flex items-center gap-2 font-semibold mb-4">
-            <Activity className="w-4 h-4 text-ink dark:text-night-ink" />
-            Contributions
-          </h3>
-          <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
+        <div
+          ref={contributionRef}
+          className={`${devLogStyles.contributions} mt-8`}
+          data-graph-visible={contributionVisible && !isLoading}
+          data-loading={isLoading}
+          data-fallback-empty={!calendar && fallbackFailed ? 'true' : undefined}
+        >
+          <SurfaceCard padding="lg">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 className="flex items-center gap-2.5 font-bold ink-tier-100">
+                Contributions
+              </h3>
+              {(calendar || !fallbackFailed) && (
+                <span className={`${devLogStyles.scrollHint} md:hidden`}>横にスクロールできます →</span>
+              )}
+            </div>
+            <div className={devLogStyles.contributionStage} aria-busy={isLoading}>
+              {isLoading && (
+                <div
+                  className={devLogStyles.contributionSkeleton}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="sr-only">Contribution Graph を読み込んでいます…</span>
+                  <div className={devLogStyles.skeletonSummary} aria-hidden="true" />
+                  <div className={devLogStyles.skeletonGridWrap} aria-hidden="true">
+                    <div className={devLogStyles.skeletonWeekdays}>
+                      {WEEKDAY_LABELS.map((label, dayIndex) => (
+                        <span key={dayIndex} className={devLogStyles.skeletonWeekday}>
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                    <div className={devLogStyles.skeletonWeeks}>
+                      {Array.from({ length: SKELETON_WEEK_COUNT }, (_, weekIndex) => (
+                        <div key={weekIndex} className={devLogStyles.skeletonWeek}>
+                          {Array.from({ length: SKELETON_DAY_COUNT }, (_, dayIndex) => (
+                            <span
+                              key={dayIndex}
+                              className={devLogStyles.skeletonCell}
+                              style={{ '--skeleton-delay': `${(weekIndex % 8) * 70 + dayIndex * 20}ms` } as CSSProperties}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className={devLogStyles.skeletonLegend} aria-hidden="true" />
+                </div>
+              )}
+              <div ref={contributionClipRef} className={devLogStyles.contributionWipe}>
           {calendar ? (
             <div ref={contributionTileRef} className={`${devLogStyles.graphTile} tile relative p-5`}>
               <ContributionTooltip containerRef={contributionTileRef} />
@@ -330,11 +423,11 @@ export function GitHubActivity() {
                 直近1年間で{' '}
                 <RollingNumber
                   value={calendar.totalContributions}
-                  className="font-semibold text-ink dark:text-night-ink tabular-nums"
+                  className="font-bold text-ink dark:text-night-ink tabular-nums"
                 />{' '}
                 contributions
               </p>
-              <div className="overflow-x-auto pb-2">
+              <div className={`${devLogStyles.scrollChartWrap} overflow-x-auto pb-2`}>
                 <div
                   className="w-max"
                   role="img"
@@ -398,35 +491,61 @@ export function GitHubActivity() {
                 </div>
               </div>
             </div>
-          ) : (
-            // GITHUB_TOKEN 未設定時は外部サービスの画像で代替表示する
+          ) : fallbackFailed ? (
+            <div className={devLogStyles.fallbackNotice}>
+              <p className="text-sm text-subtle dark:text-night-subtle leading-relaxed">
+                Contribution Graph の画像を取得できませんでした．直近の活動は GitHub のプロフィールページで確認できます．
+              </p>
+              <a
+                href={siteConfig.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-ink dark:text-night-ink underline underline-offset-4"
+              >
+                GitHub プロフィールを開く <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
+          ) : isLoading ? null : (
+            // GITHUB_TOKEN 未設定時は外部サービスの画像で代替表示する（ImageReveal の待機で消えないよう eager 読み込み）
             <div
-              className={`${devLogStyles.graphTile} tile p-5 overflow-x-auto`}
+              className={`${devLogStyles.graphTile} ${devLogStyles.scrollChartWrap} tile p-5 overflow-x-auto`}
             >
               <div>
                 <img
-                  src={`https://ghchart.rshah.org/40c463/${siteConfig.githubUsername}`}
+                  // 色は墨色の階調（2026-12-04．白と黒だけ）．自前で描く草（globals.css の .contrib-*）とそろえる
+                  src={`https://ghchart.rshah.org/1d1d1f/${siteConfig.githubUsername}`}
                   alt={`${siteConfig.githubUsername} の GitHub Contribution Graph`}
                   className="w-full min-w-[640px] h-auto"
                   // 読み込み前も高さを確保し，表示のずれを防ぐ
                   width={880}
                   height={128}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"
+                  onError={() => setFallbackFailed(true)}
                 />
               </div>
             </div>
           )}
-          </div>
+              </div>
+            </div>
+          </SurfaceCard>
         </div>
+
+        <ActivityTerminal repoCount={apiStatus === 'success' ? repos.length : null} />
 
         {/* 手動の制作記録は API の取得状態にかかわらず表示する． */}
         {FEATURES.devLog && (
-        <section className={devLogStyles.section} aria-labelledby="dev-log-heading" data-testid="dev-log">
+        <SurfaceCard
+          as="section"
+          variant="float"
+          className={devLogStyles.section}
+          aria-labelledby="dev-log-heading"
+          data-testid="dev-log"
+        >
           <header className={devLogStyles.heading}>
-            <h3 id="dev-log-heading">最近の制作記録</h3>
-            <p>手動で更新しています</p>
+            <h3 id="dev-log-heading" className="ink-tier-100">最近の制作記録</h3>
+            <p className="ink-tier-60">手動で更新しています</p>
           </header>
           <ol className={devLogStyles.list}>
             {devLog.map((entry) => (
@@ -445,48 +564,21 @@ export function GitHubActivity() {
               </li>
             ))}
           </ol>
-        </section>
+        </SurfaceCard>
         )}
 
-        {/* 最近のアクティビティ */}
-        <div ref={activityRef} className={`${devLogStyles.activity} mt-14`} data-activity-visible={activityVisible && !isLoading} data-loading={isLoading}>
-          <h3 className="flex items-center gap-2 font-semibold mb-4">
-            <GitCommit className="w-4 h-4 text-ink dark:text-night-ink" />
-            Recent Activity
-          </h3>
-          <ul className={`${devLogStyles.activityList} github-events space-y-3`}>
-            {!isLoading && events.length === 0 && (
-              <li className="tile p-4 text-sm text-subtle dark:text-night-subtle">
-                最近の公開アクティビティはありません．
-              </li>
-            )}
-            {events.map((event, index) => {
-              const Icon = eventIcon(event.type);
-              return (
-                <li
-                  key={event.id}
-                  style={{ '--event-delay': `${staggerDelay(index, { stepMs: ACTIVITY_STEP_MS })}ms` } as CSSProperties}
-                  className={`${devLogStyles.eventRow} group flex items-center gap-4 tile p-4`}
-                >
-                  <span className={`${devLogStyles.eventIcon} w-9 h-9 shrink-0 rounded-full bg-mist dark:bg-night flex items-center justify-center`}>
-                    <Icon
-                      className="w-4 h-4 text-ink dark:text-night-ink"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <p className="text-sm text-ink dark:text-night-ink truncate flex-grow">
-                    {event.summary}
-                  </p>
-                  <time
-                    dateTime={event.createdAt}
-                    className="text-xs text-subtle dark:text-night-subtle shrink-0"
-                  >
-                    {formatRelativeTime(event.createdAt)}
-                  </time>
-                </li>
-              );
-            })}
-          </ul>
+        <div className={devLogStyles.repositoryLink}>
+          <a
+            className="portfolio-text-link"
+            href={`${siteConfig.githubUrl}?tab=repositories`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <GitHubIcon className="h-[18px] w-[18px]" />
+            GitHub でリポジトリを見る
+            <ArrowUpRight size={15} aria-hidden="true" />
+            <span className="sr-only">（新しいタブで開きます）</span>
+          </a>
         </div>
       </div>
     </section>

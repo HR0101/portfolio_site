@@ -227,6 +227,39 @@ const GLOW_ALPHA = 0.16;
 const GLOW_SCALE = 2.6;
 
 // 粒子を描く．visibility（0〜1）は，カード本体がどれだけ消えているか（消えているほど粒子が見える）
+const ALPHA_BUCKETS = 16;
+const inkBuckets = Array.from({ length: ALPHA_BUCKETS }, () => [] as number[]);
+const accentBuckets = Array.from({ length: ALPHA_BUCKETS }, () => [] as number[]);
+const glowBuckets = Array.from({ length: ALPHA_BUCKETS }, () => [] as number[]);
+
+function flushParticleBuckets(
+  context: CanvasRenderingContext2D,
+  fillStyle: string,
+  buckets: number[][],
+) {
+  context.fillStyle = fillStyle;
+  for (let b = 0; b < buckets.length; b++) {
+    const bucket = buckets[b];
+    if (bucket.length === 0) continue;
+    context.globalAlpha = (b + 0.5) / ALPHA_BUCKETS;
+    context.beginPath();
+    for (let i = 0; i < bucket.length; i += 3) {
+      const x = bucket[i];
+      const y = bucket[i + 1];
+      const radius = bucket[i + 2];
+      context.moveTo(x + radius, y);
+      context.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    context.fill();
+  }
+}
+
+function pushBucket(buckets: number[][], alpha: number, x: number, y: number, radius: number) {
+  if (alpha < 0.005 || radius <= 0) return;
+  const index = Math.min(ALPHA_BUCKETS - 1, Math.max(0, Math.floor(alpha * ALPHA_BUCKETS)));
+  buckets[index].push(x, y, radius);
+}
+
 export function drawTransit(
   context: CanvasRenderingContext2D,
   particles: readonly Particle[],
@@ -244,28 +277,25 @@ export function drawTransit(
   const shiftedTo: Rect = { ...to, x: to.x + view.origin.x, y: to.y + view.origin.y };
   const accent = rgba(mixColors(colors.from, colors.to, smoothstep(clamp(progress))));
   const ink = rgba(colors.ink);
-  let lastIsInk: boolean | null = null;
+  for (let b = 0; b < ALPHA_BUCKETS; b++) {
+    inkBuckets[b].length = 0;
+    accentBuckets[b].length = 0;
+    glowBuckets[b].length = 0;
+  }
   for (const particle of particles) {
     evaluateParticle(particle, shiftedFrom, shiftedTo, progress, scratch);
     const isInk = particle.tone < INK_SHARE;
-    if (isInk !== lastIsInk) {
-      context.fillStyle = isInk ? ink : accent;
-      lastIsInk = isInk;
-    }
     const alpha = scratch.alpha * visibility;
     const radius = (scratch.size * view.scale) / 2;
     // 大きめの粒子は，まわりにうっすら光をまとう
     if (!isInk && particle.size > GLOW_SIZE) {
-      context.globalAlpha = alpha * GLOW_ALPHA;
-      context.beginPath();
-      context.arc(scratch.x, scratch.y, radius * GLOW_SCALE, 0, Math.PI * 2);
-      context.fill();
+      pushBucket(glowBuckets, alpha * GLOW_ALPHA, scratch.x, scratch.y, radius * GLOW_SCALE);
     }
-    context.globalAlpha = alpha * (isInk ? 0.5 : 0.95);
-    context.beginPath();
-    context.arc(scratch.x, scratch.y, radius, 0, Math.PI * 2);
-    context.fill();
+    pushBucket(isInk ? inkBuckets : accentBuckets, alpha * (isInk ? 0.5 : 0.95), scratch.x, scratch.y, radius);
   }
+  flushParticleBuckets(context, accent, glowBuckets);
+  flushParticleBuckets(context, ink, inkBuckets);
+  flushParticleBuckets(context, accent, accentBuckets);
   context.globalAlpha = 1;
 }
 

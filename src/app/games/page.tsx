@@ -39,14 +39,14 @@ export default function GamesPage() {
       <GamesGallery />
 
       <div className="max-w-6xl mx-auto px-6 mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-soft dark:border-night-border pt-6 text-sm">
-        <Link href="/#works" className="inline-flex min-h-11 items-center font-semibold text-ink dark:text-night-ink">
+        <Link href="/#works" className="inline-flex min-h-11 items-center font-bold text-ink dark:text-night-ink">
           トップの Web サービスへ戻る
         </Link>
         <a
           href={`${siteConfig.githubUrl}?tab=repositories`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink dark:text-night-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 font-bold text-ink dark:text-night-ink"
         >
           GitHub のリポジトリ一覧 <ArrowUpRight size={14} aria-hidden="true" />
         </a>

@@ -280,11 +280,34 @@ export function isFluidEnvironmentAllowed(environment: FluidEnvironment): boolea
   );
 }
 
-// 共通レイアウトのページだけで出す．紹介ページ（/apps/<app>/）は各ページの配色を守るため出さない
+// スマホ・タブレット（指で触る端末）では，流体はタップの波紋にだけ使う（なぞる・スクロールでは何も足さない）．
+// 画面の幅・マウスの有無は問わない．動きを減らす設定・読み込み画面の間・紹介ページでは出さない
+export function isFluidTouchEnvironmentAllowed(environment: Pick<FluidEnvironment, 'featureEnabled' | 'reducedMotion' | 'preloading' | 'pathAllowed'>): boolean {
+  return environment.featureEnabled && !environment.reducedMotion && !environment.preloading && environment.pathAllowed;
+}
+
+// タップとみなす条件：指を置いてから離すまでの移動（px）と時間（ms）の上限（スクロールのための指の動きは波紋にしない）
+export const FLUID_TAP_MAX_MOVE_PX = 12;
+export const FLUID_TAP_MAX_MS = 500;
+// タップの波紋の大きさ（押したときの放射状のしぶきに対する割合．画面の小さな端末に合わせて少し小さく）
+export const FLUID_TAP_SCALE = 0.85;
+
+export function isFluidTap(down: FluidPoint & { timeMs: number }, up: FluidPoint & { timeMs: number }): boolean {
+  const moved = Math.hypot(up.x - down.x, up.y - down.y);
+  const elapsed = up.timeMs - down.timeMs;
+  return Number.isFinite(moved) && Number.isFinite(elapsed) && moved <= FLUID_TAP_MAX_MOVE_PX && elapsed >= 0 && elapsed <= FLUID_TAP_MAX_MS;
+}
+
+// 共通レイアウトのページだけで出す．紹介ページ（/apps/<app>/）や独自全画面の実験ページ（/labo/...）は各ページの配色・背景を守るため出さない
+const FLUID_LABO_PREFIX = '/labo/';
+
 export function isFluidPath(pathname: string): boolean {
   const path = (pathname || '/').replace(/\/+$/, '') || '/';
   if (path === FLUID_VISIBLE_APPS_PATH) return true;
-  return !(path + '/').startsWith(FLUID_HIDDEN_PATH_PREFIX);
+  const withSlash = path + '/';
+  if (withSlash.startsWith(FLUID_HIDDEN_PATH_PREFIX)) return false;
+  if (withSlash.startsWith(FLUID_LABO_PREFIX)) return false;
+  return true;
 }
 
 // ===== ポインタ =====
@@ -298,3 +321,72 @@ export function isFluidStroke(from: FluidPoint, to: FluidPoint): boolean {
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
   return Number.isFinite(distance) && distance >= FLUID_MIN_MOVE_PX && distance <= FLUID_MAX_JUMP_PX;
 }
+
+// ===== しぶき（マウスの移動の筆とは別に，同じバッファへ足す一筆）=====
+// 押す・リンクにさわる・スクロールでも，同じ流体が反応する（サイト全体の遊び心を 1 つの仕組みにまとめる）．
+// しぶきは「筆の線分・半径・速度」で，バッファへ足すだけ（薄れ・運びは，ふだんの 1 コマの更新に任せる）
+export interface FluidSplash {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  radiusPx: number;
+  velocityX: number;
+  velocityY: number;
+}
+
+// 押したとき：押した点から外へ広がる放射状のしぶき（本数・長さ・半径・外向きの速さ）
+export const FLUID_CLICK_RAYS = 9;
+export const FLUID_CLICK_LENGTH_PX = 46;
+export const FLUID_CLICK_RADIUS_PX = 26;
+export const FLUID_CLICK_VELOCITY = 0.42;
+// リンクやボタンにさわったとき：同じ形の小さなしぶき（押したときに対する大きさ・強さの割合）
+export const FLUID_TOUCH_SCALE = 0.45;
+export const FLUID_TOUCH_STRENGTH = 0.45;
+// 同じしぶきが続けて出ないための間隔（ms）
+export const FLUID_TOUCH_GAP_MS = 140;
+
+// 押した点から，放射状のしぶき．scale は大きさ，strength は速さの倍率，turn は筋の向きのずらし（ラジアン）
+export function getFluidBurst(point: FluidPoint, scale = 1, strength = 1, turn = 0): FluidSplash[] {
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return [];
+  const safeScale = clamp(finiteOr(scale, 1), 0, 4);
+  const speed = clamp(FLUID_CLICK_VELOCITY * finiteOr(strength, 1), 0, FLUID_MAX_VELOCITY);
+  const length = FLUID_CLICK_LENGTH_PX * safeScale;
+  const radius = FLUID_CLICK_RADIUS_PX * safeScale;
+  if (radius <= 0 || speed <= 0) return [];
+  return Array.from({ length: FLUID_CLICK_RAYS }, (_, index) => {
+    const angle = finiteOr(turn, 0) + (index / FLUID_CLICK_RAYS) * Math.PI * 2;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    return {
+      fromX: point.x, fromY: point.y,
+      toX: point.x + dx * length, toY: point.y + dy * length,
+      radiusPx: radius,
+      velocityX: dx * speed, velocityY: dy * speed,
+    };
+  });
+}
+
+// スクロールしたとき：ページが動くと，カーソルの下の流体が引きずられて筋を引く
+// （これより小さい 1 コマの移動は無視．筋の長さは移動量の割合で，上限あり．速さは移動量に比例）
+export const FLUID_SCROLL_MIN_PX = 3;
+export const FLUID_SCROLL_LENGTH_RATIO = 0.6;
+export const FLUID_SCROLL_MAX_LENGTH_PX = 140;
+export const FLUID_SCROLL_RADIUS_PX = 34;
+export const FLUID_SCROLL_VELOCITY_PER_PX = 1 / 240;
+
+// deltaY は，この 1 コマのスクロール量（下へ進めば正）．ページの中身は上へ動くので，筋も上へ流れる
+export function getFluidScrollSplash(point: FluidPoint, deltaY: number): FluidSplash | null {
+  const delta = finiteOr(deltaY, 0);
+  if (Math.abs(delta) < FLUID_SCROLL_MIN_PX || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
+  const length = Math.min(FLUID_SCROLL_MAX_LENGTH_PX, Math.abs(delta) * FLUID_SCROLL_LENGTH_RATIO) * Math.sign(delta);
+  return {
+    fromX: point.x, fromY: point.y,
+    toX: point.x, toY: point.y - length,
+    radiusPx: FLUID_SCROLL_RADIUS_PX,
+    velocityX: 0,
+    velocityY: -clamp(delta * FLUID_SCROLL_VELOCITY_PER_PX, -FLUID_MAX_VELOCITY, FLUID_MAX_VELOCITY),
+  };
+}
+
+// しぶきを出してよい「さわれるもの」か（リンク・ボタン・入力欄などの CSS セレクタ）
+export const FLUID_TOUCH_SELECTOR = 'a[href], button, [role="button"], [role="tab"], input, textarea, select, summary, label[for]';

@@ -5,7 +5,7 @@
 
 /* --- 大きな語（size="display"） --- */
 .display {
-  --heading-display-size: clamp(2.5rem, 6vw, 5.5rem);
+  --heading-display-size: clamp(2.25rem, 4.4vw, 3.5rem);
 }
 
 /* Apps の壁が固定表示のとき（Projects.tsx が data-pin を付ける）は，壁に使う高さを奪わないよう，画面の高さでも抑える */
@@ -18,7 +18,7 @@
   font-size: var(--heading-display-size);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 
 /* 大きな語の下の説明文は，語に近すぎないように少し離す（固定表示のときは Projects.module.css の指定が勝つ） */
@@ -26,11 +26,28 @@
   margin-top: clamp(16px, 1.6vw, 24px);
 }
 
+/* --- 左寄せ（align="start"） --- */
+.start:global(.portfolio-section-heading) {
+  max-width: none;
+  margin-inline: 0;
+  text-align: start;
+}
+
+.start :global(.portfolio-eyebrow),
+.start .titleRow {
+  justify-content: flex-start;
+}
+
+.start:global(.portfolio-section-heading) :global(.portfolio-section-description) {
+  margin-inline: 0;
+}
+
 /* --- 件数（count） --- */
-/* 語と件数を横に並べる枠．固定表示の Apps では見出しが grid なので，h2 の代わりにこの枠を 1 列目に置く */
+/* 語と件数を横に並べる枠．Apple ギャラリー見出しに合わせて中央に揃える */
 .titleRow {
   display: flex;
   align-items: flex-start;
+  justify-content: center;
   grid-column: 1;
   min-width: 0;
   margin-top: clamp(8px, 1vw, 12px);
@@ -44,7 +61,7 @@
 
 .count {
   /* 桁ごとの回り出しの間隔（先頭の桁から順に） */
-  --count-digit-step: 60ms;
+  --count-digit-step: 40ms;
   flex: none;
   align-self: flex-start;
   /* 語の上端（字面）に件数の上端をそろえて，右肩に置く */
@@ -53,15 +70,15 @@
   font-family: var(--font-mono);
   font-size: clamp(0.875rem, 1.5vw, 1.375rem);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
-  /* 見出しの文字の登場が終わるころ（--count-delay．SectionHeading.tsx が計算）に，下から少し浮かんで現れる */
+  /* 見出しの文字の立ち上がりとそろえて現れ，回りきらないまま残らないよう短く着地する */
   opacity: 0;
   transform: translateY(8px);
   transition:
-    opacity var(--dur-base) var(--ease-out) var(--count-delay, 0ms),
-    transform var(--dur-slow) var(--ease-out) var(--count-delay, 0ms);
+    opacity var(--dur-base) var(--ease-out) calc(var(--count-delay, 0ms) * 0.65),
+    transform var(--dur-base) var(--ease-out) calc(var(--count-delay, 0ms) * 0.65);
 }
 
 .digits {
@@ -81,7 +98,7 @@
   display: flex;
   flex-direction: column;
   transform: translateY(0);
-  transition: transform var(--dur-enter) var(--ease-out) calc(var(--count-delay, 0ms) + var(--digit-index, 0) * var(--count-digit-step));
+  transition: transform 280ms var(--ease-out) calc(var(--count-delay, 0ms) * 0.65 + var(--digit-index, 0) * var(--count-digit-step));
 }
 
 .digitTrack > span {
@@ -99,7 +116,7 @@
   transform: translateY(calc(var(--digit, 0) * -1em));
 }
 
-/* 動きを減らす設定：数字は回さず，最終値を最初から出す */
+/* 動きを減らす設定・一時停止：数字は回さず，最終値を最初から出す */
 @media (prefers-reduced-motion: reduce) {
   .count {
     opacity: 1;
@@ -111,4 +128,53 @@
     transform: translateY(calc(var(--digit, 0) * -1em));
     transition: none;
   }
+}
+
+:global(html[data-motion-paused='true']) .count {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+:global(html[data-motion-paused='true']) .digitTrack {
+  transform: translateY(calc(var(--digit, 0) * -1em));
+  transition: none;
+}
+
+.chapter {
+  position: relative;
+  padding-inline-end: 32%;
+  padding-block: clamp(32px, 4vw, 64px);
+  min-height: clamp(208px, 23vw, 320px);
+  border-top: 1px solid var(--site-line);
+}
+
+.chapter > :global(.reveal-line) { display: none; }
+.chapter:global(.portfolio-section-heading) h2 {
+  font-size: clamp(32px, 4.8vw, 72px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.figure {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 31%;
+  height: 100%;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--site-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse at center, black 47%, transparent 76%);
+}
+
+@media (max-width: 700px) {
+  .chapter {
+    min-height: 0;
+    padding: 28px 0 0;
+  }
+  .chapter:global(.portfolio-section-heading) h2 { font-size: clamp(30px, 7vw, 42px); }
+  .chapter .figure { inset: 4px 0 auto auto; width: 60px; height: 56px; }
+  .chapter :global(.portfolio-eyebrow) { padding-inline-end: 64px; }
+  .chapter h2, .chapter .titleRow { margin-top: 24px; }
 }
