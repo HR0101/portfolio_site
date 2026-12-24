@@ -6,9 +6,9 @@ import styles from './product.module.css';
 
 // Coordinates refer to the original 840 × 525 screenshot.
 const DASHBOARD = [
-  { x: 58, y: 33, label: '開始・停止', detail: 'ここで配信を開始・停止します（画面は配信中）．' },
-  { x: 35, y: 64, label: 'QR で接続', detail: 'スマホで QR を読み取って接続します．' },
-  { x: 87, y: 37, label: 'PIN で認証', detail: '接続先の端末に6桁の PIN を入力します．' },
+  { x: 57, y: 28, label: '開始・停止', detail: 'ここで配信を開始・停止します（画面は配信中）．' },
+  { x: 73, y: 47, label: 'QR で接続', detail: 'iPhone のカメラで QR を読み取って接続します．' },
+  { x: 70, y: 75, label: 'PIN で認証', detail: '接続先の端末に6桁の PIN を入力します．' },
 ];
 
 export function TourCallouts({ active, running }: { active: boolean; running: boolean }) {

@@ -57,7 +57,7 @@ export default function ArkServerPage() {
           </div>
         </div>
         <figure data-morph-surface>
-          <img data-morph-target src={SCREEN_DIR + '/dashboard.webp'} alt="Ark Server の Mac 用ダッシュボード" width={840} height={525} fetchPriority="high" />
+          <img data-morph-target src={SCREEN_DIR + '/dashboard.webp'} alt="Ark Server の Mac 用の接続画面" width={840} height={525} fetchPriority="high" />
         </figure>
       </header>
       <section>
@@ -82,13 +82,13 @@ export default function ArkServerPage() {
           <details><summary>ライトとダークの外観を見比べる</summary><AppearanceWipe /></details>
         </div>
         <div className={styles.device} id="ark-iphone">
-          <h3>iPhone で再生する、Mac を操作する</h3>
-          <p>VideoPlayer は同じ Wi-Fi の Mac を自動で見つけます。手元で動画を楽しめるほか、Mac で再生しているときは iPhone がリモコンになります。</p>
+          <h3>iPhone で見つけて、そのまま再生する</h3>
+          <p>VideoPlayer は同じ Wi-Fi の Mac を自動で見つけます。Mac のアルバムや動画を手元で開け、端末に保存した動画はつながらないときも見られます。</p>
           <PhoneTour />
         </div>
         <div className={styles.device} id="ark-browser">
           <h3>ブラウザで開いて、続きから見る</h3>
-          <p>Mac に表示された QR コードを読むと、ブラウザでライブラリが開きます。「ショート」で縦動画を送り、「続きを見る」で前回の再生位置に戻れます。「アルバム」ではファイルの追加や移動もできます。</p>
+          <p>Mac の QR コードを「ブラウザ」に切り替えて読み取ると、ブラウザでライブラリが開きます。「ショート」で縦動画を送り、「続きを見る」で前回の再生位置に戻れます。「アルバム」ではファイルの追加や移動もできます。</p>
           <img className={styles.browserShot} src={SCREEN_DIR + '/web-home.webp'} alt="左にナビゲーション、右に動画の一覧が並ぶブラウザのホーム画面" width={840} height={525} loading="lazy" />
         </div>
       </section>
