@@ -65,8 +65,8 @@ const INITIAL_RAIN_SEED_CONTACT = 904217;
 const POINTER_MIN_REVEAL_PROGRESS = 0.35;
 const POINTER_TOUCH_SELECTOR = 'a, button, summary, [role="button"]';
 const STROKE_ACCENT_DISTANCE_PX = 180;
-// 浮かぶ文字のかたまり（SurfaceCard の float）．その後ろでは地面のネオンの映り込みを弱める
-const TEXT_RECT_SELECTOR = '[data-surface="float"]';
+// 浮かぶ文字のかたまり（SurfaceCard の float と，文字の場所を示す data-puddle-text）．その後ろでは地面のネオンの映り込みを弱める
+const TEXT_RECT_SELECTOR = '[data-surface="float"], [data-puddle-text]';
 // 章ごとの場面を持つ要素（page.tsx と各章．名前は puddle.ts の PUDDLE_SCENES）
 const SCENE_SELECTOR = '[data-puddle-scene]';
 // 文字の位置（ページの中での位置）を測り直す間隔．スクロールの分は毎フレーム計算で足すので，測るのは登場の動き・開閉・固定表示への追従だけ

@@ -41,13 +41,15 @@ interface LineupScreen {
   caption: string;
 }
 
-// 横に並べる実画面（Hero で使っている画面とは別のもの．Subghost と Fomura は実画面がないので並べない）
+// 横に並べる実画面（Hero で使っている画面とは別のもの．Subghost は実画面がないので並べない）．
+// 見本の骨格・見本の並びで撮った画面は，説明にもそう書く
 const LINEUP_SCREENS: readonly LineupScreen[] = [
   { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/live-lockscreen.webp', width: 840, height: 1826, device: 'phone', caption: 'ロック画面に出る次のバス' },
   { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/library.webp', width: 840, height: 525, device: 'mac', caption: 'Mac の動画ライブラリ' },
   { appName: 'Tsumugi', src: '/projects/tsumugi-screens/item-summary.webp', width: 840, height: 1827, device: 'phone', caption: '保存した記事の要約' },
+  { appName: 'Fomura', src: '/projects/fomura-screens/live.webp', width: 840, height: 1827, device: 'phone', caption: 'フォームの採点（骨格は見本）' },
   { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/sunset.webp', width: 840, height: 1826, device: 'phone', caption: '夕方のホーム画面' },
-  { appName: 'TeleDeck', src: '/projects/teledeck-screens/ipad-main.webp', width: 1280, height: 960, device: 'ipad', caption: 'iPad と Mac の接続' },
+  { appName: 'TeleDeck', src: '/projects/teledeck-screens/panel.webp', width: 1280, height: 883, device: 'ipad', caption: 'Mac を操作するボタン（並びは見本）' },
   { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/ios-home.webp', width: 840, height: 1826, device: 'phone', caption: 'iPhone の動画一覧' },
 ];
 
@@ -124,32 +126,36 @@ export function Projects() {
       </div>
 
       {/* 横に並ぶ実画面．画面の幅いっぱいに流し，はみ出した分は横へスクロールする */}
-      <ul ref={lineupRef} id="apps-lineup" className={styles.lineup} data-testid="apps-lineup" aria-label="アプリの実画面">
-        {LINEUP_SCREENS.map(screen => (
-          <li key={screen.src} className={styles.lineupItem} data-device={screen.device}>
-            <button
-              type="button"
-              className={styles.lineupButton}
-              onClick={() => showApp(WALL_APPS.find(app => app.name === screen.appName))}
-            >
-              <span className={styles.lineupCaption}>
-                <span className={styles.lineupName}>{screen.appName}</span>
-                <span>{screen.caption}</span>
-              </span>
-              <img
-                src={screen.src}
-                alt=""
-                width={screen.width}
-                height={screen.height}
-                loading="lazy"
-                decoding="async"
-                className={styles.lineupShot}
-              />
-              <span className="sr-only">の紹介を見る</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className={styles.lineupStage}>
+        {/* 作品名が通る帯．この後ろでは，路面のネオンの映り込みを弱める（PuddleBackdrop が場所を読む） */}
+        <span className={styles.lineupTextBand} data-puddle-text aria-hidden="true" />
+        <ul ref={lineupRef} id="apps-lineup" className={styles.lineup} data-testid="apps-lineup" aria-label="アプリの実画面">
+          {LINEUP_SCREENS.map(screen => (
+            <li key={screen.src} className={styles.lineupItem} data-device={screen.device}>
+              <button
+                type="button"
+                className={styles.lineupButton}
+                onClick={() => showApp(WALL_APPS.find(app => app.name === screen.appName))}
+              >
+                <span className={styles.lineupCaption}>
+                  <span className={styles.lineupName}>{screen.appName}</span>
+                  <span>{screen.caption}</span>
+                </span>
+                <img
+                  src={screen.src}
+                  alt=""
+                  width={screen.width}
+                  height={screen.height}
+                  loading="lazy"
+                  decoding="async"
+                  className={styles.lineupShot}
+                />
+                <span className="sr-only">の紹介を見る</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float">

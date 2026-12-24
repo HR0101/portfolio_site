@@ -195,7 +195,7 @@ spacing:
    - **`CardAtmosphere`** — [src/components/CardAtmosphere.tsx](src/components/CardAtmosphere.tsx): 各カードの背後に配置する専用の透明層．画面高さに映える巨大なぼかし文字ウォーターマーク（上から下へ消える縦グラデーション）だけで静かな奥行きを作る．
 3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．補助ラベルは見出し上の中抜き `1px` 枠カプセル（`.capsule-badge`）を使う．
 4. **Frameless Float (`SurfaceCard variant="float"`)**:
-   - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．
+   - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．`SurfaceCard` を使わない文字を水溜まりの上に置くときは，文字の場所に `data-puddle-text` を付けると同じように和らげる（ホームの横に並ぶ作品名）．
 5. **作品のダイアログ（ホームの「画面を表示」）** — [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css) & `src/sections/appScenes/`:
    - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
    - 共通にするのは，窓の大きさ（幅 `1040px`・高さ `min(90dvh, 800px)`）と，閉じるボタン・下のリンクの位置です．
