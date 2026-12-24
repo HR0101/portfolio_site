@@ -1,0 +1,20 @@
+/* 選んでいるタブの下線．1 本の線を transform だけで隣のタブへ滑らせる */
+.line {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100px;
+  height: 2px;
+  background: var(--signal, var(--site-ink));
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line { transition: none; }
+}
+:global(html[data-motion-paused='true']) .line { transition: none !important; }
+
+@media (forced-colors: active) {
+  .line { background: Highlight; }
+}

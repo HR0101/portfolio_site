@@ -44,6 +44,18 @@
   text-shadow: none;
 }
 
+/* 開閉：メニューは 4px 浮きながら現れ，矢印が回る．
+   ::details-content には transform を付けない（メニューの位置の基準が変わるため） */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion-paused])) .atmosphereTop > svg { transition: rotate var(--dur-fast) var(--ease-out); }
+  :global(html:not([data-motion-paused])) .weather::details-content { transition: content-visibility var(--dur-fast) allow-discrete; }
+  :global(html:not([data-motion-paused])) .controlRows { transition: opacity var(--dur-fast) ease, translate var(--dur-fast) var(--ease-out); }
+  .weather:not([open]) .controlRows { opacity: 0; translate: 0 4px; pointer-events: none; }
+  @starting-style {
+    .weather[open] .controlRows { opacity: 0; translate: 0 4px; }
+  }
+}
+
 .pillGroup { display: flex; flex-wrap: wrap; gap: 4px; }
 .menuLabel { font-size: 13px; font-weight: 500; margin: 2px 6px; }
 @media (max-width: 860px) {
@@ -141,7 +153,8 @@
 .productHead { gap: 12px; }
 .productIcon { width: 44px; height: 44px; border-radius: 23%; }
 .productTitleGroup { min-width: 0; }
-.productMeta { font-size: 12px; line-height: 1.4; color: var(--site-muted); }
+/* 夜の路面の明るい所でも 4.5:1 を保つよう，補足の灰色を墨色へ寄せる（選んでいないタブも同じ） */
+.productMeta { font-size: 12px; line-height: 1.4; color: color-mix(in srgb, var(--site-ink) 72%, var(--site-muted)); }
 .productName { font: 600 22px/1.25 var(--font-display); letter-spacing: -.025em; }
 
 .productTagline, .stackText { grid-column: 1 / -1; }
@@ -171,6 +184,7 @@
 .panelActions a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
 .tabBar {
+  position: relative;
   display: flex;
   justify-content: space-between;
   margin-block-start: 12px;
@@ -183,16 +197,17 @@
   min-width: 44px;
   min-height: 44px;
   padding-inline: clamp(4px, 2cqi, 12px);
-  color: var(--site-muted);
+  color: color-mix(in srgb, var(--site-ink) 72%, var(--site-muted));
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   text-shadow: inherit;
 }
-.tabButton:first-child { margin-inline-start: clamp(-12px, -2cqi, -4px); }
-.tabButton:last-child { margin-inline-end: clamp(-12px, -2cqi, -4px); }
+.tabButton:first-of-type { margin-inline-start: clamp(-12px, -2cqi, -4px); }
+.tabButton:last-of-type { margin-inline-end: clamp(-12px, -2cqi, -4px); }
 .tabButton:hover, .tabButton[aria-selected='true'] { color: var(--site-ink); }
-.tabButton[aria-selected='true'] span {
+/* 下線は TabUnderline が受け持つ．位置が決まるまでの間だけ，ここで引く */
+.tabBar:not([data-underline]) .tabButton[aria-selected='true'] span {
   text-decoration: underline var(--signal, var(--site-ink)) 2px;
   text-underline-offset: 7px;
 }
@@ -208,14 +223,14 @@
   .stackText { font-size: 11px; }
   .tabBar { gap: 2px; }
   .tabButton { padding-inline: 4px; }
-  .tabButton:first-child { margin-inline-start: 0; }
-  .tabButton:last-child { margin-inline-end: 0; }
+  .tabButton:first-of-type { margin-inline-start: 0; }
+  .tabButton:last-of-type { margin-inline-end: 0; }
 }
 @media (max-width: 420px) {
   .tabBar { gap: 2px; }
   .tabButton { min-width: 44px; min-height: 44px; padding-inline: 4px; }
-  .tabButton:first-child { margin-inline-start: 0; }
-  .tabButton:last-child { margin-inline-end: 0; }
+  .tabButton:first-of-type { margin-inline-start: 0; }
+  .tabButton:last-of-type { margin-inline-end: 0; }
   .controlPill { min-width: 44px; min-height: 44px; }
 }
 

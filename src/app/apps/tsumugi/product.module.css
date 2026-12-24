@@ -5,7 +5,7 @@
   --card: #fffdf9;
   --line: #ddd4c4;
   --text: #322e27;
-  --muted: #6d675c;
+  --muted: #645d51;
   --warp: #3f5c78;
   --weft: #a3763a;
   background: var(--paper);
@@ -41,7 +41,7 @@
   font-size: 11px;
   font-weight: 650;
   letter-spacing: .18em;
-  color: #7b7263;
+  color: #675f51;
   margin-bottom: 22px;
 }
 
@@ -108,10 +108,10 @@
   color: #fff;
   padding: 12px 23px;
   font-size: 14px;
-  transition: background .2s, transform .2s;
+  transition: background var(--dur-fast), transform var(--dur-fast);
 }
 .primaryLink:hover { background: #33506c; transform: translateY(-2px); }
-.heroNote { font-size: 10px; color: var(--muted); margin-top: 24px; }
+.heroNote { font-size: 11px; color: var(--muted); margin-top: 24px; }
 
 .heroVisual {
   position: relative;
@@ -130,7 +130,7 @@
   box-shadow: 14px 32px 60px #3a2f1f2e;
 }
 .phone img { display: block; width: 100%; height: auto; border-radius: 35px; }
-.heroVisual figcaption { margin-top: 24px; font-size: 10px; color: var(--muted); }
+.heroVisual figcaption { margin-top: 24px; font-size: 11px; color: var(--muted); }
 /* ヒーローの端末はわずかに傾けて，紙に置いた一枚のように見せる */
 .heroPhone { transform: rotate(3deg); }
 
@@ -212,7 +212,7 @@
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
-  transition: background .25s, color .25s, border-color .25s;
+  transition: background var(--dur-base), color var(--dur-base), border-color var(--dur-base);
 }
 .diagTabs button:hover { border-color: var(--warp); color: var(--warp); }
 .diagTabs button[aria-selected='true'] {
@@ -227,7 +227,7 @@
   align-items: center;
 }
 .diagPanel[hidden] { display: none; }
-.diagCopy .step { font-size: 10px; letter-spacing: .14em; color: var(--muted); }
+.diagCopy .step { font-size: 11px; letter-spacing: .14em; color: var(--muted); }
 .diagCopy h3 { font-size: clamp(22px, 2.6vw, 30px); margin: 18px 0 20px; letter-spacing: -.03em; }
 .diagCopy > p { color: var(--muted); font-size: 15px; }
 .diagPoints { list-style: none; padding: 0; margin: 30px 0 0; }
@@ -244,7 +244,7 @@
 .diagPoints svg { color: var(--warp); flex: none; margin-top: 2px; }
 .diagShot { display: grid; justify-items: center; margin: 0; }
 .diagShot .phone { width: min(100%, 300px); }
-.diagShot figcaption { margin-top: 22px; font-size: 10px; color: var(--muted); }
+.diagShot figcaption { margin-top: 22px; font-size: 11px; color: var(--muted); }
 
 /* ── 半減期の話 ── */
 .halfLife .formula {
@@ -266,7 +266,7 @@
 /* ── 作りこみ ── */
 .craftGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; margin-top: 55px; }
 .craftGrid > div { border-top: 1px solid var(--line); padding-top: 26px; }
-.number { color: #7b7263; font-size: 10px; letter-spacing: .12em; }
+.number { color: #675f51; font-size: 11px; letter-spacing: .12em; }
 .craftGrid h3 { font-size: 19px; margin: 24px 0 15px; }
 .craftGrid p { color: var(--muted); font-size: 14px; }
 .tech { display: block; margin-top: 24px; font-size: 11px; color: var(--warp); }
@@ -320,7 +320,7 @@
 @media (max-width: 500px) {
   .localNav { padding-inline: 18px; }
   .localNav span { font-size: 14px; }
-  .localNav a { font-size: 10px; }
+  .localNav a { font-size: 11px; }
   .diagTabs { gap: 8px; margin-block: 34px 40px; }
   .diagTabs button { padding-inline: 15px; font-size: 13px; }
 }
@@ -374,7 +374,7 @@
   color: #e9e0d1;
   font-size: 13px;
   font-weight: 600;
-  transition: background .25s, color .25s, border-color .25s;
+  transition: background var(--dur-base), color var(--dur-base), border-color var(--dur-base);
 }
 .presetRow button:hover { background: #ffffff24; }
 .presetRow button[aria-pressed='true'] { background: #f1e9dc; border-color: #f1e9dc; color: #221f1a; }
@@ -409,7 +409,7 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
-  transition: background .25s, color .25s, border-color .25s;
+  transition: background var(--dur-base), color var(--dur-base), border-color var(--dur-base);
 }
 .topicRow button:hover { border-color: var(--warp); color: var(--warp); }
 .topicRow button small { font-size: 11px; font-weight: 400; }
@@ -421,9 +421,9 @@
 .chartTick { fill: var(--muted); font-size: 11px; }
 .chartMarker { stroke: var(--weft); stroke-width: 1; stroke-dasharray: 3 4; }
 .chartCurve { fill: none; stroke: var(--warp); stroke-width: 2.5; stroke-linecap: round; }
-.chartDot { fill: var(--weft); transition: opacity .45s ease; }
-.chartCallout { fill: var(--text); font-size: 13px; font-weight: 650; transition: opacity .45s ease; }
-.chartAxisNote { font-size: 10px; color: var(--muted); text-align: center; margin-top: 8px; }
+.chartDot { fill: var(--weft); transition: opacity var(--dur-slow) ease; }
+.chartCallout { fill: var(--text); font-size: 13px; font-weight: 650; transition: opacity var(--dur-slow) ease; }
+.chartAxisNote { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
 
 /* 作りこみカードの見出しにもアイコンを添える */
 .craftGrid h3 { display: flex; align-items: center; gap: 10px; }
@@ -459,7 +459,7 @@
 .stripItem strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 5px; font-weight: 650; }
 
 /* ページ上部の小さなナビゲーション：戻るリンクは左へ，下へ進むリンクは下へ少しだけ動く */
-.localNav a { transition: color .25s, translate .35s cubic-bezier(.22, 1, .36, 1); }
+.localNav a { transition: color var(--dur-base), translate .35s var(--ease-out); }
 .localNav a:first-child:hover { translate: -4px 0; }
 .localNav a:last-child:hover { translate: 0 3px; }
 @media (prefers-reduced-motion: reduce) {
@@ -469,12 +469,12 @@
 
 /* 診断の画面を切り替えたら，説明が上から順に浮かび，画面は横から滑り込む */
 .diagPanel:not([hidden]) .diagCopy > *,
-.diagPanel:not([hidden]) .diagPoints li { animation: diagCopyIn .6s cubic-bezier(.22, 1, .36, 1) both; }
+.diagPanel:not([hidden]) .diagPoints li { animation: diagCopyIn .6s var(--ease-out) both; }
 .diagPanel:not([hidden]) .diagCopy > :nth-child(2) { animation-delay: .06s; }
 .diagPanel:not([hidden]) .diagCopy > :nth-child(3) { animation-delay: .12s; }
 .diagPanel:not([hidden]) .diagPoints li:nth-child(1) { animation-delay: .2s; }
 .diagPanel:not([hidden]) .diagPoints li:nth-child(2) { animation-delay: .28s; }
 .diagPanel:not([hidden]) .diagPoints li:nth-child(3) { animation-delay: .36s; }
-.diagPanel:not([hidden]) .diagShot .phone { animation: diagPhoneIn .8s cubic-bezier(.22, 1, .36, 1) both; }
+.diagPanel:not([hidden]) .diagShot .phone { animation: diagPhoneIn .8s var(--ease-out) both; }
 @keyframes diagCopyIn { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 @keyframes diagPhoneIn { from { opacity: 0; translate: 36px 0; rotate: 4deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }

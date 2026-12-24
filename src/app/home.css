@@ -32,7 +32,9 @@
   --glass-floor: rgb(244 249 250 / .75);
   --site-card: linear-gradient(150deg, color-mix(in srgb, var(--city-light) 15%, var(--glass-floor)), var(--glass-floor) 55%, color-mix(in srgb, var(--lamp) 6%, var(--glass-floor)));
   --site-card-muted: color-mix(in srgb, var(--site-card-ink) 80%, transparent);
-  --site-card-line: color-mix(in srgb, var(--site-ink) 16%, transparent);
+  /* ガラスの面の枠・上辺の光・外側の輪は，ここだけで決める */
+  --site-card-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
+  --site-card-outer-ring: transparent;
   --site-card-line-hover: color-mix(in srgb, var(--signal) 60%, transparent);
   --site-card-highlight: color-mix(in srgb, var(--city-light) 36%, transparent);
   --site-card-atmosphere-wash: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--city-light) 9%, transparent));
@@ -82,13 +84,13 @@
   line-height: 1.23;
 }
 .puddle-content-flow .portfolio-eyebrow {
-  color: var(--site-muted);
+  color: var(--site-ink);
   font: 500 13px/1.5 var(--font-display);
   letter-spacing: .025em;
   gap: 8px;
 }
 .puddle-content-flow .portfolio-section-number {
-  color: var(--site-muted);
+  color: var(--site-ink);
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
@@ -105,7 +107,7 @@
 :root .puddle-content-flow :is(.glass-dense, .glass-flat) {
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px var(--site-card-highlight), 0 10px 30px -22px rgb(3 15 23 / .2);
+  box-shadow: inset 0 1px var(--site-card-highlight);
 }
 :root .puddle-content-flow :is(.glass-tinted, .glass[aria-pressed=true], .glass[aria-checked=true]) {
   color: var(--site-surface);
@@ -139,11 +141,6 @@
 }
 
 .portfolio-text-link svg { flex-shrink: 0; }
-.portfolio-text-link:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
 
 @media (hover: hover) {
   .puddle-content-flow .portfolio-text-link:hover { text-decoration: underline; }

@@ -34,7 +34,8 @@
   pointer-events:none;
   transform:translateY(-4px) scale(.98);
   transform-origin:var(--result-origin-x, 50%) var(--result-origin-y, 0);
-  transition:opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out), max-height var(--dur-fast) var(--ease-out), margin-top var(--dur-fast) var(--ease-out), padding var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-press);
+  /* 閉じるときは，薄れ終わってから高さを一度に畳む */
+  transition:opacity var(--dur-press) ease, transform var(--dur-press) var(--ease-out), max-height 0s var(--dur-press), margin-top 0s var(--dur-press), padding 0s var(--dur-press), border-width 0s var(--dur-press), visibility 0s var(--dur-press);
 }
 :root:global(.dark) .index .results.results {
   border-color:rgb(180 219 250 / 0.24);
@@ -51,8 +52,8 @@
   visibility:visible;
   pointer-events:auto;
   transform:translateY(0) scale(1);
-  transition-duration:var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast), 0s;
-  transition-delay:0s;
+  /* 開くときは，高さを先に一度で空ける */
+  transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
 :root:global(.dark) .index .results.results[data-expanded=true] {
   box-shadow:inset 0 1px 0 rgb(180 219 250 / 0.2), 0 18px 40px -12px rgb(0 0 0 / 0.55);

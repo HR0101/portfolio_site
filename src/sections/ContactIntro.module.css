@@ -75,10 +75,6 @@
 .form textarea { resize: vertical; min-height: 120px; }
 .form ::placeholder { color: color-mix(in srgb, var(--site-ink) 64%, transparent); }
 .form [aria-invalid='true'] { border-color: var(--error); }
-.form :focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 3px;
-}
 
 .hint {
   display: flex;

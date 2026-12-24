@@ -80,7 +80,7 @@ function GamesIntroPanel() {
   return (
     <div className="works-games-intro h-full rounded-3xl p-9 md:p-12 flex flex-col justify-between gap-10">
       <div>
-        <p className="inline-flex items-center gap-2 text-xs tracking-[0.2em] text-white/70">
+        <p className="inline-flex items-center gap-2 text-xs tracking-[0.2em] text-white/90">
           <Gamepad2 size={15} aria-hidden="true" />
           <ScrambleText text="GAMES" />
         </p>

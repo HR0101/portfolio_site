@@ -33,7 +33,7 @@
 .face { position:absolute; inset:0; filter:grayscale(1); }
 .screenIcon { position:relative; width:24%; height:auto; aspect-ratio:1; color:rgb(29 29 31 / .72); stroke-width:1.2; }
 :global(.dark) .face { opacity:.86; }
-.index { position:absolute; top:20px; left:24px; z-index:2; color:rgb(29 29 31 / .62); font:600 12px/1 var(--font-mono); letter-spacing:.08em; }
+.index { position:absolute; top:20px; left:24px; z-index:2; color:rgb(29 29 31 / .92); font:600 12px/1 var(--font-mono); letter-spacing:.08em; }
 /* タッチとキーボードの人にも「押せる」と伝える矢印．マウスのときは，カーソルの「VIEW」の札が同じ役目をする */
 .arrow {
   position:absolute; right:20px; bottom:20px; z-index:2; display:grid; place-items:center; width:36px; height:36px;
@@ -78,7 +78,7 @@
 
 .footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; margin-top:56px; padding-top:24px; border-top:1px solid var(--site-line); font-size:14px; }
 .footer a { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--site-ink); font-weight:700; }
-.page a:focus-visible { outline:2px solid var(--site-focus); outline-offset:4px; border-radius:4px; }
+.page a:focus-visible { outline:2px solid var(--site-focus); outline-offset:4px; }
 
 @media (max-width:480px) { .page { padding-inline:18px; } .grid { gap:48px 24px; } }
 @media (prefers-reduced-motion:reduce) {

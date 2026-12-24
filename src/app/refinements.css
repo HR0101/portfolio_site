@@ -43,9 +43,6 @@
   position: relative;
   z-index: 2;
   --site-section-space: clamp(52px, 6.5vw, 88px);
-  --site-card-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
-  --site-card-highlight: transparent;
-  --site-card-outer-ring: transparent;
 }
 .puddle-content-flow :is(.post-about-prism-content, .plain-scene) > section,
 .puddle-content-flow > #contact {

@@ -76,7 +76,8 @@
   --apple-width-nav: 1024px;
   --apple-width-editorial: 980px;
   --apple-width-showcase: 1120px;
-  --site-ease: cubic-bezier(.22, 1, .36, 1);
+  /* 以前の名前．新しい指定では --ease-out を使う */
+  --site-ease: var(--ease-out);
   /* 動きの共通の道具（2026-11-09．登場・状態の変化・押した反応で，同じ曲線と時間を使う）．
      登場・退場は ease-out，画面の中での移動は ease-in-out，シートの滑りは drawer．ease-in は使わない */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

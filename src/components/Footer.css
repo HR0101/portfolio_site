@@ -32,14 +32,14 @@
 .site-footer-top { display:flex; flex-direction:column; gap:32px; padding-bottom:40px; border-bottom:1px solid var(--site-line); }
 .site-footer-brand { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 24px; }
 .site-footer-brand > a { display:inline-flex; align-items:center; min-height:44px; font-size:21px; font-weight:600; letter-spacing:-.025em; }
-.site-footer-brand > a span { display:inline-block; color:var(--site-accent); transition:translate .45s cubic-bezier(.34, 1.56, .64, 1); }
+.site-footer-brand > a span { display:inline-block; color:var(--site-accent); transition:translate var(--dur-slow) var(--ease-out); }
 /* 名前にホバーすると，最後の点だけが小さく跳ねる */
 .site-footer-brand > a:is(:hover, :focus-visible) span { translate:0 -5px; }
 .site-footer-brand p { margin:0; color:var(--site-muted); font-size:13px; font-weight:400; }
 .site-footer-directory { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:24px 32px; }
 .site-footer-col-title { margin:0 0 8px; color:var(--site-ink); font-size:12px; font-weight:600; letter-spacing:-.01em; }
 .site-footer-col ul { margin:0; padding:0; list-style:none; display:grid; gap:2px; }
-.site-footer-directory a { display:inline-flex; align-items:center; min-height:44px; padding:4px 0; color:var(--site-muted); font-size:12px; font-weight:400; line-height:1.5; transition:color .2s; }
+.site-footer-directory a { display:inline-flex; align-items:center; min-height:44px; padding:4px 0; color:var(--site-muted); font-size:12px; font-weight:400; line-height:1.5; transition:color var(--dur-fast) ease; }
 .site-footer-directory a:is(:hover, :focus-visible) { color:var(--site-ink); }
 .site-footer-bottom { display:flex; align-items:end; justify-content:space-between; gap:24px; padding-top:24px; border-top:1px solid var(--site-line); }
 .site-footer-meta { color:var(--site-muted); font-size:11px; line-height:1.8; }

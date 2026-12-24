@@ -7,7 +7,7 @@
 .motion-work-surface:is(:hover,:focus-visible) [data-motion-parallax] { transform:scale(1.1) rotate(-2deg); }
 @media (hover:hover) and (pointer:fine) and (min-width:761px) and (prefers-reduced-motion:no-preference) {
   /* Let the actual work respond in depth. Text and link hit areas stay still. */
-  .motion-work-surface [data-motion-parallax] { transition:translate .18s linear,transform .35s cubic-bezier(.22,1,.36,1); }
+  .motion-work-surface [data-motion-parallax] { transition:translate .18s linear,transform .35s var(--ease-out); }
   .motion-work-surface:hover [data-motion-parallax] { transform:perspective(850px) rotateX(var(--motion-tilt-x,0deg)) rotateY(var(--motion-tilt-y,0deg)) scale(1.07); }
 }
 .motion-work-surface:focus-visible { outline:2px solid var(--site-focus); outline-offset:-4px; }
@@ -40,7 +40,7 @@
   .reveal-scene { transform:translateY(clamp(12px, 5%, 24px)) scale(.98); transform-origin:50% 100%; transition-duration:var(--dur-enter); }
   .reveal-scene.reveal-visible { transform:none; }
   .scroll-zoom-inner { transform:none!important; }
-  .reveal-visible .motion-work-surface [data-motion-parallax] { animation:mobile-work-arrive .9s cubic-bezier(.22,1,.36,1) backwards; }
+  .reveal-visible .motion-work-surface [data-motion-parallax] { animation:mobile-work-arrive .9s var(--ease-out) backwards; }
   .motion-work-surface:active [data-motion-parallax] { transform:scale(1.04); }
   .motion-work-surface:active .motion-surface-arrow { transform:scale(.9); }
 }
@@ -92,14 +92,15 @@
   [data-product-page] a > .lucide-arrow-up-right,
   [data-product-page] a > .lucide-arrow-right,
   [data-product-page] a > .lucide-arrow-down {
-    transition: translate .35s cubic-bezier(.22, 1, .36, 1), rotate .35s;
+    transition: translate .35s var(--ease-out), rotate .35s;
   }
   [data-product-page] a:is(:hover, :focus-visible) > .lucide-arrow-up-right { translate: 3px -3px; }
   [data-product-page] a:is(:hover, :focus-visible) > .lucide-arrow-right { translate: 4px 0; }
   [data-product-page] a:is(:hover, :focus-visible) > .lucide-arrow-down { translate: 0 4px; }
-  [data-product-page] button:not(:disabled) { transition: scale .2s cubic-bezier(.22, 1, .36, 1), background-color .25s, border-color .25s, color .25s; }
-  [data-product-page] button:not(:disabled):active { scale: .97; }
-  [data-motion-card] { transition: translate .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s; }
+  /* 押した深さは .press-effect と同じ．両方が付いたボタンは沈みが重なるので除く */
+  [data-product-page] button:not(:disabled, .press-effect) { transition: scale var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease, border-color var(--dur-base) ease, color var(--dur-base) ease; }
+  [data-product-page] button:not(:disabled, .press-effect):active { scale: .95; transition-duration: var(--dur-press); }
+  [data-motion-card] { transition: translate .4s var(--ease-out), box-shadow .4s; }
   [data-motion-card]:focus-within { translate: 0 -3px; }
 
   /* Native disclosures retain their semantics, with bidirectional height
@@ -110,7 +111,7 @@
       block-size: 0;
       opacity: 0;
       overflow: clip;
-      transition: block-size .45s cubic-bezier(.22, 1, .36, 1), opacity .25s, content-visibility .45s allow-discrete;
+      transition: block-size var(--dur-slow) var(--ease-out), opacity var(--dur-base) ease, content-visibility var(--dur-slow) allow-discrete;
     }
     [data-product-page] details[open]::details-content { block-size: auto; opacity: 1; }
   }
@@ -121,7 +122,7 @@
     opacity: 0;
     translate: 0 18px;
     scale: .96;
-    transition: opacity .25s, translate .35s cubic-bezier(.22, 1, .36, 1), scale .35s cubic-bezier(.22, 1, .36, 1), display .35s allow-discrete, overlay .35s allow-discrete;
+    transition: opacity .25s, translate .35s var(--ease-out), scale .35s var(--ease-out), display .35s allow-discrete, overlay .35s allow-discrete;
   }
   dialog[data-motion-dialog][open] { opacity: 1; translate: 0 0; scale: 1; }
   dialog[data-motion-dialog]::backdrop {
@@ -129,6 +130,12 @@
     transition: opacity .3s, display .35s allow-discrete, overlay .35s allow-discrete;
   }
   dialog[data-motion-dialog][open]::backdrop { opacity: 1; }
+  /* overlay に対応しないブラウザでは，閉じた瞬間に最前面から外れて窓の位置が飛ぶ．
+     閉じる動きを付けず，すぐに閉じる */
+  @supports not (overlay: auto) {
+    dialog[data-motion-dialog]:not([open]),
+    dialog[data-motion-dialog]:not([open])::backdrop { transition: none; }
+  }
   @starting-style {
     dialog[data-motion-dialog][open] { opacity: 0; translate: 0 18px; scale: .96; }
     dialog[data-motion-dialog][open]::backdrop { opacity: 0; }
@@ -326,7 +333,7 @@ html.is-image-morphing::view-transition-old(root), html.is-image-morphing::view-
 html.is-image-morphing::view-transition-group(site-navbar) { opacity: 0; }
 html.is-image-morphing dialog[data-motion-dialog] { opacity: 1; translate: none; scale: none; transition: none !important; }
 html.is-image-morphing dialog[data-motion-dialog]::backdrop { opacity: 1; transition: none !important; }
-::view-transition-group(screenshot-morph) { z-index: 120; overflow: clip; animation-duration: .9s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-group(screenshot-morph) { z-index: 120; overflow: clip; animation-duration: .9s; animation-timing-function: var(--ease-out); }
 ::view-transition-old(screenshot-morph), ::view-transition-new(screenshot-morph) { height: 100%; width: 100%; object-fit: contain; }
 
 /* Mirror prefers-reduced-motion resets when site motion is paused so scenes and cards stay visible. */

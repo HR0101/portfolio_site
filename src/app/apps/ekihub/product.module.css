@@ -292,7 +292,7 @@
   background: var(--surface);
   border: var(--outline);
   color: var(--ink);
-  transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease, transform 0.4s ease;
+  transition: background var(--dur-slow) ease, border-color var(--dur-slow) ease, color var(--dur-slow) ease, transform var(--dur-slow) ease;
 }
 
 .pipelineStepReached .pipelineIndex {
@@ -371,7 +371,7 @@
   width: 78%;
   margin-left: auto;
   transform: rotate(3deg);
-  animation: phoneRise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+  animation: phoneRise 1.1s var(--ease-out) 0.4s both;
 }
 
 /* 所要時間のカードは，スマホの手前にふわりと浮かせる */
@@ -386,7 +386,7 @@
   background: #fff;
   box-shadow: var(--pop);
   animation:
-    floatIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both,
+    floatIn 0.9s var(--ease-out) 1.1s both,
     floatBob 6s ease-in-out 2s infinite;
 }
 
@@ -462,7 +462,7 @@
   background: var(--sunken);
   border: var(--outline);
   box-shadow: 2px 2px 0 var(--ink);
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 
 .tourTabs button span {
@@ -492,7 +492,7 @@
   grid-template-columns: 0.85fr 1.15fr;
   gap: clamp(28px, 5vw, 64px);
   align-items: center;
-  animation: tourIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tourIn 0.55s var(--ease-out);
 }
 
 .tourPanel[hidden] {
@@ -893,7 +893,7 @@
 }
 
 /* ページ上部の小さなナビゲーション：戻るリンクは左へ，下へ進むリンクは下へ少しだけ動く */
-.localNav a { transition: color .25s, translate .35s cubic-bezier(.22, 1, .36, 1); }
+.localNav a { transition: color var(--dur-base), translate .35s var(--ease-out); }
 .localNav a:first-child:hover { translate: -4px 0; }
 .localNav a:last-child:hover { translate: 0 3px; }
 @media (prefers-reduced-motion: reduce) {

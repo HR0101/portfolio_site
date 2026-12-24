@@ -127,8 +127,6 @@
 
 .dialog::backdrop {
   background: rgb(0 0 0 / 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 :global(html:not(.dark)) .dialog::backdrop {
@@ -144,8 +142,6 @@
   border: 1px solid var(--dialog-line);
   border-radius: var(--site-radius-card);
   background: var(--dialog-surface);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
   box-shadow: inset 0 1px 0 var(--dialog-highlight), 0 28px 72px -16px rgb(0 0 0 / 0.5);
   overflow: hidden;
 }
@@ -154,8 +150,6 @@
   .surface {
     background: var(--site-surface);
     border-color: var(--site-card-line-hover);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -233,38 +227,32 @@
   min-height: 0;
 }
 
+/* 開閉の動きの仕組みは motion.css の dialog[data-motion-dialog]（閉じる動きが終わるまで最前面に残る）．
+   ここでは距離と時間だけを決める．閉じるほうを短くする */
 @media (prefers-reduced-motion: no-preference) {
-  .dialog[open] .surface {
-    animation: dialogEnter 350ms var(--ease-out) both;
+  .dialog[data-motion-dialog] {
+    transition:
+      opacity var(--dur-fast) ease,
+      translate var(--dur-fast) var(--ease-out),
+      scale var(--dur-fast) var(--ease-out),
+      display var(--dur-fast) allow-discrete,
+      overlay var(--dur-fast) allow-discrete;
   }
-
-  .dialog[open]::backdrop {
-    animation: backdropFade 240ms ease-out both;
+  .dialog[data-motion-dialog]::backdrop {
+    transition:
+      opacity var(--dur-fast, 160ms) ease,
+      display var(--dur-fast, 160ms) allow-discrete,
+      overlay var(--dur-fast, 160ms) allow-discrete;
   }
-}
-
-@keyframes dialogEnter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.98);
+  .dialog[data-motion-dialog][open] { transition-duration: var(--dur-base); }
+  .dialog[data-motion-dialog][open]::backdrop { transition-duration: var(--dur-base, 240ms); }
+  .dialog[data-motion-dialog]:not([open]) {
+    translate: 0 10px;
+    scale: .98;
+    pointer-events: none;
   }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes backdropFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog[open] .surface {
-    animation: backdropFade 150ms ease-out both;
+  .dialog[data-motion-dialog]:not([open])::backdrop { pointer-events: none; }
+  @starting-style {
+    .dialog[data-motion-dialog][open] { translate: 0 10px; scale: .98; }
   }
 }
