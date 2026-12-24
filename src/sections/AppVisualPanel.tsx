@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { ExplodedView, type ExplodedViewHandle } from '../components/animations/exploded/ExplodedView';
@@ -11,23 +11,20 @@ import { buildRepositoryUrl, type SwiftApp } from '../data/apps';
 import { staggerDelay } from '../lib/choreography';
 import { getZoomTransform, type ZoomRect } from '../lib/zoomRegion';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { ArkServerScene } from './appScenes/ArkServerScene';
+import { BusTimeScene } from './appScenes/BusTimeScene';
+import { FomuraScene } from './appScenes/FomuraScene';
+import { SubghostScene } from './appScenes/SubghostScene';
+import { TeleDeckScene } from './appScenes/TeleDeckScene';
+import { TsumugiScene } from './appScenes/TsumugiScene';
 import { BusRecording } from './BusRecording';
-import details from './WorkDetails.module.css';
 import styles from './AppVisualPanel.module.css';
 
 const MARKER_STEP_MS = 40;
-const PHONE_SCREEN_APPS = new Set(['BusTimeApp', 'Tsumugi']);
 const focusNumbers = ['①', '②', '③', '④'];
-const PHONE_SHOT_RADIUS = 20;
-const WIDE_SHOT_RADIUS = 12;
+const SHOT_RADIUS = 20;
+const FALLBACK_SHOT_SIZE = { width: 840, height: 1827 };
 const emptyZoomRect: ZoomRect = { x: 0, y: 0, w: 0, h: 0 };
-
-type MediaKind = 'phone' | 'wide' | 'icon';
-
-function getMediaKind(app: SwiftApp): MediaKind {
-  if (!app.screenshotSrc) return 'icon';
-  return PHONE_SCREEN_APPS.has(app.name) ? 'phone' : 'wide';
-}
 
 // モーダル内でのみ描画する公式アイコン（実画面がないアプリ用）
 function AppGlyph({ app }: { app: SwiftApp }) {
@@ -52,9 +49,36 @@ function AppGlyph({ app }: { app: SwiftApp }) {
   );
 }
 
+interface SceneParts {
+  media: ReactNode;
+  description: ReactNode;
+  focusPanel: ReactNode;
+  // 拡大か分解をしている間
+  busy: boolean;
+}
+
+// 作品ごとの場面を選ぶ
+function renderScene(app: SwiftApp, { media, description, focusPanel, busy }: SceneParts) {
+  switch (app.scene) {
+    case 'subghost':
+      return <SubghostScene>{description}</SubghostScene>;
+    case 'bustimeapp':
+      return <BusTimeScene media={media}>{description}{focusPanel}</BusTimeScene>;
+    case 'fomura':
+      return <FomuraScene poster={app.screenshotSrc ?? ''} posterAlt={app.screenshotAlt ?? ''}>{description}</FomuraScene>;
+    case 'arkserver':
+      return <ArkServerScene>{description}</ArkServerScene>;
+    case 'teledeck':
+      return <TeleDeckScene>{description}</TeleDeckScene>;
+    case 'tsumugi':
+      return <TsumugiScene media={media} hideThreads={busy}>{description}{focusPanel}</TsumugiScene>;
+    default:
+      return <div className={styles.plain}>{media}{description}</div>;
+  }
+}
+
 // ボタンを押したときに <dialog> の中でだけ開くビジュアル展示パネル
 export default function AppVisualPanel({ app }: { app: SwiftApp }) {
-  const kind = getMediaKind(app);
   const zoomId = `apps-dialog-zoom-${app.name}`;
   const noteId = `${zoomId}-note`;
   const explodedId = `apps-dialog-exploded-${app.name}`;
@@ -71,8 +95,7 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
   const [geometry, setGeometry] = useState({ image: emptyZoomRect, frame: emptyZoomRect });
   const area = app.focusAreas?.find(item => item.id === focusId);
   const zoom = getZoomTransform(geometry.image, geometry.frame, area?.region ?? null);
-  const imageWidth = app.name === 'Tsumugi' ? 1206 : kind === 'phone' ? 840 : 1280;
-  const imageHeight = app.name === 'Tsumugi' ? 2622 : kind === 'phone' ? 1826 : 960;
+  const { width: imageWidth, height: imageHeight } = app.screenshotSize ?? FALLBACK_SHOT_SIZE;
   const explodedEnabled = FEATURES.explodedView && Boolean(app.focusAreas) && Boolean(app.screenshotSrc);
   const explodedFlat = reduced || explodeKeyboard;
 
@@ -95,11 +118,15 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
     return () => resize.disconnect();
   }, [app.focusAreas]);
 
+  // 狭い画面では，ボタンを押したときに画面が上へ隠れていることがある．見える位置まで戻す
+  const revealMedia = () => mediaRef.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+
   const selectFocus = (id: string | null, keyboard: boolean) => {
     if (id === null && focusId) focusButtons.current[focusId]?.focus({ preventScroll: true });
     if (exploded) setExploded(false);
     setInstant(keyboard || reduced);
     setFocusId(previous => (previous === id ? null : id));
+    if (id) revealMedia();
   };
 
   const toggleExploded = (keyboard: boolean) => {
@@ -125,6 +152,7 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
           loading="eager"
           decoding="async"
           className={styles.shot}
+          data-scene-shot
         />
         {app.name === 'BusTimeApp' && (
           <BusRecording poster={app.screenshotSrc} suspended={Boolean(area) || exploded} />
@@ -138,8 +166,9 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
           style={
             {
               '--marker-delay': `${staggerDelay(position, { stepMs: MARKER_STEP_MS })}ms`,
-              left: geometry.image.x + geometry.image.w * (item.markerPosition?.x ?? item.region.x),
-              top: geometry.image.y + geometry.image.h * (item.markerPosition?.y ?? item.region.y),
+              // 印の親は画像と同じ大きさなので，画像の左上からの位置だけを書く
+              left: geometry.image.w * (item.markerPosition?.x ?? item.region.x),
+              top: geometry.image.h * (item.markerPosition?.y ?? item.region.y),
             } as CSSProperties
           }
         >
@@ -149,27 +178,8 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
     </span>
   ) : null;
 
-  return (
-    <div
-      className={styles.dialogContent}
-      data-app-track
-      data-app-tile={app.name}
-      data-open="true"
-      data-media={kind}
-      onKeyDown={event => {
-        if (event.key !== 'Escape') return;
-        if (area) {
-          event.preventDefault();
-          event.stopPropagation();
-          selectFocus(null, true);
-        } else if (exploded) {
-          event.preventDefault();
-          event.stopPropagation();
-          setExploded(false);
-          explodeButton.current?.focus({ preventScroll: true });
-        }
-      }}
-    >
+  // 実画面（見どころの拡大・分解・録画つき）．場面のない作品では，アイコンを出す
+  const media = (
       <div
         ref={mediaRef}
         className={styles.media}
@@ -188,7 +198,7 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
               frame={geometry.frame}
               areas={app.focusAreas}
               numbers={focusNumbers}
-              shotRadius={kind === 'phone' ? PHONE_SHOT_RADIUS : WIDE_SHOT_RADIUS}
+              shotRadius={SHOT_RADIUS}
             >
               {shotFrame}
             </ExplodedView>
@@ -250,16 +260,12 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
         )}
       </div>
 
-      <div className={styles.dialogMeta}>
-        <p className={styles.dialogDesc}>{app.description}</p>
-        <ul className={styles.dialogTags} aria-label="使用技術">
-          {app.tags.map(tag => (
-            <li key={tag} className={styles.tagItem}>
-              {tag}
-            </li>
-          ))}
-        </ul>
+  );
 
+  const description = <p className={styles.dialogDesc}>{app.description}</p>;
+
+  const focusPanel = (
+    <div className={styles.focusColumn}>
         {app.name === 'BusTimeApp' && (
           <p className={styles.recordingNote}>
             録画の日時・便は撮影時のものです．最後の画面を5秒間保って繰り返します．
@@ -314,11 +320,37 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
             </p>
           </div>
         )}
+    </div>
+  );
 
-        <div className={styles.dialogLinks}>
+  return (
+    <div
+      className={styles.dialogContent}
+      data-app-track
+      data-app-tile={app.name}
+      data-open="true"
+      onKeyDown={event => {
+        if (event.key !== 'Escape') return;
+        if (area) {
+          event.preventDefault();
+          event.stopPropagation();
+          selectFocus(null, true);
+        } else if (exploded) {
+          event.preventDefault();
+          event.stopPropagation();
+          setExploded(false);
+          explodeButton.current?.focus({ preventScroll: true });
+        }
+      }}
+    >
+      <div className={styles.scroll}>
+        {renderScene(app, { media, description, focusPanel, busy: Boolean(area) || exploded })}
+      </div>
+
+      <div className={styles.dialogLinks}>
           {app.detailHref && (
-            <Link href={app.detailHref} className={`${details.pillPrimary} press-effect`}>
-              <span>{app.name}のこだわりを見る</span>
+            <Link href={app.detailHref} aria-label={`${app.name} の紹介ページを見る`} className={`${styles.pillPrimary} press-effect`}>
+              <span>紹介ページを見る</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           )}
@@ -337,7 +369,6 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
               <ArrowUpRight size={13} aria-hidden="true" />
             </a>
           ))}
-        </div>
       </div>
     </div>
   );

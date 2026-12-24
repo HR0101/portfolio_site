@@ -67,13 +67,13 @@
 .footer-clock { display:inline-flex; align-items:baseline; gap:8px; margin-right:12px; color:var(--site-muted); font-size:11px; white-space:nowrap; }
 /* 時計は押せる（時間帯を試す）．押せると分かるよう，細い線の枠と，今の時間帯の名前・しるしを添える．
    見える枠は 32px，押せる範囲は ::before で上下に広げて 44px にする（行の高さは変えない） */
-.footer-clock-button { position:relative; display:inline-flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; border:1px solid var(--site-line); border-radius:4px; background:none; color:inherit; font:inherit; cursor:pointer; transition:border-color var(--dur-fast) ease, background-color var(--dur-fast) ease; }
+.footer-clock-button { position:relative; display:inline-flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; border:1px solid var(--site-line); border-radius:4px; background:none; color:inherit; font:inherit; cursor:pointer; transition:transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
 .footer-clock-button::before { content:''; position:absolute; inset:-6px 0; }
 .footer-clock-band { display:inline-flex; align-items:center; gap:4px; padding-left:8px; border-left:1px solid var(--site-line); color:var(--site-ink); font-size:11px; }
 .footer-clock-button[data-time-trial] { border-color:var(--site-accent); }
 .footer-clock-button[data-time-trial] :is(.footer-clock-time, .footer-clock-band) { color:var(--site-accent); }
 /* 背景の動きを一時停止するボタン：時計ボタンと高さ・線・押し心地をそろえる（見える枠 32px・押せる範囲 44px） */
-.footer-motion-button { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:32px; margin-right:8px; padding:4px 10px; border:1px solid var(--site-line); border-radius:4px; background:none; color:var(--site-muted); font-size:11px; white-space:nowrap; cursor:pointer; transition:border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.footer-motion-button { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:32px; margin-right:8px; padding:4px 10px; border:1px solid var(--site-line); border-radius:4px; background:none; color:var(--site-muted); font-size:11px; white-space:nowrap; cursor:pointer; transition:transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
 .footer-motion-button::before { content:''; position:absolute; inset:-6px 0; }
 .footer-motion-button[data-motion-paused='true'] { border-color:var(--site-accent); color:var(--site-accent); }
 @media (hover:hover) and (pointer:fine) {

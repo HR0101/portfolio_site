@@ -8,13 +8,15 @@ interface WorkPreviewDialogProps {
   open: boolean;
   title: string;
   subtitle?: string;
+  // 場面の名前．面と文字の色を作品ごとに差し替える（WorkPreviewDialog.module.css の [data-scene]）
+  scene?: string;
   onClose: () => void;
   children: ReactNode;
 }
 
 // ボタンを押したときだけ作品の実画面や詳細を別レイヤーで開くネイティブ <dialog>．
 // 背景の水溜まりを ::backdrop で落とし，Escape・背景クリック・閉じるボタンのいずれでも元のボタンへフォーカスを戻す．
-export function WorkPreviewDialog({ open, title, subtitle, onClose, children }: WorkPreviewDialogProps) {
+export function WorkPreviewDialog({ open, title, subtitle, scene, onClose, children }: WorkPreviewDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -45,6 +47,7 @@ export function WorkPreviewDialog({ open, title, subtitle, onClose, children }: 
     <dialog
       ref={dialogRef}
       className={styles.dialog}
+      data-scene={scene}
       aria-labelledby="work-preview-dialog-title"
       onCancel={event => {
         event.preventDefault();

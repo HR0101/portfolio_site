@@ -7,6 +7,15 @@ interface MotionTabsProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
+// 角丸のタブでは，下の辺のまっすぐな部分の長さを返す（線が丸い角の外へはみ出さないように）
+function getStraightEdge(button: HTMLElement) {
+  const style = getComputedStyle(button);
+  const maxRadius = Math.min(button.offsetWidth, button.offsetHeight) / 2;
+  const left = Math.min(parseFloat(style.borderBottomLeftRadius) || 0, maxRadius);
+  const right = Math.min(parseFloat(style.borderBottomRightRadius) || 0, maxRadius);
+  return { left, width: button.offsetWidth - left - right };
+}
+
 // An underline follows the actual selected button, including wrapped rows and
 // horizontally scrolled tabs. Existing ARIA roles and keyboard handlers stay put.
 export function MotionTabs({ activeKey, children, className = '', ...props }: MotionTabsProps) {
@@ -21,8 +30,9 @@ export function MotionTabs({ activeKey, children, className = '', ...props }: Mo
       const button = root.querySelector<HTMLElement>(':scope > button[aria-selected="true"], :scope > button[aria-pressed="true"]');
       if (!button) { line.style.opacity = '0'; return; }
       // offset* are layout coordinates, so hover transforms do not move the line.
-      line.style.width = `${button.offsetWidth}px`;
-      line.style.translate = `${button.offsetLeft}px ${button.offsetTop + button.offsetHeight - 2}px`;
+      const edge = getStraightEdge(button);
+      line.style.width = `${edge.width}px`;
+      line.style.translate = `${button.offsetLeft + edge.left}px ${button.offsetTop + button.offsetHeight - 2}px`;
       line.style.backgroundColor = getComputedStyle(button).color;
       line.style.opacity = '0.75';
       if (!line.dataset.ready) {

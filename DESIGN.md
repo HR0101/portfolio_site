@@ -130,7 +130,7 @@ spacing:
 | **Graphite / Mist Soft** | `#1d1d1f` | `#f5f5f7` | `--site-surface-soft` / `--color-night-soft` / `--color-mist` | フッターの乾いた軒下・補助パネル |
 | **Elevated Slate / White** | `#272729` | `#ffffff` | `--site-surface-raised` | 補助パネルの基準面 |
 | **Hairline Rule** | `#38383a` | `#e0e0e0` | `--site-line` | 1px の構造区切り線（影の代わり） |
-| **Input Control Border** | `--site-ink` 45% | `--site-ink` 45% | `ContactIntro.module.css` | フォーム入力枠 |
+| **Input Control Border** | `--site-ink` 50% | `--site-ink` 50% | `ContactIntro.module.css` | フォーム入力枠（欄の内側に対して 3:1 以上） |
 
 ### Accent & Interactive（ガラスサーフェスと差し色）
 
@@ -196,10 +196,14 @@ spacing:
 3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．補助ラベルは見出し上の中抜き `1px` 枠カプセル（`.capsule-badge`）を使う．
 4. **Frameless Float (`SurfaceCard variant="float"`)**:
    - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．
+5. **作品のダイアログ（ホームの「画面を表示」）** — [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css) & `src/sections/appScenes/`:
+   - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
+   - 共通にするのは，窓の大きさ（幅 `1040px`・高さ `min(90dvh, 800px)`）と，閉じるボタン・下のリンクの位置です．
+   - 動き続けるもの（Subghost のノッチ，Fomura の録画）には一時停止ボタンを付け，動きを止める設定では，内容の分かる 1 コマで静止します．再現・見本・シミュレータの画面は，画面の中に注記します．
 
 ### Buttons & Controls
 - ホームでは主要な操作に文字色と背景色を反転したボタンを使う．一覧や外部サイトへのリンクは文字と矢印で示し，操作領域の高さを `44px` 以上にする．
-- 押下時は `.press-effect` で `scale(0.95)`・`120ms`．`transition: all` は禁止し，遷移プロパティを明示する．
+- 押下時は `.press-effect` で `scale(0.95)`・`120ms`．色の切り替え（文字・背景・枠）も `.press-effect` が `--dur-fast` で受け持つ．ほかの項目も動かす部品は，自分の `transition` に `transform` と色を含める．`transition: all` は禁止し，遷移プロパティを明示する．
 
 ### Navigation & Forms
 - **Navbar**: Apple 準拠の固定高 `44px`・`max-w-[1024px]` スリムバー，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
@@ -219,7 +223,7 @@ spacing:
 - **動きの共通規約**:
   - 曲線：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`，`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`，`--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`（`ease-in` は不使用）．
   - 時間：`--dur-press: 120ms` / `--dur-fast: 160ms` / `--dur-base: 240ms` / `--dur-slow: 420ms` / `--dur-enter: 640ms`．
-  - OS の `prefers-reduced-motion: reduce` およびサイト内「動きを止める」スイッチ（`html[data-motion-paused="true"]`）の双方で全連続演出を静止させる．
+  - OS の `prefers-reduced-motion: reduce` およびサイト内「動きを止める」スイッチ（`html[data-motion-paused="true"]`）の双方で全連続演出を静止させる．「動きを止める」の間は，登場の演出を一瞬で終わらせて最後の姿を見せる（`animation-play-state: paused` は，透明な最初のコマで止まって中身が消えるので使わない）．
 
 ---
 
