@@ -109,7 +109,7 @@ export const SWIFT_APPS: SwiftApp[] = [
     tags: ['AppKit', 'SwiftUI', 'macOS 13+', 'Markdown'],
     year: '2026',
     icon: StickyNote,
-    // アプリ本体にはアイコンがないため，このサイトの紹介用に描いたもの
+    // アプリのアイコン（QuickMemo の Resources/AppIcon.svg）を，角丸と影を除いて四角いっぱいに描いたもの
     imageSrc: '/projects/quickmemo.webp',
     scene: 'quickmemo',
     screenshotSrc: '/projects/quickmemo-screens/lineup.webp',
