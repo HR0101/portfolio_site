@@ -487,7 +487,9 @@
   .stage { grid-row: 1; }
   .stageControls { justify-content: center; }
   .intro, .craft, .boundary, .stateSection { padding-block: 66px; }
-  .threeColumns, .craftGrid, .privacyGrid { grid-template-columns: 1fr; gap: 34px; }
+  .threeColumns, .craftGrid, .privacyGrid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  /* 長いコードの行が列を押し広げると，本文まで画面の外へ出る．折り返して全部見せる */
+  .craftCode { white-space: pre-wrap; overflow-wrap: anywhere; }
   .panelSection, .flowSection, .privacy { padding-block: 66px; }
   .panelGrid { grid-template-columns: 1fr; gap: 40px; }
   .panelGrid .stage { grid-row: 1; }

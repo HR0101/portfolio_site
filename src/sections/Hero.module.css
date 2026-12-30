@@ -119,7 +119,8 @@
 
 .stats dt {
   font-size: 13px;
-  color: var(--site-muted);
+  /* 路面の明るい所に重なっても読めるよう，補足の色より墨へ寄せる */
+  color: color-mix(in srgb, var(--site-ink) 72%, var(--site-muted));
   margin-block-end: 8px;
 }
 
