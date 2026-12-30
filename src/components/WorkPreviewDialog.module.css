@@ -77,6 +77,19 @@
   color-scheme: dark;
 }
 
+/* 黒いターミナルと，付箋の黄色 */
+.dialog[data-scene='quickmemo'] {
+  --scene-surface: #0d1117;
+  --scene-header: #1f2630;
+  --scene-raised: #1f2630;
+  --scene-ink: #edf1f5;
+  --scene-muted: #adb8c6;
+  --scene-line: rgb(237 241 245 / 0.18);
+  --scene-accent: #fff3a8;
+  --scene-on-accent: #3a3320;
+  color-scheme: dark;
+}
+
 /* 判定の緑を，明るい床に落とした色 */
 .dialog[data-scene='fomura'] {
   --scene-surface: #e6f2e9;

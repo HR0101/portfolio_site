@@ -14,6 +14,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ArkServerScene } from './appScenes/ArkServerScene';
 import { BusTimeScene } from './appScenes/BusTimeScene';
 import { FomuraScene } from './appScenes/FomuraScene';
+import { QuickMemoScene } from './appScenes/QuickMemoScene';
 import { SubghostScene } from './appScenes/SubghostScene';
 import { TeleDeckScene } from './appScenes/TeleDeckScene';
 import { TsumugiScene } from './appScenes/TsumugiScene';
@@ -62,6 +63,8 @@ function renderScene(app: SwiftApp, { media, description, focusPanel, busy }: Sc
   switch (app.scene) {
     case 'subghost':
       return <SubghostScene>{description}</SubghostScene>;
+    case 'quickmemo':
+      return <QuickMemoScene>{description}</QuickMemoScene>;
     case 'bustimeapp':
       return <BusTimeScene media={media}>{description}{focusPanel}</BusTimeScene>;
     case 'fomura':
