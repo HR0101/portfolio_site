@@ -20,7 +20,7 @@ const { SWIFT_APPS, OTHER_APPS } = appModule.exports;
 const find = id => findAppsByCapability(SWIFT_APPS, CAPABILITIES.find(capability => capability.id === id));
 
 test('索引の全根拠語が実際のタグか説明にあり，0件の項目がない', () => {
-  assert.equal(SWIFT_APPS.length, 17);
+  assert.equal(SWIFT_APPS.length, 18);
   assert.equal(new Set(CAPABILITIES.map(capability => capability.id)).size, CAPABILITIES.length);
   for (const capability of CAPABILITIES) {
     assert.ok(capability.match.length > 0);
@@ -38,10 +38,10 @@ test('具体的な機能はその根拠を持つ作品へつながる', () => {
   assert.deepEqual(find('article').map(app => app.name), ['Tsumugi']);
 });
 
-test('壁にない作品も全17本から探し，元の掲載順を保つ', () => {
+test('壁にない作品も全18本から探し，元の掲載順を保つ', () => {
   assert.deepEqual(find('local-network').map(app => app.name), ['Ark Server × VideoPlayer', 'TeleDeck', 'Glance × GlanceHost', 'WiFiKeyboard']);
   assert.deepEqual(find('screen-sharing').map(app => app.name), ['Glance × GlanceHost']);
-  assert.deepEqual(find('menu-bar').map(app => app.name), ['MenuDock', 'BarPocket']);
+  assert.deepEqual(find('menu-bar').map(app => app.name), ['QuickMemo', 'MenuDock', 'BarPocket']);
   assert.ok(find('screen-sharing').every(app => OTHER_APPS.includes(app)));
 });
 

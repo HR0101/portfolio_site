@@ -41,9 +41,9 @@ test('実データの次の作品の関係を説明し，カタログの順序�
   const { SWIFT_APPS } = await loadData('../src/data/apps.ts');
   const { WEB_WORKS } = await loadData('../src/data/works.ts');
   const pages = [...SWIFT_APPS, ...WEB_WORKS].filter(product => product.detailHref);
-  assert.deepEqual(pages.map(product => product.detailHref), ['/apps/subghost', '/apps/bustimeapp', '/apps/arkserver', '/apps/tsumugi', '/apps/ekihub']);
+  assert.deepEqual(pages.map(product => product.detailHref), ['/apps/subghost', '/apps/quickmemo', '/apps/bustimeapp', '/apps/arkserver', '/apps/tsumugi', '/apps/ekihub']);
   const before = JSON.stringify(pages);
   const reasons = pages.map((product, index) => getNextReason(product, pages[(index + 1) % pages.length]));
-  assert.deepEqual(reasons, ['どちらも SwiftUI を使っています', 'どちらも SwiftUI を使っています', 'どちらも SwiftUI を使っています', '次は Web サービスです', '次は Mac のアプリです']);
+  assert.deepEqual(reasons, ['どちらも SwiftUI を使っています', 'どちらも SwiftUI を使っています', 'どちらも SwiftUI を使っています', 'どちらも SwiftUI を使っています', '次は Web サービスです', '次は Mac のアプリです']);
   assert.equal(JSON.stringify(pages), before);
 });

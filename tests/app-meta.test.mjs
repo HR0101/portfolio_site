@@ -37,8 +37,8 @@ test('不一致・部分一致・空の参照は公開扱いにしない', () =>
   }
 });
 
-test('17作品のリポジトリ名を公開一覧と照合し，すべてに公開状態を表示できる', () => {
-  assert.equal(SWIFT_APPS.length, 17);
+test('18作品のリポジトリ名を公開一覧と照合し，すべてに公開状態を表示できる', () => {
+  assert.equal(SWIFT_APPS.length, 18);
   const unconfirmed = SWIFT_APPS.filter(app => !getAppMeta(app, PUBLIC_REPOSITORY_NAMES).sourceStatus);
   // 旧名のままのリポジトリが残ると，ここで検出される（Ark Server は ArkServer に改名済み）
   assert.deepEqual(unconfirmed.map(app => app.name), []);

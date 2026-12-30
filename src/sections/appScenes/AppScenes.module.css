@@ -2,6 +2,7 @@
    どの場面も，上のヘッダーと下のリンクの間を埋める高さにする（--scene-height）． */
 .bus,
 .subghost,
+.quickmemo,
 .fomura,
 .ark,
 .teledeck,
@@ -175,6 +176,30 @@
 }
 .subghostText .sceneNote { max-width: 200px; }
 
+/* ── QuickMemo：窓全体がターミナルで，タブを押すとメモが替わる ── */
+.quickmemo { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.memoTabs { display: flex; gap: 4px; padding: 0 24px; background: var(--scene-raised); }
+.memoTabs button {
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 10px 10px 0 0;
+  color: var(--scene-muted);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.memoTabs button[aria-pressed='true'] { background: var(--scene-surface); color: var(--scene-ink); font-weight: 700; }
+.memoTabs button:focus-visible { outline: 2px solid var(--scene-ink); outline-offset: -4px; }
+.memoDesk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; padding: 28px 40px 0 28px; }
+.memoLog { font-family: var(--font-mono); font-size: 15px; line-height: 1.7; }
+.memoLog p { position: relative; margin: 0 0 10px; padding-left: 24px; color: var(--scene-ink); }
+.memoLog p::before { content: '●'; position: absolute; left: 0; }
+.memoLog p:first-child { color: var(--scene-muted); }
+.memoLog p:first-child::before { content: '>'; }
+.memoSheets { align-self: end; width: min(620px, calc((var(--scene-height) - 230px) * 1.8)); }
+.memoSheets img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); }
+.memoText { display: grid; gap: 10px; padding: 24px 28px; }
+
 /* ── Fomura：左端いっぱいの判定画面 ── */
 .fomura { display: grid; grid-template-columns: auto minmax(0, 1fr); }
 .judge { background: #000; }
@@ -208,16 +233,18 @@
 }
 .arkMac,
 .arkPhone,
-.ipad { display: grid; }
+.ipad,
+.memoSheets { display: grid; }
 .arkMac img,
 .arkPhone img,
-.ipad img {
+.ipad img,
+.memoSheets img {
   grid-area: 1 / 1;
   display: block;
   opacity: 0;
   transition: opacity var(--dur-base) ease;
 }
-:is(.arkMac, .arkPhone, .ipad) img[data-active='true'] { opacity: 1; }
+:is(.arkMac, .arkPhone, .ipad, .memoSheets) img[data-active='true'] { opacity: 1; }
 .arkMac {
   grid-area: 1 / 1;
   width: var(--ark-mac-width);
@@ -349,6 +376,13 @@
   .terminal[data-window='codex'] { order: 1; margin-left: 32px; }
   .subghostText { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .subghostText .sceneNote { max-width: none; }
+
+  .memoTabs { padding: 0 12px; }
+  .memoTabs button { flex: 1; padding: 0 8px; }
+  .memoTabs span { display: none; }
+  .memoDesk { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 0; }
+  .memoSheets { width: 100%; }
+  .memoText { padding: 20px; }
 
   .fomura { grid-template-columns: minmax(0, 1fr); }
   .judge video { width: 100%; height: 380px; object-fit: contain; }

@@ -1,0 +1,165 @@
+/* アプリの「付箋」のテーマで使っている手書き風の書体（SIL OFL．public/fonts/yomogi-OFL.txt）．この再現の文字だけを含む */
+@font-face {
+  font-family: 'Yomogi Demo';
+  src: url('./yomogi-demo.woff2') format('woff2');
+  font-display: swap;
+}
+
+.demo {
+  /* 罫線の間隔．文字の行もこの高さにそろえる */
+  --pitch: 29px;
+  --paper-ink: #3a3320;
+  --paper-muted: #5f563b;
+  --paper-accent: #245a9c;
+  --paper-done: #1c6b34;
+  --memo-width: 420px;
+}
+
+.stage { position: relative; padding-bottom: 44px; }
+
+/* ── ターミナル ── */
+.terminal {
+  overflow: hidden;
+  border: 1px solid var(--terminal-line);
+  border-radius: 14px;
+  background: var(--terminal);
+  color: #e6eaf0;
+  box-shadow: 0 24px 60px -24px rgb(8 14 22 / .55);
+}
+.tabBar { display: flex; align-items: end; gap: 4px; min-height: 48px; padding: 0 12px; background: var(--terminal-bar); }
+.lights { display: flex; align-self: center; gap: 8px; margin-right: 14px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #28c840; }
+.tabBar button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 clamp(14px, 2.4vw, 30px);
+  border-radius: 9px 9px 0 0;
+  color: #a9b3c1;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabBar button[aria-pressed='true'] { background: var(--terminal); color: #fff; font-weight: 600; }
+.tabBar button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.screen {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 18px;
+  height: 344px;
+  padding: 24px 26px 26px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.log { display: grid; align-content: start; gap: 14px; width: calc(100% - var(--memo-width) - 24px); margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.log p { position: relative; margin: 0; padding-left: 24px; color: inherit; line-height: inherit; }
+.log p::before { position: absolute; left: 0; }
+.log .request { color: #a9b3c1; }
+.log .request::before { content: '>'; }
+.request span { display: block; padding-left: 1em; }
+.log .answer { margin-top: 4px; }
+.log .answer::before { content: '●'; }
+.log .working { margin-top: 4px; color: #e8a06b; }
+.log .working::before { content: '✻'; }
+.log .prompt, .screen .prompt { margin: 0; }
+.screen .prompt { display: flex; align-items: center; min-height: 52px; padding: 0 16px; border: 1px solid #56616f; border-radius: 8px; }
+.prompt::before { content: '›'; margin-right: 12px; color: #fff; font-weight: 700; }
+.caret { width: 9px; height: 19px; background: #e6eaf0; }
+
+/* ── メモ（付箋のテーマ） ── */
+.memo {
+  position: absolute;
+  right: 30px;
+  bottom: 0;
+  width: var(--memo-width);
+  overflow: hidden;
+  border: 1px solid rgb(58 51 32 / .25);
+  border-radius: 12px;
+  background: var(--memo-paper);
+  color: var(--paper-ink);
+  box-shadow: 0 22px 50px -12px rgb(0 0 0 / .6);
+}
+.memo[data-tab='api'] { --memo-paper: #fff3a8; --memo-label: transparent; }
+.memo[data-tab='docs'] { --memo-paper: #cfe6fb; --memo-label: #1769d2; }
+.memoBar { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px; color: var(--paper-muted); font-size: 13px; font-weight: 600; }
+.memoBar svg { flex: none; }
+.memoBar > span:first-of-type { margin-right: auto; }
+.close { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.label { box-sizing: border-box; width: 10px; height: 10px; margin-left: 9px; border: 2px solid var(--paper-muted); border-radius: 50%; background: var(--memo-label); }
+.memo[data-tab='docs'] .label { border-color: var(--memo-label); }
+.toast { color: var(--paper-done); font-size: 12px; white-space: nowrap; }
+.paper {
+  --first-rule: 12px;
+  min-height: calc(var(--pitch) * 6 + var(--first-rule));
+  padding: var(--first-rule) 20px 14px;
+  background: linear-gradient(transparent calc(var(--pitch) - 1px), rgb(58 51 32 / .18) 0) 0 var(--first-rule) / 100% var(--pitch);
+  font-family: 'Yomogi Demo', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  font-size: 17px;
+  line-height: var(--pitch);
+}
+.paper .memoTitle { margin: 0; color: var(--paper-accent); font-size: 24px; font-weight: 700; line-height: var(--pitch); }
+.paper ul { margin: 0; padding: 0; list-style: none; }
+.paper li { position: relative; padding-left: 28px; }
+.paper li[data-done='true'] > .itemText { color: var(--paper-muted); text-decoration: line-through; }
+.box { position: absolute; top: calc((var(--pitch) - 16px) / 2); left: 0; width: 16px; height: 16px; fill: none; stroke: var(--paper-accent); stroke-width: 1.5; }
+.box[data-done='true'] { stroke: var(--paper-done); }
+.box path { stroke-width: 2; }
+.detail { display: block; padding-left: 20px; }
+.detail::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border: 1px solid currentColor; border-radius: 50%; vertical-align: middle; }
+
+/* 送る項目の写し．紙の色の切れ端として，入力欄まで動く */
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0 6px;
+  margin-left: -6px;
+  border-radius: 3px;
+  background: #fffbe0;
+  color: var(--paper-ink);
+  font-family: 'Yomogi Demo', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  font-size: 17px;
+  line-height: var(--pitch);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── 操作 ── */
+/* メモがターミナルの下へはみ出す分だけ引き上げ，左の空きに置く */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: -22px; padding-right: calc(var(--memo-width) + 54px); }
+.sendButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sendButton kbd { font-family: var(--font-sans); font-size: 14px; font-weight: 500; letter-spacing: .06em; opacity: .8; }
+.controls .status { flex: 1 1 240px; margin: 0; color: var(--text); font-size: 15px; }
+.demo .caption { margin-top: 14px; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .demo { --memo-width: min(420px, calc(100% - 24px)); }
+  .stage { padding-bottom: 0; }
+  .terminal { padding-bottom: 64px; }
+  .tabBar button { flex: 1; padding-inline: 10px; }
+  .screen { height: 318px; padding: 18px 16px; font-size: 14px; }
+  .controls { margin-top: 24px; padding-right: 0; }
+  .log { width: 100%; align-content: end; }
+  .memo { position: relative; right: auto; margin: -48px 0 0 auto; }
+}
+@media (max-width: 560px) {
+  .cli { display: none; }
+  .lights { margin-right: 6px; }
+  .paper, .ghost { font-size: 16px; }
+}

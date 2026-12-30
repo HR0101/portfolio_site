@@ -327,6 +327,7 @@ describe('アプリカタログ', () => {
   // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（トップのアイコンの壁に並ぶ）
   const WALL_APP_NAMES = [
     'Subghost',
+    'QuickMemo',
     'BusTimeApp',
     'Fomura',
     'Ark Server × VideoPlayer',
@@ -347,7 +348,7 @@ describe('アプリカタログ', () => {
     'WiFiKeyboard',
     'BusTime',
   ];
-  const WALL_REPOSITORIES = ['subghost', 'BusTimeApp', 'Fomura', 'ArkServer', 'VideoPlayer', 'TeleDeck', 'TeleDeckMac', 'Tsumugi'];
+  const WALL_REPOSITORIES = ['subghost', 'QuickMemo', 'BusTimeApp', 'Fomura', 'ArkServer', 'VideoPlayer', 'TeleDeck', 'TeleDeckMac', 'Tsumugi'];
   const OTHER_REPOSITORIES = [
     'MenuDock',
     'MyDock',
@@ -370,14 +371,14 @@ describe('アプリカタログ', () => {
     othersHtml = await (await fetch(`${BASE_URL}/apps/others`)).text();
   });
 
-  it('17プロダクトが，トップ（6本）とその他のアプリのページ（11本）に分かれて掲載されている', () => {
+  it('18プロダクトが，トップ（7本）とその他のアプリのページ（11本）に分かれて掲載されている', () => {
     for (const appName of WALL_APP_NAMES) {
       assert.ok(homePageHtml.includes(appName), `${appName} がトップに見つかりません`);
     }
     for (const appName of OTHER_APP_NAMES) {
       assert.ok(othersHtml.includes(appName), `${appName} がその他のアプリのページに見つかりません`);
     }
-    assert.equal(WALL_APP_NAMES.length + OTHER_APP_NAMES.length, 17);
+    assert.equal(WALL_APP_NAMES.length + OTHER_APP_NAMES.length, 18);
   });
 
   it('GitHub リポジトリへのリンクが実在の URL になっている（トップとその他のアプリのページ）', () => {
@@ -389,13 +390,13 @@ describe('アプリカタログ', () => {
     }
   });
 
-  it('アイコンの壁が 6 本ぶんのタブを掲載順に並べ，最初のパネルとその他の 11 本を出している', () => {
+  it('アイコンの壁が 7 本ぶんのタブを掲載順に並べ，最初のパネルとその他の 11 本を出している', () => {
     const wallStart = homePageHtml.indexOf('data-testid="apps-wall"');
     const othersStart = homePageHtml.indexOf('data-testid="other-apps-list"');
     assert.ok(wallStart >= 0 && othersStart > wallStart);
     const wallHtml = homePageHtml.slice(wallStart, othersStart);
 
-    // タブリストに 6 本が apps.ts の掲載順で並ぶ
+    // タブリストに 7 本が apps.ts の掲載順で並ぶ
     const tabNames = [...wallHtml.matchAll(/<button\b[^>]*>/g)]
       .filter((match) => match[0].includes('role="tab"'))
       .map((match) => match[0].match(/aria-label="([^"]+)"/)?.[1]);
@@ -417,7 +418,7 @@ describe('アプリカタログ', () => {
       homePageHtml.indexOf('data-testid="other-apps-list"'),
     );
     assert.match(wallHtml, /role="tablist"/);
-    assert.ok(wallHtml.includes('aria-label="主なアプリ 6 本の切替"'));
+    assert.ok(wallHtml.includes('aria-label="主なアプリ 7 本の切替"'));
     assert.match(wallHtml, /id="apps-showcase-panel"/);
     assert.match(wallHtml, /role="tabpanel"/);
     assert.match(wallHtml, /aria-labelledby="apps-tab-0"/);
@@ -494,7 +495,7 @@ describe('メタデータと構造化データ', () => {
   it('構造化データにアプリ一覧が含まれる', () => {
     assert.ok(homePageHtml.includes('application/ld+json'));
     assert.ok(homePageHtml.includes('"@type":"SoftwareApplication"'));
-    assert.ok(homePageHtml.includes('"numberOfItems":17'));
+    assert.ok(homePageHtml.includes('"numberOfItems":18'));
   });
 });
 
@@ -502,12 +503,14 @@ describe('アプリ専用ページ', () => {
   let tsumugiHtml = '';
   let busTimeHtml = '';
   let subghostHtml = '';
+  let quickMemoHtml = '';
   let arkHtml = '';
 
   before(async () => {
     tsumugiHtml = await (await fetch(`${BASE_URL}/apps/tsumugi`)).text();
     busTimeHtml = await (await fetch(`${BASE_URL}/apps/bustimeapp`)).text();
     subghostHtml = await (await fetch(`${BASE_URL}/apps/subghost`)).text();
+    quickMemoHtml = await (await fetch(`${BASE_URL}/apps/quickmemo`)).text();
     arkHtml = await (await fetch(`${BASE_URL}/apps/arkserver`)).text();
   });
 
@@ -573,16 +576,40 @@ describe('アプリ専用ページ', () => {
     assert.match(subghostHtml, /既定で読まない/);
   });
 
+  it('QuickMemo の紹介ページに，試せる再現・8種類のテーマ・インストール方法が載る', async () => {
+    assert.match(quickMemoHtml, /専用のメモを/);
+    assert.ok(quickMemoHtml.includes('aria-label="QuickMemo の動きを試す"'));
+    assert.ok(quickMemoHtml.includes('次の項目を送る'));
+    // 作り物の画面には，そう書く
+    assert.ok(quickMemoHtml.includes('このページ上での再現です'));
+    for (const theme of ['標準', '付箋', 'ホワイトボード', '黒板', 'ドット方眼', '情報カード', '設計図', 'ターミナル風']) {
+      assert.ok(quickMemoHtml.includes(theme), `${theme} のテーマが見つかりません`);
+    }
+    assert.ok(quickMemoHtml.includes('brew install --cask HR0101/tap/quickmemo'));
+    // ページが使う実画面は，すべて配信される
+    const screens = new Set([...quickMemoHtml.matchAll(/src="(\/projects\/quickmemo[^"]+)"/g)].map((match) => match[1]));
+    assert.equal(screens.size, 15);
+    for (const src of screens) assert.equal((await fetch(`${BASE_URL}${src}`)).status, 200, `${src} が返りません`);
+  });
+
+  it('QuickMemo の署名の状態・保存・送れないターミナルを明記している', () => {
+    assert.match(quickMemoHtml, /Apple Developer ID で署名していない/);
+    assert.match(quickMemoHtml, /初期設定では保存せず/);
+    assert.match(quickMemoHtml, /見落とすこともある/);
+    assert.match(quickMemoHtml, /Terminal\.app<\/th><td>タブごと<\/td><td>クリップボードにコピー/);
+  });
+
   it('各アプリページから GitHub リポジトリへ導線がある', () => {
     assert.ok(tsumugiHtml.includes('https://github.com/HR0101/Tsumugi'));
     assert.ok(busTimeHtml.includes('https://github.com/HR0101/BusTimeApp'));
     assert.ok(subghostHtml.includes('https://github.com/HR0101/subghost'));
+    assert.ok(quickMemoHtml.includes('https://github.com/HR0101/QuickMemo'));
     assert.ok(arkHtml.includes('https://github.com/HR0101/ArkServer'));
     assert.ok(arkHtml.includes('https://github.com/HR0101/VideoPlayer'));
   });
 
   it('アプリ専用の OGP 画像が生成される', async () => {
-    for (const path of ['/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver']) {
+    for (const path of ['/apps/tsumugi', '/apps/subghost', '/apps/quickmemo', '/apps/ekihub', '/apps/arkserver']) {
       const response = await fetch(`${BASE_URL}${path}/opengraph-image`);
       assert.equal(response.status, 200, `${path} の OGP 画像が返りません`);
       assert.equal(response.headers.get('content-type'), 'image/png');
@@ -591,20 +618,21 @@ describe('アプリ専用ページ', () => {
 
   it('sitemap にすべてのアプリページが登録される', async () => {
     const xml = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
-    for (const path of ['/apps/bustimeapp', '/apps/bustimeapp/app', '/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver', '/apps/others', '/games']) {
+    for (const path of ['/apps/bustimeapp', '/apps/bustimeapp/app', '/apps/tsumugi', '/apps/subghost', '/apps/quickmemo', '/apps/ekihub', '/apps/arkserver', '/apps/others', '/games']) {
       assert.ok(xml.includes(path), `${path} が sitemap にありません`);
     }
   });
 
   it('トップページから各アプリページへ遷移できる', () => {
-    for (const path of ['/apps/bustimeapp', '/apps/tsumugi', '/apps/subghost', '/apps/ekihub', '/apps/arkserver']) {
+    for (const path of ['/apps/bustimeapp', '/apps/tsumugi', '/apps/subghost', '/apps/quickmemo', '/apps/ekihub', '/apps/arkserver']) {
       assert.ok(homePageHtml.includes(path), `${path} へのリンクがありません`);
     }
   });
 
   it('紹介ページの末尾から次の紹介ページへ進める', () => {
-    // Subghost → BusTimeApp → Ark Server → Tsumugi の順に並ぶ（apps.ts の掲載順）
-    assert.match(subghostHtml, /aria-label="次のプロダクト"[\s\S]*?href="\/apps\/bustimeapp"/);
+    // Subghost → QuickMemo → BusTimeApp → Ark Server → Tsumugi の順に並ぶ（apps.ts の掲載順）
+    assert.match(subghostHtml, /aria-label="次のプロダクト"[\s\S]*?href="\/apps\/quickmemo"/);
+    assert.match(quickMemoHtml, /aria-label="次のプロダクト"[\s\S]*?href="\/apps\/bustimeapp"/);
     assert.match(busTimeHtml, /aria-label="次のプロダクト"[\s\S]*?href="\/apps\/arkserver"/);
     assert.match(arkHtml, /aria-label="次のプロダクト"[\s\S]*?href="\/apps\/tsumugi"/);
   });

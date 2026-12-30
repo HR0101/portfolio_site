@@ -14,6 +14,7 @@ import {
   NotebookPen,
   Radar,
   Server,
+  StickyNote,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -21,7 +22,7 @@ import {
 export type AppPlatform = 'ios' | 'macos' | 'both';
 
 // ホームの「画面を表示」で開く場面の名前．色は WorkPreviewDialog.module.css，並べ方は sections/appScenes で決める
-export type AppScene = 'subghost' | 'bustimeapp' | 'fomura' | 'arkserver' | 'teledeck' | 'tsumugi';
+export type AppScene = 'subghost' | 'quickmemo' | 'bustimeapp' | 'fomura' | 'arkserver' | 'teledeck' | 'tsumugi';
 
 // GitHub 上のリポジトリへの参照
 export interface AppRepository {
@@ -97,6 +98,27 @@ export const SWIFT_APPS: SwiftApp[] = [
     featured: true,
     repositories: [{ name: 'subghost' }],
     detailHref: '/apps/subghost',
+  },
+  {
+    name: 'QuickMemo',
+    platform: 'macos',
+    tagline: 'ターミナルのタブごとに開く，AI CLI のためのメモアプリ',
+    summary: 'Claude Code や Codex CLI の横にメモを置き，頼みたいことを書きためます．ショートカットを押すたびに，指示が上から1件ずつ元のタブに入ります．',
+    description:
+      'ターミナルのタブごとに専用のメモを開き，AI への指示を1件ずつ送れます．送った項目には完了の印が付き，タブを切り替えるとメモも入れ替わります．メニューバーに常駐し，付箋や黒板など8種類のテーマ，Markdown の閲覧モード，保存ファイルの暗号化を備えています．',
+    tags: ['AppKit', 'SwiftUI', 'macOS 13+', 'Markdown'],
+    year: '2026',
+    icon: StickyNote,
+    // アプリ本体にはアイコンがないため，このサイトの紹介用に描いたもの
+    imageSrc: '/projects/quickmemo.webp',
+    scene: 'quickmemo',
+    screenshotSrc: '/projects/quickmemo-screens/lineup.webp',
+    screenshotSize: { width: 840, height: 524 },
+    screenshotAlt: 'QuickMemoの付箋のメモ．ログインの修正の3項目が並び，1つに完了の印が付いている',
+    gradient: 'from-amber-200 to-yellow-400',
+    featured: true,
+    repositories: [{ name: 'QuickMemo' }],
+    detailHref: '/apps/quickmemo',
   },
   {
     name: 'BusTimeApp',

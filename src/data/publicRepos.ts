@@ -1,4 +1,4 @@
-// 生成日：2026-11-09．docs/references/source-readmes/public-repos.json の公開リポジトリ名だけを転記．
+// 生成日：2026-11-09（QuickMemo は 2026-12-30 に追加）．docs/references/source-readmes/public-repos.json の公開リポジトリ名だけを転記．
 export const PUBLIC_REPOSITORY_NAMES: readonly string[] = [
   'portfolio_site',
   'ghostty-config',
@@ -54,4 +54,5 @@ export const PUBLIC_REPOSITORY_NAMES: readonly string[] = [
   'BusTime',
   'webpro_06',
   'webpro_assign',
+  'QuickMemo',
 ];
