@@ -1,7 +1,6 @@
 .root { margin-top:clamp(64px, 8vw, 104px); scroll-margin-top:80px; color:var(--site-ink); }
-.heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:clamp(24px, 3vw, 40px); }
+.heading { margin-bottom:clamp(24px, 3vw, 40px); }
 .heading h3 { font-size:clamp(19px, 2vw, 25px); font-weight:600; }
-.heading p { color:var(--site-muted); font-size:13px; line-height:1.7; }
 
 .groups { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.7fr); gap:24px 32px; }
 .group h4 { margin:0 0 6px; font-size:15px; font-weight:600; }
@@ -35,8 +34,6 @@
   .group:last-child { grid-column:1 / -1; }
 }
 @media (max-width:600px) {
-  .heading { display:block; }
-  .heading p { margin-top:6px; }
   .groups { grid-template-columns:minmax(0,1fr); gap:16px; }
   .group h4 { margin-bottom:2px; }
   .example { grid-template-columns:52px minmax(0,1fr); align-items:start; gap:4px 16px; margin-top:16px; padding-top:24px; }

@@ -11,30 +11,33 @@ export interface DevLogEntry {
   };
 }
 
-// このサイトで実際に変更した内容を，新しい順に3件掲載する。
+// 作品に実際に加えた変更を，新しい順に3件掲載する．日付（日本時間）と内容は，公開リポジトリの履歴と App Store で確かめたものだけを書く．
 export const devLog: readonly DevLogEntry[] = [
   {
-    id: 'appOverview',
-    date: '2026-12-13',
-    title: '作品紹介を短く，読みやすく',
-    change: '主なアプリの紹介を，どんなときにどう使うかがわかる短い文章にまとめました．',
-    benefit: '作品を切り替えても，対応 OS や使った技術を同じ位置で確認できます．',
-    link: { href: '/#projects', label: 'アプリを選ぶ' },
+    // HR0101/QuickMemo v0.14.0（#74）
+    id: 'quickMemoSkill',
+    date: '2026-12-30',
+    title: 'QuickMemo のメモを，AI に読ませる',
+    change: 'スキルを入れておくと，Claude Code に「メモを見て」と頼むだけで，そのタブのメモを読むようにしました．',
+    benefit: '書きためた指示を，貼り付けずに渡せます．',
+    link: { href: '/apps/quickmemo', label: 'QuickMemo の紹介へ' },
   },
   {
-    id: 'tokyoLight',
-    date: '2026-12-12',
-    title: '東京の時間に合わせて光を変える',
-    change: '東京の時刻に合わせて，水面に映る光と時計の文字色が変わるようにしました．',
-    benefit: '東京の時計を開くと，朝から夜までの光と雨の強さを試せます．',
-    link: { href: '/#hero', label: '時計のあるトップへ' },
+    // HR0101/subghost #32
+    id: 'subghostPrivacy',
+    date: '2026-12-28',
+    title: '画面共有中は，Subghost の本文を隠す',
+    change: '画面の共有・収録中とカメラの使用中は，本文とセッション名を自動で隠し，終わると元に戻すようにしました．',
+    benefit: 'API キーやパスワードなど，形や項目名から分かる機密情報は，いつも伏せ字になります．',
+    link: { href: '/apps/subghost', label: 'Subghost の紹介へ' },
   },
   {
-    id: 'skillExamples',
-    date: '2026-12-12',
-    title: '使った技術と作品をつなぐ',
-    change: 'ウィジェットに次の便を出すときは WidgetKit，筋トレの姿勢を読み取るときは MediaPipe を使っています．',
-    benefit: '技術名から，その技術が実際に役立つ場面をたどれます．',
-    link: { href: '/#skill-examples', label: '使用例を見る' },
+    // App Store の公開日（apps.ts の appStoreUrl）
+    id: 'busTimeAppStore',
+    date: '2026-12-06',
+    title: 'BusTimeApp を App Store で公開',
+    change: '「コロンブスバスタイムテーブル」の名前で，無料で配信を始めました．',
+    benefit: 'App Store から，iPhone にそのまま入れて使えます．',
+    link: { href: '/apps/bustimeapp', label: 'BusTimeApp の紹介へ' },
   },
 ];

@@ -52,6 +52,7 @@ const SKILLS: readonly SkillSpec[] = [
     sub: 'Arduino',
     description: '赤外線の同期信号で，最大 5 台が輪唱する合奏システムをつくりました．',
     evidence: '組込み開発・低レイヤプログラミング・電子工作',
+    link: { label: 'hackathon_42', href: `${siteConfig.githubUrl}/hackathon_42` },
     lab: 'hardware',
   },
 ];

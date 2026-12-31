@@ -45,6 +45,9 @@
   display: flex;
 }
 
+/* 「つ」の字の左の余白ぶん寄せて，下の説明文と画面の列に左端をそろえる */
+.headerCard :global(.portfolio-section-heading) h2 { margin-inline-start: -.063em; }
+
 /* ===== 横に並ぶ実画面 =====
    端末の高さをそろえず，下端を同じ路面に立てる．左端は本文の左端に合わせ，右は画面の外まで続ける． */
 .lineupStage {
@@ -293,23 +296,25 @@
   min-width: 0;
 }
 
+/* 行の文字と下端がそろうよう，印は文字の行の中に置く（flex にすると，印の下端が行の基準になる） */
 .othersLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: inline-block;
   min-width: 44px;
-  min-height: 44px;
   color: var(--site-ink);
   font-size: 12px;
   font-weight: 600;
+  line-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
   white-space: nowrap;
 }
 
 .othersIcon {
+  display: inline;
   width: 13px;
   height: 13px;
+  margin-inline-end: 4px;
+  vertical-align: -2px;
 }
 
 @media (max-width: 768px) {

@@ -47,7 +47,7 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     tagline: '次のバスが出るまでの時間を，ホーム画面で確認できます．',
     sideScreens: ['/projects/bustimeapp-screens/night.webp', '/projects/bustimeapp-screens/timetable.webp'],
     iconSrc: '/projects/bustimeapp.webp',
-    screenshotSrc: '/projects/bustimeapp-screens/next-bus.webp',
+    screenshotSrc: '/projects/bustimeapp-screens/morning.webp',
     screenshotAlt: 'BusTimeApp で次に乗れるバスを案内している画面',
     kind: 'phone',
     detailHref: '/apps/bustimeapp',

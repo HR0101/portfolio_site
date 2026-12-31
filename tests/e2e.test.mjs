@@ -77,7 +77,7 @@ after(() => {
 
 describe('トップページの基本構造', () => {
   it('最初の代表作品の画像を初期 HTML から高優先度で取得できる', () => {
-    const tags = homePageHtml.match(/<(?:img|link)\b[^>]*next-bus\.webp[^>]*>/gi) ?? [];
+    const tags = homePageHtml.match(/<(?:img|link)\b[^>]*morning\.webp[^>]*>/gi) ?? [];
     const preload = tags.find(tag => /^<link\b/i.test(tag) && /rel="preload"/i.test(tag));
     const image = tags.find(tag => /^<img\b/i.test(tag));
     assert.match(preload ?? '', /fetchpriority="high"/i);
@@ -86,9 +86,9 @@ describe('トップページの基本構造', () => {
   });
 
   it('BusTimeApp・Tsumugi の見どころ各4項目が定義され，初期 HTML には比較展示を出さずダイアログから開ける', async () => {
-    // 初期 HTML のステージは代表アプリ（Subghost）の概要表示から始まり，詳細プレビューはダイアログ押下時に読み込む
+    // 初期 HTML のステージは先頭のアプリ（BusTimeApp）の説明から始まり，詳細プレビューはダイアログ押下時に読み込む
     assert.ok(!homePageHtml.includes('data-testid="app-focus-BusTimeApp"'));
-    assert.ok(homePageHtml.includes('概要を表示'));
+    assert.ok(homePageHtml.includes('画面を表示'));
     const [appsSource, panelSource] = await Promise.all([
       readFile(new URL('../src/data/apps.ts', import.meta.url), 'utf8'),
       readFile(new URL('../src/sections/AppVisualPanel.tsx', import.meta.url), 'utf8'),
@@ -108,11 +108,13 @@ describe('トップページの基本構造', () => {
     const section = homePageHtml.match(/id="skill-examples"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.doesNotMatch(section, /<canvas\b/);
     const buttons = section.match(/<button\b[^>]*data-skill-technology="[^"]+"[^>]*>/g) ?? [];
-    assert.equal(buttons.length, 15);
+    assert.equal(buttons.length, 11);
+    // 上の大きな一覧に出ている技術は，選択欄に重ねて出さない
+    assert.doesNotMatch(section, /data-skill-technology="(?:SwiftUI|React \/ Next\.js|Python|C \/ Arduino)"/);
     const selected = buttons.filter(button => button.includes('aria-pressed="true"'));
     assert.equal(selected.length, 1);
-    assert.match(selected[0], /data-skill-technology="SwiftUI"/);
-    assert.deepEqual(section.match(/data-skill-example="[^"]+"/g), ['data-skill-example="SwiftUI"']);
+    assert.match(selected[0], /data-skill-technology="WidgetKit"/);
+    assert.deepEqual(section.match(/data-skill-example="[^"]+"/g), ['data-skill-example="WidgetKit"']);
     const panelId = section.match(/<div id="([^"]+)"[^>]*data-skill-example=/)?.[1];
     assert.ok(panelId && buttons.every(button => button.includes(`aria-controls="${panelId}"`)));
   });
@@ -185,7 +187,6 @@ describe('トップページの基本構造', () => {
     }
     const devLog = homePageHtml.match(/<section[^>]+data-testid="dev-log"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.ok(devLog.includes('最近の制作記録'));
-    assert.ok(devLog.includes('手動で更新しています'));
     assert.equal((devLog.match(/<time\b/g) ?? []).length, 3);
     for (const { title } of devLogEntries) {
       assert.ok(devLog.includes(title));
@@ -233,12 +234,12 @@ describe('トップページの基本構造', () => {
     assert.equal(h1Count, 1);
   });
 
-  it('Hero の作品ショーケース・東京天気/時間帯コントロールと，自己紹介の 4 領域カードが初期の HTML に含まれる', () => {
+  it('Hero の作品ショーケース・東京天気/時間帯コントロールと，自己紹介の 3 項目が初期の HTML に含まれる', () => {
     assert.ok(homePageHtml.includes('data-testid="hero-live-showcase"'), 'Hero に代表作品ショーケースがありません');
     assert.ok(homePageHtml.includes('data-testid="world-atmosphere-controls"'), 'Hero に時間帯・雨量コントロールがありません');
     assert.doesNotMatch(homePageHtml, /id="rail-(?:windows|car)"/);
     assert.doesNotMatch(homePageHtml, /<mark\b|cobalt-highlight/);
-    for (const title of ['情報系の学生', 'iOS / macOSアプリ開発', '組込み・電子工作', 'Web とゲーム']) {
+    for (const title of ['iOS / macOSアプリ開発', '組込み・電子工作', 'Web とゲーム']) {
       assert.ok(homePageHtml.includes(title), `自己紹介のカード「${title}」が初期のHTMLにありません`);
     }
   });
@@ -326,13 +327,13 @@ describe('アプリカタログ', () => {
 
   // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（トップのアイコンの壁に並ぶ）
   const WALL_APP_NAMES = [
-    'Subghost',
-    'QuickMemo',
     'BusTimeApp',
-    'Fomura',
     'Ark Server × VideoPlayer',
-    'TeleDeck',
     'Tsumugi',
+    'QuickMemo',
+    'Fomura',
+    'TeleDeck',
+    'Subghost',
   ];
   // アイコンの素材がないもの（トップには並べず，/apps/others でまとめて紹介する）
   const OTHER_APP_NAMES = [
@@ -390,18 +391,18 @@ describe('アプリカタログ', () => {
     }
   });
 
-  it('アイコンの壁が 7 本ぶんのタブを掲載順に並べ，最初のパネルとその他の 11 本を出している', () => {
+  it('アイコンの壁が 7 本ぶんのタブを実画面の順に並べ，最初のパネルとその他の 11 本を出している', () => {
     const wallStart = homePageHtml.indexOf('data-testid="apps-wall"');
     const othersStart = homePageHtml.indexOf('data-testid="other-apps-list"');
     assert.ok(wallStart >= 0 && othersStart > wallStart);
     const wallHtml = homePageHtml.slice(wallStart, othersStart);
 
-    // タブリストに 7 本が apps.ts の掲載順で並ぶ
+    // タブリストの 7 本は，上に流れる実画面で最初に出てくる順（apps.ts の WALL_ORDER）に並ぶ
     const tabNames = [...wallHtml.matchAll(/<button\b[^>]*>/g)]
       .filter((match) => match[0].includes('role="tab"'))
       .map((match) => match[0].match(/aria-label="([^"]+)"/)?.[1]);
     assert.deepEqual(tabNames, WALL_APP_NAMES);
-    // 初期選択中のパネル（先頭の Subghost）が描画されている
+    // 初期選択中のパネル（先頭の BusTimeApp）が描画されている
     assert.equal((wallHtml.match(/data-app-tile="/g) ?? []).length, 1);
     assert.ok(wallHtml.includes(`data-app-tile="${WALL_APP_NAMES[0]}"`));
     // アイコンのないアプリは，壁のタブにも選択パネルにも並ばない

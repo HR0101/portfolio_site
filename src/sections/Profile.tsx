@@ -118,7 +118,6 @@ export function Profile() {
             <SurfaceCard variant="float" className={styles.timeline}>
               <Reveal variant="up">
                 <h3>開発の軌跡</h3>
-                <p className={styles.timelineDescription}>スクロールに合わせて，これまでにつくってきたアプリの流れをたどれます．</p>
               </Reveal>
               <ScrollTimeline />
             </SurfaceCard>

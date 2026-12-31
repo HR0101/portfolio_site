@@ -116,6 +116,7 @@ spacing:
 
   値は `src/lib/animations/puddle.ts` の `PUDDLE_SCENES`．変えたら，背景の上の文字が 4.5:1 以上あるかを画面の画素で測り直します．
 - ホームでは作品の画面と名前を主役にします．作品の切り替えや技術名の選択には下線を使い，本文に色帯を敷きません．
+- 開発の軌跡では，文章を最初から見せます．スクロールで進めるのは線と点だけです．「スクロールに合わせて…たどれます」のような仕組みの説明は添えません．横に送れることを伝える案内など，操作に必要なものは残します．
 - **言葉の原則**: 抽象的なキャッチコピーは置かず，GitHub の実績・公開作品・実画面・検証済みの技術事実のみで語ります．日本語 UI の句読点は全角の **`，` と `．`** に統一します（各アプリ固有ページで既存の表記方針がある箇所を除く）．
 
 ---
@@ -171,7 +172,7 @@ spacing:
 - **フォントファミリー（外部 CDN 非依存・OS 純正＋`public/fonts/` 同梱ローカル Web フォント）**:
   - **Sans (`--font-sans`，[globals.css](src/app/globals.css))**: `-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif`
   - **Mono (`--font-mono`，[globals.css](src/app/globals.css))**: `ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Courier New', monospace`
-  - **ホーム同梱 Web フォント（[public/fonts/](public/fonts) + [home.css](src/app/home.css)）**: 外部配信元を使わず `public/fonts/` に同梱した `.woff2`（`space-grotesk.woff2` `300 700`・`geist-mono.woff2` `100 900`・`zen-headings.woff2` `700`，各 OFL ライセンス同梱）を `@font-face` で読み込み，`.puddle-content-flow` 内の `--font-display`（`'Space Grotesk', var(--font-sans)`），`--font-mono`（`'Geist Mono', ui-monospace, monospace`），セクション見出し `h2`（`'Space Grotesk', 'Zen Kaku Gothic New', var(--font-sans)`）に適用します．
+  - **ホーム同梱 Web フォント（[public/fonts/](public/fonts) + [home.css](src/app/home.css)）**: 外部配信元を使わず `public/fonts/` に同梱した `.woff2`（`space-grotesk.woff2` `300 700`・`geist-mono.woff2` `100 900`・`zen-headings.woff2` `700`，各 OFL ライセンス同梱）を `@font-face` で読み込み，`.puddle-content-flow` 内の `--font-display`（`'Space Grotesk', var(--font-sans)`），`--font-mono`（`'Geist Mono', ui-monospace, monospace`），セクション見出し `h2`（`'Space Grotesk', 'Zen Kaku Gothic New', var(--font-sans)`）に適用します．元の書体には仮名の詰め情報がないので，`zen-headings.woff2` には字面の余白から作った `palt` を足してあります（作り方は `public/fonts/README.md`）．
 - **サイズ・太さ階層**（本文 `17px / 400` 基準・見出し `600`〜`700`・補助要素 `500`）:
   - ホームの H1 は RyutoWordmark の SVG と読み上げ用の名前を組み合わせます．
   - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600`（ホーム `.puddle-content-flow` は `700`） / `line-height: 1.1`（ホームは `1.23`） / `letter-spacing: -0.025em`（ホームは `-0.035em`）

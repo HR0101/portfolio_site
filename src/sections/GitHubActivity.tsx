@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   ArrowUpRight,
 } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
@@ -71,7 +70,6 @@ const NOTICE_EXIT_MS = 160;
 const CONTRIBUTION_ENTER_RATIO = 0.32;
 const SKELETON_WEEK_COUNT = 52;
 const SKELETON_DAY_COUNT = 7;
-const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 const snapshotDate = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric',
 }).format(new Date(githubSnapshot.generatedAt));
@@ -324,9 +322,6 @@ export function GitHubActivity() {
             title="GitHub"
             size="display"
             align="start"
-            description={STATIC_EXPORT
-              ? `GitHub で公開している開発の記録です．言語の割合は${snapshotDate}に取得した情報を含みます．`
-              : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリの言語と，直近 1 年の貢献を取得して表示しています．`}
           />
           {latest && (
             <p className={devLogStyles.latest}>
@@ -341,27 +336,18 @@ export function GitHubActivity() {
               basis={codeLanguages ? 'bytes' : 'repos'}
               asOf={codeLanguages ? languagesAt : undefined}
             />
+            {/* 最新の値を取れなかったときだけ，いつのデータかを添える */}
+            <div className={devLogStyles.noticeSlot} data-open={noticeVisible}>
+              <div>
+                {noticeStatus && (
+                  <p className={devLogStyles.notice} role="status">
+                    取得できなかった分は，{snapshotDate}に保存したデータです．
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         </SurfaceCard>
-
-        {/* API 接続状態の通知バナー */}
-        <div className={devLogStyles.noticeSlot} data-open={noticeVisible}>
-          <div>
-            {noticeStatus && (
-              <div
-                className={`${devLogStyles.notice} glass-dense flex items-start gap-3 p-4 text-subtle dark:text-night-subtle`}
-                role="status"
-              >
-                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-                <p className="text-sm leading-relaxed">
-                  GitHub API に接続できないため（
-                  {noticeStatus === 'rate_limited' ? 'レート制限' : 'オフライン'}
-                  ），取得できない箇所には保存済みの実在データを表示しています．
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
 
         {/* Contribution Graph（草） */}
         <div
@@ -544,7 +530,6 @@ export function GitHubActivity() {
         >
           <header className={devLogStyles.heading}>
             <h3 id="dev-log-heading" className="ink-tier-100">最近の制作記録</h3>
-            <p className="ink-tier-60">手動で更新しています</p>
           </header>
           <ol className={devLogStyles.list}>
             {devLog.map((entry) => (
@@ -566,7 +551,7 @@ export function GitHubActivity() {
         </SurfaceCard>
         )}
 
-        <div className={devLogStyles.repositoryLink}>
+        <SurfaceCard variant="float" className={devLogStyles.repositoryLink}>
           <a
             className="portfolio-text-link"
             href={`${siteConfig.githubUrl}?tab=repositories`}
@@ -578,7 +563,7 @@ export function GitHubActivity() {
             <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only">（新しいタブで開きます）</span>
           </a>
-        </div>
+        </SurfaceCard>
       </div>
     </section>
   );

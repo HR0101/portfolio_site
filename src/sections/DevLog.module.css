@@ -16,11 +16,6 @@
   font-weight: 700;
 }
 
-.heading p {
-  color: var(--site-muted);
-  font-size: 12px;
-}
-
 .list {
   margin: 0;
   padding: 0;
@@ -116,7 +111,7 @@
 .noticeSlot { display:grid; grid-template-rows:0fr; transition:grid-template-rows var(--dur-fast) var(--ease-out); }
 .noticeSlot[data-open='true'] { grid-template-rows:1fr; }
 .noticeSlot > div { min-height:0; overflow:hidden; }
-.notice { margin-bottom:32px; opacity:0; transform:translateY(-4px); transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+.notice { padding-top:12px; color:var(--site-muted); font-size:12px; line-height:1.7; text-wrap:balance; word-break:auto-phrase; opacity:0; transform:translateY(-4px); transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
 .noticeSlot[data-open='true'] .notice { opacity:1; transform:none; }
 .contributions { min-block-size:216px; --contrib-empty-line:rgb(27 31 36 / .16); }
 .contributions[data-fallback-empty='true'] { min-block-size:0; }
@@ -146,7 +141,7 @@
 /* 代わりの画像は自前の草より低い．画像の下に空きを残さない */
 .graphTile.fallbackTile { min-block-size:0; }
 /* 列の最小幅を 0 にして，グラフの幅で枠が広がるのを防ぐ（広がると，カードからはみ出して横スクロールもできない） */
-.contributionStage { display:grid; grid-template-columns:minmax(0, 1fr); min-block-size:204px; }
+.contributionStage { display:grid; grid-template-columns:minmax(0, 1fr); }
 .contributionSkeleton, .contributionWipe { grid-area:1 / 1; }
 .contributionSkeleton { display:flex; flex-direction:column; min-block-size:204px; padding-bottom:8px; pointer-events:none; }
 .skeletonSummary { width:184px; height:16px; margin-bottom:16px; border-radius:4px; background:color-mix(in srgb, var(--site-ink) 12%, transparent); }

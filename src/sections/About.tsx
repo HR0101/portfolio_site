@@ -6,7 +6,7 @@ import { GAME_WORKS, WEB_WORKS } from '../data/works';
 import styles from './About.module.css';
 
 interface DomainSpec {
-  id: 'learn' | 'apps' | 'hardware' | 'trust';
+  id: 'apps' | 'hardware' | 'trust';
   title: string;
   description: string;
   href: string;
@@ -14,13 +14,6 @@ interface DomainSpec {
 }
 
 const DOMAINS: readonly DomainSpec[] = [
-  {
-    id: 'learn',
-    title: '情報系の学生',
-    description: '大学で情報工学を学んでいます．',
-    href: '#profile',
-    linkLabel: 'プロフィール・経歴を見る',
-  },
   {
     id: 'apps',
     title: 'iOS / macOSアプリ開発',
@@ -46,7 +39,6 @@ const DOMAINS: readonly DomainSpec[] = [
 
 // 見出しの下の一文．句ごとに分けて，読点で自然に折り返す
 const ABOUT_STATEMENT: string[][] = [
-  ['情報系の学生として，'],
   ['ソフトウェアから'],
   ['ハードウェアまで', '幅広い開発に', '取り組んでいます．'],
 ];
