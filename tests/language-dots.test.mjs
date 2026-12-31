@@ -95,6 +95,8 @@ test('色は API の #rrggbb → GitHub の言語の色 → 既定の灰の順�
 test('件数の集計はリポジトリの主な言語を数え，言語の無いリポジトリ（空・Other）は数えない', () => {
   const amounts = countRepositoryLanguages([{ language: 'Python' }, { language: 'Swift' }, { language: 'Python' }, { language: '' }, { language: 'Other' }]);
   assert.deepEqual(amounts, [{ name: 'Python', size: 2 }, { name: 'Swift', size: 1 }]);
+  // フォークは自分で書いたものではないので，割合に入れない
+  assert.deepEqual(countRepositoryLanguages([{ language: 'Swift' }, { language: 'Ruby', fork: true }]), [{ name: 'Swift', size: 1 }]);
 });
 
 test('点の並びは言語ごとに続き，灯る遅れは列ごとに増えて 480ms で頭打ちになる', () => {

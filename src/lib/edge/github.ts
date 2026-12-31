@@ -20,6 +20,8 @@ export interface GitHubRepo {
   forksCount: number;
   updatedAt: string;
   topics: string[];
+  // フォークのときだけ付ける（言語の割合から除くため）
+  fork?: true;
 }
 // 公開リポジトリ（フォークを除く）全体の，言語ごとのコード量（GitHub の集計．バイト数）
 export interface GitHubLanguage {
@@ -56,6 +58,7 @@ interface RawRepo {
   forks_count?: number;
   updated_at?: string;
   topics?: string[];
+  fork?: boolean;
 }
 interface RawEvent {
   id: string;
@@ -79,6 +82,12 @@ async function request(options: Options, url: string, init: RequestInit = {}) {
     headers: { ...headers(options.token), ...init.headers },
     signal: AbortSignal.timeout(timeoutMs),
   });
+}
+
+// 公開情報は匿名でも読める．トークンが失効・無効（401）のときは，トークンを外してもう一度読む．
+async function requestPublic(options: Options, url: string) {
+  const response = await request(options, url);
+  return response.status === 401 && options.token ? request({ ...options, token: undefined }, url) : response;
 }
 
 function failureStatus(response: Response): GitHubStatus {
@@ -140,7 +149,7 @@ export async function getGitHubRepos(options: Options): Promise<{ repos: GitHubR
   try {
     const raw: RawRepo[] = [];
     for (let page = 1; page <= maxPages; page += 1) {
-      const response = await request(options, `https://api.github.com/users/${encodeURIComponent(options.username)}/repos?sort=updated&per_page=${reposPerPage}&page=${page}`);
+      const response = await requestPublic(options, `https://api.github.com/users/${encodeURIComponent(options.username)}/repos?sort=updated&per_page=${reposPerPage}&page=${page}`);
       if (!response.ok) {
         if (raw.length === 0) return fallback(failureStatus(response));
         break;
@@ -162,6 +171,7 @@ export async function getGitHubRepos(options: Options): Promise<{ repos: GitHubR
         stargazersCount: repo.stargazers_count ?? 0, forksCount: repo.forks_count ?? 0,
         updatedAt: repo.updated_at ?? new Date((options.now ?? Date.now)()).toISOString(),
         topics: repo.topics ?? [],
+        ...(repo.fork ? { fork: true as const } : {}),
       };
     });
     const languages = await getGitHubLanguages(options);
@@ -191,7 +201,7 @@ function describeEvent(event: RawEvent): string {
 export async function getGitHubActivity(options: Options): Promise<{ events: GitHubEvent[]; apiStatus: GitHubStatus }> {
   const fallback = (apiStatus: GitHubStatus) => ({ events: options.fallbackEvents ?? [], apiStatus });
   try {
-    const response = await request(options, `https://api.github.com/users/${encodeURIComponent(options.username)}/events/public?per_page=${eventsPerPage}`);
+    const response = await requestPublic(options, `https://api.github.com/users/${encodeURIComponent(options.username)}/events/public?per_page=${eventsPerPage}`);
     if (!response.ok) return fallback(failureStatus(response));
     const raw: RawEvent[] = await response.json();
     if (!Array.isArray(raw)) return fallback('offline');

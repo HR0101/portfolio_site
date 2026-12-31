@@ -138,6 +138,21 @@ test('トークンなしの草は通信せず no_token，公開 REST は匿名�
   }
 });
 
+test('トークンが失効していても，公開情報は匿名で取り直す', async () => {
+  for (const [handler] of handlers.slice(0, 2)) {
+    const sent = [];
+    const result = await handler({ ...options, fetch: async (url, init) => {
+      if (url === 'https://api.github.com/graphql') return new Response(null, { status: 401 });
+      sent.push(init.headers.Authorization);
+      return init.headers.Authorization ? new Response(null, { status: 401 }) : Response.json([]);
+    } });
+    assert.equal(result.apiStatus, 'success');
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1], undefined);
+    assert.equal(JSON.stringify(result).includes(options.token), false);
+  }
+});
+
 test('制限・認証失敗・通信失敗を 200 と apiStatus で返し，snapshot の形を保つ', async () => {
   for (const [handler, field] of handlers) {
     for (const [status, expected] of [[403, 'rate_limited'], [429, 'rate_limited'], [401, 'no_token'], [500, 'offline']]) {
