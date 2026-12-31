@@ -55,7 +55,6 @@ const problems = [
 // 実装で特に気をつけたところ
 const craftPoints = [
   {
-    number: '01 / PRIVACY',
     icon: Fingerprint,
     title: 'どこで処理するかを、選べる。',
     text:
@@ -63,7 +62,6 @@ const craftPoints = [
     tech: 'Foundation Models · Private Cloud Compute · ルールベース診断',
   },
   {
-    number: '02 / HONESTY',
     icon: ScanSearch,
     title: '断定しない、という設計。',
     text:
@@ -71,7 +69,6 @@ const craftPoints = [
     tech: '重み付き評価 · 判定不能項目の除外',
   },
   {
-    number: '03 / CONSISTENCY',
     icon: Palette,
     title: '織りのたとえを、隅々まで。',
     text:
@@ -110,7 +107,6 @@ export default function TsumugiPage() {
         <div className={styles.heroCloth} aria-hidden="true" />
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>SAVE, THEN UNDERSTAND</p>
           <div className={styles.appName} data-morph-title>
             <img data-morph-icon src="/projects/tsumugi.webp" alt="" width={36} height={36} loading="eager" />
             Tsumugi <span>for iPhone</span>
@@ -152,7 +148,6 @@ export default function TsumugiPage() {
       </header>
 
       <section className={styles.intro} aria-labelledby="tsumugi-problem">
-        <p className={styles.eyebrow}>COLLECTING IS THE EASY PART</p>
         <h2 data-product-enter id="tsumugi-problem">
           集めるのは、簡単になった。
           <br />
@@ -189,7 +184,6 @@ export default function TsumugiPage() {
 
       <section id="tsumugi-weave" className={styles.weaveSection} aria-labelledby="tsumugi-weave-heading">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>ONE ARTICLE, ONE FABRIC</p>
           <h2 data-product-enter id="tsumugi-weave-heading">
             この記事だけの、
             <br />
@@ -206,7 +200,6 @@ export default function TsumugiPage() {
 
       <section id="tsumugi-screens" className={styles.diagnosis} aria-labelledby="tsumugi-screens-heading">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>SHOW THE REASONING</p>
           <h2 data-product-enter id="tsumugi-screens-heading">
             結論より、
             <br />
@@ -247,7 +240,6 @@ export default function TsumugiPage() {
       </section>
 
       <section className={styles.halfLife} aria-labelledby="tsumugi-freshness-heading">
-        <p className={styles.eyebrow}>HOW INFORMATION FADES</p>
         <h2 data-product-enter id="tsumugi-freshness-heading">
           古びる速さは、
           <br />
@@ -273,16 +265,14 @@ export default function TsumugiPage() {
       </section>
 
       <section className={styles.craft} aria-labelledby="tsumugi-craft-heading">
-        <p className={styles.eyebrow}>THOUGHTFUL, INSIDE AND OUT</p>
         <h2 data-product-enter id="tsumugi-craft-heading">
           判断を預けるアプリだから、
           <br />
           <span>つくり方まで見せる。</span>
         </h2>
         <div className={styles.craftGrid}>
-          {craftPoints.map(({ number, icon: Icon, title, text, tech }) => (
-            <div key={number} data-product-enter>
-              <span className={styles.number}>{number}</span>
+          {craftPoints.map(({ icon: Icon, title, text, tech }) => (
+            <div key={title} data-product-enter>
               <h3>
                 <Icon size={22} aria-hidden="true" /> {title}
               </h3>

@@ -37,14 +37,6 @@
 .localNav a { padding-block: 10px; color: var(--muted); }
 .localNav span { font-size: 16px; font-weight: 650; }
 
-.eyebrow {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: .18em;
-  color: var(--muted);
-  margin-bottom: 22px;
-}
-
 /* ── ヒーロー ── */
 .hero {
   max-width: 1440px;
@@ -305,7 +297,7 @@
 
 /* ── 導入・作りこみ ── */
 .intro, .craft, .boundary { max-width: 1100px; margin: auto; padding: 100px 28px; }
-.intro > p:not(.eyebrow) { max-width: 660px; color: var(--muted); margin-top: 28px; }
+.intro > p { max-width: 660px; color: var(--muted); margin-top: 28px; }
 .threeColumns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 65px; }
 .threeColumns svg { color: var(--violet); margin-bottom: 22px; }
 .threeColumns h3 { font-size: 19px; margin-bottom: 14px; }
@@ -352,7 +344,6 @@
   scroll-margin-top: 72px;
 }
 .sectionHeading { text-align: center; }
-.flowSection .eyebrow { color: #98a0bb; }
 .flowSection h2 span { color: #9fd7ea; }
 .sectionHeading > p:last-child { color: #a9b0c6; margin-top: 26px; }
 
@@ -362,7 +353,7 @@
 .stateTable { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
 .stateTable caption { text-align: left; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
 .stateTable th, .stateTable td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.stateTable th { font-size: 11px; letter-spacing: .1em; color: var(--muted); font-weight: 650; }
+.stateTable th { font-size: 12px; color: var(--muted); font-weight: 650; }
 .stateTable td:first-child { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; }
 .stateTable td:last-child { color: var(--muted); }
 .badge {
@@ -427,8 +418,7 @@
 
 .craftGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; margin-top: 55px; }
 .craftGrid > div { border-top: 1px solid var(--line); padding-top: 26px; }
-.number { color: var(--muted); font-size: 11px; letter-spacing: .12em; }
-.craftGrid h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 24px 0 15px; }
+.craftGrid h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 16px; }
 .craftGrid h3 svg { color: var(--violet); flex: none; }
 .craftGrid p { color: var(--muted); font-size: 14px; }
 .craftCode {
@@ -452,11 +442,11 @@
 /* 明るい面の上でも沈まないよう，アイコンのように黒い面へ載せる */
 .closingGhost {
   display: inline-flex;
-  padding: 17px;
-  margin-bottom: 26px;
+  padding: 16px;
+  margin-bottom: 24px;
   border-radius: 22px;
   background: #0a0a12;
-  box-shadow: 0 16px 34px #171c3826, inset 0 0 30px #6f57d93d;
+  box-shadow: 0 16px 34px #171c3826;
 }
 .backLink { display: block; width: fit-content; margin: 24px auto 0; padding: 10px; color: var(--violet); font-size: 13px; }
 .finePrint { font-size: 11px; color: var(--muted); margin-top: 34px; }

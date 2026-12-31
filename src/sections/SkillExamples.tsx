@@ -68,7 +68,7 @@ export function SkillExamples() {
             ソースコードを見る<ArrowSwap size={15} /><span className="sr-only">（新しいタブで開きます）</span>
           </a>
         ) : (
-          <Link className={styles.link} href={selected.href}>紹介を見る<ArrowSwap size={15} /></Link>
+          <Link className={`${styles.link} quiet-link`} href={selected.href}>紹介を見る</Link>
         )}
       </div>
     </SurfaceCard>

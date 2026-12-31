@@ -59,12 +59,12 @@ export function ScrollTimeline() {
               </span>
             </span>
             <div className={styles.timelineCard}>
-              <p className={`${styles.timelinePeriod} text-xs font-mono tracking-widest`}>{milestone.period}</p>
+              <p className={`${styles.timelinePeriod} text-[13px] tabular-nums`}>{milestone.period}</p>
               <h4 className="mt-1 text-lg font-bold">{milestone.title}</h4>
               <p className={`${styles.milestoneDescription} mt-2 text-sm leading-relaxed text-subtle dark:text-night-subtle max-w-2xl`}>{milestone.description}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                 {milestone.apps.map((appName, appIndex) => (
-                  <span key={appName} className={`${styles.timelineTag} px-2.5 py-1 text-xs glass text-body dark:text-night-body`} style={{ '--tag-delay': `${staggerDelay(appIndex, { stepMs: TAG_STEP_MS })}ms` } as CSSProperties}>{appName}</span>
+                  <span key={appName} className={`${styles.timelineTag} text-[13px] font-medium`} style={{ '--tag-delay': `${staggerDelay(appIndex, { stepMs: TAG_STEP_MS })}ms` } as CSSProperties}>{appName}</span>
                 ))}
               </div>
             </div>

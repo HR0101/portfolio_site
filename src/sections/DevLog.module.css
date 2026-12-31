@@ -118,11 +118,11 @@
 .noticeSlot > div { min-height:0; overflow:hidden; }
 .notice { margin-bottom:32px; opacity:0; transform:translateY(-4px); transition:opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
 .noticeSlot[data-open='true'] .notice { opacity:1; transform:none; }
-.contributions { min-block-size:244px; --contrib-empty-line:rgb(27 31 36 / .16); }
+.contributions { min-block-size:216px; --contrib-empty-line:rgb(27 31 36 / .16); }
 .contributions[data-fallback-empty='true'] { min-block-size:0; }
 :global(.dark) .contributions { --contrib-empty-line:rgb(255 255 255 / .16); }
 /* 狭い画面では 52 週のグラフが横スクロール可能であることを伝える */
-.scrollHint { color:var(--site-muted); font-size:11px; letter-spacing:.02em; }
+.scrollHint { color:color-mix(in srgb, var(--site-ink) 80%, transparent); font-size:12px; }
 .scrollChartWrap { scrollbar-width:thin; }
 @media (max-width:767px) {
   .scrollChartWrap {
@@ -143,6 +143,8 @@
 .contributions img { mix-blend-mode:multiply; }
 :global(.dark) .contributions img { filter:invert(1) hue-rotate(180deg); mix-blend-mode:screen; }
 .graphTile { min-block-size:204px; }
+/* 代わりの画像は自前の草より低い．画像の下に空きを残さない */
+.graphTile.fallbackTile { min-block-size:0; }
 /* 列の最小幅を 0 にして，グラフの幅で枠が広がるのを防ぐ（広がると，カードからはみ出して横スクロールもできない） */
 .contributionStage { display:grid; grid-template-columns:minmax(0, 1fr); min-block-size:204px; }
 .contributionSkeleton, .contributionWipe { grid-area:1 / 1; }
@@ -150,7 +152,7 @@
 .skeletonSummary { width:184px; height:16px; margin-bottom:16px; border-radius:4px; background:color-mix(in srgb, var(--site-ink) 12%, transparent); }
 .skeletonGridWrap { display:flex; gap:3px; overflow:hidden; margin-top:17px; }
 .skeletonWeekdays { display:flex; flex-direction:column; gap:3px; width:23px; flex-shrink:0; }
-.skeletonWeekday { height:10px; font-size:10px; line-height:10px; color:var(--site-muted); opacity:.65; }
+.skeletonWeekday { height:10px; font-size:11px; line-height:10px; color:var(--site-muted); opacity:.65; }
 .skeletonWeeks { display:flex; gap:3px; flex:1; min-width:0; overflow:hidden; }
 .skeletonWeek { display:flex; flex-direction:column; gap:3px; flex-shrink:0; }
 .skeletonCell { display:block; width:10px; height:10px; border-radius:2px; background:color-mix(in srgb, var(--site-ink) 10%, transparent); }
@@ -177,7 +179,7 @@
 .tooltip::after { content:''; position:absolute; left:50%; bottom:-4px; width:8px; height:8px; background:var(--site-ink); transform:translateX(-50%) rotate(45deg); border-radius:1px; }
 .tooltipBody { position:relative; z-index:1; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border-radius:4px; background:var(--site-ink); color:var(--site-surface); font-size:11px; line-height:1.4; white-space:nowrap; box-shadow:0 10px 24px -14px rgb(0 0 0 / 45%); }
 .tooltipBody strong { font-weight:700; }
-.tooltipBody > span { opacity:.75; font-size:10px; }
+.tooltipBody > span { opacity:.75; font-size:11px; }
 @starting-style { .tooltip[data-open='true'] { opacity:0; transform:scale(.96); } }
 
 @media (hover:hover) and (pointer:fine) {
@@ -290,7 +292,6 @@
   .languageColumn { grid-column:2; grid-row:1 / span 2; align-self:end; }
   .logOpening .latest { grid-column:1; align-self:end; }
 }
-.logOpening :global(.reveal-line) { display:none; }
 /* 言語の割合：100 個の点（1 点＝1%）．列ごとに上から埋め，1 つの言語が左から右へ続く塊になる */
 .languages { margin:0; font:600 13px/1.5 var(--font-mono); color:var(--site-ink); }
 .languages figcaption { margin-bottom:12px; color:var(--site-muted); }
@@ -341,7 +342,7 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 4px 14px;
+  gap: 4px 16px;
   flex-wrap: wrap;
   margin: 24px 0;
   font-size: 13px;

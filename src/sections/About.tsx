@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ArrowDownRight } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { SWIFT_APPS } from '../data/apps';
@@ -18,7 +17,7 @@ const DOMAINS: readonly DomainSpec[] = [
   {
     id: 'learn',
     title: '情報系の学生',
-    description: '大学で情報工学を学びながら，授業の枠を超えて日々新しい技術を吸収しています．',
+    description: '大学で情報工学を学んでいます．',
     href: '#profile',
     linkLabel: 'プロフィール・経歴を見る',
   },
@@ -32,7 +31,7 @@ const DOMAINS: readonly DomainSpec[] = [
   {
     id: 'hardware',
     title: '組込み・電子工作',
-    description: 'C / Arduino を使ったハードウェア寄りの開発も好きで，ソフトとハードの両面から物事を考えます．',
+    description: 'C / Arduino を使ったハードウェア寄りの開発も好きです．',
     href: '#skills',
     linkLabel: '使っている技術へ',
   },
@@ -72,15 +71,14 @@ export function About() {
     <section id="about" data-testid="about-section" className={styles.section}>
       <div className={`max-w-[1120px] mx-auto px-6 ${styles.inner}`}>
         <SurfaceCard variant="float">
-          <SectionHeading label="03. About Me" title="自己紹介" align="start" descriptionContent={<AboutStatement />} />
+          <SectionHeading title="自己紹介" align="start" descriptionContent={<AboutStatement />} />
           <ul className={styles.list}>
             {DOMAINS.map((domain) => (
               <li key={domain.id} className={styles.item}>
                 <h3 className={`${styles.title} ink-tier-100`}>{domain.title}</h3>
                 <p className={`${styles.description} ink-tier-78`}>{domain.description}</p>
-                <Link href={domain.href} className={`${styles.link} press-effect`}>
-                  <span>{domain.linkLabel}</span>
-                  <ArrowDownRight size={15} aria-hidden="true" />
+                <Link href={domain.href} className={`${styles.link} quiet-link press-effect`}>
+                  {domain.linkLabel}
                 </Link>
               </li>
             ))}

@@ -17,7 +17,6 @@ import { MotionTabs } from '../../../components/MotionTabs';
 interface TourScreen {
   id: string;
   tab: string;
-  step: string;
   icon: LucideIcon;
   title: string;
   copy: string;
@@ -34,7 +33,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'input',
     tab: '駅を入れる',
-    step: '01 / INPUT',
     icon: Users,
     title: '集まる人の最寄駅を，並べるだけ．',
     copy: '最寄駅を2つ以上入れて「中心駅を検索する」を押します．駅名は入れはじめると候補が出るので，正式名称を覚えていなくても大丈夫です．',
@@ -50,7 +48,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'result',
     tab: '中心駅が出る',
-    step: '02 / ANSWER',
     icon: Sparkles,
     title: '答えは1駅．根拠の数字と一緒に．',
     copy: '3人の最寄駅から提案されたのは豊洲でした．通っている路線と決め手になった数字の隣に，3人の駅との位置関係を地図で見せます．',
@@ -66,7 +63,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'times',
     tab: '全員の所要時間',
-    step: '03 / FAIRNESS',
     icon: BarChart3,
     title: '遠すぎる人がいないかを，バーで．',
     copy: 'メンバーごとの所要時間と運賃の目安を横棒で並べます．誰か1人だけが遠くないか，ひと目で確かめられます．',
@@ -82,7 +78,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'compare',
     tab: '候補を比べる',
-    step: '04 / COMPARE',
     icon: ListOrdered,
     title: '2番目，3番目の候補も，同じ物差しで．',
     copy: '上位8駅を，平均所要時間・時間のばらつき・平均運賃で並べた表です．行を選ぶと，その駅を基準にした結果へ切り替わります．',
@@ -98,7 +93,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'spots',
     tab: '周辺スポット',
-    step: '05 / AFTER',
     icon: MapPin,
     title: '決まったら，お店探しへ．',
     copy: '集合駅の近くのお店や公園を，カテゴリを選んで Google マップで探せます．駅が決まったあとの段取りまで，同じ画面から進めます．',
@@ -114,7 +108,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'live',
     tab: '運行情報',
-    step: '06 / LIVE',
     icon: TrainFront,
     title: '出かける前に，遅れも確かめる．',
     copy: '首都圏の ODPT 提供路線について，最新の運行情報を表示します．遅れや運行終了などの知らせがある路線を並べ，平常運転の路線はまとめて畳みます．',
@@ -211,7 +204,6 @@ export function ScreenTour() {
             className={styles.tourPanel}
           >
             <div className={styles.tourCopy}>
-              <span className={styles.tourStep}>{screen.step}</span>
               <h3>
                 <Icon size={24} aria-hidden="true" /> {screen.title}
               </h3>

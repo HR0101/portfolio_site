@@ -122,7 +122,6 @@ export function Projects() {
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headerCard}>
           <SectionHeading
-            label="01. Apps"
             title="つくったアプリ"
             count={SWIFT_APPS.length}
             size="display"
@@ -269,9 +268,8 @@ export function Projects() {
                 </button>
 
                 {activeApp.detailHref && (
-                  <Link href={activeApp.detailHref} className="press-effect">
+                  <Link href={activeApp.detailHref} className="quiet-link press-effect">
                     <span>詳しく見る</span>
-                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 )}
 
@@ -308,7 +306,6 @@ export function Projects() {
             <h3 className={styles.othersTitle}>そのほかの {OTHER_APPS.length} 本</h3>
             <Link href={OTHER_APPS_PATH} className={styles.othersMore}>
               一覧ページを見る
-              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
           <ul className={styles.othersList}>

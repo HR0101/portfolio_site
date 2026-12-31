@@ -24,7 +24,7 @@
   grid-template-columns: minmax(0, 1fr) clamp(260px, 24vw, 340px);
   align-items: end;
   gap: 16px clamp(24px, 4vw, 72px);
-  padding-block: clamp(14px, 1.8vw, 26px) clamp(16px, 2vw, 30px);
+  padding-block: clamp(16px, 1.8vw, 24px) clamp(16px, 2vw, 28px);
 }
 
 .name {
@@ -54,7 +54,7 @@
 }
 
 .evidence {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--site-muted);
   font-size: 13px;
   line-height: 1.7;

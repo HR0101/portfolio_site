@@ -31,7 +31,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     period: '2025.11 – 12',
     title: '「遊べるUI」に挑戦',
     description:
-      'レコード風の UI で遊ぶイントロクイズや，トレーニング記録アプリを制作．体験そのものを設計する意識が芽生えました．',
+      'レコード風の UI で遊ぶイントロクイズや，トレーニング記録アプリを制作．',
     apps: ['IntroDon', 'GymRoutineApp'],
   },
   {

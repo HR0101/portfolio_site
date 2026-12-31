@@ -80,15 +80,14 @@
 .eyebrowDark {
   /* 少し傾けたシール */
   width: fit-content;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border: var(--outline);
   border-radius: 6px;
   background: var(--accent);
   box-shadow: 3px 3px 0 var(--ink);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
   transform: rotate(-2deg);
 }
 
@@ -385,9 +384,7 @@
   overflow: hidden;
   background: #fff;
   box-shadow: var(--pop);
-  animation:
-    floatIn 0.9s var(--ease-out) 1.1s both,
-    floatBob 6s ease-in-out 2s infinite;
+  animation: floatIn 0.9s var(--ease-out) 1.1s both;
 }
 
 .heroFloat img {
@@ -415,12 +412,6 @@
   from {
     opacity: 0;
     transform: translateY(24px) scale(0.94);
-  }
-}
-
-@keyframes floatBob {
-  50% {
-    transform: translateY(-8px);
   }
 }
 
@@ -513,15 +504,7 @@
   }
 }
 
-.tourStep {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-}
-
 .tourCopy h3 {
-  margin-top: 12px;
   display: flex;
   align-items: flex-start;
   gap: 10px;

@@ -286,12 +286,9 @@
 .stats[data-entered='true'] .languageWords {
   animation: profile-row-in var(--dur-base) var(--ease-out) var(--profile-delay) both;
 }
-.closingArrow { display: inline-block; transition: transform var(--dur-fast) var(--ease-out); }
-.closing a:focus-visible .closingArrow { transform: translateY(3px); }
 @media (hover: hover) and (pointer: fine) {
   .handle:hover::after { transform: scaleX(1); }
   .textLink:hover { color: var(--site-ink); text-decoration-thickness: 2px; }
-  .closing a:hover .closingArrow { transform: translateY(3px); }
 }
 @keyframes profile-word-in { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes profile-support-in { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -311,12 +308,9 @@
   .stat :global(.digit-roll-track) { transition: none; }
   .handle::after { transition: opacity var(--dur-press) ease; transform: none; opacity: 0; }
   .handle:focus-visible::after { opacity: 1; }
-  .closingArrow { transition: none; }
-  .closing a:focus-visible .closingArrow { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .handle:hover::after { opacity: 1; }
-  .closing a:hover .closingArrow { transform: none; }
 }
 :global(html[data-motion-paused='true']) .section .identity :is(.wordMask > span, .handleText, .role),
 :global(html[data-motion-paused='true']) .section .row :is(dt, dd),
@@ -330,11 +324,8 @@
 :global(html[data-motion-paused='true']) .stat :global(.digit-roll-track) { transition: none; }
 :global(html[data-motion-paused='true']) .handle::after { transition: opacity var(--dur-press) ease; transform: none; opacity: 0; }
 :global(html[data-motion-paused='true']) .handle:focus-visible::after { opacity: 1; }
-:global(html[data-motion-paused='true']) .closingArrow { transition: none; }
-:global(html[data-motion-paused='true']) .closing a:focus-visible .closingArrow { transform: none; }
 @media (hover: hover) and (pointer: fine) {
   :global(html[data-motion-paused='true']) .handle:hover::after { opacity: 1; }
-  :global(html[data-motion-paused='true']) .closing a:hover .closingArrow { transform: none; }
 }
 .timelineLine { transition: none; }
 .timelineTip { transition: opacity var(--dur-fast) ease; }

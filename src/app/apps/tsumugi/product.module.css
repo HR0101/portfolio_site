@@ -37,14 +37,6 @@
 .localNav a { padding-block: 10px; color: #5c6a76; }
 .localNav span { font-size: 16px; font-weight: 650; }
 
-.eyebrow {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: .18em;
-  color: #675f51;
-  margin-bottom: 22px;
-}
-
 /* ── ヒーロー ── */
 .hero {
   position: relative;
@@ -136,7 +128,7 @@
 
 /* ── 導入 ── */
 .intro, .craft, .halfLife { max-width: 1100px; margin: auto; padding: 100px 28px; }
-.intro > p:not(.eyebrow) { max-width: 660px; color: var(--muted); margin-top: 28px; }
+.intro > p { max-width: 660px; color: var(--muted); margin-top: 28px; }
 .threeColumns {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -168,7 +160,6 @@
   display: block;
   font-size: 11px;
   font-weight: 650;
-  letter-spacing: .3em;
   color: var(--muted);
   margin-top: 18px;
 }
@@ -183,7 +174,6 @@
   scroll-margin-top: 72px;
 }
 .sectionHeading { text-align: center; }
-.weaveSection .eyebrow { color: #bdae94; }
 .weaveSection h2 span { color: #b9cbdd; }
 .sectionHeading > p:last-child { color: var(--muted); margin-top: 26px; }
 /* 布の区画は両テーマとも暗い面なので，明るい生成りを使う */
@@ -227,8 +217,7 @@
   align-items: center;
 }
 .diagPanel[hidden] { display: none; }
-.diagCopy .step { font-size: 11px; letter-spacing: .14em; color: var(--muted); }
-.diagCopy h3 { font-size: clamp(22px, 2.6vw, 30px); margin: 18px 0 20px; letter-spacing: -.03em; }
+.diagCopy h3 { font-size: clamp(22px, 2.6vw, 30px); margin: 0 0 20px; letter-spacing: -.03em; }
 .diagCopy > p { color: var(--muted); font-size: 15px; }
 .diagPoints { list-style: none; padding: 0; margin: 30px 0 0; }
 .diagPoints li {
@@ -266,8 +255,7 @@
 /* ── 作りこみ ── */
 .craftGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; margin-top: 55px; }
 .craftGrid > div { border-top: 1px solid var(--line); padding-top: 26px; }
-.number { color: #675f51; font-size: 11px; letter-spacing: .12em; }
-.craftGrid h3 { font-size: 19px; margin: 24px 0 15px; }
+.craftGrid h3 { font-size: 19px; margin: 0 0 16px; }
 .craftGrid p { color: var(--muted); font-size: 14px; }
 .tech { display: block; margin-top: 24px; font-size: 11px; color: var(--warp); }
 
@@ -291,7 +279,6 @@
   --weft: #d5aa63;
 }
 :global(.dark) .localNav a { color: #bdb3a2; }
-:global(.dark) .page .eyebrow, :global(.dark) .number { color: #b1a897; }
 :global(.dark) .primaryLink { background: #2f5578; color: #eef5fb; }
 :global(.dark) .primaryLink:hover { background: #3b6690; }
 :global(.dark) .heroCloth { opacity: .6; }
@@ -356,9 +343,9 @@
   border-radius: 20px;
 }
 .weaveMeters { display: flex; gap: 40px; }
-.meterLabel { display: block; font-size: 11px; letter-spacing: .12em; color: #bdae94; margin-bottom: 6px; }
+.meterLabel { display: block; font-size: 12px; color: #bdae94; margin-bottom: 6px; }
 .meterValue { font-size: clamp(36px, 4vw, 48px); font-weight: 300; letter-spacing: -.04em; line-height: 1; }
-.meterValue small { font-size: 13px; margin-left: 5px; font-weight: 400; }
+.meterValue small { font-size: 13px; margin-left: 4px; font-weight: 400; letter-spacing: normal; }
 .slider { display: block; margin-top: 26px; }
 .slider span { display: block; font-size: 12px; color: #c5bcab; margin-bottom: 10px; }
 .slider input { width: 100%; height: 26px; cursor: pointer; }
@@ -394,7 +381,7 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: 26px 24px 16px;
+  padding: 24px 24px 16px;
 }
 .topicRow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .topicRow button {
@@ -417,13 +404,22 @@
 /* ダークの --warp は明るい藍なので，文字は濃い墨にする */
 :global(.dark) .topicRow button[aria-pressed='true'] { color: #221f1a; }
 .chartSvg { display: block; width: 100%; height: auto; }
+.chartNarrow { display: none; }
 .chartGrid { stroke: var(--line); stroke-width: 1; }
-.chartTick { fill: var(--muted); font-size: 11px; }
+.chartTick { fill: var(--muted); font-size: 14px; }
 .chartMarker { stroke: var(--weft); stroke-width: 1; stroke-dasharray: 3 4; }
 .chartCurve { fill: none; stroke: var(--warp); stroke-width: 2.5; stroke-linecap: round; }
 .chartDot { fill: var(--weft); transition: opacity var(--dur-slow) ease; }
-.chartCallout { fill: var(--text); font-size: 13px; font-weight: 650; transition: opacity var(--dur-slow) ease; }
-.chartAxisNote { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
+.chartCallout { fill: var(--text); font-size: 16px; font-weight: 650; transition: opacity var(--dur-slow) ease; }
+/* 狭い画面では縮んでも 11px 以上に見えるよう，別の寸法の図（280 単位の幅）に差し替える */
+@media (max-width: 600px) {
+  .chartCard { padding: 20px 16px 16px; }
+  .chartWide { display: none; }
+  .chartNarrow { display: block; }
+  .chartNarrow .chartTick { font-size: 13px; }
+  .chartNarrow .chartCallout { font-size: 14px; }
+}
+.chartAxisNote { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
 
 /* 作りこみカードの見出しにもアイコンを添える */
 .craftGrid h3 { display: flex; align-items: center; gap: 10px; }
@@ -432,9 +428,8 @@
 /* ── そのほかの画面（横に流せるストリップ） ── */
 .stripBlock { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 42px; }
 .stripHeading {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-  letter-spacing: .18em;
   color: var(--muted);
   margin-bottom: 22px;
 }

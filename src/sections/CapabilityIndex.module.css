@@ -10,7 +10,7 @@
 .index { position:relative; display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; column-gap:12px; flex:1; min-width:0; }
 .label { display:block; flex:none; color:var(--site-muted); font-size:12px; }
 .chips { display:flex; flex:1; flex-wrap:wrap; min-width:0; gap:0 6px; }
-.chips button { flex:none; min-height:44px; padding:8px 5px; color:var(--site-muted); font-size:13px; white-space:nowrap; cursor:pointer; text-shadow:var(--float-halo); }
+.chips button { flex:none; min-height:44px; padding:8px 4px; color:var(--site-muted); font-size:13px; white-space:nowrap; cursor:pointer; text-shadow:var(--float-halo); }
 .chips button:is([aria-pressed=true], :hover) { color:var(--site-ink); text-decoration:underline; text-underline-offset:6px; }
 .chips button:focus-visible { outline:2px solid var(--site-focus); outline-offset:1px; }
 :root .index .results.results {

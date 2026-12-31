@@ -354,7 +354,6 @@ export default function AppVisualPanel({ app }: { app: SwiftApp }) {
           {app.detailHref && (
             <Link href={app.detailHref} aria-label={`${app.name} の紹介ページを見る`} className={`${styles.pillPrimary} press-effect`}>
               <span>紹介ページを見る</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           )}
           {app.repositories.map(repository => (

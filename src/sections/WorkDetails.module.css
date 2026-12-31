@@ -37,6 +37,7 @@
 }
 
 .workTitleSub {
+  letter-spacing: normal;
   font-size: clamp(16px, 1.45vw, 18px);
   font-weight: 500;
   line-height: 1.65;
@@ -125,7 +126,6 @@
   margin-top: 4px;
   color: var(--site-card-ink);
   font: 500 20px/1.4 var(--font-display);
-  letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
 }
 .stack dd {

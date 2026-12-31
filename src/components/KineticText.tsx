@@ -6,15 +6,13 @@ interface KineticTextProps {
   baseDelayMs?: number;
   // 1文字ごとにずらす時間（ミリ秒）
   stepMs?: number;
-  // 登場したあと，文字の上を波が通り続けるかどうか
-  wave?: boolean;
   className?: string;
 }
 
 // ページを開いた瞬間に，1文字ずつぼかしの中から起き上がる見出し．
 // CSS のアニメーションだけで動くので，サーバーコンポーネントからも使える．
 // 読み上げ用には元の文字列を視覚的に隠して置き，分割した文字は読み上げから外す．
-export function KineticText({ text, baseDelayMs = 120, stepMs = 45, wave = false, className = '' }: KineticTextProps) {
+export function KineticText({ text, baseDelayMs = 120, stepMs = 45, className = '' }: KineticTextProps) {
   const characters = Array.from(text);
 
   return (
@@ -24,14 +22,8 @@ export function KineticText({ text, baseDelayMs = 120, stepMs = 45, wave = false
         {characters.map((character, index) => (
           <span
             key={`${character}-${index}`}
-            className={wave ? 'kinetic-char kinetic-char-wave' : 'kinetic-char'}
-            style={
-              {
-                '--char-delay': `${baseDelayMs + index * stepMs}ms`,
-                // 波は左から右へ流れるように，文字の位置でずらす
-                '--wave-delay': `${2400 + index * 90}ms`,
-              } as CSSProperties
-            }
+            className="kinetic-char"
+            style={{ '--char-delay': `${baseDelayMs + index * stepMs}ms` } as CSSProperties}
           >
             {character === ' ' ? ' ' : character}
           </span>

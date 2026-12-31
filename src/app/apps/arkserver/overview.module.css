@@ -58,3 +58,7 @@
 @media (max-width: 760px) {
   .hero, .steps { grid-template-columns: 1fr; }
 }
+/* 動きを減らす設定では，デモを含めてページ全体を止める（止めたときの見え方は product.module.css） */
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; }
+}

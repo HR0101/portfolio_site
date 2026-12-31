@@ -133,7 +133,6 @@ export default function OtherAppsPage() {
         <ArrowLeft size={15} aria-hidden="true" /> トップのアプリへ戻る
       </Link>
       <header className={styles.header}>
-        <p className={styles.eyebrow} lang="en">More Apps</p>
         <h1>その他のアプリ</h1>
         <p className={styles.lead}>
           トップで紹介している主な{WALL_APPS.length}本のほかに，つくったアプリが{OTHER_APPS.length}本あります．

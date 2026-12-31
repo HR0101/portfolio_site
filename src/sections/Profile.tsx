@@ -32,7 +32,6 @@ export function Profile() {
       <div className="max-w-[1120px] mx-auto px-6 relative z-[1]">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading
-            label="04. Profile"
             title="プロフィール"
             align="start"
           />
@@ -143,7 +142,7 @@ export function Profile() {
               variant="float"
               className="inline-flex"
             >
-              <a className={`${styles.textLink} press-effect`} href="#contact"><span>ご相談・ご質問は <span className={styles.closingArrow}>→</span> お問い合わせへ</span></a>
+              <a className={`${styles.textLink} press-effect`} href="#contact">ご相談・ご質問はお問い合わせへ</a>
             </SurfaceCard>
           </div>
         </Reveal>

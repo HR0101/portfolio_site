@@ -29,7 +29,7 @@ const { FEATURES } = await loadDataModule('../src/config/features.ts');
 const { NOTES, NOTES_PATH } = await loadDataModule('../src/data/notes.ts');
 const { LAB_EXPERIMENTS, LAB_PATH } = await loadDataModule('../src/data/lab.ts');
 const profile = normalizeProfileFacts(PROFILE_FACTS);
-const BASE_PROFILE_LABELS = ['Name', 'Education', 'Focus', 'Contact'];
+const BASE_PROFILE_LABELS = ['学業', '主な分野', '連絡先'];
 const MIN_EXPANDED_TIMELINE_COUNT = 7;
 
 // 開発用サーバー（3001）とぶつからないポートを使う
@@ -148,22 +148,22 @@ describe('トップページの基本構造', () => {
     if (!profile.nextStep) assert.doesNotMatch(profileSection, /<h3[^>]*>これから<\/h3>/);
   });
 
-  it('ホームは代表作品に続いて Apps から Contact まで章番号順に並ぶ', () => {
+  it('ホームは代表作品に続いて Apps から Contact まで順に並び，章番号と英語ラベルを置かない', () => {
     const chapters = [
-      ['projects', '01', 'Apps'], ['works', '02', 'Web Services'],
-      ['about', '03', 'About Me'], ['profile', '04', 'Profile'],
-      ['skills', '05', 'Skills'], ['github', '06', 'GitHub'], ['contact', '07', 'Contact'],
+      ['projects', 'つくったアプリ'], ['works', 'Web サービス'],
+      ['about', '自己紹介'], ['profile', 'プロフィール'],
+      ['skills', '使っている技術'], ['github', 'GitHub'], ['contact', 'お問い合わせ'],
     ];
     let previous = homePageHtml.indexOf('id="hero"');
     assert.ok(previous >= 0);
-    for (const [id, number, label] of chapters) {
+    for (const [id, title] of chapters) {
       const position = homePageHtml.indexOf(`id="${id}"`);
       assert.ok(position > previous, id);
       previous = position;
       const section = homePageHtml.match(new RegExp(`<section[^>]+id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
-      const heading = section.match(/<p[^>]+class="portfolio-eyebrow"[\s\S]*?<\/p>/)?.[0] ?? '';
-      assert.match(heading, new RegExp(`portfolio-section-number"[^>]*>${number}</span>`));
-      assert.ok(heading.includes(label));
+      const heading = section.match(/<h2[\s\S]*?<\/h2>/)?.[0] ?? '';
+      assert.ok(heading.includes(title), `${id} の見出しがありません`);
+      assert.doesNotMatch(section, /portfolio-eyebrow|portfolio-section-number/);
     }
   });
 

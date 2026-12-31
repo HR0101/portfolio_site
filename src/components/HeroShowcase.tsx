@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronDown, CloudDrizzle, CloudRain, Sun } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, CloudDrizzle, CloudRain, Sun } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { PixelGhost } from '../app/apps/subghost/pixel-ghost';
 import { SurfaceCard } from './SurfaceCard';
@@ -307,8 +307,8 @@ export function HeroShowcase() {
           <p className={styles.productTagline}>{current.tagline}</p>
           <p className={styles.stackText}>{current.stack}</p>
           <div className={styles.panelActions}>
-            <Link href={current.detailHref} prefetch={false} aria-label={`${current.name} を詳しく見る`} className={`${styles.detailLink} press-effect`}>
-              詳しく見る <ArrowRight size={15} aria-hidden="true" />
+            <Link href={current.detailHref} prefetch={false} aria-label={`${current.name} を詳しく見る`} className={`${styles.detailLink} quiet-link press-effect`}>
+              詳しく見る
             </Link>
             {current.secondaryHref && current.secondaryLabel && (
               current.secondaryExternal ? (
@@ -321,8 +321,8 @@ export function HeroShowcase() {
                   {current.secondaryLabel} <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               ) : (
-                <Link href={current.secondaryHref} prefetch={false} className={`${styles.secondaryLink} press-effect`}>
-                  {current.secondaryLabel} <ArrowRight size={14} aria-hidden="true" />
+                <Link href={current.secondaryHref} prefetch={false} className={`${styles.secondaryLink} quiet-link press-effect`}>
+                  {current.secondaryLabel}
                 </Link>
               )
             )}

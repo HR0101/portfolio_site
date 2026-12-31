@@ -58,30 +58,25 @@ export function normalizeProfileFacts(facts: ProfileFacts): ProfileFacts {
   };
 }
 
-// 表示する行をつくる純粋関数．サイト設定や DOM には依存しない．
+// 表示する行をつくる純粋関数．氏名は表の上に大きく出すので，ここには入れない．サイト設定や DOM には依存しない．
 export function buildProfileSpecs(facts: ProfileFacts, site: ProfileSite): ProfileSpec[] {
   const profile = normalizeProfileFacts(facts);
-  const japaneseName = profile.japaneseName;
-  const namePrefix = japaneseName
-    ? `${japaneseName.name}${japaneseName.reading ? `（${japaneseName.reading}）` : ''} / `
-    : '';
   const education = profile.university ? `${profile.university}・情報工学専攻` : '情報工学を専攻';
   const specs: ProfileSpec[] = [
-    { label: 'Name', value: `${namePrefix}${site.displayName} (${site.githubUsername})` },
-    { label: 'Education', value: `${education}${profile.graduation ? `（${profile.graduation}）` : ''}` },
-    { label: 'Focus', value: PROFILE_FOCUS },
-    { label: 'Contact', value: site.email, href: `mailto:${site.email}` },
+    { label: '学業', value: `${education}${profile.graduation ? `（${profile.graduation}）` : ''}` },
+    { label: '主な分野', value: PROFILE_FOCUS },
+    { label: '連絡先', value: site.email, href: `mailto:${site.email}` },
   ];
-  if (profile.location) specs.push({ label: 'Location', value: profile.location });
+  if (profile.location) specs.push({ label: '拠点', value: profile.location });
   if (profile.availability) {
     const { label, detail } = profile.availability;
-    specs.push({ label: 'Status', value: [label, detail].filter(Boolean).join(' / ') });
+    specs.push({ label: '状況', value: [label, detail].filter(Boolean).join(' / ') });
   }
   for (const link of profile.socialLinks ?? []) {
     specs.push({ label: link.name, value: link.url, href: link.url });
   }
   if (profile.credentials?.length) {
-    specs.push({ label: 'Credentials', value: profile.credentials.join('／') });
+    specs.push({ label: '資格・受賞歴', value: profile.credentials.join('／') });
   }
   return specs;
 }

@@ -16,7 +16,6 @@ import { MotionTabs } from '../../../components/MotionTabs';
 interface DiagnosisScreen {
   id: string;
   tab: string;
-  step: string;
   icon: LucideIcon;
   title: string;
   copy: string;
@@ -30,7 +29,6 @@ const SCREENS: DiagnosisScreen[] = [
   {
     id: 'library',
     tab: 'ライブラリ',
-    step: '01 / SAVE',
     icon: Layers,
     title: '「気になる」を、その場で。',
     copy:
@@ -46,7 +44,6 @@ const SCREENS: DiagnosisScreen[] = [
   {
     id: 'summary',
     tab: '要約',
-    step: '02 / READ',
     icon: Sparkles,
     title: '読む前に、要点だけ。',
     copy:
@@ -62,7 +59,6 @@ const SCREENS: DiagnosisScreen[] = [
   {
     id: 'credibility',
     tab: '信頼度',
-    step: '03 / TRUST',
     icon: ShieldCheck,
     title: '何を見て、そう判断したのか。',
     copy:
@@ -78,7 +74,6 @@ const SCREENS: DiagnosisScreen[] = [
   {
     id: 'freshness',
     tab: '鮮度',
-    step: '04 / TIME',
     icon: Hourglass,
     title: '古びる速さは、話題ごとに違う。',
     copy:
@@ -94,7 +89,6 @@ const SCREENS: DiagnosisScreen[] = [
   {
     id: 'digest',
     tab: 'ダイジェスト',
-    step: '05 / REVIEW',
     icon: CalendarClock,
     title: '集めた先を、置き去りにしない。',
     copy:
@@ -191,7 +185,6 @@ export function DiagnosisGallery() {
             className={styles.diagPanel}
           >
             <div className={styles.diagCopy}>
-              <span className={styles.step}>{screen.step}</span>
               <h3>
                 <Icon size={26} aria-hidden="true" /> {screen.title}
               </h3>

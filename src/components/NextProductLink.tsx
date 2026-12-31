@@ -45,7 +45,7 @@ export function NextProductLink() {
       <Reveal className="next-product-inner">
         <Link href={nextPage.href} data-route-transition={NEXT_EFFECTS[currentIndex % NEXT_EFFECTS.length]} className="next-product-link roll-label-host">
           <span className="next-product-eyebrow">
-            <span className="next-product-label"><RippleGlyph className="next-product-glyph" />Next product</span>
+            <span className="next-product-label"><RippleGlyph className="next-product-glyph" />次のプロダクト</span>
             <span aria-hidden="true">{position}</span>
           </span>
           <span className="next-product-row">

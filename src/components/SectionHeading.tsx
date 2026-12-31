@@ -3,8 +3,6 @@ import { ChapterFigure } from './ChapterFigure';
 import type { AboutFigureKind } from '../lib/aboutFigures';
 import { Reveal } from './Reveal';
 import { SplitTextReveal } from './SplitTextReveal';
-import { HoverShuffle } from './HoverShuffle';
-import { RevealLine } from './RevealLine';
 import { PhraseReveal } from './PhraseReveal';
 import { HEADING_MOTION, headingTiming } from '../lib/motionFoundation';
 import { staggerDelay } from '../lib/choreography';
@@ -12,7 +10,6 @@ import styles from './SectionHeading.module.css';
 
 interface SectionHeadingProps {
   figure?: AboutFigureKind;
-  label: string;
   title: string;
   description?: string;
   // 説明文を自前の表現で出したいとき（スクロールに合わせて灯る一文など）．渡すと description の代わりに使う
@@ -53,12 +50,9 @@ function HeadingCount({ count, delayMs }: HeadingCountProps) {
   );
 }
 
-export function SectionHeading({ figure, label, title, description, descriptionContent, count, size = 'default', align = 'center' }: SectionHeadingProps) {
-  const sectionNumber = label.match(/^(\d+)\./)?.[1];
+export function SectionHeading({ figure, title, description, descriptionContent, count, size = 'default', align = 'center' }: SectionHeadingProps) {
   const timing = headingTiming(Array.from(title).length);
   const motionStyle = {
-    '--heading-label-delay': `${HEADING_MOTION.labelMs}ms`,
-    '--heading-line-delay': `${HEADING_MOTION.lineMs}ms`,
     '--heading-title-delay': `${HEADING_MOTION.titleMs}ms`,
     '--heading-character-duration': `${HEADING_MOTION.characterMs}ms`,
     '--heading-character-step': `${timing.stepMs}ms`,
@@ -84,12 +78,7 @@ export function SectionHeading({ figure, label, title, description, descriptionC
 
   return (
     <Reveal className={rootClassName} style={motionStyle}>
-      <RevealLine />
       {figure && <ChapterFigure kind={figure} className={styles.figure} />}
-      <p className="portfolio-eyebrow">
-        {sectionNumber && <span className="portfolio-section-number" aria-hidden="true">{sectionNumber}</span>}
-        <HoverShuffle text={label.replace(/^\d+\.\s*/, '')} />
-      </p>
       {hasCount ? (
         // h2 の中身は今までと同じ．件数は h2 の外の兄弟にして，見出しの読み上げを壊さない
         <div className={styles.titleRow}>

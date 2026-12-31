@@ -5,7 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 現在のホーム（2026-12-24 時点．このあとの節と食い違うときは，ここと `DESIGN.md` を優先する）
 
 テーマは「雨の東京，ある開発者の日常．」．色・書体・質感・動きの正本は `DESIGN.md`．**このあとの節には，外した演出や以前の見た目の説明が残っている**（記録として読み，元に戻さない）．
-- **章の順番**：Hero → Apps（01）→ Web Services（02）→ About（03）→ Profile（04）→ Skills（05）→ GitHub（06）→ Contact（07）．
+- **章の順番**：Hero → Apps → Web Services → About → Profile → Skills → GitHub → Contact．**章番号と英語の章ラベル（「01 Apps」など）は 2026-12-31 に外した**（ユーザー承認）．`SectionHeading` に `label` はなく，E2E は `h2` の並びで順番を確かめる．
+- **AI らしさを取る仕上げ**（2026-12-31．ユーザー承認．範囲はホームと紹介ページ．元に戻さない）：
+  - **ホームの矢印は外部サイトへのリンク（↗）と左右に送るボタンだけ**（紹介ページの矢印は残してある）．サイトの中の移動は，矢印の代わりに淡い下線（`.quiet-link`．`home.css`）で示す．
+  - **Hero の下の数字の行**（公開アプリ数など）は外した．Hero はサーバーコンポーネント．プロフィールの表は氏名の行がなく，項目名は日本語（学業・主な分野・連絡先）．
+  - **字間を詰めるのは `h1`・`h2` と大きな文字だけ**．`body` と `h3`・`h4` は `normal`（`globals.css`）．可読文字は 11px 以上で，縮む SVG の図は狭い画面用に文字を大きくする（Tsumugi の鮮度のグラフは広い画面用と狭い画面用の 2 つ．`half-life-chart.tsx`）．
+  - **「上へ」ボタン**（`BackToTopButton`）は，600px を超えて上へ戻り始めたときだけ出る．進捗の輪はない．スマホの幅のホームでは，以前から出さない（`home.css`）．
+  - **紹介ページ**は配色と構成を残し，見出しの上の英語ラベル（「01 / READ」など）と，動き続ける飾り（EkiHub の見出しの波と端末の浮遊，`KineticText` の `wave`）を外した．EkiHub のシールは残し，中は日本語．末尾の案内は「次のプロダクト」．
+  - **Ark Server の「動きを減らす」設定**の停止の規則は `overview.module.css` の `.page` に置く（`product.module.css` の `.page` は今のページに付いていないので，書いても当たらない）．
 - **Hero**：左に名前（`RyutoWordmark` の SVG）と導入，右に代表作品の画面（`HeroShowcase`．下線の選択で切り替える）．下の時計（`TokyoWeather`）で背景の時間帯と雨の強さを変えられる．以前の黒い空・惑星・ターミナルは Hero にない（`TypingTerminal` は 404 と GitHub で使う）．
 - **章ごとに場面を変える**（2026-12-24．ユーザー指定．「ページ全体が単調」への対応）：章の要素の `data-puddle-scene`（`night`＝Apps・`dawn`＝Web・`plain`＝About＋Profile・`dusk`＝Skills・`midnight`＝GitHub・`doorway`＝Contact）を `PuddleBackdrop` が読み，空・路面の色，明かり，ネオン 4 色の濃さを変える（値は `lib/animations/puddle.ts` の `PUDDLE_SCENES`）．章の中は同じ場面を保ち，境目の半画面分だけで混ぜる．Hero は東京の今の時刻．Hero の時計で時間帯を選んでいる間は，空と明かりを全章で時計に合わせる．**値を変えたら，浮かぶ文字の 4.5:1 を画面の画素で測り直す**．
 - **見出しは章ごとにそろえ方を変える**：`SectionHeading` の `align="start"`（左寄せ．Web Services だけ中央）．
@@ -60,7 +67,7 @@ npm run check        # typecheck → lint → build → E2E をまとめて実�
 
 ### テスト
 
-`tests/e2e.test.mjs`（`node:test`・79ケース．単体テストを含めた全体は 539 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
+`tests/e2e.test.mjs`（`node:test`・90ケース．単体テストを含めた全体は 563 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
 
 ```bash
 npm run build && npm test
@@ -142,7 +149,7 @@ API Route は3本（`src/app/api/github/` 配下: `route.ts`=リポジトリ，`
 
 Contribution Graph は2段構え: `GITHUB_TOKEN` 設定時は GraphQL で取得して自前ヒートマップ描画（色は `globals.css` の `.contrib-0`〜`.contrib-4`），未設定時（`apiStatus: 'no_token'`）は外部画像 `ghchart.rshah.org` にフォールバック．
 
-**言語の割合（見出しの右．`LanguageDots`・`lib/languageDots.ts`．テスト `tests/language-dots.test.mjs`）**: 100 個の点（1 点＝1%）で言語の割合を出す（サイトの飾りの決まり「丸い点」に合わせた形．点は列ごとに上から埋め，1 つの言語が左から右へ続く塊になる．画面に入ると左の列から灯る．凡例にマウスを重ねるとその言語の点だけ残る）．色は **GitHub の言語の色**（API の色 → `GITHUB_LANGUAGE_COLORS` → 灰．`#rrggbb` 以外は通さない）．元の値は 2 段構え：`GITHUB_TOKEN` があるとき，`getGitHubRepos` が GraphQL で**公開リポジトリ（フォークを除く）全体の言語別のコード量（バイト数）**を集計して応答に `languages` を足す（取れなくても `apiStatus` は変えず，項目ごと省く）．スナップショット（`fetch-github-snapshot.mjs`）もトークンがあれば同じ値を入れ，API に無いときはその値を取得日つきで使う．どちらも無ければ，掲載リポジトリの**件数**で割合を出す（言語の無い `Other` は数えない）．上位 5 言語より後ろと 1% 未満は「その他」．ブラウザのキャッシュは `github_repos_cache_v5`（リポジトリと言語をまとめて保存）．リポジトリカードは，トピック（最大 3 つ）と，`apps.ts` / `works.ts` の紹介ページ（`detailHref`）につながるリポジトリだけ「紹介ページ」への入口を持つ（リンクは入れ子にできないので，カードの外の兄弟としてカードの下端に重ねる）．
+**言語の割合（見出しの右．`LanguageDots`・`lib/languageDots.ts`．テスト `tests/language-dots.test.mjs`）**: 100 個の点（1 点＝1%）で言語の割合を出す（サイトの飾りの決まり「丸い点」に合わせた形．点は列ごとに上から埋め，1 つの言語が左から右へ続く塊になる．画面に入ると左の列から灯る．凡例にマウスを重ねるとその言語の点だけ残る）．色は **GitHub の言語の色**（API の色 → `GITHUB_LANGUAGE_COLORS` → 灰．`#rrggbb` 以外は通さない）．元の値は 2 段構え：`GITHUB_TOKEN` があるとき，`getGitHubRepos` が GraphQL で**公開リポジトリ（フォークを除く）全体の言語別のコード量（バイト数）**を集計して応答に `languages` を足す（取れなくても `apiStatus` は変えず，項目ごと省く）．スナップショット（`fetch-github-snapshot.mjs`）もトークンがあれば同じ値を入れ，API に無いときはその値を取得日つきで使う．どちらも無ければ，公開リポジトリの**件数**で割合を出す（言語の無い `Other` とフォークは数えない．図の説明に「リポジトリの数」と書く）．スナップショットは最大 100 件を持つ．トークンが無効・期限切れ（401）のとき，リポジトリとイベントは匿名で取り直す（`requestPublic`）．上位 5 言語より後ろと 1% 未満は「その他」．ブラウザのキャッシュは `github_repos_cache_v5`（リポジトリと言語をまとめて保存）．リポジトリカードは，トピック（最大 3 つ）と，`apps.ts` / `works.ts` の紹介ページ（`detailHref`）につながるリポジトリだけ「紹介ページ」への入口を持つ（リンクは入れ子にできないので，カードの外の兄弟としてカードの下端に重ねる）．
 
 ### 動的 API 層（Cloudflare Pages Functions．`functions/`・`src/lib/edge/`）
 

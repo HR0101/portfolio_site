@@ -29,7 +29,6 @@ export default function GamesPage() {
         </Link>
         <div className="mt-6">
           <SectionHeading
-            label="Games"
             title="ブラウザで遊べるゲーム"
             description="アプリとは別に，ブラウザで遊べるゲームもつくっています．どちらもサブドメインで公開中で，インストールなしにスマホからでも遊べます．"
           />

@@ -1,7 +1,7 @@
 /* ===== セクション見出し：大きな語＋件数 =====
    count / size="display" を渡した見出しだけが使う（渡さない見出しの HTML と見た目は変えない）．
    考え方だけを借りている：大きな語と，その右肩の小さな件数．
-   見出しの動き（ラベル・罫線・文字の立ち上がり）は refinements.css が持ち，ここは大きさと件数だけを持つ． */
+   見出しの動き（文字の立ち上がり）は refinements.css が持ち，ここは大きさと件数だけを持つ． */
 
 /* --- 大きな語（size="display"） --- */
 .display {
@@ -33,7 +33,6 @@
   text-align: start;
 }
 
-.start :global(.portfolio-eyebrow),
 .start .titleRow {
   justify-content: flex-start;
 }
@@ -50,8 +49,7 @@
   justify-content: center;
   grid-column: 1;
   min-width: 0;
-  margin-top: clamp(8px, 1vw, 12px);
-  column-gap: clamp(6px, 0.7vw, 14px);
+  column-gap: clamp(8px, 0.7vw, 12px);
 }
 
 /* 枠の外側に上の余白を持たせるので，h2 自身の上の余白（各セクションの指定．最大 0,4,1）は 0 にそろえる */
@@ -150,7 +148,6 @@
   border-top: 1px solid var(--site-line);
 }
 
-.chapter > :global(.reveal-line) { display: none; }
 .chapter:global(.portfolio-section-heading) h2 {
   font-size: clamp(32px, 4.8vw, 72px);
   font-weight: 600;
@@ -176,6 +173,5 @@
   }
   .chapter:global(.portfolio-section-heading) h2 { font-size: clamp(30px, 7vw, 42px); }
   .chapter .figure { inset: 4px 0 auto auto; width: 60px; height: 56px; }
-  .chapter :global(.portfolio-eyebrow) { padding-inline-end: 64px; }
   .chapter h2, .chapter .titleRow { margin-top: 24px; }
 }

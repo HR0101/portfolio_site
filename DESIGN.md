@@ -176,11 +176,12 @@ spacing:
   - ホームの H1 は RyutoWordmark の SVG と読み上げ用の名前を組み合わせます．
   - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600`（ホーム `.puddle-content-flow` は `700`） / `line-height: 1.1`（ホームは `1.23`） / `letter-spacing: -0.025em`（ホームは `-0.035em`）
   - **Sub-heading H3・カードの題名**: `22px–28px` / `weight: 600`〜`700`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
-  - **小さなラベル・ナビ・補助本文**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`．`font-weight: 500` はアイブロー（`home.css`）・時計や導入文（`Hero.module.css`, `HeroShowcase.module.css`）・概要やメタ情報（`WorkDetails.module.css`, `Projects.module.css`, `Profile.module.css`, `Works.module.css`, `DevLog.module.css`, `RecentMusic.module.css`, `WorkPreviewDialog.module.css`, `AppVisualPanel.module.css`, `refinements.css`）などの補助要素に限定して使用します．
-  - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: -0.015em` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
+  - **小さなラベル・ナビ・補助本文**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`．`font-weight: 500` は時計や導入文（`Hero.module.css`, `HeroShowcase.module.css`）・概要やメタ情報（`WorkDetails.module.css`, `Projects.module.css`, `Profile.module.css`, `Works.module.css`, `DevLog.module.css`, `RecentMusic.module.css`, `WorkPreviewDialog.module.css`, `AppVisualPanel.module.css`, `refinements.css`）などの補助要素に限定して使用します．
+  - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: normal` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
   - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）も基本本文 `400` を基準とします．
   - **最小文字サイズ下限**: 実画面の可読文字は原則 **`11px` 以上**．数値・時計・件数は **`font-variant-numeric: tabular-nums`** を必須とする．
-  - ホームの章ラベル（`01. Apps` など）は `--site-ink`．夜の路面の明るい所でも 4.5:1 を保つため，灰色にしない．
+  - **字間を詰めるのは大きな見出し（`h1`・`h2` と，名前などの大きな文字）だけ**．本文・ラベル・小見出し（`h3`・`h4`）は `normal`．字間をあけた大文字のラベルも使わない（アプリの画面の再現と，ゲームの店名は除く）．
+  - **見出しの上に，番号つきの章ラベルや英語のラベルを置かない**（`01 Apps`・`02 / READ` など．2026-12-31 に外した）．章は見出しそのもので示す．EkiHub の紹介ページのシールは EkiHub の見た目の一部なので残し，中は日本語にする．順番に意味のある手順の番号は使ってよい．
 
 ---
 
@@ -194,7 +195,7 @@ spacing:
    - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表す．本文の一部に背景色を付けない．
 2. **象徴的な背景オーナメント**:
    - **`CardAtmosphere`** — [src/components/CardAtmosphere.tsx](src/components/CardAtmosphere.tsx): 各カードの背後に配置する専用の透明層．画面高さに映える巨大なぼかし文字ウォーターマーク（上から下へ消える縦グラデーション）だけで静かな奥行きを作る．
-3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．補助ラベルは見出し上の中抜き `1px` 枠カプセル（`.capsule-badge`）を使う．
+3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．見出しの上に補助ラベルは置かない．
 4. **Frameless Float (`SurfaceCard variant="float"`)**:
    - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．`SurfaceCard` を使わない文字を水溜まりの上に置くときは，文字の場所に `data-puddle-text` を付けると同じように和らげる（ホームの横に並ぶ作品名）．
 5. **作品のダイアログ（ホームの「画面を表示」）** — [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css) & `src/sections/appScenes/`:
@@ -204,7 +205,8 @@ spacing:
    - 動き続けるもの（Subghost のノッチ，Fomura の録画）には一時停止ボタンを付け，動きを止める設定では，内容の分かる 1 コマで静止します．再現・見本・シミュレータの画面は，画面の中に注記します．
 
 ### Buttons & Controls
-- ホームでは主要な操作に文字色と背景色を反転したボタンを使う．一覧や外部サイトへのリンクは文字と矢印で示し，操作領域の高さを `44px` 以上にする．
+- ホームでは主要な操作に文字色と背景色を反転したボタンを使う．ホームで矢印を付けるのは，外部サイトへのリンク（↗）と，左右に送るボタンだけ（紹介ページは各ページの矢印を残す）．ホームからサイトの中への移動は，矢印の代わりに淡い下線（`.quiet-link`．`home.css`）で示す．操作領域の高さは `44px` 以上にする．
+- **「上へ」ボタン**（`BackToTopButton`）は，600px を超えて読み進めたあと，上へ戻り始めたときだけ出す．読み進めている間は出さない．進捗の輪は付けない．スマホの幅のホームでは出さない（`home.css`）．
 - 選んでいるタブの下線は `TabUnderline` の 1 本の線で，文字の幅に合わせて隣のタブへ滑らせる（`--dur-base`・`--ease-in-out`）．折り返した別の行へはすぐ移す．
 - 押下時は `.press-effect` で `scale(0.95)`・`120ms`（紹介ページのボタンも同じ深さ）．色の切り替え（文字・背景・枠）も `.press-effect` が `--dur-fast` で受け持つ．ほかの項目も動かす部品は，自分の `transition` に `transform` と色を含める．`transition: all` は禁止し，遷移プロパティを明示する．
 
@@ -235,7 +237,7 @@ spacing:
 
 ### Language to Use
 - *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), layered under lightweight translucent glass surfaces (`--glass-floor`, `backdrop-filter: blur(14px)` on home `.glass-dense` / `.glass-flat`, `1px` hairline borders, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), bundled local WOFF2 display fonts (`Space Grotesk`, `Geist Mono`, `Zen Kaku Gothic New`), and OS-native Japanese typography (`Hiragino Sans` + `SF Pro`)."*
-- *"Card craft discipline: monochrome ink-inverted primary/selected pills (`--site-ink` / `--signal` on home), hollow `1px` capsule badges (`.capsule-badge`), `100% / 78% / 60%` opacity hierarchy (`.ink-tier-*`), and vertically-fading architectural character watermarks (`CardAtmosphere`)."*
+- *"Card craft discipline: monochrome ink-inverted primary/selected pills (`--site-ink` / `--signal` on home), no eyebrow labels above headings, `100% / 78% / 60%` opacity hierarchy (`.ink-tier-*`), and vertically-fading architectural character watermarks (`CardAtmosphere`)."*
 
 ### Guardrails for Future Changes
 1. 新しい色・余白・動きを足す前に必ず [src/app/globals.css](src/app/globals.css) と [src/app/design-tokens.css](src/app/design-tokens.css) の既存トークンを再利用すること．

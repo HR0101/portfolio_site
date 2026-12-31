@@ -14,13 +14,9 @@
   flex-direction: column;
   justify-content: center;
   min-height: min(100svh, 1024px);
-  padding-block: calc(var(--apple-nav-height, 44px) + 28px) 20px;
-}
-
-.stage, .statsWrap {
   margin-inline: auto;
   width: min(100%, 1120px);
-  padding-inline: 24px;
+  padding: calc(var(--apple-nav-height, 44px) + 28px) 24px 20px;
 }
 
 .layout {
@@ -76,8 +72,7 @@
 
 .cta {
   min-height: 48px;
-  gap: 10px;
-  padding: 10px 24px;
+  padding: 12px 24px;
   border-radius: 999px;
   background: var(--site-ink);
   color: var(--site-surface);
@@ -105,33 +100,6 @@
   margin-block-start: 12px;
 }
 
-.statsWrap {
-  padding-block: clamp(36px, 5vw, 64px);
-}
-
-.stats {
-  display: flex;
-  justify-content: space-evenly;
-  flex-wrap: wrap;
-  gap: 28px 16px;
-  text-align: center;
-}
-
-.stats dt {
-  font-size: 13px;
-  /* 路面の明るい所に重なっても読めるよう，補足の色より墨へ寄せる */
-  color: color-mix(in srgb, var(--site-ink) 72%, var(--site-muted));
-  margin-block-end: 8px;
-}
-
-.stats dd {
-  font-size: clamp(32px, 4vw, 52px);
-  font-weight: 600;
-  letter-spacing: -.04em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
 .runway :is(a, button, summary):focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
@@ -141,7 +109,7 @@
   .stage { padding-block: 88px 12px; min-height: auto; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .copy { text-align: center; }
-  .copy h1 { max-width: 416px; width: 90%; margin: 18px auto; }
+  .copy h1 { max-width: 416px; width: 90%; margin: 16px auto; }
   .eyebrow { font-size: 13px; }
   .lead { margin-inline: auto; line-height: 1.65; }
   .actions { justify-content: center; margin-block-start: 20px; }
@@ -149,12 +117,7 @@
 }
 
 @media (max-width: 600px) {
-  .stage, .statsWrap { padding-inline: 20px; }
-  .stage { padding-block-start: 76px; }
-  .stats { gap: 24px 8px; }
-  .stats > div { flex: 1 0 40%; }
-  .stats:has(> :nth-child(3):last-child) > div { flex-basis: 28%; }
-  .stats dt { font-size: clamp(11px, 3vw, 13px); text-wrap: balance; }
+  .stage { padding-inline: 20px; padding-block-start: 76px; }
   .lead { font-size: clamp(13px, 3.8vw, 16px); }
 }
 

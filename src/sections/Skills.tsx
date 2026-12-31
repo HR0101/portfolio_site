@@ -67,7 +67,6 @@ export function Skills() {
       <div className={styles.wide}>
         <SurfaceCard variant="float">
           <SectionHeading
-            label="05. Skills"
             title="使っている技術"
             align="start"
             description="作品で使った言語とフレームワークです．一覧から，その技術でつくった作品へ進めます．"
@@ -85,13 +84,14 @@ export function Skills() {
                   <p className={styles.description}>{skill.description}</p>
                   <p className={styles.evidence}>{skill.evidence}</p>
                   {skill.link && (
-                    <a className={`${styles.link} press-effect`} href={skill.link.href}>
-                      {skill.link.label} <ArrowUpRight size={15} aria-hidden="true" />
+                    <a className={`${styles.link} ${skill.link.href.startsWith('#') ? 'quiet-link' : ''} press-effect`} href={skill.link.href}>
+                      {skill.link.label}
+                      {!skill.link.href.startsWith('#') && <ArrowUpRight size={15} aria-hidden="true" />}
                     </a>
                   )}
                   {FEATURES.skillLab && skill.lab && (
                     <a className={`${styles.link} press-effect`} href="#skill-lab" onClick={() => openLab(skill.lab!)}>
-                      展示を見る <ArrowUpRight size={15} aria-hidden="true" />
+                      展示を見る
                     </a>
                   )}
                 </Reveal>
