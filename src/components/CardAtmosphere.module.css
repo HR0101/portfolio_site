@@ -20,7 +20,7 @@
   top: 50%;
   right: 2%;
   transform: translateY(-50%) translateZ(0);
-  font-family: var(--font-display, var(--font-sans));
+  font-family: var(--font-sans);
   font-size: clamp(190px, 24vw, 330px);
   font-weight: 700;
   line-height: 0.84;

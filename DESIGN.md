@@ -169,13 +169,14 @@ spacing:
 
 ## 3. Typography Rules
 
-- **フォントファミリー（外部 CDN 非依存・OS 純正＋`public/fonts/` 同梱ローカル Web フォント）**:
+- **フォントファミリー（OS の書体だけを使い，Web フォントは読み込まない．ホームも同じ）**: 欧文は San Francisco，和文はヒラギノ角ゴシック．Apple 以外の端末では Segoe UI・游ゴシックなどで表示します．
   - **Sans (`--font-sans`，[globals.css](src/app/globals.css))**: `-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', 'Yu Gothic Medium', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif`
   - **Mono (`--font-mono`，[globals.css](src/app/globals.css))**: `ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Courier New', monospace`
-  - **ホーム同梱 Web フォント（[public/fonts/](public/fonts) + [home.css](src/app/home.css)）**: 外部配信元を使わず `public/fonts/` に同梱した `.woff2`（`space-grotesk.woff2` `300 700`・`geist-mono.woff2` `100 900`・`zen-headings.woff2` `700`，各 OFL ライセンス同梱）を `@font-face` で読み込み，`.puddle-content-flow` 内の `--font-display`（`'Space Grotesk', var(--font-sans)`），`--font-mono`（`'Geist Mono', ui-monospace, monospace`），セクション見出し `h2`（`'Space Grotesk', 'Zen Kaku Gothic New', var(--font-sans)`）に適用します．元の書体には仮名の詰め情報がないので，`zen-headings.woff2` には字面の余白から作った `palt` を足してあります（作り方は `public/fonts/README.md`）．
+  - 等幅は，ターミナルとコードの再現，数式，URL，紹介ページのキーの表示だけに使います．日付・件数・時計は `--font-sans` に `tabular-nums` を付けます．
+  - 例外は，QuickMemo の紹介ページでアプリの付箋を再現する手書き風の Yomogi（使う文字だけを同梱）です．
 - **サイズ・太さ階層**（本文 `17px / 400` 基準・見出し `600`〜`700`・補助要素 `500`）:
   - ホームの H1 は RyutoWordmark の SVG と読み上げ用の名前を組み合わせます．
-  - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600`（ホーム `.puddle-content-flow` は `700`） / `line-height: 1.1`（ホームは `1.23`） / `letter-spacing: -0.025em`（ホームは `-0.035em`）
+  - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600`（ホーム `.puddle-content-flow` は `700`） / `line-height: 1.1`（ホームは `1.23`） / `letter-spacing: -0.025em`（ホームは `-0.02em`．San Francisco は大きな文字で自動的に詰まるので，詰めすぎない）
   - **Sub-heading H3・カードの題名**: `22px–28px` / `weight: 600`〜`700`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
   - **小さなラベル・ナビ・補助本文**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`．`font-weight: 500` は時計や導入文（`Hero.module.css`, `HeroShowcase.module.css`）・概要やメタ情報（`WorkDetails.module.css`, `Projects.module.css`, `Profile.module.css`, `Works.module.css`, `DevLog.module.css`, `RecentMusic.module.css`, `WorkPreviewDialog.module.css`, `AppVisualPanel.module.css`, `refinements.css`）などの補助要素に限定して使用します．
   - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: normal` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
@@ -237,7 +238,7 @@ spacing:
 ## 6. Design System Notes for Stitch & AI Agents
 
 ### Language to Use
-- *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), layered under lightweight translucent glass surfaces (`--glass-floor`, `backdrop-filter: blur(14px)` on home `.glass-dense` / `.glass-flat`, `1px` hairline borders, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), bundled local WOFF2 display fonts (`Space Grotesk`, `Geist Mono`, `Zen Kaku Gothic New`), and OS-native Japanese typography (`Hiragino Sans` + `SF Pro`)."*
+- *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), layered under lightweight translucent glass surfaces (`--glass-floor`, `backdrop-filter: blur(14px)` on home `.glass-dense` / `.glass-flat`, `1px` hairline borders, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), and OS-native typography throughout (`SF Pro` + `Hiragino Sans`, no web fonts)."*
 - *"Card craft discipline: monochrome ink-inverted primary/selected pills (`--site-ink` / `--signal` on home), no eyebrow labels above headings, `100% / 78% / 60%` opacity hierarchy (`.ink-tier-*`), and vertically-fading architectural character watermarks (`CardAtmosphere`)."*
 
 ### Guardrails for Future Changes

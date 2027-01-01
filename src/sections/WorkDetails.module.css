@@ -32,7 +32,7 @@
 }
 
 .workTitleMain {
-  font: 600 clamp(28px, 3.2vw, 40px)/1.15 var(--font-display);
+  font: 600 clamp(28px, 3.2vw, 40px)/1.15 var(--font-sans);
   letter-spacing: -.03em;
 }
 
@@ -125,7 +125,7 @@
 .facts dd {
   margin-top: 4px;
   color: var(--site-card-ink);
-  font: 500 20px/1.4 var(--font-display);
+  font: 500 20px/1.4 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .stack dd {

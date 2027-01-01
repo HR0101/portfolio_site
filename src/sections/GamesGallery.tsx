@@ -122,7 +122,7 @@ export function GamesGallery() {
       <ol className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-body dark:text-night-body" aria-label="ピッとマートのお仕事一覧">
         {PITTO_MART_JOBS.map((item, index) => (
           <li key={item.title} className="flex gap-2">
-            <span className="font-mono tabular-nums text-subtle dark:text-night-subtle">{String(index + 1).padStart(2, '0')}</span>
+            <span className="tabular-nums text-subtle dark:text-night-subtle">{String(index + 1).padStart(2, '0')}</span>
             {item.title}
           </li>
         ))}

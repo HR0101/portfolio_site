@@ -395,7 +395,7 @@ export function CommandPalette() {
                 aria-label="コマンドを検索"
                 className="command-palette-input flex-grow bg-transparent text-sm placeholder:text-slate-500"
               />
-              <kbd className="px-2 py-0.5 rounded-md text-xs font-mono bg-mist dark:bg-night text-slate-500">
+              <kbd className="px-2 py-0.5 rounded-md text-xs font-sans bg-mist dark:bg-night text-slate-500">
                 esc
               </kbd>
             </div>
@@ -448,10 +448,10 @@ export function CommandPalette() {
 
             <div className="px-5 py-3 border-t border-soft dark:border-night-border flex items-center gap-3 text-xs text-slate-500">
               <span>
-                <kbd className="font-mono">↑</kbd> <kbd className="font-mono">↓</kbd> で選択
+                <kbd className="font-sans">↑</kbd> <kbd className="font-sans">↓</kbd> で選択
               </span>
               <span>
-                <kbd className="font-mono">Enter</kbd> で実行
+                <kbd className="font-sans">Enter</kbd> で実行
               </span>
             </div>
           </div>

@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react';
 import styles from './ArchitectureDiagram.module.css';
 
+// 札の枠の幅（px）．11px・太さ 600 の大文字 1 字ぶんの幅に，少し余裕を足している
+const TAG_CHARACTER_WIDTH = 8.2;
+const TAG_PADDING = 12;
+const TAG_MIN_WIDTH = 44;
+
 export interface DiagramNode {
   id: string;
   x: number;
@@ -158,7 +163,7 @@ export function ArchitectureDiagram({
           {/* 3. ノードボックス（4px 格子・rx=6・影なし） */}
           <g>
             {spec.nodes.map((node) => {
-              const tagWidth = Math.min(node.w - 24, Math.max(44, node.tag.length * 6.7 + 12));
+              const tagWidth = Math.min(node.w - 24, Math.max(TAG_MIN_WIDTH, node.tag.length * TAG_CHARACTER_WIDTH + TAG_PADDING));
               const hasSub = Boolean(node.sub);
               const titleY = hasSub ? node.y + 48 : node.y + node.h / 2 + 10;
               return (

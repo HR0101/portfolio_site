@@ -42,7 +42,7 @@
 }
 
 .eyebrow {
-  font: 500 14px/1.5 var(--font-display);
+  font: 500 14px/1.5 var(--font-sans);
   letter-spacing: .015em;
   color: var(--site-muted);
 }

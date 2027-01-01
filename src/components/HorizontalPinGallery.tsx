@@ -87,7 +87,7 @@ export function HorizontalPinGallery({ panels, label, className = '' }: Horizont
 
           {/* 進み具合（何枚目か）と横向きの進捗バー */}
           <div className="mt-10 mx-auto w-full max-w-6xl px-6 flex items-center gap-5" aria-hidden="true">
-            <span className="font-mono text-xs tabular-nums text-subtle dark:text-night-subtle">
+            <span className="text-xs tabular-nums text-subtle dark:text-night-subtle">
               {String(activeIndex + 1).padStart(2, '0')} / {String(panels.length).padStart(2, '0')}
             </span>
             <span className="relative h-px flex-1 bg-soft dark:bg-night-border overflow-hidden">

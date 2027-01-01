@@ -184,7 +184,6 @@
 .subtitle {
   margin: 0 0 4px;
   color: var(--site-card-muted);
-  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
