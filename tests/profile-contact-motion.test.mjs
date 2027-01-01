@@ -186,33 +186,13 @@ test('コピー連打では最後の完了から 1800ms 後に戻り，古い完
   assert.ok(writes.every(({ value }) => value === 'test@example.com'));
 });
 
-test('年表の線はスクロールと比例して戻り，節目の初回登場は巻き戻しません', (t) => {
-  let update;
-  let top = 500;
-  const milestones = Array.from({ length: 4 }, () => ({ dataset: { reached: 'false', entered: 'false' } }));
-  replaceGlobal(t, 'window', { innerHeight: 1000 });
-  const timeline = componentHarness('../src/components/ScrollTimeline.tsx', 'ScrollTimeline', {
-    '../hooks/usePrefersReducedMotion': { usePrefersReducedMotion: () => false },
-    '../lib/scrollObserver': { clamp: (value) => Math.max(0, Math.min(value, 1)), subscribeToScroll(callback) { update = callback; callback(); return () => {}; } },
-    '../lib/choreography': { staggerDelay: (index, { stepMs }) => index * stepMs },
-    '../data/timeline': { TIMELINE_MILESTONES: milestones.map((_, index) => ({ period: String(index), apps: [] })) },
-  });
+test('開発の軌跡は，データの順に，時期・題名・説明・作品名を最初から見せます', (t) => {
+  const milestones = ['2025.06', '現在'].map((period) => ({ period, title: `${period} の題名`, description: `${period} の説明`, apps: [`${period} の作品`] }));
+  const timeline = componentHarness('../src/components/ScrollTimeline.tsx', 'ScrollTimeline', { '../data/timeline': { TIMELINE_MILESTONES: milestones } });
   t.after(() => timeline.dispose());
-  const tree = timeline.render();
-  tree.ref.current = { getBoundingClientRect: () => ({ top, height: 1000 }), querySelectorAll: () => milestones };
-  const line = find(tree, (node) => node.props.className?.includes('timelineLine'));
-  const tip = find(tree, (node) => node.props.className?.includes('timelineTip'));
-  line.ref.current = { style: {} };
-  tip.ref.current = { style: {} };
-  timeline.flush();
-  assert.equal(line.ref.current.style.transform, 'scaleY(0.12)');
-  top = 120;
-  update();
-  assert.equal(line.ref.current.style.transform, 'scaleY(0.5)');
-  assert.deepEqual(milestones.map((node) => node.dataset.entered), ['true', 'true', 'false', 'false']);
-  top = 500;
-  update();
-  assert.equal(line.ref.current.style.transform, 'scaleY(0.12)');
-  assert.equal(milestones[0].dataset.reached, 'false');
-  assert.equal(milestones[0].dataset.entered, 'true');
+  const text = JSON.stringify(timeline.render());
+  const expected = milestones.flatMap(({ period, title, description, apps }) => [period, title, description, ...apps]);
+  const positions = expected.map((value) => text.indexOf(`"${value}"`));
+  assert.ok(positions.every((position) => position >= 0), '表示されていない項目があります');
+  assert.deepEqual(positions, [...positions].sort((first, second) => first - second));
 });

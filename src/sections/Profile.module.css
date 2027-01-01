@@ -326,52 +326,54 @@
 @media (hover: hover) and (pointer: fine) {
   :global(html[data-motion-paused='true']) .handle:hover::after { opacity: 1; }
 }
-.timelineLine { transition: none; }
-.timelineTip { transition: opacity var(--dur-fast) ease; }
-.timelineDot {
-  position: relative;
+/* 開発の軌跡（日程表の形） */
+.schedule {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--site-line);
+  list-style: none;
+}
+.scheduleRow {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 8px 24px;
+  padding-block: 24px;
+  border-top: 1px solid var(--site-line);
+}
+.schedulePeriod {
+  color: var(--site-ink);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.scheduleTitle {
+  color: var(--site-ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.85;
+}
+.scheduleText {
+  margin-top: 4px;
+  color: var(--site-muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+.scheduleApps {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  border: 2px solid var(--site-line);
-  border-radius: 50%;
-  background: var(--site-surface);
-  transition: background-color var(--dur-fast) ease;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  color: var(--site-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
 }
-.timelineDot::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 1px solid var(--site-ink);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
+@media (max-width: 600px) {
+  .scheduleRow { grid-template-columns: minmax(0, 1fr); }
 }
-.timelineCore { width: 6px; height: 6px; border-radius: 50%; background: var(--site-line); transition: background-color var(--dur-fast) ease; }
-.milestone[data-reached='true'] .timelineDot { background: var(--site-ink); }
-.milestone[data-reached='true'] .timelineCore { background: var(--site-surface); }
-.timelinePeriod { color: var(--site-muted); transition: color var(--dur-fast) ease; }
-.milestone[data-reached='true'] .timelinePeriod { color: var(--site-ink); }
-.milestone[data-entered='true'] .timelineDot { animation: timeline-dot-land 360ms var(--ease-out) both; }
-.milestone[data-entered='true'] .timelineDot::after { animation: timeline-ring-out 360ms var(--ease-out) both; }
-@keyframes timeline-dot-land { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } }
-@keyframes timeline-ring-out { from { opacity: .45; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
-@media (prefers-reduced-motion: reduce) {
-  .timelineRoot .milestone .timelineDot { animation: none; opacity: 1; transform: none; }
-  .timelineRoot .timelineDot::after { animation: none; opacity: 0; }
-  .timelineTip { display: none; }
-  .timelineRoot .timelineLine { transform: scaleY(1) !important; }
-}
-:global(html[data-motion-paused='true']) .timelineRoot .milestone .timelineDot {
-  animation: none !important;
-  opacity: 1;
-  transform: none;
-}
-:global(html[data-motion-paused='true']) .timelineRoot .timelineDot::after { animation: none !important; opacity: 0; }
-:global(html[data-motion-paused='true']) .timelineTip { display: none; }
-:global(html[data-motion-paused='true']) .timelineRoot .timelineLine { transform: scaleY(1) !important; }
 
 .note {
   max-width: 29em;

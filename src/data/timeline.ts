@@ -1,5 +1,5 @@
 // GitHub 上のリポジトリ作成時期と，本サイトの変更履歴をもとにした開発の年表．
-// Apps セクションでスクロールに連動して線が伸びる演出に使う．
+// プロフィールの「開発の軌跡」で，日程表の形に並べる．
 
 export interface TimelineMilestone {
   // 時期の表示（例: '2025.06'）
@@ -8,7 +8,7 @@ export interface TimelineMilestone {
   title: string;
   // 何をしていたかの説明
   description: string;
-  // 関連するアプリ名（カード内にタグとして並べる）
+  // 関連するアプリ名（説明の下に並べる）
   apps: string[];
 }
 

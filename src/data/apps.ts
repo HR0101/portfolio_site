@@ -400,7 +400,7 @@ export const SWIFT_APPS: SwiftApp[] = [
 
 // アイコンの素材（imageSrc）を持つアプリ．トップの Apps セクション（アイコンの壁）に並べる．
 // アイコンを用意して imageSrc を足せば，自動で壁に加わる
-// 並びは，その上に流れる実画面（Projects.tsx の LINEUP_SCREENS）で最初に出てくる順．載っていないアプリ（実画面のない Subghost など）は後ろに続く
+// 並びは，その上の一覧（Projects.tsx の APP_COVERS）と同じ順．ここに載っていないアプリ（Subghost）は後ろに続く
 const WALL_ORDER: readonly string[] = ['BusTimeApp', 'Ark Server × VideoPlayer', 'Tsumugi', 'QuickMemo', 'Fomura', 'TeleDeck'];
 
 function getWallRank(app: SwiftApp): number {

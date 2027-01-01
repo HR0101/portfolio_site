@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
+import { ArrowUpRight, Eye } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
@@ -31,35 +31,36 @@ import styles from './Projects.module.css';
 // タブの文字から下線までの距離（px）
 const TAB_UNDERLINE_GAP = 2;
 
-// 夜の路面に，つくったアプリの実画面を横に並べて立てる．画面を押すと，下の紹介がそのアプリに切り替わる．
+// 夜の路面に，つくったアプリを正方形の一覧で並べる．押すと，下の紹介がそのアプリに切り替わる．
 // 見どころの拡大や分解は，これまでどおり「画面を表示」の <dialog> で見せる．
 
 const TOTAL = WALL_APPS.length;
 
-interface LineupScreen {
+interface AppCover {
   appName: string;
+  // 地の色（Projects.module.css の [data-cover]）
+  id: string;
   src: string;
   width: number;
   height: number;
-  device: 'phone' | 'mac' | 'ipad';
+  // 画像の置き方．stand＝地の上に端末を立てる，desk＝右下へはみ出して置く，fill＝枠いっぱいに寄る
+  fit: 'stand' | 'desk' | 'fill';
   caption: string;
+  // 見本やアイコンであることの断り
+  note?: string;
 }
 
-// 横に並べる実画面（Hero で使っている画面とは別のもの．Subghost は実画面がないので並べない）．
-// 見本の骨格・見本の並び・見本の文章で撮った画面は，説明にもそう書く
-const LINEUP_SCREENS: readonly LineupScreen[] = [
-  { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/live-lockscreen.webp', width: 840, height: 1826, device: 'phone', caption: 'ロック画面に出る次のバス' },
-  { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/library.webp', width: 840, height: 525, device: 'mac', caption: 'Mac の動画ライブラリ' },
-  { appName: 'Tsumugi', src: '/projects/tsumugi-screens/item-summary.webp', width: 840, height: 1827, device: 'phone', caption: '保存した記事の要約' },
-  { appName: 'QuickMemo', src: '/projects/quickmemo-screens/lineup.webp', width: 840, height: 524, device: 'mac', caption: 'タブに付くメモ（文章は見本）' },
-  { appName: 'Fomura', src: '/projects/fomura-screens/live.webp', width: 840, height: 1827, device: 'phone', caption: 'フォームの採点（骨格は見本）' },
-  { appName: 'BusTimeApp', src: '/projects/bustimeapp-screens/sunset.webp', width: 840, height: 1826, device: 'phone', caption: '夕方のホーム画面' },
-  { appName: 'TeleDeck', src: '/projects/teledeck-screens/panel.webp', width: 1280, height: 883, device: 'ipad', caption: 'Mac を操作するボタン（並びは見本）' },
-  { appName: 'Ark Server × VideoPlayer', src: '/projects/arkserver-screens/ios-home.webp', width: 840, height: 1826, device: 'phone', caption: 'iPhone の動画一覧' },
+// 一覧の画像（Hero で使っている画面とは別のもの）．並びは apps.ts の WALL_ORDER にそろえる．
+// 見本の骨格・見本の並び・見本の文章で撮った画面と，実画面がなくアイコンで見せる Subghost は，説明にもそう書く
+const APP_COVERS: readonly AppCover[] = [
+  { appName: 'BusTimeApp', id: 'bustimeapp', src: '/projects/bustimeapp-screens/sunset.webp', width: 840, height: 1827, fit: 'stand', caption: '夕方のホーム画面' },
+  { appName: 'Ark Server × VideoPlayer', id: 'arkserver', src: '/projects/arkserver-screens/library.webp', width: 840, height: 525, fit: 'fill', caption: 'Mac の動画ライブラリ' },
+  { appName: 'Tsumugi', id: 'tsumugi', src: '/projects/tsumugi-screens/item-summary.webp', width: 840, height: 1827, fit: 'stand', caption: '保存した記事の要約' },
+  { appName: 'QuickMemo', id: 'quickmemo', src: '/projects/quickmemo-screens/lineup.webp', width: 840, height: 524, fit: 'fill', caption: 'タブに付くメモ', note: '文章は見本' },
+  { appName: 'Fomura', id: 'fomura', src: '/projects/fomura-screens/live.webp', width: 840, height: 1827, fit: 'stand', caption: 'フォームの採点', note: '骨格は見本' },
+  { appName: 'TeleDeck', id: 'teledeck', src: '/projects/teledeck-screens/panel.webp', width: 1280, height: 883, fit: 'desk', caption: 'Mac を操作するボタン', note: '並びは見本' },
+  { appName: 'Subghost', id: 'subghost', src: '/projects/subghost.webp', width: 512, height: 512, fit: 'fill', caption: 'ノッチで AI CLI を見張る', note: 'アイコン' },
 ];
-
-// ボタン 1 回で横へ送る量（見えている幅に対する割合）
-const LINEUP_STEP_RATIO = 0.7;
 
 function getScrollBehavior(): ScrollBehavior {
   return matchMedia('(prefers-reduced-motion: reduce)').matches || isMotionPaused() ? 'instant' : 'smooth';
@@ -77,7 +78,6 @@ export function Projects() {
   const [capability, setCapability] = useState<Capability | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const stageRef = useRef<HTMLDivElement>(null);
-  const lineupRef = useRef<HTMLUListElement>(null);
 
   const activeApp = WALL_APPS[activeIndex] ?? WALL_APPS[0];
   const activeMeta = getAppMeta(activeApp, PUBLIC_REPOSITORY_NAMES);
@@ -99,11 +99,6 @@ export function Projects() {
       block: 'nearest',
       behavior: getScrollBehavior(),
     });
-  }, []);
-
-  const scrollLineup = useCallback((direction: -1 | 1) => {
-    const lineup = lineupRef.current;
-    lineup?.scrollBy({ left: direction * lineup.clientWidth * LINEUP_STEP_RATIO, behavior: getScrollBehavior() });
   }, []);
 
   const openPreview = (app: SwiftApp) => {
@@ -128,50 +123,41 @@ export function Projects() {
             align="start"
             description={`Swift でつくったアプリから，主な ${TOTAL} 本を紹介します．`}
           />
-          <div className={styles.lineupControls}>
-            <button type="button" className="press-effect" aria-label="前の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(-1)}>
-              <ArrowLeft size={18} aria-hidden="true" />
-            </button>
-            <button type="button" className="press-effect" aria-label="次の画面へ" aria-controls="apps-lineup" onClick={() => scrollLineup(1)}>
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
-          </div>
         </SurfaceCard>
-      </div>
 
-      {/* 横に並ぶ実画面．画面の幅いっぱいに流し，はみ出した分は横へスクロールする */}
-      <div className={styles.lineupStage}>
-        {/* 作品名が通る帯．この後ろでは，路面のネオンの映り込みを弱める（PuddleBackdrop が場所を読む） */}
-        <span className={styles.lineupTextBand} data-puddle-text aria-hidden="true" />
-        <ul ref={lineupRef} id="apps-lineup" className={styles.lineup} data-testid="apps-lineup" aria-label="アプリの実画面">
-          {LINEUP_SCREENS.map(screen => (
-            <li key={screen.src} className={styles.lineupItem} data-device={screen.device}>
-              <button
-                type="button"
-                className={styles.lineupButton}
-                onClick={() => showApp(WALL_APPS.find(app => app.name === screen.appName))}
-              >
-                <span className={styles.lineupCaption}>
-                  <span className={styles.lineupName}>{screen.appName}</span>
-                  <span>{screen.caption}</span>
-                </span>
-                <img
-                  src={screen.src}
-                  alt=""
-                  width={screen.width}
-                  height={screen.height}
-                  loading="lazy"
-                  decoding="async"
-                  className={styles.lineupShot}
-                />
-                <span className="sr-only">の紹介を見る</span>
-              </button>
-            </li>
-          ))}
+        {/* 正方形の一覧．文字の後ろで路面のネオンの映り込みを弱めるため，PuddleBackdrop がこの場所を読む */}
+        <ul className={styles.covers} data-testid="apps-covers" data-puddle-text aria-label="主なアプリ">
+          {APP_COVERS.map(cover => {
+            const [name, companion] = cover.appName.split(' × ');
+            return (
+              <li key={cover.appName}>
+                <button
+                  type="button"
+                  className={styles.cover}
+                  onClick={() => showApp(WALL_APPS.find(app => app.name === cover.appName))}
+                >
+                  <span className={styles.coverArt} data-cover={cover.id} data-fit={cover.fit}>
+                    <img src={cover.src} alt="" width={cover.width} height={cover.height} loading="lazy" decoding="async" />
+                  </span>
+                  <span className={styles.coverName}>{name}{companion && <span className={styles.companion}> × {companion}</span>}</span>
+                  <span className={styles.coverCaption}>
+                    {cover.caption}
+                    {cover.note && <span className={styles.coverNote}>{`（${cover.note}）`}</span>}
+                  </span>
+                  <span className="sr-only">の紹介を見る</span>
+                </button>
+              </li>
+            );
+          })}
+          <li>
+            <Link href={OTHER_APPS_PATH} className={styles.cover}>
+              <span className={styles.coverArt} data-cover="others" aria-hidden="true">+{OTHER_APPS.length}</span>
+              <span className={styles.coverName}>そのほかの {OTHER_APPS.length} 本</span>
+              <span className={styles.coverCaption}>一覧ページで紹介</span>
+            </Link>
+          </li>
         </ul>
-      </div>
 
-      <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float">
           <div className={styles.browseTools}>
             <CapabilityIndex

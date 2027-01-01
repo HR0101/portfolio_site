@@ -188,8 +188,9 @@ describe('トップページの基本構造', () => {
     const devLog = homePageHtml.match(/<section[^>]+data-testid="dev-log"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.ok(devLog.includes('最近の制作記録'));
     assert.equal((devLog.match(/<time\b/g) ?? []).length, 3);
-    for (const { title } of devLogEntries) {
+    for (const { title, imageSrc } of devLogEntries) {
       assert.ok(devLog.includes(title));
+      assert.ok(devLog.includes(`src="${imageSrc}"`), `${title} に作品のアイコンがありません`);
     }
   });
 
@@ -931,15 +932,24 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
     assert.ok(homePageHtml.includes('再現です'));
   });
 
-  it('Apps には実画面が横に並び，画像ファイルがすべて配信される', async () => {
-    const lineup = homePageHtml.match(/<ul[^>]+data-testid="apps-lineup"[\s\S]*?<\/ul>/)?.[0] ?? '';
-    const sources = [...lineup.matchAll(/<img[^>]+src="([^"]+)"/g)].map((match) => match[1]);
-    assert.ok(sources.length >= 5);
+  it('Apps には主なアプリが正方形の一覧で並び，画像ファイルがすべて配信される', async () => {
+    const covers = homePageHtml.match(/<ul[^>]+data-testid="apps-covers"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    // 下の紹介の切り替え（タブ）と同じアプリが，同じ順で並ぶ
+    const tabNames = [...homePageHtml.matchAll(/<button[^>]+id="apps-tab-\d+"[^>]*>/g)].map(([tag]) => tag.match(/aria-label="([^"]+)"/)?.[1]);
+    const coverNames = [...covers.matchAll(/<button[\s\S]*?<\/button>/g)].map(([button]) => tabNames.find((name) => button.replace(/<[^>]+>/g, '').startsWith(name)));
+    assert.equal(tabNames.length, 7);
+    assert.deepEqual(coverNames, tabNames);
+    const sources = [...covers.matchAll(/<img[^>]+src="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(sources.length, tabNames.length);
     // Fomura と TeleDeck も，実際に操作している画面で並ぶ
     assert.ok(sources.includes('/projects/fomura-screens/live.webp'));
     assert.ok(sources.includes('/projects/teledeck-screens/panel.webp'));
-    // 作品名の後ろで路面のネオンを弱めるための帯がある（PuddleBackdrop が読む）
-    assert.match(homePageHtml, /<span[^>]+data-puddle-text/);
+    // 見本で撮った画面と，実画面のない Subghost のアイコンは，説明でも分かるようにする
+    for (const note of ['（文章は見本）', '（骨格は見本）', '（並びは見本）', '（アイコン）']) assert.ok(covers.includes(note), `${note} がありません`);
+    // 最後の 1 枚は，残りのアプリの一覧ページへ進む
+    assert.ok(covers.includes('href="/apps/others"'));
+    // 作品名の後ろで路面のネオンを弱めるための印がある（PuddleBackdrop が読む）
+    assert.match(covers, /^<ul[^>]+data-puddle-text/);
     // 表示が重くなる PNG は使わない
     assert.ok(sources.every((src) => src.endsWith('.webp')));
     const statuses = await Promise.all(sources.map(async (src) => (await fetch(`${BASE_URL}${src}`)).status));
