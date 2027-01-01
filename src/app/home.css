@@ -1,31 +1,9 @@
-/* ホームの欧文・計器・和文見出し。フォントとライセンスを public/fonts に同梱。 */
-@font-face {
-  font-family: 'Space Grotesk';
-  src: url('/fonts/space-grotesk.woff2') format('woff2');
-  font-weight: 300 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('/fonts/geist-mono.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Zen Kaku Gothic New';
-  src: url('/fonts/zen-headings.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-
 @property --city-light {
   syntax: '<color>';
   inherits: true;
   initial-value: #a8dcfa;
 }
 .puddle-content-flow {
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
-  --font-display: 'Space Grotesk', var(--font-sans);
   --city-light: #b4dbfa;
   --lamp: #ffd699;
   --signal: color-mix(in srgb, var(--city-light) 23%, #142838);
@@ -42,7 +20,6 @@
   --site-badge-border: var(--site-card-line);
   --site-cobalt-accent: var(--signal);
   --site-badge-bg: transparent;
-  font-family: var(--font-display);
 }
 .puddle-content-flow[data-band=dawn] { --city-light: #dec7ed; }
 .puddle-content-flow[data-band=day] { --city-light: #c3e9e9; }
@@ -77,11 +54,11 @@
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-motion-paused]) .puddle-content-flow { transition: --city-light 1.2s ease; }
 }
-.puddle-content-flow .portfolio-section-heading h2 {
-  font-family: 'Space Grotesk', 'Zen Kaku Gothic New', var(--font-sans);
+.puddle-content-flow .portfolio-section-heading h2 { line-height: 1.23; }
+/* 太さと字間は，大きな見出し（SectionHeading の display）も含めて全部の章でそろえる．クラスを重ねて，そちらの指定より強くしている */
+.puddle-content-flow .portfolio-section-heading.portfolio-section-heading h2 {
   font-weight: 700;
-  letter-spacing: -.035em;
-  line-height: 1.23;
+  letter-spacing: -.02em;
 }
 .puddle-content-flow .portfolio-section-description {
   font-size: clamp(14px, 1.34vw, 16px);

@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Web Services**：EkiHub の実画面 3 枚（入力 → 提案 → 比較）を画面の幅いっぱいに並べる（`EKIHUB_FLOW`）．
 - **About と Profile**：`page.tsx` の `.plain-scene`（背景のない無地の面．`home.css`）の中．1024px 以上は左に About，右に Profile で，About は最後まで読めたところで画面に留まり右だけが流れる．About は枠のない 3 項目の一覧（3D の脳・立体は置かない）．
 - **Skills**：言語の名前を画面の幅いっぱいの大きな文字で並べる（絵・図・バッジは置かない）．技術の選択欄（`SkillExamples`）は文字と下線だけにする（ユーザー指定「やっぱりもっとシンプルでいいや」）．大きな一覧に出ている SwiftUI・Next.js・Python・Arduino は，選択欄に重ねて並べない（2026-12-31）．
-- **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：同梱フォント（`public/fonts/`．Space Grotesk・Geist Mono・Zen Kaku Gothic New）と，東京の時刻で変わる `--city-light` / `--signal`，ガラスの面．`zen-headings.woff2` は見出しに使う文字だけのサブセットなので，**見出しの文言を変えたら，文字の抜けを確かめて作り直す**（仮名の詰め情報 `palt` も付け直す．手順は `public/fonts/README.md`）．
+- **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：東京の時刻で変わる `--city-light` / `--signal` と，ガラスの面．**書体は，ホームも San Francisco とヒラギノ角ゴシック**（2027-01-01．ユーザー指定．同梱していた Space Grotesk・Geist Mono・Zen Kaku Gothic New は外した．下の「フォント」の節）．
 - **外したもの**（ユーザー指定）：線の三角錐（`TetraGlyph`・`tetraStroke`・`SkillTetraField` は削除．紹介ページの末尾のしるしは `RippleGlyph`），文字の後ろの色帯（マーカー），背景の高架と電車・横断歩道などの路面の模様，GitHub の横長ガラスボタン，問い合わせの便箋．
 - **開閉と下線**（2026-12-25）：ダイアログは `isPreviewOpen` と `previewApp` を分けて持ち，閉じる動きが終わってから `onExited` で中身を外す（先に外すと空の窓が薄れ，外し忘れると録画が裏で動き続ける）．Hero と Apps のタブの下線は `TabUnderline`．新しい動きの曲線は `--ease-out` などのトークンから選ぶ（以前からの直書きも一部に残る．`var()` を読めない TS の定数は値を直接書く）．E2E が確かめるのは，`--ease-out` とほぼ同じ曲線の直書きと，弾む曲線がないこと（`PageLoader.css`・BusTimeApp の Web 版・404 のリールは対象外）．
 - 「動きを止める」（`html[data-motion-paused='true']`．`lib/motionPreference.ts`）は `prefers-reduced-motion` と同じ扱いにする．新しい動きは両方に対応させる．
@@ -193,7 +193,9 @@ Apple 純正の組み合わせを使い，Web フォントは読み込まない�
 - 欧文: **San Francisco**（`-apple-system` / `BlinkMacSystemFont` で解決）
 - 和文: **ヒラギノ角ゴシック**（`Hiragino Sans` を先に置く．同書体の現行名で W0〜W9 を持ち，`font-semibold` などの太さが正しく出る．次点で `Hiragino Kaku Gothic ProN`）
 - Apple 以外: Segoe UI → 游ゴシック → Noto Sans JP → メイリオ
-- 等幅は `--font-mono` で SF Mono を優先
+- 等幅（`--font-mono`．SF Mono を優先．Chrome では Menlo になる）は，ターミナルとコードの再現，数式，URL，紹介ページのキーの表示だけに使う．日付・件数・時計は `--font-sans` に `font-variant-numeric: tabular-nums` を付ける
+- 同梱しているのは，QuickMemo の紹介ページの再現に使う Yomogi のサブセットだけ（San Francisco とヒラギノは，使用許諾の都合で同梱できない）
+- 大きな見出しの左端は，字の左の余白ぶん寄せてそろえている（「つくったアプリ」`-.03em`，「自己紹介」`-.1em`）．見出しの文言や書体を変えたら測り直す
 
 **書体を足すときの注意**: 日本語サイトなので，和文グリフを持たない欧文専用フォントを本文へ当てない（フォールバックが混ざり字面が乱れる）．
 

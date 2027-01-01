@@ -46,7 +46,7 @@
 }
 
 /* 「つ」の字の左の余白ぶん寄せて，下の説明文と画面の列に左端をそろえる */
-.headerCard :global(.portfolio-section-heading) h2 { margin-inline-start: -.063em; }
+.headerCard :global(.portfolio-section-heading) h2 { margin-inline-start: -.03em; }
 
 /* ===== 横に並ぶ実画面 =====
    端末の高さをそろえず，下端を同じ路面に立てる．左端は本文の左端に合わせ，右は画面の外まで続ける． */
@@ -283,7 +283,6 @@
 .othersPlatform,
 .othersYear {
   color: var(--site-card-muted);
-  font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

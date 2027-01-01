@@ -29,12 +29,11 @@
 
 .name {
   margin: 0;
-  font-family: var(--font-display);
   /* 一番長い TypeScript が，右の説明に重ならない大きさ */
   font-size: clamp(60px, 11.8vw, 172px);
   font-weight: 600;
   line-height: .98;
-  letter-spacing: -.055em;
+  letter-spacing: -.02em;
   white-space: nowrap;
 }
 

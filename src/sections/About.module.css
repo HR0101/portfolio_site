@@ -68,4 +68,4 @@
 }
 
 /* 「自」の字の左の余白ぶん寄せて，下の文章に左端をそろえる */
-.section :global(.portfolio-section-heading) h2 { margin-inline-start: -.16em; }
+.section :global(.portfolio-section-heading) h2 { margin-inline-start: -.1em; }

@@ -32,7 +32,9 @@
 
 .entry time {
   color: var(--site-muted);
-  font: 12px/2 var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 2;
 }
 
 .entry h4 {
@@ -288,7 +290,7 @@
   .logOpening .latest { grid-column:1; align-self:end; }
 }
 /* 言語の割合：100 個の点（1 点＝1%）．列ごとに上から埋め，1 つの言語が左から右へ続く塊になる */
-.languages { margin:0; font:600 13px/1.5 var(--font-mono); color:var(--site-ink); }
+.languages { margin:0; font:600 13px/1.5 var(--font-sans); color:var(--site-ink); }
 .languages figcaption { margin-bottom:12px; color:var(--site-muted); }
 .dotField { display:grid; grid-template-rows:repeat(4, auto); grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:4px; }
 .dotField > i { display:block; aspect-ratio:1; border-radius:50%; background:var(--site-line); }
@@ -343,5 +345,5 @@
   font-size: 13px;
   color: var(--site-muted);
 }
-.latest a, .latest time { font: 13px var(--font-mono); overflow-wrap: anywhere; }
+.latest a, .latest time { font: 13px var(--font-sans); overflow-wrap: anywhere; }
 .latest a { color: var(--site-ink); }

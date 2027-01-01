@@ -19,7 +19,7 @@
 .atmosphereTop::-webkit-details-marker { display: none; }
 .weather[open] .atmosphereTop > svg { rotate: 180deg; }
 .tokyoBadge { gap: 8px; font-size: 13px; }
-.clockValue { font: 500 13px/1.5 var(--font-mono); color: var(--signal, var(--site-ink)); }
+.clockValue { font: 500 13px/1.5 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--signal, var(--site-ink)); }
 .bandText { font-family: var(--font-sans); font-size: 12px; }
 .weatherSummary { border-left: 1px solid var(--site-card-line-hover); padding-left: 12px; }
 
@@ -155,7 +155,7 @@
 .productTitleGroup { min-width: 0; }
 /* 夜の路面の明るい所でも 4.5:1 を保つよう，補足の灰色を墨色へ寄せる（選んでいないタブも同じ） */
 .productMeta { font-size: 12px; line-height: 1.4; color: color-mix(in srgb, var(--site-ink) 72%, var(--site-muted)); }
-.productName { font: 600 22px/1.25 var(--font-display); letter-spacing: -.025em; }
+.productName { font: 600 22px/1.25 var(--font-sans); letter-spacing: -.025em; }
 
 .productTagline, .stackText { grid-column: 1 / -1; }
 .productTagline {
