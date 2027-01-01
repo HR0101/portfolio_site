@@ -1,74 +1,22 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { clamp, subscribeToScroll } from '../lib/scrollObserver';
 import styles from '../sections/Profile.module.css';
 import { TIMELINE_MILESTONES } from '../data/timeline';
 
-// 既存の fill モードと同じ位置を，線の進捗の基準にします．
-const FILL_REFERENCE_RATIO = 0.62;
-const MILESTONE_ACTIVATION_OFFSET = 0.5;
-const LINE_INSET_PX = 8;
-const TIP_OFFSET_PX = 16;
-const TIP_VISIBLE_START = 0.02;
-const TIP_VISIBLE_END = 0.99;
-
+// 開発の軌跡．公演の日程表のように，左に大きな時期，右に内容を置き，細い線で区切る．スクロールでは動かさない
 export function ScrollTimeline() {
-  const ref = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-  const tipRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const milestones = Array.from(element.querySelectorAll<HTMLElement>('[data-milestone]'));
-    // フレームごとの React 更新を避け，線と節目だけへ直接書き込みます．
-    return subscribeToScroll(() => {
-      const bounds = element.getBoundingClientRect();
-      const progress = reducedMotion ? 1 : clamp((window.innerHeight * FILL_REFERENCE_RATIO - bounds.top) / Math.max(bounds.height, 1));
-      if (lineRef.current) lineRef.current.style.transform = `scaleY(${progress})`;
-      if (tipRef.current) {
-        tipRef.current.style.transform = `translate(-50%, ${progress * (bounds.height - LINE_INSET_PX * 2) - TIP_OFFSET_PX}px)`;
-        tipRef.current.style.opacity = !reducedMotion && progress > TIP_VISIBLE_START && progress < TIP_VISIBLE_END ? '1' : '0';
-      }
-      milestones.forEach((milestone, index) => {
-        const reached = progress >= (index + MILESTONE_ACTIVATION_OFFSET) / milestones.length;
-        milestone.dataset.reached = String(reached);
-        // 一度灯った点の弾みと波紋は，巻き戻さず一度だけにします．
-        if (reached) milestone.dataset.entered = 'true';
-      });
-    });
-  }, [reducedMotion]);
-
   return (
-    <div ref={ref} className={`${styles.timelineRoot} relative pl-10 md:pl-14`} data-testid="scroll-timeline">
-      <div className="absolute left-3 md:left-5 top-2 bottom-2 w-px bg-mist dark:bg-night-border" aria-hidden="true" />
-      <div ref={lineRef} className={`${styles.timelineLine} absolute left-3 md:left-5 top-2 bottom-2 w-px bg-ink dark:bg-night-ink origin-top`} style={{ transform: 'scaleY(0)' }} aria-hidden="true" />
-      <div ref={tipRef} className={`${styles.timelineTip} absolute left-3 md:left-5 top-2 w-2 h-2 rounded-full bg-ink dark:bg-night-ink shadow-[0_0_14px_4px_rgba(29,29,31,0.18)]`} style={{ opacity: 0 }} aria-hidden="true" />
-      <ol className="space-y-10">
-        {TIMELINE_MILESTONES.map(milestone => (
-          <li key={milestone.period} className={`${styles.milestone} relative`} data-milestone data-reached="false" data-entered="false">
-            {/* 配置の transform と点灯時の弾みを，外側と内側へ分けます． */}
-            <span className="absolute -left-10 md:-left-14 top-1.5 w-6 h-6 -translate-x-1/2 ml-3 md:ml-5" aria-hidden="true">
-              <span className={styles.timelineDot}>
-                <span className={styles.timelineCore} />
-              </span>
-            </span>
-            <div>
-              <p className={`${styles.timelinePeriod} text-[13px] tabular-nums`}>{milestone.period}</p>
-              <h4 className="mt-1 text-lg font-bold">{milestone.title}</h4>
-              <p className="mt-2 text-sm leading-relaxed text-subtle dark:text-night-subtle max-w-2xl">{milestone.description}</p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                {milestone.apps.map(appName => (
-                  <span key={appName} className="text-[13px] font-medium">{appName}</span>
-                ))}
-              </div>
+    <ol className={styles.schedule} data-testid="scroll-timeline">
+      {TIMELINE_MILESTONES.map(milestone => (
+        <li key={milestone.period} className={styles.scheduleRow}>
+          <p className={styles.schedulePeriod}>{milestone.period}</p>
+          <div>
+            <h4 className={styles.scheduleTitle}>{milestone.title}</h4>
+            <p className={styles.scheduleText}>{milestone.description}</p>
+            <div className={styles.scheduleApps}>
+              {milestone.apps.map(appName => <span key={appName}>{appName}</span>)}
             </div>
-          </li>
-        ))}
-      </ol>
-    </div>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

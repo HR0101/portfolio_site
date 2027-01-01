@@ -165,6 +165,8 @@ const BUILD_LINE: TerminalLine = {
 };
 // 最近の活動として打ち出す件数
 const RECENT_EVENT_LINES = 3;
+// 制作記録のアイコンの元の大きさ（px）．見せる大きさは CSS で決める
+const ENTRY_ICON_SIZE = 512;
 const TAIL_LINES: TerminalLine[] = [
   {
     command: 'git push origin main',
@@ -534,6 +536,15 @@ export function GitHubActivity() {
           <ol className={devLogStyles.list}>
             {devLog.map((entry) => (
               <li key={entry.id} className={devLogStyles.entry}>
+                <img
+                  src={entry.imageSrc}
+                  alt=""
+                  width={ENTRY_ICON_SIZE}
+                  height={ENTRY_ICON_SIZE}
+                  loading="lazy"
+                  decoding="async"
+                  className={devLogStyles.entryIcon}
+                />
                 <time dateTime={entry.date}>{entry.date}</time>
                 <div>
                   <h4>{entry.title}</h4>

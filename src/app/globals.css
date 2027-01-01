@@ -813,12 +813,6 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   ::view-transition-new(*) {
     animation: none !important;
   }
-
-  /* 年表はスクロール連動をやめ，すべての項目を読める状態にする */
-  [data-testid='scroll-timeline'] li > div {
-    opacity: 1 !important;
-    transform: none !important;
-  }
 }
 
 /* ─────────────────────────────────────
@@ -1809,8 +1803,7 @@ html[data-motion-paused='true'] :is(
   .phrase-reveal,
   .typing-terminal,
   .reveal :is([data-stagger], .stagger-item),
-  .stagger-child,
-  [data-testid='scroll-timeline'] li > div
+  .stagger-child
 ) {
   animation: none !important;
   transition: none;
