@@ -15,8 +15,7 @@ test('長い見出しも600ms以内で完了し，説明はタイトルの60%か
     assert.equal(timing.descriptionDelayMs, HEADING_MOTION.titleMs + timing.titleDurationMs * 0.6);
     assert.ok(timing.lastCharacterIndex <= 31);
   }
-  assert.ok(HEADING_MOTION.labelMs < HEADING_MOTION.lineMs);
-  assert.ok(HEADING_MOTION.lineMs < HEADING_MOTION.titleMs);
+  assert.ok(HEADING_MOTION.titleMs < HEADING_MOTION.characterMs);
 });
 
 test('ナビの段階表示は25msずつ，8件目以降は175msで止まる', () => {

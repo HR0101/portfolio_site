@@ -1,69 +1,54 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { useScrollProgress } from '../hooks/useScrollProgress';
 import { subscribeToScroll } from '../lib/scrollObserver';
 import { navigateToSection } from '../lib/sectionNavigation';
 
-// このスクロール量（ピクセル）を超えたらボタンを表示する
+// このスクロール量（ピクセル）を超えたところで，上へ戻り始めたらボタンを表示する
 const SHOW_AFTER_SCROLL_PX = 600;
+// 指やホイールの細かな揺れで出入りしないよう，これより小さな動きは向きの判定に使わない
+const DIRECTION_THRESHOLD_PX = 12;
 
 // 画面右下に現れる「先頭へ戻る」ボタン．
-// 読了率を添えた、先頭へ戻るための静かな操作ボタン。
+// 読み進めている間は作品の画面に重ならないよう隠し，上へ戻り始めたときだけ出す．
 export function BackToTopButton() {
-  const progress = useScrollProgress();
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
-  useEffect(
-    () => subscribeToScroll(() => setIsVisible(window.scrollY > SHOW_AFTER_SCROLL_PX)),
-    [],
-  );
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    return subscribeToScroll(() => {
+      const scrollY = window.scrollY;
+      if (scrollY <= SHOW_AFTER_SCROLL_PX) {
+        lastScrollY = scrollY;
+        setIsVisible(false);
+        return;
+      }
+      if (Math.abs(scrollY - lastScrollY) < DIRECTION_THRESHOLD_PX) return;
+      // キーボードで選んでいる間は，下へ動いても消さない
+      setIsVisible(scrollY < lastScrollY || document.activeElement === buttonRef.current);
+      lastScrollY = scrollY;
+    });
+  }, []);
 
   const handleClick = () => {
     if (document.getElementById('hero') && navigateToSection('hero')) return;
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
 
-  // 進捗を円周の描画に変換する（半径 18px の円）
-  const circleCircumference = 2 * Math.PI * 18;
-
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={handleClick}
       aria-label="ページ先頭へ戻る"
       tabIndex={isVisible ? 0 : -1}
       aria-hidden={!isVisible}
       data-testid="back-to-top"
-      className={`back-to-top group fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-50 w-12 h-12 glass flex items-center justify-center ${isVisible ? 'is-visible' : 'pointer-events-none'}`}
+      className={`back-to-top fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-50 w-12 h-12 flex items-center justify-center ${isVisible ? 'is-visible' : 'pointer-events-none'}`}
     >
-      {/* 読了率を示す円形プログレス */}
-      <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
-        <circle
-          cx="22"
-          cy="22"
-          r="18"
-          fill="none"
-          strokeWidth="2"
-          className="stroke-soft dark:stroke-night-border"
-        />
-        <circle
-          cx="22"
-          cy="22"
-          r="18"
-          fill="none"
-          strokeWidth="2"
-          strokeLinecap="round"
-          className="stroke-ink dark:stroke-night-ink"
-          strokeDasharray={circleCircumference}
-          strokeDashoffset={circleCircumference * (1 - progress)}
-        />
-      </svg>
-      <ArrowUp
-        className="back-to-top-arrow relative w-4 h-4 text-ink dark:text-night-ink"
-        aria-hidden="true"
-      />
+      <ArrowUp className="back-to-top-arrow w-4 h-4" aria-hidden="true" />
     </button>
   );
 }

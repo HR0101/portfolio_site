@@ -120,7 +120,6 @@ export default function SubghostPage() {
 
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>WATCHING, NEVER TOUCHING</p>
           <div className={styles.appName} data-morph-title>
             <img data-morph-icon src="/projects/subghost.webp" alt="" width={36} height={36} loading="eager" />
             Subghost <span>for Mac</span>
@@ -155,7 +154,6 @@ export default function SubghostPage() {
       </header>
 
       <section className={styles.intro} aria-labelledby="subghost-problem">
-        <p className={styles.eyebrow}>THE COST OF CHECKING</p>
         <h2 data-product-enter id="subghost-problem">
           「終わったかな」を、
           <br />
@@ -178,7 +176,6 @@ export default function SubghostPage() {
       <section className={styles.panelSection} aria-labelledby="subghost-panel-heading">
         <div className={styles.panelGrid}>
           <div>
-            <p className={styles.eyebrow}>ONE GLANCE, EVERY SESSION</p>
             <h2 data-product-enter id="subghost-panel-heading">
               ひと押しで、
               <br />
@@ -217,7 +214,6 @@ export default function SubghostPage() {
 
       <section id="subghost-flow" className={styles.flowSection} aria-labelledby="subghost-flow-heading">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>IT READS EVENTS, NOT SCREENS</p>
           <h2 data-product-enter id="subghost-flow-heading">
             見ているのは、
             <br />
@@ -237,7 +233,6 @@ export default function SubghostPage() {
       </section>
 
       <section className={styles.stateSection} aria-labelledby="subghost-state-heading">
-        <p className={styles.eyebrow}>TWO STATES. NO MORE.</p>
         <h2 data-product-enter id="subghost-state-heading">
           Working と Done、
           <br />
@@ -283,7 +278,6 @@ export default function SubghostPage() {
       </section>
 
       <section className={styles.boundary} aria-labelledby="subghost-boundary-heading">
-        <p className={styles.eyebrow}>A LINE THAT DOES NOT MOVE</p>
         <h2 data-product-enter id="subghost-boundary-heading">
           できないことを、
           <br />
@@ -311,7 +305,6 @@ export default function SubghostPage() {
 
       <section className={styles.privacy} aria-labelledby="subghost-privacy-heading">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>OFF BY DEFAULT</p>
           <h2 data-product-enter id="subghost-privacy-heading">
             読まない、が<span>既定。</span>
           </h2>
@@ -331,7 +324,6 @@ export default function SubghostPage() {
       </section>
 
       <section className={styles.craft} aria-labelledby="subghost-craft-heading">
-        <p className={styles.eyebrow}>THOUGHTFUL, INSIDE AND OUT</p>
         <h2 data-product-enter id="subghost-craft-heading">
           そばに置き続けるものは、
           <br />
@@ -339,7 +331,6 @@ export default function SubghostPage() {
         </h2>
         <div className={styles.craftGrid}>
           <div data-product-enter>
-            <span className={styles.number}>01 / RESILIENCE</span>
             <h3>
               <Zap size={22} aria-hidden="true" /> 落ちていても、CLIを止めない。
             </h3>
@@ -350,7 +341,6 @@ export default function SubghostPage() {
 curl -s -m "$TIMEOUT" --unix-socket "$SOCK" …`}</code>
           </div>
           <div data-product-enter>
-            <span className={styles.number}>02 / PRECISION</span>
             <h3>
               <Crosshair size={22} aria-hidden="true" /> どの端末かを、祖先まで遡って。
             </h3>
@@ -362,7 +352,6 @@ curl -s -m "$TIMEOUT" --unix-socket "$SOCK" …`}</code>
 done`}</code>
           </div>
           <div data-product-enter>
-            <span className={styles.number}>03 / RECOVERY</span>
             <h3>
               <LifeBuoy size={22} aria-hidden="true" /> 見失っても、戻れる。
             </h3>

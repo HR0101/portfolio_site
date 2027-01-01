@@ -16,8 +16,8 @@ import path from 'node:path';
 const USERNAME = process.env.GITHUB_USERNAME ?? 'HR0101';
 const OUTPUT_PATH = path.join(process.cwd(), 'src', 'data', 'github-snapshot.json');
 const REQUEST_TIMEOUT_MS = 15000;
-// 一覧に載せるリポジトリの上限
-const MAX_REPOS = 12;
+// 載せるリポジトリの上限（言語の割合を件数で出すときの元になるので，新しいものだけに絞らず全部を載せる）
+const MAX_REPOS = 100;
 // 最近の活動として載せる件数
 const MAX_EVENTS = 6;
 // 言語のコード量を集計するとき，1 ページで読むリポジトリの数・たどるページの上限・1 リポジトリの言語の数

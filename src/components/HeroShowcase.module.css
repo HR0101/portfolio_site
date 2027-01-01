@@ -168,14 +168,14 @@
 .stackText {
   font-size: 13px;
   line-height: 1.5;
-  color: var(--site-muted);
+  color: color-mix(in srgb, var(--site-ink) 72%, var(--site-muted));
   overflow-wrap: anywhere;
 }
 
 .panelActions { grid-area: 1 / 2; gap: 20px; }
 .detailLink, .secondaryLink {
   min-height: 44px;
-  gap: 5px;
+  gap: 4px;
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;

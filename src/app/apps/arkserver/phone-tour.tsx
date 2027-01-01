@@ -21,7 +21,6 @@ import { MotionTabs } from '../../../components/MotionTabs';
 interface PhoneScreen {
   id: string;
   tab: string;
-  step: string;
   icon: LucideIcon;
   title: string;
   copy: string;
@@ -39,7 +38,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'lock',
     tab: 'PIN を入れる',
-    step: '01 / PIN',
     icon: Lock,
     title: '初めての接続は，PIN から．',
     copy: 'PIN が必要なサーバーに繋ぐと，鍵の印が出て止まります．Mac の「接続」の画面に出ている6桁の番号を入れると，ライブラリが開きます．',
@@ -53,7 +51,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'albums',
     tab: 'ファイル',
-    step: '02 / FILES',
     icon: LayoutGrid,
     title: 'Mac のライブラリが，そのまま並ぶ．',
     copy: '「ファイル」のタブに，Mac のライブラリがカードで並びます．サーバー名の横には「オンライン」の表示が出ます．',
@@ -67,7 +64,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'home',
     tab: 'ホーム',
-    step: '03 / HOME',
     icon: Smartphone,
     title: '開いてすぐ，ショートか最近の動画へ．',
     copy: 'ホームには，横に流れる「ショートで視聴」と，新しく加えた「最近の動画」が並びます．検索も，この画面から始められます．',
@@ -81,7 +77,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'library',
     tab: 'すべての動画',
-    step: '04 / LIBRARY',
     icon: Film,
     title: '3列の一覧で，まとめて見渡す．',
     copy: '「すべての動画」を開くと，Mac にある動画がサムネイルと長さつきで並びます．',
@@ -95,7 +90,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'variants',
     tab: '差分を探す',
-    step: '05 / VARIANTS',
     icon: Layers,
     title: '差分の判定は Mac．結果は手元で．',
     copy: 'アルバムのメニューから「差分動画を探す」を選ぶと，絵だけが違う動画の束が出ます．判定そのものは，実ファイルを持つ Mac が行います．',
@@ -109,7 +103,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'player',
     tab: 'プレイヤー',
-    step: '06 / PLAYER',
     icon: Play,
     title: '10等分のサムネイルで，見たい場面へ．',
     copy: '動画の下に，10等分した位置のサムネイルが並びます．押した場所から再生できます．',
@@ -123,7 +116,6 @@ const SCREENS: PhoneScreen[] = [
   {
     id: 'remote',
     tab: 'リモコン',
-    step: '07 / REMOTE',
     icon: RadioTower,
     title: 'Mac の再生を，手元で操作する．',
     copy: '動画を長押しして「Macで再生」を選ぶと，Mac で再生が始まり，iPhone には「Macリモコン」が開きます．',
@@ -233,7 +225,6 @@ export function PhoneTour() {
             className={`${styles.tourPanel} ${styles.phonePanel}`}
           >
             <div className={styles.tourCopy}>
-              <span className={styles.tourStep}>{screen.step}</span>
               <h3>
                 <Icon size={24} aria-hidden="true" /> {screen.title.replace(/．$/, '')}
               </h3>

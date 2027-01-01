@@ -311,14 +311,14 @@ export function WeaveLoom() {
       <div className={styles.weaveControls}>
         <div className={styles.weaveMeters}>
           <div>
-            <span className={styles.meterLabel}>経 — 信頼度</span>
+            <span className={styles.meterLabel}>経（信頼度）</span>
             <span className={styles.meterValue} style={{ color: 'var(--warp)' }}>
               {credibility}
               <small>点</small>
             </span>
           </div>
           <div>
-            <span className={styles.meterLabel}>緯 — 鮮度</span>
+            <span className={styles.meterLabel}>緯（鮮度）</span>
             <span className={styles.meterValue} style={{ color: 'var(--weft)' }}>
               {freshness}
               <small>点</small>

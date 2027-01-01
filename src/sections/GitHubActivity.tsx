@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   ArrowUpRight,
 } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
@@ -71,7 +70,6 @@ const NOTICE_EXIT_MS = 160;
 const CONTRIBUTION_ENTER_RATIO = 0.32;
 const SKELETON_WEEK_COUNT = 52;
 const SKELETON_DAY_COUNT = 7;
-const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 const snapshotDate = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric',
 }).format(new Date(githubSnapshot.generatedAt));
@@ -104,7 +102,7 @@ function getLanguageShade(index: number, name: string): string {
 }
 
 // 言語の割合を 100 個の点で見せる．点は列ごとに上から埋めるので，1 つの言語が左から右へ続く塊になる．
-// コード量（バイト数）が取れないときは，掲載リポジトリの件数で割合を出す．
+// コード量（バイト数）が取れないときは，公開リポジトリの件数で割合を出す．
 function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; basis: 'bytes' | 'repos'; asOf?: string }) {
   const groups = useMemo(() => allocateLanguageDots(amounts), [amounts]);
   const dots = useMemo(() => expandLanguageDots(groups), [groups]);
@@ -114,7 +112,7 @@ function LanguageDots({ amounts, basis, asOf }: { amounts: LanguageAmount[]; bas
   const ready = groups.length > 0;
   const caption = basis === 'bytes'
     ? `公開リポジトリの言語（コード量．GitHub の集計${asOf ? `，${formatSnapshotDate(asOf)}時点` : ''}）`
-    : '掲載リポジトリの主な言語（リポジトリの数）';
+    : '公開リポジトリの主な言語（リポジトリの数）';
   // 凡例に重ねたときだけ，その言語の点を残して他を淡くする（マウスのみ．情報は凡例の文字にもある）
   const highlight = (event: PointerEvent<HTMLLIElement>, index: number) => {
     if (event.pointerType === 'mouse') setActive(index);
@@ -304,7 +302,7 @@ export function GitHubActivity() {
     });
   }, [contributionRef, reducedMotion, isLoading]);
 
-  // 言語の割合の元：コード量があればそれを，無ければ掲載リポジトリの件数を使う
+  // 言語の割合の元：コード量があればそれを，無ければ公開リポジトリの件数を使う
   const languageAmounts = useMemo<LanguageAmount[]>(
     () => codeLanguages ?? countRepositoryLanguages(repos),
     [codeLanguages, repos],
@@ -321,13 +319,9 @@ export function GitHubActivity() {
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={devLogStyles.logOpening}>
           <SectionHeading
-            label="06. GitHub"
             title="GitHub"
             size="display"
             align="start"
-            description={STATIC_EXPORT
-              ? `GitHub で公開している開発の記録です．言語の割合は${snapshotDate}に取得した情報を含みます．`
-              : `GitHub API から ${siteConfig.githubUsername} の公開リポジトリの言語と，直近 1 年の貢献を取得して表示しています．`}
           />
           {latest && (
             <p className={devLogStyles.latest}>
@@ -342,27 +336,18 @@ export function GitHubActivity() {
               basis={codeLanguages ? 'bytes' : 'repos'}
               asOf={codeLanguages ? languagesAt : undefined}
             />
+            {/* 最新の値を取れなかったときだけ，いつのデータかを添える */}
+            <div className={devLogStyles.noticeSlot} data-open={noticeVisible}>
+              <div>
+                {noticeStatus && (
+                  <p className={devLogStyles.notice} role="status">
+                    取得できなかった分は，{snapshotDate}に保存したデータです．
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         </SurfaceCard>
-
-        {/* API 接続状態の通知バナー */}
-        <div className={devLogStyles.noticeSlot} data-open={noticeVisible}>
-          <div>
-            {noticeStatus && (
-              <div
-                className={`${devLogStyles.notice} glass-dense flex items-start gap-3 p-4 text-subtle dark:text-night-subtle`}
-                role="status"
-              >
-                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-                <p className="text-sm leading-relaxed">
-                  GitHub API に接続できないため（
-                  {noticeStatus === 'rate_limited' ? 'レート制限' : 'オフライン'}
-                  ），取得できない箇所には保存済みの実在データを表示しています．
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
 
         {/* Contribution Graph（草） */}
         <div
@@ -378,7 +363,7 @@ export function GitHubActivity() {
                 Contributions
               </h3>
               {(calendar || !fallbackFailed) && (
-                <span className={`${devLogStyles.scrollHint} md:hidden`}>横にスクロールできます →</span>
+                <span className={`${devLogStyles.scrollHint} md:hidden`}>横にスクロールできます</span>
               )}
             </div>
             <div className={devLogStyles.contributionStage} aria-busy={isLoading}>
@@ -438,7 +423,7 @@ export function GitHubActivity() {
                     {calendar.weeks.map((week, weekIndex) => (
                       <div key={weekIndex} className="relative w-[10px]">
                         {shouldShowMonthLabel(calendar.weeks, weekIndex) && (
-                          <span className="absolute left-0 top-0 text-[10px] leading-none text-subtle dark:text-night-subtle whitespace-nowrap">
+                          <span className="absolute left-0 top-0 text-[11px] leading-none text-subtle dark:text-night-subtle whitespace-nowrap">
                             {formatMonthLabel(week[0].date)}
                           </span>
                         )}
@@ -452,7 +437,7 @@ export function GitHubActivity() {
                       {WEEKDAY_LABELS.map((label, dayIndex) => (
                         <span
                           key={dayIndex}
-                          className="h-[10px] text-[10px] leading-[10px] text-subtle dark:text-night-subtle"
+                          className="h-[10px] text-[11px] leading-[10px] text-subtle dark:text-night-subtle"
                         >
                           {label}
                         </span>
@@ -508,7 +493,7 @@ export function GitHubActivity() {
           ) : isLoading ? null : (
             // GITHUB_TOKEN 未設定時は外部サービスの画像で代替表示する（ImageReveal の待機で消えないよう eager 読み込み）
             <div
-              className={`${devLogStyles.graphTile} ${devLogStyles.scrollChartWrap} tile p-5 overflow-x-auto`}
+              className={`${devLogStyles.graphTile} ${devLogStyles.fallbackTile} ${devLogStyles.scrollChartWrap} tile p-5 overflow-x-auto`}
             >
               <div>
                 <img
@@ -545,7 +530,6 @@ export function GitHubActivity() {
         >
           <header className={devLogStyles.heading}>
             <h3 id="dev-log-heading" className="ink-tier-100">最近の制作記録</h3>
-            <p className="ink-tier-60">手動で更新しています</p>
           </header>
           <ol className={devLogStyles.list}>
             {devLog.map((entry) => (
@@ -556,7 +540,7 @@ export function GitHubActivity() {
                   <p>{entry.change}</p>
                   <p className={devLogStyles.benefit}>{entry.benefit}</p>
                   {entry.link && (
-                    <Link href={entry.link.href} className={devLogStyles.link}>
+                    <Link href={entry.link.href} className={`${devLogStyles.link} quiet-link`}>
                       {entry.link.label}
                     </Link>
                   )}
@@ -567,7 +551,7 @@ export function GitHubActivity() {
         </SurfaceCard>
         )}
 
-        <div className={devLogStyles.repositoryLink}>
+        <SurfaceCard variant="float" className={devLogStyles.repositoryLink}>
           <a
             className="portfolio-text-link"
             href={`${siteConfig.githubUrl}?tab=repositories`}
@@ -579,7 +563,7 @@ export function GitHubActivity() {
             <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only">（新しいタブで開きます）</span>
           </a>
-        </div>
+        </SurfaceCard>
       </div>
     </section>
   );

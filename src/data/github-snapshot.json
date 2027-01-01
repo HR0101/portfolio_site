@@ -1,20 +1,105 @@
 {
-  "generatedAt": "2026-12-03T13:07:03.806Z",
+  "generatedAt": "2026-12-31T10:22:55.210Z",
   "repos": [
+    {
+      "id": 1514828688,
+      "name": "wt-gc",
+      "htmlUrl": "https://github.com/HR0101/wt-gc",
+      "description": "git worktree の棚卸し・キャッシュ減量・安全な削除を行う macOS 用 CLI（Swift 6）",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-30T10:42:50Z",
+      "topics": []
+    },
+    {
+      "id": 1514847008,
+      "name": "devflow-jump",
+      "htmlUrl": "https://github.com/HR0101/devflow-jump",
+      "description": "worktree 間の移動（j）と AI CLI のセッション復帰（rs）を行う Swift 6 製 CLI",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-30T10:34:29Z",
+      "topics": []
+    },
+    {
+      "id": 1514828465,
+      "name": "rules-sync",
+      "htmlUrl": "https://github.com/HR0101/rules-sync",
+      "description": "AI CLI の規約ファイルを1つの正本から同期・検証する CLI",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-30T11:54:54Z",
+      "topics": []
+    },
+    {
+      "id": 1514829808,
+      "name": "ai-jail",
+      "htmlUrl": "https://github.com/HR0101/ai-jail",
+      "description": "AI CLI を macOS の sandbox-exec で隔離するラッパー",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-30T12:09:18Z",
+      "topics": []
+    },
+    {
+      "id": 1513916094,
+      "name": "rinkou-correction-claude",
+      "htmlUrl": "https://github.com/HR0101/rinkou-correction-claude",
+      "description": "輪講の発表資料や課題のPDFを添削し，ハイライト・取り消し線・付箋を書き込むClaude Code用スキル",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-30T16:35:31Z",
+      "topics": []
+    },
     {
       "id": 1078327712,
       "name": "ArkServer",
       "htmlUrl": "https://github.com/HR0101/ArkServer",
       "description": "自宅の Mac を個人用メディアサーバーにする SwiftUI 製 macOS アプリ",
       "language": "Swift",
-      "stargazersCount": 0,
+      "stargazersCount": 1,
       "forksCount": 0,
-      "updatedAt": "2026-12-02T17:06:28Z",
+      "updatedAt": "2026-12-24T15:20:11Z",
       "topics": [
         "bonjour",
         "macos",
         "media-server",
         "swiftui"
+      ]
+    },
+    {
+      "id": 1500703682,
+      "name": "Fluorite-slides",
+      "htmlUrl": "https://github.com/HR0101/Fluorite-slides",
+      "description": "黒背景×スポットライトの単一HTMLスライドを作る Claude Code スキル",
+      "language": "HTML",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-21T03:16:48Z",
+      "topics": []
+    },
+    {
+      "id": 1487886013,
+      "name": "ScriptTracker",
+      "htmlUrl": "https://github.com/HR0101/ScriptTracker",
+      "description": "Native macOS teleprompter with real-time hybrid ASR (Apple Speech & Cohere Transcribe), zero-reflow token tracking, and offline SwiftUI TeX rendering. | リアルタイム音声追従 macOS テレプロンプター",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-14T03:16:13Z",
+      "topics": [
+        "appkit",
+        "asr",
+        "latex",
+        "macos",
+        "speech-recognition",
+        "swiftui",
+        "teleprompter"
       ]
     },
     {
@@ -25,7 +110,7 @@
       "language": "Python",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-12-03T10:04:20Z",
+      "updatedAt": "2026-12-31T06:42:02Z",
       "topics": []
     },
     {
@@ -36,7 +121,7 @@
       "language": "Ruby",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-27T03:11:17Z",
+      "updatedAt": "2026-12-31T10:17:36Z",
       "topics": []
     },
     {
@@ -47,7 +132,7 @@
       "language": "Swift",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-30T09:08:28Z",
+      "updatedAt": "2026-12-30T18:23:06Z",
       "topics": [
         "claude-code",
         "codex-cli",
@@ -66,7 +151,7 @@
       "language": "TypeScript",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-17T17:21:58Z",
+      "updatedAt": "2026-12-07T06:26:46Z",
       "topics": []
     },
     {
@@ -88,7 +173,7 @@
       "language": "Swift",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-17T16:37:56Z",
+      "updatedAt": "2026-12-17T10:04:52Z",
       "topics": []
     },
     {
@@ -140,7 +225,7 @@
       "language": "TypeScript",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-26T06:00:09Z",
+      "updatedAt": "2026-12-30T18:35:55Z",
       "topics": []
     },
     {
@@ -151,57 +236,493 @@
       "language": "Python",
       "stargazersCount": 0,
       "forksCount": 0,
-      "updatedAt": "2026-11-29T18:42:12Z",
+      "updatedAt": "2026-12-04T08:59:31Z",
       "topics": [
         "agent-skills",
         "claude-code",
         "japanese",
         "seminar"
       ]
+    },
+    {
+      "id": 1455044472,
+      "name": "code-unclutter",
+      "htmlUrl": "https://github.com/HR0101/code-unclutter",
+      "description": "多粒度対応 自律型リファクタリング・スキルスイート (Codex / Claude Code / Gemini)",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-14T15:18:30Z",
+      "topics": [
+        "antigravity",
+        "claude",
+        "claude-code",
+        "claude-skill",
+        "clean-code",
+        "code-quality",
+        "code-unclutter",
+        "codex",
+        "codex-skill",
+        "gemini",
+        "refactoring"
+      ]
+    },
+    {
+      "id": 1453051946,
+      "name": "company-analysis",
+      "htmlUrl": "https://github.com/HR0101/company-analysis",
+      "description": "業界・希望職種・何次面接か（選考フェーズ）のパターンから選んで一次情報に基づく企業分析と選考対策を行うCodex / Claude両対応スキル＆プラグイン",
+      "language": "Python",
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "updatedAt": "2026-11-11T03:02:12Z",
+      "topics": [
+        "career",
+        "claude",
+        "claude-code",
+        "claude-plugin",
+        "claude-skill",
+        "codex",
+        "codex-plugin",
+        "codex-skill",
+        "company-analysis",
+        "interview-prep"
+      ]
+    },
+    {
+      "id": 1447884502,
+      "name": "ghostty-config",
+      "htmlUrl": "https://github.com/HR0101/ghostty-config",
+      "description": "Ghostty terminal configuration files for macOS",
+      "language": "Other",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-06T06:17:46Z",
+      "topics": []
+    },
+    {
+      "id": 1447902927,
+      "name": "claude-statusline",
+      "htmlUrl": "https://github.com/HR0101/claude-statusline",
+      "description": "Custom 2-line statusline for Claude Code with RunCat Neo integration",
+      "language": "Shell",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-06T06:16:04Z",
+      "topics": []
+    },
+    {
+      "id": 1260587004,
+      "name": "EkiHub",
+      "htmlUrl": "https://github.com/HR0101/EkiHub",
+      "description": "",
+      "language": "TypeScript",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-27T15:57:28Z",
+      "topics": []
+    },
+    {
+      "id": 1270316376,
+      "name": "HR0101",
+      "htmlUrl": "https://github.com/HR0101/HR0101",
+      "description": "",
+      "language": "Other",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-31T00:09:00Z",
+      "topics": []
+    },
+    {
+      "id": 1266863827,
+      "name": "CIT-Campus-3D",
+      "htmlUrl": "https://github.com/HR0101/CIT-Campus-3D",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-24T02:33:53Z",
+      "topics": []
+    },
+    {
+      "id": 1398986893,
+      "name": "AttendanceSystem",
+      "htmlUrl": "https://github.com/HR0101/AttendanceSystem",
+      "description": "macOS 用の出席画面確認・登録ツール。手動実行と LaunchAgent による予定実行に対応。",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-31T10:15:21Z",
+      "topics": []
+    },
+    {
+      "id": 1425156087,
+      "name": "obsidian-numbered-session-notes",
+      "htmlUrl": "https://github.com/HR0101/obsidian-numbered-session-notes",
+      "description": "Create the next numbered session note, such as a seminar or meeting log, from a template with one click in the ribbon.",
+      "language": "TypeScript",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-10-19T05:52:53Z",
+      "topics": []
+    },
+    {
+      "id": 1330055945,
+      "name": "BusTimeApp",
+      "htmlUrl": "https://github.com/HR0101/BusTimeApp",
+      "description": "ポートフォリオサイトでも紹介してします",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-24T05:17:44Z",
+      "topics": []
+    },
+    {
+      "id": 1409974759,
+      "name": "maten",
+      "htmlUrl": "https://github.com/HR0101/maten",
+      "description": "",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-18T06:27:39Z",
+      "topics": []
+    },
+    {
+      "id": 1287783452,
+      "name": "Fomura",
+      "htmlUrl": "https://github.com/HR0101/Fomura",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-10-08T07:59:49Z",
+      "topics": []
+    },
+    {
+      "id": 1262494725,
+      "name": "BarPocket",
+      "htmlUrl": "https://github.com/HR0101/BarPocket",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-10-08T07:59:00Z",
+      "topics": []
+    },
+    {
+      "id": 1348687494,
+      "name": "Tsumugi",
+      "htmlUrl": "https://github.com/HR0101/Tsumugi",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-11-22T16:35:08Z",
+      "topics": []
+    },
+    {
+      "id": 1358283455,
+      "name": "rinkou-handout-builder-codex",
+      "htmlUrl": "https://github.com/HR0101/rinkou-handout-builder-codex",
+      "description": "Codex skill for building verified Japanese LaTeX seminar handouts from source PDFs",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-09-14T09:26:21Z",
+      "topics": [
+        "agent-skills",
+        "codex",
+        "japanese",
+        "latex",
+        "pdf"
+      ]
+    },
+    {
+      "id": 1359191063,
+      "name": "rinkou-handout-builder-claude",
+      "htmlUrl": "https://github.com/HR0101/rinkou-handout-builder-claude",
+      "description": "原著PDFから高品質な日本語LaTeX輪講資料を作成・検証するClaude Code用スキル",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-09-14T09:26:19Z",
+      "topics": []
+    },
+    {
+      "id": 1222325227,
+      "name": "VideoPlayer",
+      "htmlUrl": "https://github.com/HR0101/VideoPlayer",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-24T14:15:53Z",
+      "topics": []
+    },
+    {
+      "id": 1302176687,
+      "name": "subghost",
+      "htmlUrl": "https://github.com/HR0101/subghost",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-12-27T16:48:16Z",
+      "topics": []
+    },
+    {
+      "id": 1320179262,
+      "name": "ShortsBlock",
+      "htmlUrl": "https://github.com/HR0101/ShortsBlock",
+      "description": "",
+      "language": "JavaScript",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-08-15T13:34:43Z",
+      "topics": []
+    },
+    {
+      "id": 1297616501,
+      "name": "TeleDeck",
+      "htmlUrl": "https://github.com/HR0101/TeleDeck",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "updatedAt": "2026-08-11T16:56:00Z",
+      "topics": []
+    },
+    {
+      "id": 1297619273,
+      "name": "TeleDeckMac",
+      "htmlUrl": "https://github.com/HR0101/TeleDeckMac",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "updatedAt": "2026-08-11T10:02:59Z",
+      "topics": []
+    },
+    {
+      "id": 1108062117,
+      "name": "IntroDon",
+      "htmlUrl": "https://github.com/HR0101/IntroDon",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-08-09T17:03:52Z",
+      "topics": []
+    },
+    {
+      "id": 1325374662,
+      "name": "FraTerm",
+      "htmlUrl": "https://github.com/HR0101/FraTerm",
+      "description": "",
+      "language": "Python",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-08-09T04:14:54Z",
+      "topics": []
+    },
+    {
+      "id": 1283638548,
+      "name": "MenuDock",
+      "htmlUrl": "https://github.com/HR0101/MenuDock",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "updatedAt": "2026-07-29T13:19:55Z",
+      "topics": []
+    },
+    {
+      "id": 1297567381,
+      "name": "MyDock",
+      "htmlUrl": "https://github.com/HR0101/MyDock",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "updatedAt": "2026-07-11T15:43:33Z",
+      "topics": []
+    },
+    {
+      "id": 1250404851,
+      "name": "hackathon_42",
+      "htmlUrl": "https://github.com/HR0101/hackathon_42",
+      "description": "",
+      "language": "C++",
+      "stargazersCount": 1,
+      "forksCount": 0,
+      "updatedAt": "2026-07-08T02:47:57Z",
+      "topics": []
+    },
+    {
+      "id": 1266922948,
+      "name": "KeyProduce",
+      "htmlUrl": "https://github.com/HR0101/KeyProduce",
+      "description": "",
+      "language": "JavaScript",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-06-12T08:24:11Z",
+      "topics": []
+    },
+    {
+      "id": 1259901521,
+      "name": "GlanceHost",
+      "htmlUrl": "https://github.com/HR0101/GlanceHost",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-06-05T01:16:35Z",
+      "topics": []
+    },
+    {
+      "id": 1256159650,
+      "name": "Glance",
+      "htmlUrl": "https://github.com/HR0101/Glance",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-06-01T14:16:54Z",
+      "topics": []
+    },
+    {
+      "id": 1005291631,
+      "name": "VideoPlayer-for-Mac",
+      "htmlUrl": "https://github.com/HR0101/VideoPlayer-for-Mac",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2026-04-27T08:43:40Z",
+      "topics": []
+    },
+    {
+      "id": 1108059155,
+      "name": "GymRoutineApp",
+      "htmlUrl": "https://github.com/HR0101/GymRoutineApp",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-12-08T02:33:56Z",
+      "topics": []
+    },
+    {
+      "id": 1100232536,
+      "name": "IntroDon-for-Mac",
+      "htmlUrl": "https://github.com/HR0101/IntroDon-for-Mac",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-11-20T02:38:35Z",
+      "topics": []
+    },
+    {
+      "id": 1078329120,
+      "name": "WiFiKeyboard_iOS",
+      "htmlUrl": "https://github.com/HR0101/WiFiKeyboard_iOS",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-10-17T15:01:57Z",
+      "topics": []
+    },
+    {
+      "id": 1078314858,
+      "name": "WiFiKeyboard_Mac",
+      "htmlUrl": "https://github.com/HR0101/WiFiKeyboard_Mac",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-10-17T14:36:29Z",
+      "topics": []
+    },
+    {
+      "id": 1078308674,
+      "name": "PhotoVaultApp",
+      "htmlUrl": "https://github.com/HR0101/PhotoVaultApp",
+      "description": "",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-10-17T14:28:20Z",
+      "topics": []
+    },
+    {
+      "id": 1078087608,
+      "name": "Tools",
+      "htmlUrl": "https://github.com/HR0101/Tools",
+      "description": "",
+      "language": "HTML",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-10-17T07:49:17Z",
+      "topics": []
+    },
+    {
+      "id": 1005284199,
+      "name": "BusTime",
+      "htmlUrl": "https://github.com/HR0101/BusTime",
+      "description": "App",
+      "language": "Swift",
+      "stargazersCount": 0,
+      "forksCount": 0,
+      "updatedAt": "2025-06-30T02:36:12Z",
+      "topics": []
     }
   ],
   "events": [
     {
-      "id": "22118135167",
-      "type": "PullRequestEvent",
-      "repoName": "HR0101/gh-ci-bootstrap",
-      "summary": "gh-ci-bootstrap のプルリクエストを更新",
-      "createdAt": "2026-12-03T10:04:18Z"
+      "id": "31910202271",
+      "type": "CreateEvent",
+      "repoName": "HR0101/homebrew-tap",
+      "summary": "homebrew-tap にブランチを作成",
+      "createdAt": "2026-12-30T18:29:42Z"
     },
     {
-      "id": "22115392633",
-      "type": "PullRequestEvent",
-      "repoName": "HR0101/gh-ci-bootstrap",
-      "summary": "gh-ci-bootstrap のプルリクエストを更新",
-      "createdAt": "2026-12-03T09:36:00Z"
+      "id": "25555645844",
+      "type": "WatchEvent",
+      "repoName": "minorun365/kohaku-vote",
+      "summary": "kohaku-vote にスターを付けた",
+      "createdAt": "2026-12-31T09:15:55Z"
     },
     {
-      "id": "22114599943",
+      "id": "25555258364",
       "type": "PullRequestEvent",
-      "repoName": "HR0101/gh-ci-bootstrap",
-      "summary": "gh-ci-bootstrap のプルリクエストを更新",
-      "createdAt": "2026-12-03T09:27:08Z"
+      "repoName": "HR0101/AttendanceSystem",
+      "summary": "AttendanceSystem のプルリクエストを更新",
+      "createdAt": "2026-12-31T09:11:25Z"
     },
     {
-      "id": "29004004060",
+      "id": "31908074235",
+      "type": "CreateEvent",
+      "repoName": "HR0101/QuickMemo",
+      "summary": "QuickMemo にブランチを作成",
+      "createdAt": "2026-12-30T18:14:55Z"
+    },
+    {
+      "id": "31907402512",
       "type": "PushEvent",
-      "repoName": "HR0101/ArkServer",
-      "summary": "ArkServer に1件のコミットをプッシュ",
-      "createdAt": "2026-12-02T01:07:54Z"
+      "repoName": "HR0101/QuickMemo",
+      "summary": "QuickMemo に1件のコミットをプッシュ",
+      "createdAt": "2026-12-30T15:50:14Z"
     },
     {
-      "id": "22111186133",
-      "type": "PullRequestEvent",
-      "repoName": "HR0101/gh-ci-bootstrap",
-      "summary": "gh-ci-bootstrap のプルリクエストを更新",
-      "createdAt": "2026-12-03T08:51:55Z"
-    },
-    {
-      "id": "22028389615",
-      "type": "PullRequestEvent",
-      "repoName": "HR0101/ArkServer",
-      "summary": "ArkServer のプルリクエストを更新",
-      "createdAt": "2026-12-02T16:52:03Z"
+      "id": "31906814777",
+      "type": "CreateEvent",
+      "repoName": "HR0101/QuickMemo",
+      "summary": "QuickMemo にブランチを作成",
+      "createdAt": "2026-12-30T12:32:16Z"
     }
   ],
   "calendar": null

@@ -28,7 +28,6 @@ export interface ArchitectureDiagramSpec {
   slug: string;
   width: number;
   height: number;
-  eyebrow?: string;
   title: string;
   desc: string;
   caption?: string;
@@ -80,12 +79,7 @@ export function ArchitectureDiagram({
       style={customStyle}
       data-testid={`diagram-${spec.slug}`}
     >
-      {!compact && (spec.eyebrow || spec.title) && (
-        <div className={styles.header}>
-          {spec.eyebrow && <p className={styles.eyebrow}>{spec.eyebrow}</p>}
-          <p className={styles.heading}>{spec.title}</p>
-        </div>
-      )}
+      {!compact && spec.title && <p className={styles.heading}>{spec.title}</p>}
       <div className={styles.scrollWrap}>
         <svg
           className={styles.svg}
@@ -164,7 +158,7 @@ export function ArchitectureDiagram({
           {/* 3. ノードボックス（4px 格子・rx=6・影なし） */}
           <g>
             {spec.nodes.map((node) => {
-              const tagWidth = Math.min(node.w - 24, Math.max(44, node.tag.length * 6.5 + 14));
+              const tagWidth = Math.min(node.w - 24, Math.max(44, node.tag.length * 6.7 + 12));
               const hasSub = Boolean(node.sub);
               const titleY = hasSub ? node.y + 48 : node.y + node.h / 2 + 10;
               return (

@@ -64,12 +64,12 @@ export function resolveLanguageColor(name: string, color?: string): string {
 export const NO_LANGUAGE_NAME = 'Other';
 
 // リポジトリの主な言語を数えて，件数の量にする（コード量が取れないときの代わり）．
-// 言語の無いリポジトリは数えない（「その他」と紛れるため）
-export function countRepositoryLanguages(repos: ReadonlyArray<{ language: string }>): LanguageAmount[] {
+// 言語の無いリポジトリ（「その他」と紛れるため）と，フォーク（自分で書いたものではないため）は数えない
+export function countRepositoryLanguages(repos: ReadonlyArray<{ language: string; fork?: boolean }>): LanguageAmount[] {
   const counts = new Map<string, number>();
   for (const repo of repos) {
     const name = repo.language;
-    if (!name || name === NO_LANGUAGE_NAME) continue;
+    if (!name || name === NO_LANGUAGE_NAME || repo.fork) continue;
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([name, size]) => ({ name, size }));

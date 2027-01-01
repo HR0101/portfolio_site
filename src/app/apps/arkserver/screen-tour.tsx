@@ -23,7 +23,6 @@ import { TourCallouts } from './tour-callouts';
 interface TourScreen {
   id: string;
   tab: string;
-  step: string;
   icon: LucideIcon;
   title: string;
   copy: string;
@@ -38,7 +37,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'dashboard',
     tab: '接続',
-    step: '01 / CONNECT',
     icon: LayoutDashboard,
     title: '「開始」を押して，QR を読み取るだけ．',
     copy: '同じ Wi‑Fi 内の端末から，動画と画像を見られるようになります．接続先の URL と QR コード，6桁の PIN が「接続」の画面に並びます．',
@@ -52,7 +50,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'library',
     tab: 'ライブラリ',
-    step: '02 / LIBRARY',
     icon: Film,
     title: '行き先は，常設のレールから一息に．',
     copy: '左端のナビゲーションレールに，接続・ファイル・使用状況と，動画・画像・アルバム・お気に入り・続きを見る・再生履歴・ゴミ箱などを並べました．件数はバッジで示します．',
@@ -67,7 +64,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'albums',
     tab: 'アルバム',
-    step: '03 / ALBUMS',
     icon: LayoutGrid,
     title: '表紙のカードで，アルバムを見渡す．',
     copy: '動画アルバムと画像アルバムを，中身の表紙を並べたカードで一覧します．ここから開いて，中の動画を見ていきます．',
@@ -81,7 +77,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'player',
     tab: 'プレイヤー',
-    step: '04 / PLAYER',
     icon: Play,
     title: '操作は，動かしたときだけ現れる．',
     copy: 'シークバーとボタンは映像に重ねて表示し，カーソルをしばらく動かさなければ引っ込みます．映像が伸び縮みしません．',
@@ -95,7 +90,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'fun',
     tab: 'お楽しみ再生',
-    step: '05 / SHUFFLE',
     icon: Shuffle,
     title: '決めずに流して，見つける．',
     copy: 'ツールバーの「お楽しみ再生」から，見る動画を決めないまま始められます．',
@@ -109,7 +103,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'variant',
     tab: '差分を探す',
-    step: '06 / VARIANTS',
     icon: Layers,
     title: '絵だけが違う動画を，束にする．',
     copy: '「差分動画を探す」は，尺が揃っていて絵だけが違う動画を1つの束にします．ここでは，色だけ違う3本をまとめた結果です．',
@@ -123,7 +116,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'switch',
     tab: '切り替え再生',
-    step: '07 / SWITCH',
     icon: AudioWaveform,
     title: '同じ時間を流したまま，絵だけ入れ替える．',
     copy: '選んだ動画を同じ時計で同時に走らせ，見せる1本だけを切り替えます．継ぎ目もシークもありません．',
@@ -137,7 +129,6 @@ const SCREENS: TourScreen[] = [
   {
     id: 'scene',
     tab: 'シーン抽出',
-    step: '08 / SCENES',
     icon: ScanSearch,
     title: '見どころの候補を出して，1・2・3で仕分ける．',
     copy: '動画を1本選んで「候補を解析」を押すと，音声と映像の変化から候補の区間を見つけます．撮影では，カットをつないだ42秒の合成映像を使いました．',
@@ -267,7 +258,6 @@ export function ScreenTour() {
             className={styles.tourPanel}
           >
             <div className={styles.tourCopy}>
-              <span className={styles.tourStep}>{screen.step}</span>
               <h3>
                 <Icon size={24} aria-hidden="true" /> {screen.title.replace(/．$/, '')}
               </h3>

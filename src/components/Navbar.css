@@ -32,7 +32,6 @@
   color: var(--nav-text);
   font-size: 12px;
   font-weight: 400;
-  letter-spacing: -0.01em;
   transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
 .mega-trigger.is-open, .mega-trigger:focus-visible { background: var(--nav-line); }

@@ -27,7 +27,6 @@
 .heroScreen .phone { width: 100%; padding: 5px; border-radius: 29px; transform: rotate(5deg); }
 .heroScreen .phone img { border-radius: 23px; }
 .heroScreen figcaption { margin-top: 24px; text-align: center; font-size: 11px; color: var(--muted); }
-.eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .18em; color: #4d6475; margin-bottom: 22px; }
 .appName { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 650; margin-bottom: 26px; }
 .appName span { font-size: 11px; color: var(--muted); font-weight: 400; }
 .hero h1 { font-size: clamp(32px, 4.3vw, 57px); font-weight: 750; line-height: 1.4; letter-spacing: -.05em; }
@@ -54,7 +53,7 @@
 .phone img { width: 100%; height: auto; border-radius: 35px; }
 .heroVisual figcaption { margin-top: 25px; font-size: 11px; color: var(--muted); position: relative; }
 .intro, .craft { max-width: 1100px; margin: auto; padding: 100px 28px; }
-.intro > p:not(.eyebrow) { max-width: 640px; color: var(--muted); margin-top: 28px; }
+.intro > p { max-width: 640px; color: var(--muted); margin-top: 28px; }
 .threeColumns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 65px; }
 .threeColumns svg { color: #407fac; margin-bottom: 22px; }.threeColumns h3 { font-size: 19px; margin-bottom: 14px; }.threeColumns p { font-size: 14px; color: var(--muted); }
 .demo { background: #f4f6f8; padding: 0 max(28px, calc((100vw - 1044px) / 2)); scroll-margin-top: 72px; }
@@ -67,7 +66,7 @@
 .demoSticky { position: sticky; top: 64px; min-height: calc(100svh - 64px); display: grid; grid-template-columns: minmax(0, 1fr) var(--reel-col, 320px); gap: 64px; align-items: center; padding-block: var(--reel-pad, 36px); }
 .demoCopy h2 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.25; letter-spacing: -.045em; }
 .demoCopy h2 span { color: #86868b; }
-.demoCopy > p:not(.eyebrow) { color: var(--muted); margin-top: 20px; font-size: 15px; }
+.demoCopy > p { color: var(--muted); margin-top: 20px; font-size: 15px; }
 .steps { margin-top: 30px; padding: 0; list-style: none; }
 .steps li { border-top: 1px solid #dce2e8; }
 .steps button { display: flex; width: 100%; text-align: left; gap: 20px; padding: 17px 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -106,7 +105,7 @@
 :global(.dark) .scrubTrack { background: #ffffff2e; }
 :global(.dark) .scrubBar { background: #f5f5f7; }
 :global(.dark) .demoPlayback { color: #8bc7ef; }
-.skySection { background: #0c1728; color: #eef3fc; padding: 100px max(28px, calc((100vw - 1044px) / 2)); }.sectionHeading { text-align: center; }.skySection .eyebrow { color: #96b3d0; }.skySection h2 span { color: #accfe9; }.sectionHeading > p:last-child { color: #afbed1; margin-top: 26px; }
+.skySection { background: #0c1728; color: #eef3fc; padding: 100px max(28px, calc((100vw - 1044px) / 2)); }.sectionHeading { text-align: center; }.skySection h2 span { color: #accfe9; }.sectionHeading > p:last-child { color: #afbed1; margin-top: 26px; }
 .gallery { margin: 45px auto 75px; max-width: 980px; }
 
 /* 大きな面の上に切り替えを重ねる（Apple の "Take a closer look." と同じ構成） */
@@ -131,11 +130,11 @@
 .sceneCopy > p:not(.sceneTime) { color: #afbed1; font-size: 14px; }
 .sceneCopy .finePrint { font-size: 11px !important; margin-top: 26px; }
 .weatherGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 38px; }.weatherGrid svg { color: #a6cbe5; margin-bottom: 20px; }.weatherGrid h3 { font-size: 17px; margin-bottom: 12px; }.weatherGrid p { color: #afbed1; font-size: 13px; }.finePrint { font-size: 11px; color: #afbed1; margin-top: 45px; }
-.craftGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; margin-top: 55px; }.craftGrid > div { border-top: 1px solid #ced8e1; padding-top: 26px; }.number { color: #526879; font-size: 11px; letter-spacing: .12em; }.craftGrid h3 { font-size: 19px; margin: 24px 0 15px; }.craftGrid p { color: var(--muted); font-size: 14px; }.tech { display: block; margin-top: 24px; font-size: 11px; color: #426582; }
+.craftGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; margin-top: 55px; }.craftGrid > div { border-top: 1px solid #ced8e1; padding-top: 26px; }.craftGrid h3 { font-size: 19px; margin: 0 0 16px; }.craftGrid p { color: var(--muted); font-size: 14px; }.tech { display: block; margin-top: 24px; font-size: 11px; color: #426582; }
 .closing { text-align: center; padding: 85px 24px 100px; background: #f4f7fa; }.closing img { margin: 0 auto 28px; border-radius: 18px; }.closing h2 { font-size: clamp(27px, 3.5vw, 42px); }.closing p { color: var(--muted); font-size: 14px; margin: 22px 0 28px; }.backLink { display: block; width: fit-content; margin: 24px auto 0; padding: 10px; color: #426582; font-size: 13px; }
 .legalLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin-top: 24px; color: var(--muted); font-size: 14px; }
 .legalLinks a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
-:global(.dark) .page { --muted: #adb9c7; background: #101820; color: #f1f5fa; }:global(.dark) .localNav { border-color: #34404c; }:global(.dark) .localNav a { color: #bbcedf; }:global(.dark) .hero h1 em { color: #8bc7ef; }:global(.dark) .halo { opacity: .3; }:global(.dark) .demo, :global(.dark) .closing { background: #182330; }:global(.dark) .page .eyebrow, :global(.dark) .number, :global(.dark) .tech, :global(.dark) .backLink { color: #a2bdd3; }
+:global(.dark) .page { --muted: #adb9c7; background: #101820; color: #f1f5fa; }:global(.dark) .localNav { border-color: #34404c; }:global(.dark) .localNav a { color: #bbcedf; }:global(.dark) .hero h1 em { color: #8bc7ef; }:global(.dark) .halo { opacity: .3; }:global(.dark) .demo, :global(.dark) .closing { background: #182330; }:global(.dark) .tech, :global(.dark) .backLink { color: #a2bdd3; }
 @media (max-width: 800px) { .hero { grid-template-columns: 1fr; text-align: center; gap: 45px; padding-top: 45px; }.appName { justify-content: center; }.hero h1 { font-size: clamp(32px, 7vw, 52px); }.phone { width: 245px; }.heroVisual { margin-bottom: 10px; }.intro, .craft { padding-block: 65px; }.threeColumns, .craftGrid { grid-template-columns: 1fr; gap: 35px; }.demoScene, .demoScroll { height: auto; }.demoSticky { position: static; min-height: 0; grid-template-columns: 1fr; gap: 35px; padding-block: 65px; }.videoFigure { max-width: 330px; margin: auto; }.videoFrame { width: min(100%, 260px); }.skySection { padding-block: 65px; }.weatherGrid { grid-template-columns: repeat(2, 1fr); gap: 30px; }.scenePanel { padding: 32px 20px; min-height: 0; }.sceneButtons { position: static; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 26px; }.sceneImage { margin-inline: auto; width: min(210px, 60vw); }.sceneTime { font-size: 45px; }.sceneCopy h3 { font-size: 20px; } }
 @media (max-width: 500px) { .localNav { padding-inline: 18px; }.localNav span { font-size: 14px; }.localNav a { font-size: 11px; }.sceneImage { width: min(190px, 62vw); }.sceneButtons button { padding-right: 16px; font-size: 13px; }.weatherGrid { grid-template-columns: 1fr; }.gallery { margin-bottom: 45px; } }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { transition: none !important; animation: none !important; }.primaryLink:hover { transform: none; }
@@ -153,7 +152,6 @@
   .cubeStage { grid-row: 1; height: clamp(290px, 75vw, 420px); max-width: 480px; margin: auto; }
   .cubeOrbit { width: 76%; left: 12%; top: 0; }
   .cubeGround { bottom: 32px; height: 16px; }
-  .heroCopy .eyebrow { margin-bottom: 12px; }
   .appName { margin-bottom: 15px; }
 }
 

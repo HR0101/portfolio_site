@@ -84,7 +84,7 @@ export default function EkiHubPage() {
         <div className={styles.heroGrid} aria-hidden="true" />
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>FIND THE FAIR MIDDLE</p>
+            <p className={styles.eyebrow}>集合駅を決める</p>
             <div className={styles.appName} data-morph-title>
               <img data-morph-icon src="/projects/works/ekihub.svg" alt="" width={40} height={40} />
               EkiHub <span>ekihub.jp</span>
@@ -93,7 +93,7 @@ export default function EkiHubPage() {
               <KineticText text="地図の真ん中より、" baseDelayMs={200} />
               <br />
               <em>
-                <KineticText text="みんなの真ん中。" baseDelayMs={620} wave />
+                <KineticText text="みんなの真ん中。" baseDelayMs={620} />
               </em>
             </h1>
             <p className={styles.lead}>
@@ -140,7 +140,7 @@ export default function EkiHubPage() {
       <section className={styles.problem}>
         <div className={styles.problemGrid}>
           <Reveal className={styles.sectionIntro}>
-            <p className={styles.eyebrowDark}>WHY NOT THE MIDPOINT</p>
+            <p className={styles.eyebrowDark}>地図の真ん中との違い</p>
             <h2>
               地図の真ん中は，<span>海の上</span>かもしれない．
             </h2>
@@ -168,7 +168,7 @@ export default function EkiHubPage() {
 
       <section id="ekihub-screens" className={styles.tourSection}>
         <Reveal className={styles.sectionIntro}>
-          <p className={styles.eyebrowDark}>THE REAL SCREENS</p>
+          <p className={styles.eyebrowDark}>実際の画面</p>
           <h2>
             入れて，選んで，<span>そのまま決める．</span>
           </h2>
@@ -181,7 +181,7 @@ export default function EkiHubPage() {
 
       <section className={styles.howItWorks}>
         <Reveal className={styles.sectionIntro}>
-          <p className={styles.eyebrowDark}>HOW IT DECIDES</p>
+          <p className={styles.eyebrowDark}>決め方</p>
           <h2>
             重心から始めて，<span>線路で考え直す．</span>
           </h2>
@@ -196,7 +196,7 @@ export default function EkiHubPage() {
       <section className={styles.mobile}>
         <div className={styles.mobileGrid}>
           <Reveal className={styles.sectionIntro}>
-            <p className={styles.eyebrowDark}>ON THE GO</p>
+            <p className={styles.eyebrowDark}>スマホで</p>
             <h2>
               スマホでも，<span>そのまま．</span>
             </h2>
@@ -233,7 +233,7 @@ export default function EkiHubPage() {
 
       <section className={styles.features}>
         <Reveal className={styles.sectionIntro}>
-          <p className={styles.eyebrowDark}>AROUND THE ANSWER</p>
+          <p className={styles.eyebrowDark}>駅のまわり</p>
           <h2>
             決まったあとの，<span>段取りまで．</span>
           </h2>
@@ -255,7 +255,7 @@ export default function EkiHubPage() {
 
       <section className={styles.stack}>
         <Reveal className={styles.sectionIntro}>
-          <p className={styles.eyebrowDark}>UNDER THE HOOD</p>
+          <p className={styles.eyebrowDark}>しくみ</p>
           <h2>
             キー不要の地図と，<span>公開データで．</span>
           </h2>

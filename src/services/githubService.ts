@@ -25,6 +25,8 @@ export interface GitHubRepo {
   forksCount: number;
   updatedAt: string;
   topics: string[];
+  // フォークのときだけ付く（言語の割合から除くため）
+  fork?: true;
 }
 
 // 公開リポジトリ全体の，言語ごとのコード量（GitHub の集計．バイト数）

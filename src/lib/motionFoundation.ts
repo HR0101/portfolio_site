@@ -1,8 +1,6 @@
 // 見出し・メニューの遅れを，部品ごとにずれないよう一か所で決めます．
 export const HEADING_MOTION = {
-  labelMs: 0,
-  lineMs: 60,
-  titleMs: 120,
+  titleMs: 60,
   characterMs: 420,
   characterStepMs: 32,
   titleBudgetMs: 600,

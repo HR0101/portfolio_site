@@ -5,16 +5,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 現在のホーム（2026-12-24 時点．このあとの節と食い違うときは，ここと `DESIGN.md` を優先する）
 
 テーマは「雨の東京，ある開発者の日常．」．色・書体・質感・動きの正本は `DESIGN.md`．**このあとの節には，外した演出や以前の見た目の説明が残っている**（記録として読み，元に戻さない）．
-- **章の順番**：Hero → Apps（01）→ Web Services（02）→ About（03）→ Profile（04）→ Skills（05）→ GitHub（06）→ Contact（07）．
-- **Hero**：左に名前（`RyutoWordmark` の SVG）と導入，右に代表作品の画面（`HeroShowcase`．下線の選択で切り替える）．下の時計（`TokyoWeather`）で背景の時間帯と雨の強さを変えられる．以前の黒い空・惑星・ターミナルは Hero にない（`TypingTerminal` は 404 と GitHub で使う）．
+- **章の順番**：Hero → Apps → Web Services → About → Profile → Skills → GitHub → Contact．**章番号と英語の章ラベル（「01 Apps」など）は 2026-12-31 に外した**（ユーザー承認）．`SectionHeading` に `label` はなく，E2E は `h2` の並びで順番を確かめる．
+- **AI らしさを取る仕上げ**（2026-12-31．ユーザー承認．範囲はホームと紹介ページ．元に戻さない）：
+  - **ホームの矢印は外部サイトへのリンク（↗）と左右に送るボタンだけ**（紹介ページの矢印は残してある）．サイトの中の移動は，矢印の代わりに淡い下線（`.quiet-link`．`home.css`）で示す．
+  - **Hero の下の数字の行**（公開アプリ数など）は外した．Hero はサーバーコンポーネント．プロフィールの表は氏名の行がなく，項目名は日本語（学業・主な分野・連絡先）．
+  - **字間を詰めるのは `h1`・`h2` と大きな文字だけ**．`body` と `h3`・`h4` は `normal`（`globals.css`）．可読文字は 11px 以上で，縮む SVG の図は狭い画面用に文字を大きくする（Tsumugi の鮮度のグラフは広い画面用と狭い画面用の 2 つ．`half-life-chart.tsx`）．
+  - **「上へ」ボタン**（`BackToTopButton`）は，600px を超えて上へ戻り始めたときだけ出る．進捗の輪はない．スマホの幅のホームでは，以前から出さない（`home.css`）．
+  - **紹介ページ**は配色と構成を残し，見出しの上の英語ラベル（「01 / READ」など）と，動き続ける飾り（EkiHub の見出しの波と端末の浮遊，`KineticText` の `wave`）を外した．EkiHub のシールは残し，中は日本語．末尾の案内は「次のプロダクト」．
+  - **Ark Server の「動きを減らす」設定**の停止の規則は `overview.module.css` の `.page` に置く（`product.module.css` の `.page` は今のページに付いていないので，書いても当たらない）．
+  - **ホームの見直し**（同じ日の 2 回目．ユーザー承認）：仕組みの説明文（「スクロールに合わせて…」「技術名を選ぶと…」「手動で更新しています」「GitHub API から…」）を外した．学業はプロフィールの表だけに置く．**開発の軌跡の文章は最初から見せる**（スクロールで進むのは線と点だけ）．GitHub の値を取れなかったときは，大きな警告の帯ではなく，言語の一覧の下の 1 行で保存日を伝える．**最近の制作記録（`devLog.ts`）はサイトではなく作品の変更**を書き，日付と内容は公開リポジトリの履歴と App Store で確かめる．
+- **Hero**：左に名前（`RyutoWordmark` の SVG）と導入，右に代表作品の画面（`HeroShowcase`．下線の選択で切り替える．BusTimeApp の中央は，上端から写っている `morning.webp`．`next-bus.webp` は途中までスクロールした画面なので使わない）．下の時計（`TokyoWeather`）で背景の時間帯と雨の強さを変えられる．以前の黒い空・惑星・ターミナルは Hero にない（`TypingTerminal` は 404 と GitHub で使う）．
 - **章ごとに場面を変える**（2026-12-24．ユーザー指定．「ページ全体が単調」への対応）：章の要素の `data-puddle-scene`（`night`＝Apps・`dawn`＝Web・`plain`＝About＋Profile・`dusk`＝Skills・`midnight`＝GitHub・`doorway`＝Contact）を `PuddleBackdrop` が読み，空・路面の色，明かり，ネオン 4 色の濃さを変える（値は `lib/animations/puddle.ts` の `PUDDLE_SCENES`）．章の中は同じ場面を保ち，境目の半画面分だけで混ぜる．Hero は東京の今の時刻．Hero の時計で時間帯を選んでいる間は，空と明かりを全章で時計に合わせる．**値を変えたら，浮かぶ文字の 4.5:1 を画面の画素で測り直す**．
 - **見出しは章ごとにそろえ方を変える**：`SectionHeading` の `align="start"`（左寄せ．Web Services だけ中央）．
-- **Apps**：左寄せの大見出しの下に，実画面を横に並べる（`LINEUP_SCREENS`．横スクロール．画面を押すと下の紹介が切り替わる．Subghost は実画面がないので並べない．見本の骨格・見本の並び・見本の文章で撮った Fomura と TeleDeck と QuickMemo は，説明にもそう書く）．1023px 以下では，作品名が通る帯（`.lineupTextBand`・`data-puddle-text`）の後ろで路面のネオンを弱める．その下でタブで 7 本を切り替え，見どころの拡大・分解は `WorkPreviewDialog` の中の `AppVisualPanel`．スクロールで育つアイコンの壁（固定表示）はやめた．
+- **Apps**：左寄せの大見出しの下に，実画面を横に並べる（`LINEUP_SCREENS`．横スクロール．画面を押すと下の紹介が切り替わる．Subghost は実画面がないので並べない．見本の骨格・見本の並び・見本の文章で撮った Fomura と TeleDeck と QuickMemo は，説明にもそう書く）．1023px 以下では，作品名が通る帯（`.lineupTextBand`・`data-puddle-text`）の後ろで路面のネオンを弱める．その下でタブで 7 本を切り替え（並びは実画面の列で最初に出てくる順．`apps.ts` の `WALL_ORDER`．実画面のない Subghost は最後．`SWIFT_APPS` の順は変えない），見どころの拡大・分解は `WorkPreviewDialog` の中の `AppVisualPanel`．スクロールで育つアイコンの壁（固定表示）はやめた．
 - **「画面を表示」のダイアログは，アプリごとに別の場面**（2026-12-25．ユーザー指定「ミニ紹介ページが単調」→「アプリごとに別の場面」）：場面の名前は `apps.ts` の `scene`，色は `WorkPreviewDialog.module.css` の `[data-scene]`（サイトのテーマが変わっても同じ色），並べ方は `src/sections/appScenes/`．BusTimeApp＝朝・夕方・夜の空の帯，Subghost＝窓の上端のノッチと 3 つのターミナル（再現．注記つき），QuickMemo＝窓全体のターミナルと，タブで入れ替わる付箋のメモ（メモは実画面，ターミナルは再現），Fomura＝左端いっぱいの判定の録画と統計の図，Ark Server＝夜の海と Mac・iPhone（一緒に切り替わる），TeleDeck＝大きな iPad とパネル型のボタン，Tsumugi＝点数から根拠の紙片へ渡る糸．**窓の高さ・閉じるボタン・下のリンクの位置は全部で共通**．Subghost のノッチは窓の面（`.surface`）を基準に置くので，途中の要素に `position` や `transform` を付けない．Fomura と TeleDeck の画面は，アプリの複製をシミュレータで動かして撮ったもの（Fomura はカメラの代わりに見本の骨格を流し，記録も見本．TeleDeck は Mac と未接続で，ボタンの並びは撮影用）で，画面の注記にも書いてある．新しいアプリに `imageSrc` を足したら `scene` も作る（E2E が確かめる）．
 - **Web Services**：EkiHub の実画面 3 枚（入力 → 提案 → 比較）を画面の幅いっぱいに並べる（`EKIHUB_FLOW`）．
-- **About と Profile**：`page.tsx` の `.plain-scene`（背景のない無地の面．`home.css`）の中．1024px 以上は左に About，右に Profile で，About は最後まで読めたところで画面に留まり右だけが流れる．About は枠のない 4 項目の一覧（3D の脳・立体は置かない）．
-- **Skills**：言語の名前を画面の幅いっぱいの大きな文字で並べる（絵・図・バッジは置かない）．技術の選択欄（`SkillExamples`）は文字と下線だけにする（ユーザー指定「やっぱりもっとシンプルでいいや」）．
-- **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：同梱フォント（`public/fonts/`．Space Grotesk・Geist Mono・Zen Kaku Gothic New）と，東京の時刻で変わる `--city-light` / `--signal`，ガラスの面．`zen-headings.woff2` は見出しに使う文字だけのサブセットなので，**見出しの文言を変えたら，文字の抜けを確かめて作り直す**．
+- **About と Profile**：`page.tsx` の `.plain-scene`（背景のない無地の面．`home.css`）の中．1024px 以上は左に About，右に Profile で，About は最後まで読めたところで画面に留まり右だけが流れる．About は枠のない 3 項目の一覧（3D の脳・立体は置かない）．
+- **Skills**：言語の名前を画面の幅いっぱいの大きな文字で並べる（絵・図・バッジは置かない）．技術の選択欄（`SkillExamples`）は文字と下線だけにする（ユーザー指定「やっぱりもっとシンプルでいいや」）．大きな一覧に出ている SwiftUI・Next.js・Python・Arduino は，選択欄に重ねて並べない（2026-12-31）．
+- **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：同梱フォント（`public/fonts/`．Space Grotesk・Geist Mono・Zen Kaku Gothic New）と，東京の時刻で変わる `--city-light` / `--signal`，ガラスの面．`zen-headings.woff2` は見出しに使う文字だけのサブセットなので，**見出しの文言を変えたら，文字の抜けを確かめて作り直す**（仮名の詰め情報 `palt` も付け直す．手順は `public/fonts/README.md`）．
 - **外したもの**（ユーザー指定）：線の三角錐（`TetraGlyph`・`tetraStroke`・`SkillTetraField` は削除．紹介ページの末尾のしるしは `RippleGlyph`），文字の後ろの色帯（マーカー），背景の高架と電車・横断歩道などの路面の模様，GitHub の横長ガラスボタン，問い合わせの便箋．
 - **開閉と下線**（2026-12-25）：ダイアログは `isPreviewOpen` と `previewApp` を分けて持ち，閉じる動きが終わってから `onExited` で中身を外す（先に外すと空の窓が薄れ，外し忘れると録画が裏で動き続ける）．Hero と Apps のタブの下線は `TabUnderline`．新しい動きの曲線は `--ease-out` などのトークンから選ぶ（以前からの直書きも一部に残る．`var()` を読めない TS の定数は値を直接書く）．E2E が確かめるのは，`--ease-out` とほぼ同じ曲線の直書きと，弾む曲線がないこと（`PageLoader.css`・BusTimeApp の Web 版・404 のリールは対象外）．
 - 「動きを止める」（`html[data-motion-paused='true']`．`lib/motionPreference.ts`）は `prefers-reduced-motion` と同じ扱いにする．新しい動きは両方に対応させる．
@@ -60,7 +68,7 @@ npm run check        # typecheck → lint → build → E2E をまとめて実�
 
 ### テスト
 
-`tests/e2e.test.mjs`（`node:test`・79ケース．単体テストを含めた全体は 539 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
+`tests/e2e.test.mjs`（`node:test`・90ケース．単体テストを含めた全体は 563 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
 
 ```bash
 npm run build && npm test
@@ -142,7 +150,7 @@ API Route は3本（`src/app/api/github/` 配下: `route.ts`=リポジトリ，`
 
 Contribution Graph は2段構え: `GITHUB_TOKEN` 設定時は GraphQL で取得して自前ヒートマップ描画（色は `globals.css` の `.contrib-0`〜`.contrib-4`），未設定時（`apiStatus: 'no_token'`）は外部画像 `ghchart.rshah.org` にフォールバック．
 
-**言語の割合（見出しの右．`LanguageDots`・`lib/languageDots.ts`．テスト `tests/language-dots.test.mjs`）**: 100 個の点（1 点＝1%）で言語の割合を出す（サイトの飾りの決まり「丸い点」に合わせた形．点は列ごとに上から埋め，1 つの言語が左から右へ続く塊になる．画面に入ると左の列から灯る．凡例にマウスを重ねるとその言語の点だけ残る）．色は **GitHub の言語の色**（API の色 → `GITHUB_LANGUAGE_COLORS` → 灰．`#rrggbb` 以外は通さない）．元の値は 2 段構え：`GITHUB_TOKEN` があるとき，`getGitHubRepos` が GraphQL で**公開リポジトリ（フォークを除く）全体の言語別のコード量（バイト数）**を集計して応答に `languages` を足す（取れなくても `apiStatus` は変えず，項目ごと省く）．スナップショット（`fetch-github-snapshot.mjs`）もトークンがあれば同じ値を入れ，API に無いときはその値を取得日つきで使う．どちらも無ければ，掲載リポジトリの**件数**で割合を出す（言語の無い `Other` は数えない）．上位 5 言語より後ろと 1% 未満は「その他」．ブラウザのキャッシュは `github_repos_cache_v5`（リポジトリと言語をまとめて保存）．リポジトリカードは，トピック（最大 3 つ）と，`apps.ts` / `works.ts` の紹介ページ（`detailHref`）につながるリポジトリだけ「紹介ページ」への入口を持つ（リンクは入れ子にできないので，カードの外の兄弟としてカードの下端に重ねる）．
+**言語の割合（見出しの右．`LanguageDots`・`lib/languageDots.ts`．テスト `tests/language-dots.test.mjs`）**: 100 個の点（1 点＝1%）で言語の割合を出す（サイトの飾りの決まり「丸い点」に合わせた形．点は列ごとに上から埋め，1 つの言語が左から右へ続く塊になる．画面に入ると左の列から灯る．凡例にマウスを重ねるとその言語の点だけ残る）．色は **GitHub の言語の色**（API の色 → `GITHUB_LANGUAGE_COLORS` → 灰．`#rrggbb` 以外は通さない）．元の値は 2 段構え：`GITHUB_TOKEN` があるとき，`getGitHubRepos` が GraphQL で**公開リポジトリ（フォークを除く）全体の言語別のコード量（バイト数）**を集計して応答に `languages` を足す（取れなくても `apiStatus` は変えず，項目ごと省く）．スナップショット（`fetch-github-snapshot.mjs`）もトークンがあれば同じ値を入れ，API に無いときはその値を取得日つきで使う．どちらも無ければ，公開リポジトリの**件数**で割合を出す（言語の無い `Other` とフォークは数えない．図の説明に「リポジトリの数」と書く）．スナップショットは最大 100 件を持つ．トークンが無効・期限切れ（401）のとき，リポジトリとイベントは匿名で取り直す（`requestPublic`）．上位 5 言語より後ろと 1% 未満は「その他」．ブラウザのキャッシュは `github_repos_cache_v5`（リポジトリと言語をまとめて保存）．リポジトリカードは，トピック（最大 3 つ）と，`apps.ts` / `works.ts` の紹介ページ（`detailHref`）につながるリポジトリだけ「紹介ページ」への入口を持つ（リンクは入れ子にできないので，カードの外の兄弟としてカードの下端に重ねる）．
 
 ### 動的 API 層（Cloudflare Pages Functions．`functions/`・`src/lib/edge/`）
 

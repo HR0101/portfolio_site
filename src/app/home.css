@@ -83,17 +83,6 @@
   letter-spacing: -.035em;
   line-height: 1.23;
 }
-.puddle-content-flow .portfolio-eyebrow {
-  color: var(--site-ink);
-  font: 500 13px/1.5 var(--font-display);
-  letter-spacing: .025em;
-  gap: 8px;
-}
-.puddle-content-flow .portfolio-section-number {
-  color: var(--site-ink);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
 .puddle-content-flow .portfolio-section-description {
   font-size: clamp(14px, 1.34vw, 16px);
   line-height: 1.85;
@@ -141,6 +130,15 @@
 }
 
 .portfolio-text-link svg { flex-shrink: 0; }
+
+/* サイトの中の移動．矢印を付けない代わりに，淡い下線で押せることを示す（ホバーで墨色になる） */
+.puddle-content-flow .quiet-link {
+  text-decoration: underline 1px color-mix(in srgb, currentColor 48%, transparent);
+  text-underline-offset: 5px;
+}
+@media (hover: hover) {
+  .puddle-content-flow .quiet-link:hover { text-decoration-color: currentColor; }
+}
 
 @media (hover: hover) {
   .puddle-content-flow .portfolio-text-link:hover { text-decoration: underline; }

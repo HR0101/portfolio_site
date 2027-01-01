@@ -37,7 +37,7 @@
 .site-footer-brand > a:is(:hover, :focus-visible) span { translate:0 -5px; }
 .site-footer-brand p { margin:0; color:var(--site-muted); font-size:13px; font-weight:400; }
 .site-footer-directory { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:24px 32px; }
-.site-footer-col-title { margin:0 0 8px; color:var(--site-ink); font-size:12px; font-weight:600; letter-spacing:-.01em; }
+.site-footer-col-title { margin:0 0 8px; color:var(--site-ink); font-size:12px; font-weight:600; }
 .site-footer-col ul { margin:0; padding:0; list-style:none; display:grid; gap:2px; }
 .site-footer-directory a { display:inline-flex; align-items:center; min-height:44px; padding:4px 0; color:var(--site-muted); font-size:12px; font-weight:400; line-height:1.5; transition:color var(--dur-fast) ease; }
 .site-footer-directory a:is(:hover, :focus-visible) { color:var(--site-ink); }

@@ -14,6 +14,10 @@
 .diagram text { fill:var(--site-ink); font:400 13px var(--font-sans); }
 .diagram .destinationName { font-weight:600; }
 .diagram .candidateLabel { fill:var(--site-muted); font-size:11px; }
+/* 図は枠の幅に合わせて縮むので，狭い画面では文字を大きく取り，描かれる大きさを 11px 以上に保つ */
+@media (max-width: 640px) {
+  .diagram text, .diagram .candidateLabel { font-size:18px; }
+}
 .controls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:8px; }
 .controls > div { position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; isolation:isolate; }
 .controls > div::before { content:''; position:absolute; inset:1px auto 1px 1px; width:calc((100% - 8px) / 3 - 2px); border-radius:11px; background:var(--site-accent-soft); pointer-events:none; transform:translateX(0); transition:transform var(--dur-fast) var(--ease-in-out); }
@@ -83,9 +87,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: clamp(28px, 5vw, 72px);
-  align-items: end;
+  align-items: start;
   margin-top: clamp(32px, 4.5vw, 60px);
 }
+
+/* 題名の上端を，右の表の上端にそろえる */
+.detail h3 { margin-top: 0; }
 
 .detail dl {
   grid-template-columns: repeat(2, minmax(0, 1fr));

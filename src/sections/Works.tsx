@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { siteConfig } from '../config/site';
 import { buildRepositoryUrl } from '../data/apps';
@@ -32,7 +32,6 @@ export function Works() {
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading
-            label="02. Web Services"
             title="Web サービス"
             size="display"
             description="待ち合わせの場所を，全員の移動時間から考えました．"
@@ -70,7 +69,7 @@ export function Works() {
             <div className={details.actions}>
               {ekihub.detailHref && (
                 <Link href={ekihub.detailHref} className={`${details.pillPrimary} press-effect`}>
-                  詳しく見る <ArrowRight size={14} aria-hidden="true" />
+                  詳しく見る
                 </Link>
               )}
               <a href={ekihub.url} target="_blank" rel="noopener noreferrer">
@@ -96,9 +95,8 @@ export function Works() {
 
         <Reveal className="mt-6">
           <SurfaceCard variant="float" className={styles.gameCard}>
-            <Link href={GAMES_PATH} className="portfolio-text-link">
+            <Link href={GAMES_PATH} className="portfolio-text-link quiet-link">
               {`ブラウザで遊べるゲーム（${GAME_WORKS.length}本）を見る`}
-              <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </SurfaceCard>
         </Reveal>

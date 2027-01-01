@@ -243,7 +243,6 @@ export function DemoScene() {
   return <div ref={sceneRef} className={`${styles.demoScene} ${canScrub ? styles.demoScroll : ''} ${growing ? styles.demoGrow : ''}`}>
     <div className={styles.demoSticky}>
       <div className={styles.demoCopy}>
-        <p className={styles.eyebrow}>A CLOSER LOOK</p>
         <h2 id="bustime-demo-heading">いつもの操作を。<br /><span>そのまま、目の前で。</span></h2>
         <p>{scrollMode ? 'スクロールで、使い心地をたどろう。気になる場面へも、すぐに。' : '動画で、使い心地をたどろう。気になる場面を選んで見られます。'}</p>
         <ol className={styles.steps} aria-label="操作動画のチャプター">

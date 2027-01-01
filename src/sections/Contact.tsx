@@ -158,7 +158,6 @@ export function Contact() {
         <SurfaceCard variant="float" className={introStyles.layout}>
           <div className={introStyles.info}>
             <SectionHeading
-              label="07. Contact"
               title="お問い合わせ"
               align="start"
               description="お仕事のご相談や作品についてのご質問など，お気軽にご連絡ください．"
@@ -268,7 +267,6 @@ export function Contact() {
             <div>
               <button type="submit" className={introStyles.submit}>
                 メールソフトで確認する
-                <ArrowUpRight size={16} aria-hidden="true" />
               </button>
               <p
                 role="status"

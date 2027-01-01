@@ -165,7 +165,6 @@
   letter-spacing: -.02em;
 }
 
-.timelineDescription,
 .narrative p {
   margin-top: 12px;
   color: var(--site-muted);
@@ -173,7 +172,7 @@
   line-height: 1.8;
 }
 
-.timelineDescription {
+.timeline h3 {
   margin-bottom: 32px;
 }
 
@@ -286,12 +285,9 @@
 .stats[data-entered='true'] .languageWords {
   animation: profile-row-in var(--dur-base) var(--ease-out) var(--profile-delay) both;
 }
-.closingArrow { display: inline-block; transition: transform var(--dur-fast) var(--ease-out); }
-.closing a:focus-visible .closingArrow { transform: translateY(3px); }
 @media (hover: hover) and (pointer: fine) {
   .handle:hover::after { transform: scaleX(1); }
   .textLink:hover { color: var(--site-ink); text-decoration-thickness: 2px; }
-  .closing a:hover .closingArrow { transform: translateY(3px); }
 }
 @keyframes profile-word-in { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes profile-support-in { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -311,12 +307,9 @@
   .stat :global(.digit-roll-track) { transition: none; }
   .handle::after { transition: opacity var(--dur-press) ease; transform: none; opacity: 0; }
   .handle:focus-visible::after { opacity: 1; }
-  .closingArrow { transition: none; }
-  .closing a:focus-visible .closingArrow { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .handle:hover::after { opacity: 1; }
-  .closing a:hover .closingArrow { transform: none; }
 }
 :global(html[data-motion-paused='true']) .section .identity :is(.wordMask > span, .handleText, .role),
 :global(html[data-motion-paused='true']) .section .row :is(dt, dd),
@@ -330,11 +323,8 @@
 :global(html[data-motion-paused='true']) .stat :global(.digit-roll-track) { transition: none; }
 :global(html[data-motion-paused='true']) .handle::after { transition: opacity var(--dur-press) ease; transform: none; opacity: 0; }
 :global(html[data-motion-paused='true']) .handle:focus-visible::after { opacity: 1; }
-:global(html[data-motion-paused='true']) .closingArrow { transition: none; }
-:global(html[data-motion-paused='true']) .closing a:focus-visible .closingArrow { transform: none; }
 @media (hover: hover) and (pointer: fine) {
   :global(html[data-motion-paused='true']) .handle:hover::after { opacity: 1; }
-  :global(html[data-motion-paused='true']) .closing a:hover .closingArrow { transform: none; }
 }
 .timelineLine { transition: none; }
 .timelineTip { transition: opacity var(--dur-fast) ease; }
@@ -364,24 +354,17 @@
 .milestone[data-reached='true'] .timelineCore { background: var(--site-surface); }
 .timelinePeriod { color: var(--site-muted); transition: color var(--dur-fast) ease; }
 .milestone[data-reached='true'] .timelinePeriod { color: var(--site-ink); }
-.milestone[data-entered='false'] .timelineCard { opacity: 0; transform: translateX(var(--card-offset)); }
-.milestone[data-entered='false'] :is(.milestoneDescription, .timelineTag) { opacity: 0; }
-.milestone[data-entered='true'] .timelineCard { animation: timeline-card-in var(--dur-slow) var(--ease-out) both; }
-.milestone[data-entered='true'] .milestoneDescription { animation: timeline-copy-in var(--dur-base) ease 40ms both; }
-.milestone[data-entered='true'] .timelineTag { animation: timeline-copy-in var(--dur-base) ease var(--tag-delay) both; }
 .milestone[data-entered='true'] .timelineDot { animation: timeline-dot-land 360ms var(--ease-out) both; }
 .milestone[data-entered='true'] .timelineDot::after { animation: timeline-ring-out 360ms var(--ease-out) both; }
-@keyframes timeline-card-in { from { opacity: 0; transform: translateX(var(--card-offset)); } to { opacity: 1; transform: translateX(0); } }
-@keyframes timeline-copy-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes timeline-dot-land { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } }
 @keyframes timeline-ring-out { from { opacity: .45; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
 @media (prefers-reduced-motion: reduce) {
-  .timelineRoot .milestone :is(.timelineCard, .milestoneDescription, .timelineTag, .timelineDot) { animation: none; opacity: 1; transform: none; }
+  .timelineRoot .milestone .timelineDot { animation: none; opacity: 1; transform: none; }
   .timelineRoot .timelineDot::after { animation: none; opacity: 0; }
   .timelineTip { display: none; }
   .timelineRoot .timelineLine { transform: scaleY(1) !important; }
 }
-:global(html[data-motion-paused='true']) .timelineRoot .milestone :is(.timelineCard, .milestoneDescription, .timelineTag, .timelineDot) {
+:global(html[data-motion-paused='true']) .timelineRoot .milestone .timelineDot {
   animation: none !important;
   opacity: 1;
   transform: none;

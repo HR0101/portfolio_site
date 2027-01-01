@@ -21,7 +21,6 @@ export function SkillExamples() {
     <SurfaceCard id="skill-examples" variant="float" className={styles.root}>
       <div className={styles.heading}>
         <h3 id={headingId}>技術と，使った場面</h3>
-        <p>技術名を選ぶと，使用例が切り替わります．</p>
       </div>
       <div className={styles.groups}>
         {SKILL_TOOL_GROUPS.map(({ title, technologies }) => (
@@ -68,7 +67,7 @@ export function SkillExamples() {
             ソースコードを見る<ArrowSwap size={15} /><span className="sr-only">（新しいタブで開きます）</span>
           </a>
         ) : (
-          <Link className={styles.link} href={selected.href}>紹介を見る<ArrowSwap size={15} /></Link>
+          <Link className={`${styles.link} quiet-link`} href={selected.href}>紹介を見る</Link>
         )}
       </div>
     </SurfaceCard>

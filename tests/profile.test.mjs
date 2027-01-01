@@ -18,7 +18,7 @@ const site = {
   displayName: 'Ryuto Hara', githubUsername: 'HR0101',
   email: 'hr0101.dev@gmail.com', githubUrl: 'https://github.com/HR0101',
 };
-const baseLabels = ['Name', 'Education', 'Focus', 'Contact'];
+const baseLabels = ['学業', '主な分野', '連絡先'];
 // 以下の本人情報は動作確認だけに使う架空の入力．公開用データには入れない．
 const sampleFacts = {
   japaneseName: { name: '試験 姓名', reading: 'しけん せいめい' },
@@ -29,14 +29,13 @@ const sampleFacts = {
   origin: '原点のテスト文です．', nextStep: 'これからのテスト文です．',
 };
 
-test('未設定では確認済みの基本4行だけを表示する', () => {
+test('未設定では確認済みの基本3行だけを表示する', () => {
   const specs = buildProfileSpecs({}, site);
   assert.deepEqual(specs.map(({ label }) => label), baseLabels);
-  assert.equal(specs[0].value, 'Ryuto Hara (HR0101)');
-  assert.equal(specs[1].value, '情報工学を専攻');
-  assert.equal(specs[2].value, 'iOS・macOS（Swift / SwiftUI）／ Web（TypeScript / Next.js）／ 端末間の連携');
-  assert.deepEqual(specs[3], { label: 'Contact', value: site.email, href: `mailto:${site.email}` });
-  assert.doesNotMatch(JSON.stringify(specs), /漢字|大学|卒|所在地|ステータス|SNS|資格|Location|Status|Credentials/);
+  assert.equal(specs[0].value, '情報工学を専攻');
+  assert.equal(specs[1].value, 'iOS・macOS（Swift / SwiftUI）／ Web（TypeScript / Next.js）／ 端末間の連携');
+  assert.deepEqual(specs[2], { label: '連絡先', value: site.email, href: `mailto:${site.email}` });
+  assert.doesNotMatch(JSON.stringify(specs), /漢字|大学|卒|所在地|ステータス|SNS|資格|拠点|状況/);
 });
 
 test('公開データにプレースホルダーが混ざらず，追加した事実が表示へ追随する', () => {
@@ -51,19 +50,20 @@ test('公開データにプレースホルダーが混ざらず，追加した�
     assert.deepEqual(specs, buildProfileSpecs({}, site));
   }
   for (const credential of profile.credentials) {
-    assert.ok(specs.some(({ label, value }) => label === 'Credentials' && value.includes(credential)));
+    assert.ok(specs.some(({ label, value }) => label === '資格・受賞歴' && value.includes(credential)));
   }
 });
 
-test('漢字氏名と読みがあれば英字氏名の前に表示する', () => {
-  assert.equal(buildProfileSpecs({ japaneseName: { name: '試験 姓名' } }, site)[0].value,
-    '試験 姓名 / Ryuto Hara (HR0101)');
-  assert.equal(buildProfileSpecs(sampleFacts, site)[0].value,
-    '試験 姓名（しけん せいめい） / Ryuto Hara (HR0101)');
+test('氏名は表の上に大きく出すので，漢字氏名を入れても表の行には重ねない', () => {
+  assert.deepEqual(buildProfileSpecs({ japaneseName: { name: '試験 姓名' } }, site), buildProfileSpecs({}, site));
+  assert.doesNotMatch(JSON.stringify(buildProfileSpecs(sampleFacts, site)), /試験 姓名|しけん せいめい|Ryuto Hara/);
+  const html = renderProfile(sampleFacts);
+  assert.match(html, /試験 姓名/);
+  assert.match(html, /しけん せいめい/);
 });
 
-test('大学名と卒年は設定した部分だけを Education に足す', () => {
-  const education = (facts) => buildProfileSpecs(facts, site).find(({ label }) => label === 'Education').value;
+test('大学名と卒年は設定した部分だけを学業に足す', () => {
+  const education = (facts) => buildProfileSpecs(facts, site).find(({ label }) => label === '学業').value;
   assert.equal(education({ university: sampleFacts.university }), '検証大学・情報工学専攻');
   assert.equal(education({ graduation: sampleFacts.graduation }), '情報工学を専攻（卒業予定年のテスト値）');
   assert.equal(education(sampleFacts), '検証大学・情報工学専攻（卒業予定年のテスト値）');
@@ -72,12 +72,12 @@ test('大学名と卒年は設定した部分だけを Education に足す', () 
 test('所在地・ステータス・外部リンク・資格は設定されたときだけ行になる', () => {
   const specs = buildProfileSpecs(sampleFacts, site);
   const row = (label) => specs.find((spec) => spec.label === label);
-  assert.deepEqual(row('Location'), { label: 'Location', value: sampleFacts.location });
-  assert.deepEqual(row('Status'), { label: 'Status', value: 'ステータスのテスト値 / 補足のテスト値' });
+  assert.deepEqual(row('拠点'), { label: '拠点', value: sampleFacts.location });
+  assert.deepEqual(row('状況'), { label: '状況', value: 'ステータスのテスト値 / 補足のテスト値' });
   assert.deepEqual(row('技術記事'), {
     label: '技術記事', value: sampleFacts.socialLinks[0].url, href: sampleFacts.socialLinks[0].url,
   });
-  assert.deepEqual(row('Credentials'), { label: 'Credentials', value: '資格のテスト値／受賞のテスト値' });
+  assert.deepEqual(row('資格・受賞歴'), { label: '資格・受賞歴', value: '資格のテスト値／受賞のテスト値' });
   assert.equal(buildProfileSpecs({ availability: { label: '確認用' } }, site).at(-1).value, '確認用');
 });
 
@@ -101,8 +101,7 @@ test('空文字・空白だけの項目は未設定扱いで，前後の空白�
   };
   assert.deepEqual(buildProfileSpecs(paddedFacts, site), buildProfileSpecs(sampleFacts, site));
   assert.deepEqual(normalizeProfileFacts(paddedFacts), normalizeProfileFacts(sampleFacts));
-  assert.equal(buildProfileSpecs({ japaneseName: { name: '試験', reading: ' ' } }, site)[0].value,
-    '試験 / Ryuto Hara (HR0101)');
+  assert.deepEqual(normalizeProfileFacts({ japaneseName: { name: '試験', reading: ' ' } }).japaneseName, { name: '試験', reading: undefined });
   assert.equal(buildProfileSpecs({ availability: { label: '確認用', detail: ' ' } }, site).at(-1).value, '確認用');
 });
 

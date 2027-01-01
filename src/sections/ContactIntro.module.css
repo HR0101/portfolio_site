@@ -46,7 +46,7 @@
 
 .form {
   display: grid;
-  gap: 22px;
+  gap: 24px;
   font-size: 14px;
   --error: #951f27;
 }
@@ -62,7 +62,7 @@
 .form :is(input, textarea) {
   display: block;
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 16px;
   border: 1px solid color-mix(in srgb, var(--site-ink) 50%, transparent);
   border-radius: 12px;
   background: var(--glass-floor);
@@ -90,8 +90,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 12px 22px;
+  min-height: 48px;
+  padding: 12px 24px;
   border-radius: 999px;
   color: var(--site-surface);
   background: var(--site-ink);

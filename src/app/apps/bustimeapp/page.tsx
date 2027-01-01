@@ -60,7 +60,6 @@ export default function BusTimeAppPage() {
 
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>BUILT FOR YOUR EVERYDAY</p>
           <div className={styles.appName} data-morph-title><img src="/projects/bustimeapp.webp" width={36} height={36} alt="" data-morph-icon />BusTimeApp <span>for iPhone</span></div>
           <h1>次のバスへ。<br /><em>迷わず、まっすぐ。</em></h1>
           <p className={styles.lead}>時刻表を探す時間を、<br />出かける余裕に変えよう。</p>
@@ -85,7 +84,6 @@ export default function BusTimeAppPage() {
       </header>
 
       <section className={styles.intro} aria-labelledby="bustime-purpose">
-        <p className={styles.eyebrow}>LESS SEARCHING. MORE GOING.</p>
         <h2 data-product-enter id="bustime-purpose">知りたいのは、時刻表の全部じゃない。<br /><span>「次に、どれに乗れるか。」</span></h2>
         <p>行き先を選び直し、曜日を調べ、時刻表を目で追う。その小さな手間を減らすために、経路を選ぶところから設計しました。</p>
         <div className={styles.threeColumns}>
@@ -104,24 +102,23 @@ export default function BusTimeAppPage() {
       </section>
 
       <section className={styles.featureSection} aria-labelledby="bustime-features-heading">
-        <div className={styles.sectionHeading}><p className={styles.eyebrow}>MADE FOR THE WAY YOU GO</p><h2 data-product-enter id="bustime-features-heading">確かめる。備える。<br /><span>いつもの移動を、自分のペースで。</span></h2><p>時刻表から、出発前の通知まで。<br />実際の画面で、使い心地を見てみよう。</p></div>
+        <div className={styles.sectionHeading}><h2 data-product-enter id="bustime-features-heading">確かめる。備える。<br /><span>いつもの移動を、自分のペースで。</span></h2><p>時刻表から、出発前の通知まで。<br />実際の画面で、使い心地を見てみよう。</p></div>
         <FeatureGallery />
       </section>
 
       <section className={styles.skySection} aria-labelledby="bustime-sky-heading">
-        <div className={styles.sectionHeading}><p className={styles.eyebrow}>A LITTLE WORLD, ALWAYS CHANGING</p><h2 data-product-enter id="bustime-sky-heading">いつもの道に、<br /><span>今日だけの空。</span></h2><p>朝焼けから、星が見える夜へ。<br />時計と天気に呼応する、ドット絵の小さな海辺。</p></div>
+        <div className={styles.sectionHeading}><h2 data-product-enter id="bustime-sky-heading">いつもの道に、<br /><span>今日だけの空。</span></h2><p>朝焼けから、星が見える夜へ。<br />時計と天気に呼応する、ドット絵の小さな海辺。</p></div>
         <SkyGallery />
         <div className={styles.weatherGrid}>{weatherDetails.map(({ icon: Icon, title, text }) => <div key={title} data-product-enter><Icon size={25} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></div>)}</div>
         <p className={styles.finePrint}>天気は海浜幕張駅付近のOpen-Meteoデータを使用。月齢・潮位・天体の動きは背景演出のための近似で、天文・潮汐予報ではありません。</p>
       </section>
 
       <section className={styles.craft} aria-labelledby="bustime-craft-heading">
-        <p className={styles.eyebrow}>THOUGHTFUL, INSIDE AND OUT</p>
         <h2 data-product-enter id="bustime-craft-heading">見えないところにも、<br /><span>使い続けられる理由を。</span></h2>
         <div className={styles.craftGrid}>
-          <div data-product-enter><span className={styles.number}>01 / CONSISTENCY</span><h3>どの入口からも、同じ判断。</h3><p>アプリ・通知・Live Activity・ウィジェット・Siriが、同じ時刻表と経路判断を共有。入口が増えても、判断の根拠が分かれない構成です。</p><span className={styles.tech}>WidgetKit · ActivityKit · App Intents</span></div>
-          <div data-product-enter><span className={styles.number}>02 / READABILITY</span><h3>風景が変わっても、読みやすく。</h3><p>空の明るさに合わせ、文字やカードの配色も調整。夕方に文字と背景が似た明るさになることを避け、必要な情報が埋もれないようにしています。</p><span className={styles.tech}>SwiftUI · 時刻連動パレット</span></div>
-          <div data-product-enter><span className={styles.number}>03 / COMFORT</span><h3>動きを減らしても、伝わる。</h3><p>「視差効果を減らす」に対応。波や星のアニメーションを静止させ、雨や雪は静止した表現として残します。見た目の楽しさと負担の少なさを両立させます。</p><span className={styles.tech}>Canvas · アクセシビリティ</span></div>
+          <div data-product-enter><h3>どの入口からも、同じ判断。</h3><p>アプリ・通知・Live Activity・ウィジェット・Siriが、同じ時刻表と経路判断を共有。入口が増えても、判断の根拠が分かれない構成です。</p><span className={styles.tech}>WidgetKit · ActivityKit · App Intents</span></div>
+          <div data-product-enter><h3>風景が変わっても、読みやすく。</h3><p>空の明るさに合わせ、文字やカードの配色も調整。夕方に文字と背景が似た明るさになることを避け、必要な情報が埋もれないようにしています。</p><span className={styles.tech}>SwiftUI · 時刻連動パレット</span></div>
+          <div data-product-enter><h3>動きを減らしても、伝わる。</h3><p>「視差効果を減らす」に対応。波や星のアニメーションを静止させ、雨や雪は静止した表現として残します。見た目の楽しさと負担の少なさを両立させます。</p><span className={styles.tech}>Canvas · アクセシビリティ</span></div>
         </div>
         <ArchitectureDiagram spec={BUSTIME_ARCH_DIAGRAM} />
       </section>
