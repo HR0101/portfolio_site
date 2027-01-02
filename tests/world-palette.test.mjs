@@ -60,12 +60,11 @@ describe('世界の時刻と雨量（worldClock）', async () => {
     unsubscribe();
   });
 
-  it('setWorldWeather は雨上がりの静止（splash=0）〜本降り（rain>2）を切り替えて購読者へ通知する', () => {
+  it('setWorldWeather は雨上がり〜本降り（rain>2）を切り替えて購読者へ通知する', () => {
     let weatherNotifications = 0;
     const unsubscribe = worldClock.subscribeWorldWeather(() => { weatherNotifications += 1; });
 
     assert.equal(worldClock.getWorldWeather(), 'drizzle');
-    assert.equal(worldClock.WORLD_WEATHER_SPLASH_SCALE.clear, 0);
     assert.ok(worldClock.WORLD_WEATHER_RAIN_SCALE.rain > 2);
 
     worldClock.setWorldWeather('rain');

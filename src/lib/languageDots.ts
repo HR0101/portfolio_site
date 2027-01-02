@@ -1,15 +1,10 @@
-// 言語の割合を「100 個の点」へ割り振る純粋関数．GitHub セクションの言語の帯が使う．
+// 言語の割合を，合計がちょうど 100% になるように割り振る純粋関数．GitHub の章の言語の行が使う．
 // 他のファイルを import しない（テストは tests/language-dots.test.mjs）．
 
-// 帯に並べる点の数（1 点＝1%）
+// 割り振る点の数（1 点＝1%）
 export const LANGUAGE_DOT_COUNT = 100;
 // 名前を出す言語の上限．残りは「その他」へまとめる
 export const MAX_NAMED_LANGUAGES = 5;
-// 帯の行数（点は列ごとに上から下へ埋める．1 つの言語が左から右へ続く塊になる）
-export const LANGUAGE_DOT_ROWS = 4;
-// 点が灯る遅れ（列ごと）と，その上限（サイトの約束：段階表示は 480ms で頭打ち）
-export const LANGUAGE_DOT_STEP_MS = 18;
-export const LANGUAGE_DOT_CAP_MS = 480;
 export const OTHER_LANGUAGE_NAME = 'その他';
 // 言語の色が分からないときの色（GitHub の既定の灰）
 export const DEFAULT_LANGUAGE_COLOR = '#8b949e';
@@ -41,7 +36,7 @@ export interface LanguageAmount {
   color?: string;
 }
 
-// 帯に並べる 1 言語（dots は点の数．合計は LANGUAGE_DOT_COUNT）
+// 1 言語の割り当て（dots は % の数．合計は LANGUAGE_DOT_COUNT）
 export interface LanguageDotGroup {
   name: string;
   size: number;
@@ -115,19 +110,4 @@ export function allocateLanguageDots(
       color: group.name === OTHER_LANGUAGE_NAME ? DEFAULT_LANGUAGE_COLOR : resolveLanguageColor(group.name, group.color),
     }))
     .filter((group) => group.dots > 0);
-}
-
-// 点の並び（i 番目の点がどの言語か）を作る
-export function expandLanguageDots(groups: readonly LanguageDotGroup[]): number[] {
-  const indexes: number[] = [];
-  groups.forEach((group, groupIndex) => {
-    for (let dot = 0; dot < group.dots; dot += 1) indexes.push(groupIndex);
-  });
-  return indexes;
-}
-
-// i 番目の点が灯る遅れ（列ごとに左から．上限で頭打ち）
-export function languageDotDelay(index: number, rows = LANGUAGE_DOT_ROWS): number {
-  const column = Math.floor(Math.max(0, index) / Math.max(1, rows));
-  return Math.min(column * LANGUAGE_DOT_STEP_MS, LANGUAGE_DOT_CAP_MS);
 }

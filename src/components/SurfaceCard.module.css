@@ -105,6 +105,12 @@
   --float-muted: #d5dde4;
 }
 
+/* Hero の下の無地の面（home.css の .plain-flow）では，にじみも落ち影も要らない */
+:global(.plain-flow) .float {
+  --float-halo: none;
+  --float-lift: none;
+}
+
 /* 見出しと大きな文字だけに落ち影（小さな本文はぼやけるので付けない） */
 .float :is(h1, h2, h3) {
   text-shadow: var(--float-lift);

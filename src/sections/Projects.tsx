@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowUpRight, Eye } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { GitHubIcon } from '../components/icons/GitHubIcon';
 import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
-import { TabUnderline } from '../components/TabUnderline';
 import { WorkPreviewDialog } from '../components/WorkPreviewDialog';
 import { siteConfig } from '../config/site';
 import {
@@ -20,19 +19,13 @@ import {
   type SwiftApp,
 } from '../data/apps';
 import { PUBLIC_REPOSITORY_NAMES } from '../data/publicRepos';
-import type { Capability } from '../data/capabilities';
-import { getAppMeta } from '../lib/appMeta';
-import { findAppsByCapability } from '../lib/capabilities';
-import { isMotionPaused } from '../lib/motionPreference';
-import { CapabilityIndex } from './CapabilityIndex';
-import details from './WorkDetails.module.css';
+import { FomuraScene } from './appScenes/FomuraScene';
+import { QuickMemoScene } from './appScenes/QuickMemoScene';
+import { SubghostScene } from './appScenes/SubghostScene';
 import styles from './Projects.module.css';
 
-// タブの文字から下線までの距離（px）
-const TAB_UNDERLINE_GAP = 2;
-
-// 夜の路面に，つくったアプリを正方形の一覧で並べる．押すと，下の紹介がそのアプリに切り替わる．
-// 見どころの拡大や分解は，これまでどおり「画面を表示」の <dialog> で見せる．
+// 18 本のアプリを，この章で 1 回ずつ見せる．Subghost・Fomura・QuickMemo は動く場面をそのまま置き，
+// 残りの主な 4 本は正方形の一覧（押すと実際の画面のダイアログ），そのほかの 11 本は文字の目録にする．
 
 const TOTAL = WALL_APPS.length;
 
@@ -46,60 +39,74 @@ interface AppCover {
   // 画像の置き方．stand＝地の上に端末を立てる，desk＝右下へはみ出して置く，fill＝枠いっぱいに寄る
   fit: 'stand' | 'desk' | 'fill';
   caption: string;
-  // 見本やアイコンであることの断り
+  // 見本であることの断り
   note?: string;
 }
 
 // 一覧の画像（Hero で使っている画面とは別のもの）．並びは apps.ts の WALL_ORDER にそろえる．
-// 見本の骨格・見本の並び・見本の文章で撮った画面と，実画面がなくアイコンで見せる Subghost は，説明にもそう書く
+// 見本の並びで撮った画面は，説明にもそう書く
 const APP_COVERS: readonly AppCover[] = [
   { appName: 'BusTimeApp', id: 'bustimeapp', src: '/projects/bustimeapp-screens/sunset.webp', width: 840, height: 1827, fit: 'stand', caption: '夕方のホーム画面' },
   { appName: 'Ark Server × VideoPlayer', id: 'arkserver', src: '/projects/arkserver-screens/library.webp', width: 840, height: 525, fit: 'fill', caption: 'Mac の動画ライブラリ' },
   { appName: 'Tsumugi', id: 'tsumugi', src: '/projects/tsumugi-screens/item-summary.webp', width: 840, height: 1827, fit: 'stand', caption: '保存した記事の要約' },
-  { appName: 'QuickMemo', id: 'quickmemo', src: '/projects/quickmemo-screens/lineup.webp', width: 840, height: 524, fit: 'fill', caption: 'タブに付くメモ', note: '文章は見本' },
-  { appName: 'Fomura', id: 'fomura', src: '/projects/fomura-screens/live.webp', width: 840, height: 1827, fit: 'stand', caption: 'フォームの採点', note: '骨格は見本' },
   { appName: 'TeleDeck', id: 'teledeck', src: '/projects/teledeck-screens/panel.webp', width: 1280, height: 883, fit: 'desk', caption: 'Mac を操作するボタン', note: '並びは見本' },
-  { appName: 'Subghost', id: 'subghost', src: '/projects/subghost.webp', width: 512, height: 512, fit: 'fill', caption: 'ノッチで AI CLI を見張る', note: 'アイコン' },
 ];
 
-function getScrollBehavior(): ScrollBehavior {
-  return matchMedia('(prefers-reduced-motion: reduce)').matches || isMotionPaused() ? 'instant' : 'smooth';
+function findApp(name: string): SwiftApp {
+  const app = WALL_APPS.find(item => item.name === name);
+  if (!app) throw new Error(`${name} が apps.ts にありません`);
+  return app;
 }
+
+const SUBGHOST = findApp('Subghost');
+const FOMURA = findApp('Fomura');
+const QUICKMEMO = findApp('QuickMemo');
 
 const AppVisualPanel = dynamic(() => import('./AppVisualPanel'), {
   loading: () => <p role="status" className="p-6 text-sm">画面を読み込んでいます…</p>,
 });
 
+// 場面の中に置く説明．文章は apps.ts の tagline と summary だけを使う
+function WorkStory({ app }: { app: SwiftApp }) {
+  const repository = app.repositories[0];
+  return (
+    <div className={styles.story}>
+      <h3 id={`work-${app.scene}`}>{app.name}</h3>
+      <p className={styles.storyTagline}>{app.tagline}</p>
+      <p className={styles.storySummary}>{app.summary}</p>
+      <div className={styles.storyLinks}>
+        {app.detailHref && (
+          <Link href={app.detailHref} className="quiet-link press-effect" aria-label={`${app.name}を詳しく見る`}>詳しく見る</Link>
+        )}
+        <a
+          href={buildRepositoryUrl(siteConfig.githubUsername, repository.name)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${app.name}の GitHub を新しいタブで開く`}
+          className="press-effect"
+        >
+          <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
+          GitHub
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// 作品の色の帯．画面の幅いっぱいに敷き，中身は見出しと同じ幅にそろえる（色は home.css の [data-scene]）
+function WorkStage({ app, children }: { app: SwiftApp; children: ReactNode }) {
+  return (
+    <article className={styles.stage} data-scene={app.scene} data-work={app.name} aria-labelledby={`work-${app.scene}`}>
+      <div className={styles.stageInner}>{children}</div>
+    </article>
+  );
+}
+
 export function Projects() {
-  const [activeIndex, setActiveIndex] = useState(0);
   // 閉じる動きのあいだも中身を残すため，開閉と表示中のアプリを分けて持つ
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewApp, setPreviewApp] = useState<SwiftApp | null>(null);
-  const [capability, setCapability] = useState<Capability | null>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  const activeApp = WALL_APPS[activeIndex] ?? WALL_APPS[0];
-  const activeMeta = getAppMeta(activeApp, PUBLIC_REPOSITORY_NAMES);
-  const matchedApps = capability ? findAppsByCapability(SWIFT_APPS, capability) : null;
-
-  const selectApp = useCallback((index: number, moveFocus = false) => {
-    const safeIndex = ((index % TOTAL) + TOTAL) % TOTAL;
-    setActiveIndex(safeIndex);
-    if (moveFocus) {
-      tabRefs.current[safeIndex]?.focus({ preventScroll: true });
-    }
-  }, []);
-
-  const showApp = useCallback((app: SwiftApp | undefined) => {
-    const index = app ? WALL_APPS.indexOf(app) : -1;
-    if (index < 0) return;
-    setActiveIndex(index);
-    stageRef.current?.scrollIntoView({
-      block: 'nearest',
-      behavior: getScrollBehavior(),
-    });
-  }, []);
 
   const openPreview = (app: SwiftApp) => {
     setPreviewApp(app);
@@ -109,11 +116,8 @@ export function Projects() {
   // 閉じ終わったら中身を外し，録画や再現の動きを裏で続けさせない
   const clearPreview = useCallback(() => setPreviewApp(null), []);
 
-  const panelId = 'apps-showcase-panel';
-  const activeTabId = `apps-tab-${activeIndex}`;
-
   return (
-    <section id="projects" data-puddle-scene="night" data-testid="projects-section" className={styles.section}>
+    <section id="projects" data-testid="projects-section" className={styles.section}>
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headerCard}>
           <SectionHeading
@@ -125,8 +129,24 @@ export function Projects() {
           />
         </SurfaceCard>
 
-        {/* 正方形の一覧．文字の後ろで路面のネオンの映り込みを弱めるため，PuddleBackdrop がこの場所を読む */}
-        <ul className={styles.covers} data-testid="apps-covers" data-puddle-text aria-label="主なアプリ">
+      </div>
+
+      {/* 動きで見せる 3 本．暗い面・明るい面・暗い面の順に並べ，背景の代わりに作品の色で場面を変える */}
+      <div className={styles.stages} data-testid="work-stages">
+        <WorkStage app={SUBGHOST}>
+          <SubghostScene><WorkStory app={SUBGHOST} /></SubghostScene>
+        </WorkStage>
+        <WorkStage app={FOMURA}>
+          <FomuraScene poster={FOMURA.screenshotSrc ?? ''} posterAlt={FOMURA.screenshotAlt ?? ''}><WorkStory app={FOMURA} /></FomuraScene>
+        </WorkStage>
+        <WorkStage app={QUICKMEMO}>
+          <QuickMemoScene><WorkStory app={QUICKMEMO} /></QuickMemoScene>
+        </WorkStage>
+      </div>
+
+      <div className="max-w-[1120px] mx-auto px-6">
+        {/* 残りの 4 本は正方形の一覧．押すと，実際の画面をダイアログで見せる */}
+        <ul className={styles.covers} data-testid="apps-covers" aria-label="ほかの主なアプリ">
           {APP_COVERS.map(cover => {
             const [name, companion] = cover.appName.split(' × ');
             return (
@@ -134,7 +154,8 @@ export function Projects() {
                 <button
                   type="button"
                   className={styles.cover}
-                  onClick={() => showApp(WALL_APPS.find(app => app.name === cover.appName))}
+                  aria-haspopup="dialog"
+                  onClick={() => openPreview(findApp(cover.appName))}
                 >
                   <span className={styles.coverArt} data-cover={cover.id} data-fit={cover.fit}>
                     <img src={cover.src} alt="" width={cover.width} height={cover.height} loading="lazy" decoding="async" />
@@ -144,147 +165,12 @@ export function Projects() {
                     {cover.caption}
                     {cover.note && <span className={styles.coverNote}>{`（${cover.note}）`}</span>}
                   </span>
-                  <span className="sr-only">の紹介を見る</span>
+                  <span className="sr-only">の画面を見る</span>
                 </button>
               </li>
             );
           })}
-          <li>
-            <Link href={OTHER_APPS_PATH} className={styles.cover}>
-              <span className={styles.coverArt} data-cover="others" aria-hidden="true">+{OTHER_APPS.length}</span>
-              <span className={styles.coverName}>そのほかの {OTHER_APPS.length} 本</span>
-              <span className={styles.coverCaption}>一覧ページで紹介</span>
-            </Link>
-          </li>
         </ul>
-
-        <SurfaceCard variant="float">
-          <div className={styles.browseTools}>
-            <CapabilityIndex
-              mode="list"
-              activeId={capability?.id ?? null}
-              onChange={setCapability}
-              onSelectApp={showApp}
-            />
-          </div>
-        </SurfaceCard>
-
-        <div ref={stageRef} id="apps-wall" data-testid="apps-wall" className={`${styles.stage} glass-dense glass-drops`}>
-
-          {/* 上部のアプリ切替 */}
-          <div className={styles.stageBar}>
-            <div
-              className={styles.pillNav}
-              role="tablist"
-              aria-label={`主なアプリ ${TOTAL} 本の切替`}
-            >
-              <TabUnderline activeKey={activeIndex} gap={TAB_UNDERLINE_GAP} />
-              {WALL_APPS.map((app, index) => {
-                const [name, companion] = app.name.split(' × ');
-                const isSelected = index === activeIndex;
-                const isMatched = matchedApps ? matchedApps.includes(app) : undefined;
-                return (
-                  <button
-                    key={app.name}
-                    ref={node => {
-                      tabRefs.current[index] = node;
-                    }}
-                    id={`apps-tab-${index}`}
-                    type="button"
-                    role="tab"
-                    aria-label={app.name}
-                    aria-selected={isSelected}
-                    aria-controls={panelId}
-                    tabIndex={isSelected ? 0 : -1}
-                    data-capability-match={isMatched}
-                    className={`${styles.pillTab} press-effect`}
-                    onClick={() => selectApp(index)}
-                    onKeyDown={event => {
-                      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-                        event.preventDefault();
-                        selectApp(index + 1, true);
-                      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-                        event.preventDefault();
-                        selectApp(index - 1, true);
-                      } else if (event.key === 'Home') {
-                        event.preventDefault();
-                        selectApp(0, true);
-                      } else if (event.key === 'End') {
-                        event.preventDefault();
-                        selectApp(TOTAL - 1, true);
-                      }
-                    }}
-                  >
-                    <span>{name}{companion && <span className={styles.companion}> × {companion}</span>}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 概要とプレビューへのリンク，開発情報 */}
-          <div
-            id={panelId}
-            role="tabpanel"
-            aria-labelledby={activeTabId}
-            className={details.stageGrid}
-            data-app-tile={activeApp.name}
-          >
-            <div className={details.storyColumn}>
-              <p className={details.meta} data-testid="app-meta">
-                {activeMeta.role}{activeMeta.sourceStatus && ` · ${activeMeta.sourceStatus}`}
-              </p>
-              <h3 className={details.workTitle}>
-                <span className={`${details.workTitleMain} ink-tier-100`}>{activeApp.name}</span>
-                <span className={`${details.workTitleSub} ink-tier-78`}>
-                  {activeApp.tagline}
-                </span>
-              </h3>
-
-              <p className={`${details.workDesc} ink-tier-60`}>{activeApp.summary ?? activeApp.description}</p>
-
-              <div className={details.actions}>
-                <button
-                  type="button"
-                  className={`${details.pillPrimary} press-effect`}
-                  onClick={() => openPreview(activeApp)}
-                >
-                  <Eye size={15} aria-hidden="true" />
-                  <span>{activeApp.screenshotSrc ? '画面を表示' : '概要を表示'}</span>
-                </button>
-
-                {activeApp.detailHref && (
-                  <Link href={activeApp.detailHref} className="quiet-link press-effect">
-                    <span>詳しく見る</span>
-                  </Link>
-                )}
-
-                {activeApp.repositories[0] && (
-                  <a
-                    href={buildRepositoryUrl(siteConfig.githubUsername, activeApp.repositories[0].name)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${activeApp.repositories[0].name}を新しいタブで開く`}
-                    className="press-effect"
-                  >
-                    <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span>GitHub</span>
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            <dl className={details.facts} aria-label={`${activeApp.name} の開発情報`}>
-              <div><dt>対応 OS</dt><dd>{PLATFORM_LABELS[activeApp.platform]}</dd></div>
-              <div><dt>開発年</dt><dd>{activeMeta.year}</dd></div>
-              <div className={details.stack}>
-                <dt>主な技術</dt>
-                <dd>{activeApp.tags.map(tag => <span key={tag}>{tag}</span>)}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
 
         {/* そのほかの 11 本：同じ極細格子トーンの静かなテキスト目録 */}
         <SurfaceCard variant="float" className={styles.others} data-testid="other-apps-list">

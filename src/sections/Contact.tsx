@@ -153,7 +153,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" data-puddle-scene="doorway" data-testid="contact-section" className="relative isolate">
+    <section id="contact" data-testid="contact-section" className="relative isolate">
       <div className="max-w-[1120px] mx-auto px-6 relative z-[1]">
         <SurfaceCard variant="float" className={introStyles.layout}>
           <div className={introStyles.info}>

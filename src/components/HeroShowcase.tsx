@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { PixelGhost } from '../app/apps/subghost/pixel-ghost';
 import { SurfaceCard } from './SurfaceCard';
 import { TabUnderline } from './TabUnderline';
+import { SWIFT_APPS } from '../data/apps';
 import { getJapanHour, getTimeBandAt, TIME_BANDS, TIME_BAND_LABELS, type TimeBand } from '../lib/world/timeOfDay';
 import {
   getWorldTime,
@@ -21,6 +22,9 @@ import {
 } from '../lib/world/worldClock';
 import styles from './HeroShowcase.module.css';
 
+// App Store の URL は apps.ts の値だけを使う
+const BUSTIME_STORE_URL = SWIFT_APPS.find((app) => app.name === 'BusTimeApp')?.appStoreUrl;
+
 interface ShowcaseProduct {
   id: 'bustimeapp' | 'ekihub' | 'subghost' | 'tsumugi';
   name: string;
@@ -33,6 +37,7 @@ interface ShowcaseProduct {
   screenshotAlt?: string;
   kind: 'phone' | 'browser' | 'notch';
   detailHref: string;
+  storeUrl?: string;
   secondaryHref?: string;
   secondaryLabel?: string;
   secondaryExternal?: boolean;
@@ -42,7 +47,7 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
   {
     id: 'bustimeapp',
     name: 'BusTimeApp',
-    platform: 'iOS',
+    platform: BUSTIME_STORE_URL ? 'App Store で公開中' : 'iOS',
     stack: 'SwiftUI / WidgetKit / Live Activity',
     tagline: '次のバスが出るまでの時間を，ホーム画面で確認できます．',
     sideScreens: ['/projects/bustimeapp-screens/night.webp', '/projects/bustimeapp-screens/timetable.webp'],
@@ -51,6 +56,7 @@ const SHOWCASE_PRODUCTS: readonly ShowcaseProduct[] = [
     screenshotAlt: 'BusTimeApp で次に乗れるバスを案内している画面',
     kind: 'phone',
     detailHref: '/apps/bustimeapp',
+    storeUrl: BUSTIME_STORE_URL,
     secondaryHref: '/apps/bustimeapp/app',
     secondaryLabel: 'Web 体験版',
   },
@@ -307,6 +313,13 @@ export function HeroShowcase() {
           <p className={styles.productTagline}>{current.tagline}</p>
           <p className={styles.stackText}>{current.stack}</p>
           <div className={styles.panelActions}>
+            {current.storeUrl && (
+              <a href={current.storeUrl} target="_blank" rel="noopener noreferrer" className={`${styles.secondaryLink} press-effect`}>
+                App Store
+                <span className="sr-only">で {current.name} を開く（新しいタブ）</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
             <Link href={current.detailHref} prefetch={false} aria-label={`${current.name} を詳しく見る`} className={`${styles.detailLink} quiet-link press-effect`}>
               詳しく見る
             </Link>

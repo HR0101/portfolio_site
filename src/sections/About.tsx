@@ -57,7 +57,7 @@ function AboutStatement() {
   );
 }
 
-// 広い画面では，この章は左の列に留まり，右でプロフィールが流れる（並べ方は home.css の .plain-scene）
+// 広い画面では，この章は左の列に留まり，右でプロフィールが流れる（並べ方は home.css の .about-columns）
 export function About() {
   return (
     <section id="about" data-testid="about-section" className={styles.section}>

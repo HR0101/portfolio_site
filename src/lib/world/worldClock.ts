@@ -35,12 +35,6 @@ export const WORLD_WEATHER_RAIN_SCALE: Readonly<Record<WorldWeather, number>> = 
   drizzle: 1,
   rain: 2.35,
 };
-// 濡れたガラスの部品へ落ちる水滴の頻度倍率
-export const WORLD_WEATHER_SPLASH_SCALE: Readonly<Record<WorldWeather, number>> = {
-  clear: 0,
-  drizzle: 1,
-  rain: 2.4,
-};
 
 export interface WorldTimeState {
   // 今の見え方の重み（切り替えの途中は混ざる）

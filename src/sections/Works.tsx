@@ -28,7 +28,7 @@ export function Works() {
   const ekihub = WEB_WORKS[0];
 
   return (
-    <section id="works" data-puddle-scene="dawn" data-testid="works-section" className="scroll-mt-16">
+    <section id="works" data-testid="works-section" className="scroll-mt-16">
       <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float" className={styles.headingCard}>
           <SectionHeading

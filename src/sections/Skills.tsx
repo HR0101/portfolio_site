@@ -6,7 +6,6 @@ import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { SurfaceCard } from '../components/SurfaceCard';
-import { SplitTextReveal } from '../components/SplitTextReveal';
 import { siteConfig } from '../config/site';
 import { SkillExamples } from './SkillExamples';
 import type { SkillLabId } from './skillLab/SkillLab';
@@ -24,7 +23,7 @@ interface SkillSpec {
   lab?: SkillLabId;
 }
 
-// 夕方の路面に，言語の名前を画面の幅いっぱいの大きな文字で並べる（絵や図は置かない）
+// 作品で使った言語を小さな表で並べる（絵や図は置かない）
 const SKILLS: readonly SkillSpec[] = [
   {
     name: 'Swift',
@@ -64,8 +63,8 @@ export function Skills() {
     document.getElementById(`skill-lab-tab-${id}`)?.focus({ preventScroll: true });
   };
   return (
-    <section id="skills" data-puddle-scene="dusk" data-testid="skills-section" className={styles.section}>
-      <div className={styles.wide}>
+    <section id="skills" data-testid="skills-section" className={styles.section}>
+      <div className="max-w-[1120px] mx-auto px-6">
         <SurfaceCard variant="float">
           <SectionHeading
             title="使っている技術"
@@ -78,7 +77,7 @@ export function Skills() {
             <li key={skill.name} className={styles.row}>
               <SurfaceCard variant="float" className={styles.rowInner}>
                 <h3 className={styles.name}>
-                  <SplitTextReveal text={skill.name} />
+                  {skill.name}{' '}
                   {skill.sub && <span className={styles.sub}>{skill.sub}</span>}
                 </h3>
                 <Reveal className={styles.body}>
@@ -100,8 +99,6 @@ export function Skills() {
             </li>
           ))}
         </ul>
-      </div>
-      <div className="max-w-[1120px] mx-auto px-6">
         {FEATURES.skillLab && <SkillLab selected={selectedLab} onSelect={setSelectedLab} />}
         <Reveal delayMs={100}>
           <SkillExamples />

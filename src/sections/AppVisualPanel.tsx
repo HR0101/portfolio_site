@@ -13,9 +13,6 @@ import { getZoomTransform, type ZoomRect } from '../lib/zoomRegion';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ArkServerScene } from './appScenes/ArkServerScene';
 import { BusTimeScene } from './appScenes/BusTimeScene';
-import { FomuraScene } from './appScenes/FomuraScene';
-import { QuickMemoScene } from './appScenes/QuickMemoScene';
-import { SubghostScene } from './appScenes/SubghostScene';
 import { TeleDeckScene } from './appScenes/TeleDeckScene';
 import { TsumugiScene } from './appScenes/TsumugiScene';
 import { BusRecording } from './BusRecording';
@@ -58,17 +55,11 @@ interface SceneParts {
   busy: boolean;
 }
 
-// 作品ごとの場面を選ぶ
+// 作品ごとの場面を選ぶ（Subghost・Fomura・QuickMemo の場面は，Projects.tsx がページにそのまま置く）
 function renderScene(app: SwiftApp, { media, description, focusPanel, busy }: SceneParts) {
   switch (app.scene) {
-    case 'subghost':
-      return <SubghostScene>{description}</SubghostScene>;
-    case 'quickmemo':
-      return <QuickMemoScene>{description}</QuickMemoScene>;
     case 'bustimeapp':
       return <BusTimeScene media={media}>{description}{focusPanel}</BusTimeScene>;
-    case 'fomura':
-      return <FomuraScene poster={app.screenshotSrc ?? ''} posterAlt={app.screenshotAlt ?? ''}>{description}</FomuraScene>;
     case 'arkserver':
       return <ArkServerScene>{description}</ArkServerScene>;
     case 'teledeck':

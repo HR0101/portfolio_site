@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { subscribeToScroll } from '../lib/scrollObserver';
 
 // 要素の可視判定に使うビューポート交差率のデフォルト値
@@ -62,4 +62,22 @@ export function useInView<T extends HTMLElement>(threshold: number = DEFAULT_THR
   }, [threshold, verticalOnly, targetSelector, rootMargin]);
 
   return { ref, isInView };
+}
+
+// 要素が今，画面に入っているかを返すフック．出入りのたびに変わるので，画面の外で動きや録画を止めるために使う
+export function useOnScreen(ref: RefObject<HTMLElement | null>, threshold: number = DEFAULT_THRESHOLD): boolean {
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries.at(-1);
+      setOnScreen(Boolean(entry?.isIntersecting && entry.intersectionRatio >= threshold));
+    }, { threshold: [0, threshold] });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, threshold]);
+
+  return onScreen;
 }

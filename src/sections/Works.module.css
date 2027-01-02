@@ -47,7 +47,7 @@
   }
 }
 
-/* 02. Web Services：明け方の路面に，EkiHub の実画面を画面の幅いっぱいに並べる */
+/* Web Services：EkiHub の実画面を画面の幅いっぱいに並べる */
 .headingCard { margin-bottom: clamp(28px, 4vw, 48px); }
 
 /* 横幅を画像の縦横比で分けるので，どの幅でも 3 枚の高さがそろう */
@@ -82,7 +82,7 @@
   line-height: 1.6;
 }
 
-/* 説明は左に文章，右に特徴．下の路面へ直接置く（枠は付けない） */
+/* 説明は左に文章，右に特徴．面へ直接置く（枠は付けない） */
 .detail {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
