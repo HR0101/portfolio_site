@@ -49,8 +49,8 @@
 }
 
 html {
-  /* アンカーリンクのスムーズスクロール */
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth は付けない．URL の # で開いたとき，送っている途中で上の章の高さが変わり，
+     目的の章からずれて止まる．ページ内のリンクは SectionTransitions が一瞬で移す */
   /* 44px 固定ナビの高さ＋余白 12px ぶん，スクロール位置を調整する */
   scroll-padding-top: 3.5rem;
   /* sticky を壊さずに横方向のはみ出しを防ぐ */
@@ -431,10 +431,6 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    アクセシビリティ：視差効果を減らす設定の尊重
    ───────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .reveal,
   .hero-enter {
     animation: none;
@@ -1782,10 +1778,6 @@ html.is-theme-switching::view-transition-old(site-navbar) {
    animation-play-state: paused で止めると，透明から始まる登場（ダイアログ・焦点の輪郭など）が
    最初のコマのまま見えなくなる．そのため，1 回だけ一瞬で終わらせて最後の姿を見せる．
    スクロール連動の登場も，途中の薄い姿で止まらないよう時間で終わらせる */
-html[data-motion-paused='true'] {
-  scroll-behavior: auto;
-}
-
 html[data-motion-paused='true'] *,
 html[data-motion-paused='true'] *::before,
 html[data-motion-paused='true'] *::after {

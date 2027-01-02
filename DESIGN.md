@@ -210,8 +210,9 @@ spacing:
 
 ### Navigation & Forms
 - **Navbar**（全ページ共通）: 高さ `52px`（`--apple-nav-height`）・幅 `1200px` の 1 本の帯．左に名前，右に `About`・`Featured`・`Works`・`Contact` の 4 つの文字リンク，GitHub，テーマの切り替え．最上部では地を敷かず，16px 動いたら半透明の面を敷く．767px 以下は，同じ 4 つを開くボタンにまとめる．大きなメニューは置かない（ほかの入口はフッターと ⌘K にある）．いつも明るい配色の EkiHub の紹介ページでは，ナビも同じ配色にそろえる（`ekihub/product.module.css`）．
+- **Footer**（全ページ共通）: 文字のリンクは，ナビと同じ 4 つに `Games` と `Other Apps` を足した 6 つだけ．見出しで分けず，833px 以下は名前の下，600px 以下は 3 つずつ 2 行に置く．同じ行き先や，章の中の見出し・作品ごとのページは並べない（GitHub とメールは下の段のアイコン，そのほかは各章と ⌘K から行ける）．
 - **お問い合わせ**は，メールを書くボタン 1 つだけです．入力フォームは置きません．
-- 章へ移ったときに止まる位置は，`globals.css` の `scroll-padding-top` だけで決めます（章ごとに `scroll-margin` を足すのは，章の途中にある `#profile` と `#projects` だけ）．
+- 章へ移ったときに止まる位置は，`globals.css` の `scroll-padding-top` だけで決めます（章ごとに `scroll-margin` を足すのは，章の途中にある `#profile` と `#projects` だけ）．`html` に `scroll-behavior: smooth` は付けません．URL の `#` で開いたとき，送っている途中で「最近聴いた曲」や草のグラフの高さが変わり，目的の章からずれて止まるためです．
 
 ### Technical Diagrams（エディトリアル SVG 図解）
 - 最大 7 ノード・直交コネクタ（`rx=6`・角丸エルボー `r=8`）・影なし・焦点色 1〜2 色・`role="img"` + `<title>` / `<desc>` 必須・4px 格子整合．

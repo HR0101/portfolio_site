@@ -7,6 +7,17 @@ import { FooterWordmark, JapanClock, MotionPauseButton } from './FooterMotion';
 import { RollLabel } from './RollLabel';
 import './Footer.css';
 
+// 上のメニューと同じ 4 つの章と，メニューにない 2 つのページだけを並べる．
+// 章の中の見出し（プロフィール・使っている技術）や作品ごとのページは，それぞれの章と ⌘K から行ける
+const FOOTER_LINKS = [
+  { href: '/#about', label: 'About' },
+  { href: '/#featured', label: 'Featured' },
+  { href: '/#works', label: 'Works' },
+  { href: '/games', label: 'Games' },
+  { href: '/apps/others', label: 'Other Apps' },
+  { href: '/#contact', label: 'Contact' },
+] as const;
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -19,41 +30,9 @@ export function Footer() {
             <p>{SWIFT_APPS.length} のアプリと {ALL_WORKS.length} の Web サービス・ゲームを公開しています．</p>
           </div>
           <nav className="site-footer-directory" aria-label="フッターナビゲーション">
-            <div className="site-footer-col">
-              <p className="site-footer-col-title">Explore</p>
-              <ul>
-                <li><a href="/#about" className="roll-label-host"><RollLabel text="About" /></a></li>
-                <li><a href="/#profile" className="roll-label-host"><RollLabel text="Profile" /></a></li>
-                <li><a href="/#skills" className="roll-label-host"><RollLabel text="Skills" /></a></li>
-                <li><a href="/#github" className="roll-label-host"><RollLabel text="GitHub" /></a></li>
-              </ul>
-            </div>
-            <div className="site-footer-col">
-              <p className="site-footer-col-title">Apps</p>
-              <ul>
-                <li><a href="/#projects" className="roll-label-host"><RollLabel text="iOS / macOS Apps" /></a></li>
-                <li><a href="/apps/bustimeapp" className="roll-label-host"><RollLabel text="BusTimeApp" /></a></li>
-                <li><a href="/apps/subghost" className="roll-label-host"><RollLabel text="Subghost" /></a></li>
-                <li><a href="/apps/tsumugi" className="roll-label-host"><RollLabel text="Tsumugi" /></a></li>
-              </ul>
-            </div>
-            <div className="site-footer-col">
-              <p className="site-footer-col-title">Works</p>
-              <ul>
-                <li><a href="/#works" className="roll-label-host"><RollLabel text="Web & Games" /></a></li>
-                <li><a href="/apps/ekihub" className="roll-label-host"><RollLabel text="EkiHub" /></a></li>
-                <li><a href="/games" className="roll-label-host"><RollLabel text="Games" /></a></li>
-                <li><a href="/apps/others" className="roll-label-host"><RollLabel text="Other Apps" /></a></li>
-              </ul>
-            </div>
-            <div className="site-footer-col">
-              <p className="site-footer-col-title">Connect</p>
-              <ul>
-                <li><a href="/#contact" className="roll-label-host"><RollLabel text="Contact" /></a></li>
-                <li><a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" className="roll-label-host"><RollLabel text="GitHub Profile" /></a></li>
-                <li><a href={`mailto:${siteConfig.email}`} className="roll-label-host"><RollLabel text="Email" /></a></li>
-              </ul>
-            </div>
+            {FOOTER_LINKS.map(({ href, label }) => (
+              <a key={href} href={href} className="roll-label-host"><RollLabel text={label} /></a>
+            ))}
           </nav>
         </div>
         <FooterWordmark text={`${siteConfig.displayName}.`} />
@@ -63,24 +42,27 @@ export function Footer() {
             <p><kbd>⌘K</kbd> でどこへでも移動できます．</p>
           </div>
           <div className="site-footer-social">
-          <MotionPauseButton />
-          <JapanClock />
-          <a
-            href={siteConfig.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub プロフィールを開く"
-            className="press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:-rotate-6 transition-[color,background-color,transform] duration-200"
-          >
-            <GitHubIcon className="w-5 h-5" />
-          </a>
-          <a
-            href={`mailto:${siteConfig.email}`}
-            aria-label="メールを送る"
-            className="press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:rotate-6 transition-[color,background-color,transform] duration-200"
-          >
-            <Mail className="w-5 h-5" />
-          </a>
+            <MotionPauseButton />
+            <JapanClock />
+            {/* 幅が足りないときも，2 つのアイコンは離さずに次の行へ送る */}
+            <div className="site-footer-icons">
+              <a
+                href={siteConfig.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub プロフィールを開く"
+                className="press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:-rotate-6 transition-[color,background-color,transform] duration-200"
+              >
+                <GitHubIcon className="w-5 h-5" />
+              </a>
+              <a
+                href={`mailto:${siteConfig.email}`}
+                aria-label="メールを送る"
+                className="press-effect inline-flex h-11 w-11 items-center justify-center rounded text-subtle dark:text-night-subtle hover:bg-mist dark:hover:bg-night-soft hover:text-ink dark:hover:text-night-ink hover:scale-110 hover:rotate-6 transition-[color,background-color,transform] duration-200"
+              >
+                <Mail className="w-5 h-5" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
