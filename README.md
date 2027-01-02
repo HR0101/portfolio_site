@@ -1,6 +1,6 @@
 # Portfolio Site
 
-公開サイト: **https://hr0101.dev/**（Cloudflare DNS + AWS S3 / CloudFront）
+公開サイト: **https://hr0101.dev/** （Cloudflare DNS + AWS S3 / CloudFront）
 
 Swift / SwiftUI で個人開発した iPhone・Mac アプリを紹介する，個人ポートフォリオサイトです．
 Next.js 16（App Router）+ TypeScript + Tailwind CSS v4 で構築し，GitHub（[HR0101](https://github.com/HR0101)）の活動を表示します．AWSの公開版ではビルド時に取得したスナップショットを使用し，Node.jsサーバー版ではAPI Routeから動的に取得します．
