@@ -1,0 +1,47 @@
+/* EkiHub の紹介ページの路線図（説明用の図版） */
+.exhibit { position:relative; padding:20px; border:1px solid var(--site-line); border-radius:20px; background:var(--site-surface-soft); color:var(--site-ink); }
+.title { margin:0; font-size:14px; font-weight:600; }
+.diagram { display:block; width:100%; height:auto; margin-top:12px; overflow:visible; }
+.route { fill:none; stroke:var(--site-muted); stroke-width:1.5; }
+.station { fill:var(--site-surface); stroke:var(--site-muted); stroke-width:1.5; }
+.traveller { fill:var(--site-ink); stroke:var(--site-surface-soft); stroke-width:2; }
+.destination { fill:var(--site-surface); stroke:var(--site-ink); stroke-width:2; }
+.resultRing { fill:none; stroke:var(--site-accent); stroke-width:2; opacity:0; transition:opacity 200ms var(--site-ease); }
+.exhibit[data-phase='2'] .resultRing { opacity:1; }
+.exhibit[data-instant=true] .resultRing { transition:none; }
+.exhibit[data-reduced=true] .resultRing { opacity:1; transition:none; }
+.diagram text { fill:var(--site-ink); font:400 13px var(--font-sans); }
+.diagram .destinationName { font-weight:600; }
+.diagram .candidateLabel { fill:var(--site-muted); font-size:11px; }
+/* 図は枠の幅に合わせて縮むので，狭い画面では文字を大きく取り，描かれる大きさを 11px 以上に保つ */
+@media (max-width: 640px) {
+  .diagram text, .diagram .candidateLabel { font-size:18px; }
+}
+.controls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:8px; }
+.controls > div { position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; isolation:isolate; }
+.controls > div::before { content:''; position:absolute; inset:1px auto 1px 1px; width:calc((100% - 8px) / 3 - 2px); border-radius:11px; background:var(--site-accent-soft); pointer-events:none; transform:translateX(0); transition:transform var(--dur-fast) var(--ease-in-out); }
+.exhibit[data-phase='1'] .controls > div::before { transform:translateX(calc(100% + 6px)); }
+.exhibit[data-phase='2'] .controls > div::before { transform:translateX(calc(200% + 12px)); }
+.controls button { min-height:44px; min-width:44px; padding:8px 12px; border:1px solid var(--site-line); border-radius:12px; color:var(--site-accent); background:var(--site-surface); font-size:12px; cursor:pointer; }
+.controls button[aria-pressed=true] { background:var(--site-accent-soft); }
+.controls > div button { position:relative; background:transparent; }
+.controls > div button[aria-pressed=true] { background:transparent; }
+.controls button:disabled { color:var(--site-muted); cursor:default; }
+.controls :global(.press-effect) { transition:transform var(--dur-press) var(--ease-out), color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease; }
+.controls button:focus-visible { outline:2px solid var(--site-focus); outline-offset:3px; border-color:var(--site-accent); }
+.caption { margin:12px 0 0; color:var(--site-muted); font-size:11px; line-height:1.8; }
+@media (min-width:1024px) {
+  .exhibit { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); column-gap:40px; align-items:center; }
+  .title { grid-column:1 / -1; }
+  .diagram { grid-column:1; grid-row:2 / span 2; margin-top:4px; }
+  .controls { grid-column:2; grid-row:2; align-self:end; margin-top:0; }
+  .caption { grid-column:2; grid-row:3; align-self:start; }
+}
+@media (prefers-reduced-motion:reduce) { .traveller { transform:none !important; opacity:0; } .resultRing { opacity:1; transition:none; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .controls button:not(:disabled):hover {
+    border-color: var(--site-accent);
+    color: var(--site-ink);
+  }
+}

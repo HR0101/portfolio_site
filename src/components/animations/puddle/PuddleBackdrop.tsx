@@ -53,6 +53,8 @@ import styles from './PuddleBackdrop.module.css';
 
 export interface PuddleBackdropProps {
   variant: 'page' | 'band' | 'contact';
+  // dark＝サイトの明暗にかかわらず夜の見え方で描く
+  tone?: 'auto' | 'dark';
 }
 
 const VISIBILITY_THRESHOLD = 0.02;
@@ -62,7 +64,7 @@ const INITIAL_RAIN_SEED_CONTACT = 904217;
 const POINTER_MIN_REVEAL_PROGRESS = 0.35;
 const POINTER_TOUCH_SELECTOR = 'a, button, summary, [role="button"]';
 const STROKE_ACCENT_DISTANCE_PX = 180;
-// 浮かぶ文字のかたまり（SurfaceCard の float）．その後ろでは地面のネオンの映り込みを弱める
+// 浮かぶ文字のかたまり（data-surface="float"）．その後ろでは地面のネオンの映り込みを弱める
 const TEXT_RECT_SELECTOR = '[data-surface="float"]';
 // 水面を描くのをやめる所（page.tsx の，無地の面に溶けきった位置）
 const END_SELECTOR = '[data-puddle-end]';
@@ -77,7 +79,7 @@ const HORIZON_FALLBACK: PuddleHorizon = { state: 'full', centerU: 0.5, centerV: 
 // Hero の空の弧と同じ中心の円の外側として，スクロールに合わせて画面の下から水面が満ちてくる．
 // useCanvasLoop.ts の約束（画面内かつタブ表示中だけ描画・DPR と fps に上限・休止後の時間を消化しない・
 // prefers-reduced-motion は静止 1 枚）に従い，スクロールは subscribeToScroll のみで監視する．
-export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
+export function PuddleBackdrop({ variant, tone = 'auto' }: PuddleBackdropProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -94,11 +96,14 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let disposed = false;
     let inView = isPage;
     let reduced = reducedMedia.matches || isMotionPaused();
-    let isDark = document.documentElement.classList.contains('dark');
+    const readIsDark = () => tone === 'dark' || document.documentElement.classList.contains('dark');
+    let isDark = readIsDark();
     let profile = getPuddleProfile(window.innerWidth, coarseMedia.matches);
     let cssWidth = 0;
     let cssHeight = 0;
     let scrollY = window.scrollY;
+    // 路面と光を流す量．枠の中に敷いたときは枠ごと動くので，構図は変えない
+    const getSceneScroll = () => (isPage ? scrollY : 0);
     let rectCache = canvas.getBoundingClientRect();
 
     // ページ共通水溜まり用のアンカー・波紋展開状態
@@ -161,7 +166,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     let textPageRects: PuddleTextRect[] = [];
 
     const fillNeonSigns = (staticFrame: boolean, scene: PuddleScene) => {
-      const placements = getPuddleNeonPlacements(scrollY, cssWidth, cssHeight);
+      const placements = getPuddleNeonPlacements(getSceneScroll(), cssWidth, cssHeight);
       placements.forEach((placement, index) => {
         neonBuffer[index * 4] = placement.x;
         neonBuffer[index * 4 + 1] = placement.y;
@@ -173,9 +178,11 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     // 文字の位置は一定の間隔でだけ測り（毎フレームは測らない．レイアウトの計算を起こさないため），
     // 画面の中の位置は，いまのスクロール量を引いて毎フレーム求める
     const measureTextPageRects = () => {
-      const pageScrollY = window.scrollY;
-      const offsetX = rectCache.left;
-      const offsetY = rectCache.top;
+      // 固定の背景では文字だけがスクロールで動く．枠の中に敷いたときは背景も一緒に動くので，足し引きしない
+      const pageScrollY = isPage ? window.scrollY : 0;
+      const frame = isPage ? rectCache : canvas.getBoundingClientRect();
+      const offsetX = frame.left;
+      const offsetY = frame.top;
       textPageRects = [];
       document.querySelectorAll(TEXT_RECT_SELECTOR).forEach((element) => {
         const bounds = element.getBoundingClientRect();
@@ -194,11 +201,12 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         textRectsMeasuredAt = performance.now();
         measureTextPageRects();
       }
+      const scrolled = isPage ? scrollY : 0;
       const screenRects = textPageRects.map((rect) => ({
         left: rect.left,
-        top: rect.top - scrollY,
+        top: rect.top - scrolled,
         right: rect.right,
-        bottom: rect.bottom - scrollY,
+        bottom: rect.bottom - scrolled,
       }));
       textRectCount = packPuddleTextRects(screenRects, cssWidth, cssHeight, textRectBuffer);
     };
@@ -304,7 +312,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (cssWidth <= 0 || cssHeight <= 0) return;
       if (isPage && targetReveal <= 0.001) return;
       if (!engine) return;
-      engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, true, buildRenderExtras(true));
+      engine.render(getPuddleTheme(isDark), elapsedSec, getSceneScroll(), true, buildRenderExtras(true));
     };
 
     const syncSize = () => {
@@ -343,7 +351,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         engine.seedAmbientRipples(profile.compact);
       }
       if (!isPage || targetReveal > 0.001 || displayReveal > 0.001) {
-        engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, reduced, buildRenderExtras(reduced));
+        engine.render(getPuddleTheme(isDark), elapsedSec, getSceneScroll(), reduced, buildRenderExtras(reduced));
       }
     };
 
@@ -441,7 +449,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
         pendingDrops.length = 0;
       }
 
-      engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, false, buildRenderExtras(false));
+      engine.render(getPuddleTheme(isDark), elapsedSec, getSceneScroll(), false, buildRenderExtras(false));
     };
 
     const updatePlayback = () => {
@@ -580,7 +588,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
     // テーマ切り替え（html.dark）へ即座に追従する
     const themeObserver = new MutationObserver(() => {
-      const nextDark = document.documentElement.classList.contains('dark');
+      const nextDark = readIsDark();
       if (nextDark === isDark) return;
       isDark = nextDark;
       if (fallback2D) {
@@ -588,7 +596,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       } else if (reduced) {
         drawStaticFrame();
       } else if (engine && inView) {
-        engine.render(getPuddleTheme(isDark), elapsedSec, scrollY, false, buildRenderExtras(false));
+        engine.render(getPuddleTheme(isDark), elapsedSec, getSceneScroll(), false, buildRenderExtras(false));
       }
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -683,7 +691,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       fallback2D?.remove();
       engine?.dispose();
     };
-  }, [variant]);
+  }, [variant, tone]);
 
   if (!FEATURES.puddle) return null;
 

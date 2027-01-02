@@ -71,8 +71,8 @@
   --site-shadow-raised: 0 22px 45px -28px rgb(24 39 67 / 30%);
   --site-shadow-product: 3px 5px 30px 0 rgb(0 0 0 / 22%);
   --site-section-space: clamp(80px, 8vw, 112px);
-  /* Apple 準拠の配置寸法（44px ナビ・980px 記事幅・1120px 展示幅） */
-  --apple-nav-height: 44px;
+  /* Apple 準拠の配置寸法（52px ナビ・980px 記事幅・1120px 展示幅） */
+  --apple-nav-height: 52px;
   --apple-width-nav: 1024px;
   --apple-width-editorial: 980px;
   --apple-width-showcase: 1120px;

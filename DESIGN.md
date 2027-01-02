@@ -1,5 +1,5 @@
 ---
-name: Ryuto Hara Portfolio — Rain in Tokyo
+name: Ryuto Hara Portfolio
 colors:
   background: '#000000'
   on-background: '#f5f5f7'
@@ -47,16 +47,16 @@ colors:
 typography:
   display-hero:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
-    fontSize: 76px
+    fontSize: 180px
     fontWeight: '700'
-    lineHeight: 1.26
-    letterSpacing: -0.065em
+    lineHeight: 1.1
+    letterSpacing: -0.03em
   display-section:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
-    fontSize: 48px
-    fontWeight: '600'
+    fontSize: 36px
+    fontWeight: '700'
     lineHeight: 1.15
-    letterSpacing: -0.045em
+    letterSpacing: -0.018em
   headline-md:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif"
     fontSize: 24px
@@ -87,7 +87,7 @@ spacing:
   md: 16px
   lg: 24px
   xl: 32px
-  section: 96px
+  section: 76px
 ---
 
 # Design System: Ryuto Hara Portfolio (`HR0101`)
@@ -98,29 +98,28 @@ spacing:
 
 ## 1. Visual Theme & Atmosphere
 
-**「雨の東京，ある開発者の日常．」** ホームでは，バスの出発や待ち合わせなど身近な場面からアプリを紹介します．水面の反射と時計の文字色が東京の時刻に合わせて変わります．時刻と雨の演出は時計で切り替えられます．
+ホームは，**白い面と薄い灰色の面を交互に重ねた，簡潔な 1 列の構成**です（2027-01-02．ユーザー指定．[holyfox-portfolio.pages.dev](https://holyfox-portfolio.pages.dev/) の並べ方・寸法・余白・文字の大きさにならう．キャラクター・題字・絵・文章・コードは写さない）．色と動きは作品の画面に任せ，面・線・文字は白・黒・灰だけにします．
 
-- **既定テーマ**: **Dark Mode**（`<html class="dark">` で SSR 配信，localStorage に `light` が保存されているときのみ Light Mode へ切替）．
-- 純黒と純白を基準面に，ホームでは [home.css](src/app/home.css) の `--city-light` と `--signal` をガラス面・時計・選択中の下線に使います．
-- **雨の東京は Hero だけに敷きます**．その下は静かな無地の面（`home.css` の `.plain-flow`．ライト `#f4f5f6`／ダーク `#0b0d10`）にして，色と動きは作品に任せます．路面は，無地の面の上端 180px（`--plain-edge`）で溶かします．`PuddleBackdrop` は溶けきった所（`[data-puddle-end]`）より下を描かず，Hero が画面から出たら描画も止めます．
-- **場面を変えるのは，背景ではなく作品です**．Apps の 3 つの帯が，作品ごとの色（`[data-scene]`）で暗い面 → 明るい面 → 暗い面と替わります．見出しの位置と並べ方も章ごとに変えます．
+- **既定テーマ**: **Light Mode**（`<html>` に `.dark` を付けずに配信し，localStorage に `dark` が保存されているときだけ，最初の描画から Dark Mode にする）．
+- **章の区切りは，面の色の交互だけで見せます**（`home.css` の `.home-section` と `data-tone="soft"`）．線・影・章の番号・英語のラベルは置きません．
 
-  | 章 | 面 | 並べ方 |
-  | --- | --- | --- |
-  | Hero | 雨の路面（東京の今の時刻） | 左に名前，右に代表作品 |
-  | Apps | 作品の色の帯 3 つ，そのあと無地 | 左寄せの大見出し，動く場面 3 つ，正方形の一覧 4 枚，文字の目録 |
-  | Web Services | 無地 | 中央の見出し，全幅の実画面 3 枚 |
-  | About / Profile | 無地 | 左に留まる自己紹介，右に流れるプロフィール |
-  | Skills | 無地 | 言語の小さな表（左に名前，中央に説明，右に作品への入口） |
-  | GitHub | 無地 | 大見出しは「最近の制作記録」．3 件の記録の下に，GitHub の言語の割合と草を小さくまとめる |
-  | Contact | 無地 | 左に見出しと連絡先，右にフォーム |
+  | 順 | 章 | 面 | 並べ方 |
+  | --- | --- | --- | --- |
+  | 1 | 最初の画面（`#hero`） | 白 | 幅いっぱいの名前と，その周りに小さく散らした 10 個のアイコン．下は左に名乗り，右に公開している場所への 6 つのリンク |
+  | 2 | 自己紹介（`#about`） | 白 | 左に文章，右につくっているものと基本のプロフィール（`#profile`） |
+  | 3 | 使っている技術（`#skills`） | 白 | 左に実画面 1 枚，右に 4 つの言語 |
+  | 4 | 開発の軌跡・最近聴いた曲 | 白 | 2 列の小さな一覧．曲は取れたときだけ出す |
+  | 5 | 代表作（`#featured`） | 灰 | EkiHub の大きな 1 枚と，Subghost・Fomura・QuickMemo の 3 枚 |
+  | 6 | 最近の制作記録（`#github`） | 白 | 画像つきの 3 件．下に GitHub の言語の割合と草を小さく |
+  | 7 | 作品一覧（`#works`．一覧は `#projects`） | 灰 | 21 本の行と，選ぶと右に出る画面（狭い画面では行の下に開く） |
+  | 8 | お問い合わせ（`#contact`） | 白 | 見出しと，メールを書くボタン 1 つの横長の面 |
+  | 9 | 雨の東京（`TokyoScene`） | 夜の路面 | 画面いっぱいの時刻と，時間帯・雨を変えるボタン |
 
-  Hero の時間帯や無地の面の色を変えたら，文字が 4.5:1 以上あるかを画面の画素で測り直します．
-- ホームでは作品の画面と名前を主役にします．作品の切り替えや技術名の選択には下線を使い，本文に色帯を敷きません．
-- **Apps では，18 本のアプリをそれぞれ 1 か所だけで紹介します**．動きで伝わる Subghost・Fomura・QuickMemo は，画面の幅いっぱいの帯に動く場面をそのまま置きます（角丸の箱に入れず，帯の間もあけない）．BusTimeApp・Ark Server・Tsumugi・TeleDeck は正方形の一覧で並べ，押すと実際の画面のダイアログを開きます．残りの 11 本は文字の目録です．
-- **後半の章は，道具の名前ではなく，つくったものの話を大きくします**．言語名や草のグラフは小さく置き，演出のターミナルは置きません．App Store で公開している作品は，Hero でそのことと入口を示します（URL は `apps.ts` の `appStoreUrl`）．
-- 正方形の一覧は，枠に線も影も付けず，角も丸めません．色は，作品の画像と，作品ごとの地の色だけに任せます．寄りの画面と，余白を取って置いた画面を混ぜて，単調にしません．
-- 開発の軌跡は，公演の日程表のように，左に大きな時期（24px），右に内容を置き，細い線で区切ります．スクロールでは動かしません．「スクロールに合わせて…たどれます」のような仕組みの説明は添えません．横に送れることを伝える案内など，操作に必要なものは残します．
+- **雨の東京は，ページのいちばん最後だけに敷きます**．最初の画面とほかの章には背景の演出を置きません．サイトの明暗にかかわらず夜の見え方で描き（`PuddleBackdrop` の `variant="band"`・`tone="dark"`），画面の外では描画を止めます．
+- **代表作は，動く画面をカードの中で見せます**．カードは面の色の差だけで分け，影も枠も付けません．
+- **作品一覧は，21 本すべてを 1 つの一覧にまとめます**．最初は画面のある 10 本だけを出し，残りの 11 本は「ほかの 11 本も表示」で開きます．絞り込みは「すべて・iPhone・iPad・Mac・Web・ゲーム」です．広い画面では選んだ行をもう一度押しても閉じず，狭い画面では閉じます．行を切り替えたとき，押した行の位置は動かしません．
+- 実画面のあるアプリだけに「画面をもっと見る」を付け，今までのダイアログ（作品ごとの場面）を開きます．
+- 仕組みの説明（「スクロールに合わせて…」など）は添えません．再現・見本・合成で作った画面には，そのことを近くの文に書きます．
 - **言葉の原則**: 抽象的なキャッチコピーは置かず，GitHub の実績・公開作品・実画面・検証済みの技術事実のみで語ります．日本語 UI の句読点は全角の **`，` と `．`** に統一します（各アプリ固有ページで既存の表記方針がある箇所を除く）．
 
 ---
@@ -132,21 +131,21 @@ spacing:
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
 | **Cosmos Black / Pure White** | `#000000` | `#ffffff` | `--site-surface` / `--color-night` / `--color-cream` | ページ基準背景 |
-| **Graphite / Mist Soft** | `#1d1d1f` | `#f5f5f7` | `--site-surface-soft` / `--color-night-soft` / `--color-mist` | フッターの乾いた軒下・補助パネル |
+| **Graphite / Mist Soft** | `#1d1d1f` | `#f5f5f7` | `--site-surface-soft` / `--color-night-soft` / `--color-mist` | ホームの灰色の章・フッター・補助パネル |
 | **Elevated Slate / White** | `#272729` | `#ffffff` | `--site-surface-raised` | 補助パネルの基準面 |
 | **Hairline Rule** | `#38383a` | `#e0e0e0` | `--site-line` | 1px の構造区切り線（影の代わり） |
-| **Input Control Border** | `--site-ink` 50% | `--site-ink` 50% | `ContactIntro.module.css` | フォーム入力枠（欄の内側に対して 3:1 以上） |
+| **Home Card** | `#2a2a2d` | `#ffffff` | `--home-card` | ホームの灰色の面に置くカードと，選んでいる行 |
+| **Home Fill** | `#39393d` | `#e8e8ed` | `--home-fill` | 絞り込み・切り替えの台，画像の地 |
 
-### Accent & Interactive（ガラスサーフェスと差し色）
+### Accent & Interactive（操作と差し色）
 
-共通トークン（[design-tokens.css](src/app/design-tokens.css)）ではコバルトのガラス面（`--site-card`・`--site-card-line`・`--site-cobalt-accent: #0094ff`）を基準としつつ，[refinements.css](src/app/refinements.css) で背面 WebGL2（`PuddleBackdrop`）の描画負荷を抑えるため `.glass-dense::after` の SVG フィルムグレインを無効化しています．ホームの `.puddle-content-flow`（[home.css](src/app/home.css)）では東京の時刻に応じた `--city-light`（夜間 `#b4dbfa` / 明け方 `#dec7ed` / 昼 `#c3e9e9` / 夕方 `#ffbd86`）と `--lamp`（`#ffd699`）を `--glass-floor` へ混ぜた面（背景のぼかしは使わない）と白黒反転＋`--signal` の選択面を用います．
+ホームの操作は白と黒だけで示します：主なボタンは文字色と背景色の反転，サイト内へのリンクは淡い下線，選んでいるものは台より明るい面．色を使うのは，作品の画面と `[data-scene]` の面だけです．
 
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
-| **Home Signal / Base Cobalt** | `color-mix(in srgb, var(--city-light) 82%, white)` / `#0094ff` | `color-mix(in srgb, var(--city-light) 23%, #142838)` / `#0094ff` | `--signal` / `--site-cobalt-accent` | ホームの強調色（`home.css` で `--site-cobalt-accent` へも割当）／基底差し色 |
 | **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px）．部品の角丸は変えない（丸めるのは角丸のない文字のリンクだけ `4px`） |
-| **Glass Surface / Border** | `home.css`：`rgb(10 19 29 / 0.66)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `white 62%`） | `home.css`：`rgb(244 249 250 / 0.75)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `white 92%`） | `--site-card` / `--site-card-line` | 落ち影なしの 1px 枠の面（背景のぼかし・グレインなし・`28px` 角丸．無地の面の上では平らな白／`#14171b`） |
-| **Card Text Hierarchy** | `rgb(255 255 255 / 0.98)` / `0.78` / `rgb(235 244 255 / 0.62)`（ホーム `--site-card-muted` は `ink 80%`） | `rgb(10 22 54 / 0.96)` / `0.78` / `0.62`（ホーム `--site-card-muted` は `ink 80%`） | `--site-card-ink` / `-secondary` / `-muted` | 透明度だけで作る情報階層（`.ink-tier-100` / `.ink-tier-78` / `.ink-tier-60`） |
+| **Work Scene** | 作品ごとに固定 | 作品ごとに固定 | `[data-scene]`（`home.css`） | 代表作のカードの中とダイアログ．サイトのテーマが変わっても同じ色 |
+| **Glass Surface / Border** | `design-tokens.css` | `design-tokens.css` | `--site-card` / `--site-card-line` | ゲームのページなどに残る 1px 枠の面．ホームの章では使わない |
 
 製品の紹介ページ（`[data-product-page]`）では `--site-accent` などを以前の青へ戻している（`globals.css`）．
 
@@ -167,7 +166,6 @@ spacing:
 |---|---|---|---|---|
 | **Primary Ink** | `#f5f5f7` | `#1d1d1f` | `--site-ink` | 見出し・本文・主要ラベル |
 | **Muted Ink** | `#aeaeb2` | `#6e6e73` | `--site-muted` / `--color-night-subtle` / `--color-subtle` | 補足説明・メタ情報 |
-| **Float Muted Ink** | `#d5dde4` | `#37424c` | `.float` 内 `--float-muted` | 水溜まり上に直接置く枠なし文字（4.5:1+ 確保） |
 
 ---
 
@@ -179,10 +177,12 @@ spacing:
   - 等幅は，ターミナルとコードの再現，数式，URL，紹介ページのキーの表示だけに使います．日付・件数・時計は `--font-sans` に `tabular-nums` を付けます．
   - 例外は，QuickMemo の紹介ページでアプリの付箋を再現する手書き風の Yomogi（使う文字だけを同梱）です．
 - **サイズ・太さ階層**（本文 `17px / 400` 基準・見出し `600`〜`700`・補助要素 `500`）:
-  - ホームの H1 は RyutoWordmark の SVG と読み上げ用の名前を組み合わせます．
-  - **Section H2**: `clamp(32px, 4vw, 48px)`（display 版は `clamp(2.25rem, 4.4vw, 3.5rem)`） / `weight: 600`（ホーム `.puddle-content-flow` は `700`） / `line-height: 1.1`（ホームは `1.23`） / `letter-spacing: -0.025em`（ホームは `-0.02em`．San Francisco は大きな文字で自動的に詰まるので，詰めすぎない）
-  - **Sub-heading H3・カードの題名**: `22px–28px` / `weight: 600`〜`700`（必ず親 `H2` 以下に保ち，装飾的な大文字氏名等は `<p>` を使う）
-  - **小さなラベル・ナビ・補助本文**: ナビ項目 `12px / 400`，ラベル `13px–14px / 600`．`font-weight: 500` は時計や導入文（`Hero.module.css`, `HeroShowcase.module.css`）・概要やメタ情報（`WorkDetails.module.css`, `Projects.module.css`, `Profile.module.css`, `Works.module.css`, `DevLog.module.css`, `RecentMusic.module.css`, `WorkPreviewDialog.module.css`, `AppVisualPanel.module.css`, `refinements.css`）などの補助要素に限定して使用します．
+  - ホームの H1 は `RyutoWordmark` の SVG（名と姓の 2 つに分けて置く）と，読み上げ用の名前を組み合わせます．
+  - **ホームの見出し（`.home-heading`）**: `36px / 700`・`line-height: 1.15`・`letter-spacing: -0.018em`（767px 以下は `26px`）．章の中の見出し（`.home-subheading`）は `26px / 700`（同 `20px`）．
+  - **ホームの小見出し**: EkiHub `28px`，代表作のカード `20px`，作品一覧の行 `17px`，詳細の作品名 `24px`（いずれも `700`）．
+  - **ホームの文章**: 名乗り `22px / 600`，本文 `15px〜16px / 400`，補足 `13px〜14px`．
+  - **ほかのページの H2・H3**: 各ページのモジュールで決めます．必ず親の見出し以下の大きさに保ちます．
+  - **ナビ**: `14px / 400`（いま読んでいる章だけ `600`）．
   - **Body**: `17px` / `weight: 400`（`body` の既定）/ `line-height: 1.65` / `letter-spacing: normal` / `font-feature-settings: 'palt' 1` / `text-wrap: pretty`
   - 製品の紹介ページ（`[data-product-page]`・BusTimeApp の Web 版・規約）も基本本文 `400` を基準とします．
   - **最小文字サイズ下限**: 実画面の可読文字は原則 **`11px` 以上**．数値・時計・件数は **`font-variant-numeric: tabular-nums`** を必須とする．
@@ -193,32 +193,25 @@ spacing:
 
 ## 4. Component Stylings
 
-### Surfaces（ガラス面＋透明層）
-1. **Glass Surfaces (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css) & [src/app/home.css](src/app/home.css):
-   - **コンポジタ最適化（`refinements.css`）**: 背面 WebGL2 `PuddleBackdrop` の連続描画と競合しないよう，基底の `.glass` / `.glass-dense` / `.glass-flat` は `backdrop-filter: none`・`.glass-dense::after { content: none; display: none; }`（SVG フィルムグレイン無効）とし，極細 `1px` 境界（`--site-card-line`）と上辺ハイライト（`--site-card-highlight`）で輪郭を立てます．
-   - **ホーム水溜まり層（`home.css` `.puddle-content-flow`）**: `--glass-floor`（ライト `rgb(244 249 250 / .75)` / ダーク `rgb(10 19 29 / .66)`）へ `--city-light` と `--lamp` を混ぜた `150deg` グラデーションを `--site-card` に設定し，背景のぼかし（`backdrop-filter`）も落ち影も付けません．Hero の下の無地の面（`.plain-flow`）では，混ぜる色とハイライトもなくし，`--site-card`（ライト白／ダーク `#14171b`）の平らな面にします．枠（`color-mix(in srgb, var(--site-ink) 14%, transparent)`）・上辺ハイライト・外側の輪は，`home.css` の 1 か所だけで決めます．
-   - **入れ子の角丸階層（`design-tokens.css`）**: 外枠カード（`.glass-dense`）**`28px`**（`--site-radius-card`）→ 内側パネル（`.glass`，操作枠・ステージ枠）**`16px`**（`--site-radius-panel`）→ カプセルバッジ・選択ピル **`9999px`**（`--site-radius-tag`）．
-   - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表す．本文の一部に背景色を付けない．
-2. **象徴的な背景オーナメント**:
-   - **`CardAtmosphere`** — [src/components/CardAtmosphere.tsx](src/components/CardAtmosphere.tsx): 各カードの背後に配置する専用の透明層．画面高さに映える巨大なぼかし文字ウォーターマーク（上から下へ消える縦グラデーション）だけで静かな奥行きを作る．
-3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．見出しの上に補助ラベルは置かない．
-4. **Frameless Float (`SurfaceCard variant="float"`)**:
-   - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．水溜まりの上に文字を置くのは Hero だけで，その下の無地の面では，にじみも落ち影も付けない（`SurfaceCard.module.css`）．
-5. **作品の場面（Apps の帯と，正方形の一覧から開くダイアログ）** — `src/sections/appScenes/` & [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css):
-   - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`．色は `home.css` の `[data-scene]` だけに書き，帯とダイアログの両方で使う）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
+### Surfaces（面）
+1. **ホームの面** — [src/app/home.css](src/app/home.css): 白と薄い灰色の平らな面だけを使い，影・線・ぼかし・グラデーションを付けません．角丸は入れ子の深さで決めます：外の面 `28px`（`--home-radius`．767px 以下は `22px`）→ 中の画面 `18px`（`--home-radius-inner`．同 `16px`）→ ボタンと切り替えは丸い端．影を付けてよいのは，面に置いた端末の画面（`--site-shadow-product`）だけです．
+2. **そのほかのページの面（`.glass` など）** — [src/app/refinements.css](src/app/refinements.css): ゲームのページのリンクと，録画の操作に残る 1px 枠の面です．`backdrop-filter` もグレインも使いません．ホームの章には足しません．
+3. **選んでいる状態**: 絞り込みは `.home-segments`（台より明るい面＋`600`．1023px 以下では文字色と背景色の反転），EkiHub の画面は上の線の色と濃い文字，作品一覧の行は白い面で示します．
+4. **作品の場面（代表作のカードと，作品一覧から開くダイアログ）** — `src/sections/appScenes/` & [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css):
+   - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`．色は `home.css` の `[data-scene]` だけに書き，カードとダイアログの両方で使う）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
    - ダイアログで共通にするのは，窓の大きさ（幅 `1040px`・高さ `min(90dvh, 800px)`）と，閉じるボタン・下のリンクの位置です．
    - 開くのは `--dur-base`，閉じるのは `--dur-fast`．閉じる動きが終わるまで中身を残し，終わったら外します（`onExited`）．`overlay` に対応しないブラウザでは，すぐに閉じます．面と背景にぼかしは使いません．
    - 動き続けるもの（Subghost のノッチ，Fomura の録画）には一時停止ボタンを付け，画面の外では止めます．動きを止める設定では，内容の分かる 1 コマで静止します．再現・見本・シミュレータの画面は，画面の中に注記します．
 
 ### Buttons & Controls
-- ホームでは主要な操作に文字色と背景色を反転したボタンを使う．ホームで矢印を付けるのは，外部サイトへのリンク（↗）と，左右に送るボタンだけ（紹介ページは各ページの矢印を残す）．ホームからサイトの中への移動は，矢印の代わりに淡い下線（`.quiet-link`．`home.css`）で示す．操作領域の高さは `44px` 以上にする．
+- ホームの主なボタンは `.home-button`（文字色と背景色の反転・丸い端・高さ `44px`）．ホームで矢印を付けるのは，外部サイトへのリンク（↗）だけ（紹介ページは各ページの矢印を残す）．サイトの中への移動は，矢印の代わりに淡い下線（`.home-link`）で示す．操作領域の高さは `44px` 以上にする．
 - **「上へ」ボタン**（`BackToTopButton`）は，600px を超えて読み進めたあと，上へ戻り始めたときだけ出す．読み進めている間は出さない．進捗の輪は付けない．スマホの幅のホームでは出さない（`home.css`）．
-- 選んでいるタブの下線は `TabUnderline` の 1 本の線で，文字の幅に合わせて隣のタブへ滑らせる（`--dur-base`・`--ease-in-out`）．折り返した別の行へはすぐ移す．
 - 押下時は `.press-effect` で `scale(0.95)`・`120ms`（紹介ページのボタンも同じ深さ）．色の切り替え（文字・背景・枠）も `.press-effect` が `--dur-fast` で受け持つ．ほかの項目も動かす部品は，自分の `transition` に `transform` と色を含める．`transition: all` は禁止し，遷移プロパティを明示する．
 
 ### Navigation & Forms
-- **Navbar**: Apple 準拠の固定高 `44px`・`max-w-[1024px]` スリムバー，スクロールで半透明ガラス化．メガメニュー・モバイルメニューともに `overscroll-behavior: contain` で背面スクロール貫通を防止．
-- **Contact フォーム**は連絡先と入力欄を横に並べ，幅 `767px` 以下では縦に並べる．入力欄は文字サイズ `16px`，角丸 `12px` とし，フォーカス時には外側に `2px` の輪郭を表示する．
+- **Navbar**（全ページ共通）: 高さ `52px`（`--apple-nav-height`）・幅 `1200px` の 1 本の帯．左に名前，右に `About`・`Featured`・`Works`・`Contact` の 4 つの文字リンク，GitHub，テーマの切り替え．最上部では地を敷かず，16px 動いたら半透明の面を敷く．767px 以下は，同じ 4 つを開くボタンにまとめる．大きなメニューは置かない（ほかの入口はフッターと ⌘K にある）．いつも明るい配色の EkiHub の紹介ページでは，ナビも同じ配色にそろえる（`ekihub/product.module.css`）．
+- **お問い合わせ**は，メールを書くボタン 1 つだけです．入力フォームは置きません．
+- 章へ移ったときに止まる位置は，`globals.css` の `scroll-padding-top` だけで決めます（章ごとに `scroll-margin` を足すのは，章の途中にある `#profile` と `#projects` だけ）．
 
 ### Technical Diagrams（エディトリアル SVG 図解）
 - 最大 7 ノード・直交コネクタ（`rx=6`・角丸エルボー `r=8`）・影なし・焦点色 1〜2 色・`role="img"` + `<title>` / `<desc>` 必須・4px 格子整合．
@@ -227,12 +220,12 @@ spacing:
 
 ## 5. Layout Principles
 
-- **グリッドと余白（Apple 配置規律）**: 8px 基本格子（`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`），グローバルナビ `44px` 高・`1024px` 幅，編集・技術仕様セクション（Profile / Skills / GitHub / Contact / Footer）`980px` 幅，プロモタイル・展示セクション（Hero / About / Projects / Works）`1120px` 幅．
-- ホームの最初の画面は左に名前と導入，右に代表作品を配置します．幅 860px 以下では縦に並べ，その下に時計を置きます．
+- **グリッドと余白**: 4px 格子．ホームの中身は幅 `min(1200px, 100% - 96px)`（767px 以下は左右 `20px`），章の上下は `76px`（同 `60px`）．ナビとフッターも同じ幅にそろえます．
+- **列の切り替え**: 代表作のカードは 960px 以上で 3 列，768〜959px で 2 列（3 枚目は幅いっぱい），767px 以下で 1 列．作品一覧は 1023px 以下で，右に詳細を出す形から，行の下に開く形へ変わります．名前は 767px 以下で 2 行にします．
 - **横はみ出し防御**: `html, body` に `overflow-x: clip`（`position: sticky` を壊さない）と `viewportFit: 'cover'` を標準適用．
-- **モバイル基準**: `320px`・`390px` で横溢れゼロ，CTA と装飾（惑星等）は垂直領域を分離して干渉させない．
+- **モバイル基準**: `320px`・`390px` で横溢れゼロ，CTA と端末の画面を重ねない．
 - **動きの共通規約**:
-  - 曲線：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`，`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`，`--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`（`ease-in` と弾む曲線は不使用．404 の数字のリールだけは，止まる手前でわずかに行き過ぎる）．新しく書く動きでは，曲線を直接書かず，この 3 つから選ぶ（`--site-ease` は `--ease-out` の別名）．
+  - 曲線：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`，`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`，`--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`（`ease-in` と弾む曲線は不使用．例外は 2 つ．404 の数字のリールは，止まる手前でわずかに行き過ぎる．名前の周りから落ちるアイコンは，横へ流れずにまっすぐ落ち，落ちるほど速くなり，着地で 20px 以内だけ弾む）．新しく書く動きでは，曲線を直接書かず，この 3 つから選ぶ（`--site-ease` は `--ease-out` の別名）．
   - 時間：`--dur-press: 120ms` / `--dur-fast: 160ms` / `--dur-base: 240ms` / `--dur-slow: 420ms` / `--dur-enter: 640ms`．
   - 開閉で高さ・余白を少しずつ動かさない．高さは一度に変え，動きは `opacity` と `transform`（`translate`・`scale`）で付ける．
   - OS の `prefers-reduced-motion: reduce` およびサイト内「動きを止める」スイッチ（`html[data-motion-paused="true"]`）の双方で全連続演出を静止させる．「動きを止める」の間は，登場の演出を一瞬で終わらせて最後の姿を見せる（`animation-play-state: paused` は，透明な最初のコマで止まって中身が消えるので使わない）．
@@ -242,8 +235,8 @@ spacing:
 ## 6. Design System Notes for Stitch & AI Agents
 
 ### Language to Use
-- *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), limited to the Hero and dissolving into a quiet plain surface (`.plain-flow`) where the works carry the color, with flat card surfaces (`1px` hairline borders, no backdrop blur, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), and OS-native typography throughout (`SF Pro` + `Hiragino Sans`, no web fonts)."*
-- *"Card craft discipline: monochrome ink-inverted primary/selected pills (`--site-ink` / `--signal` on home), no eyebrow labels above headings, `100% / 78% / 60%` opacity hierarchy (`.ink-tier-*`), and vertically-fading architectural character watermarks (`CardAtmosphere`)."*
+- *"A quiet single-column home: alternating pure white and soft gray bands (`76px` padding, `1200px` container), flat cards with nested `28px` / `18px` radii and no borders or shadows, ink-inverted pill buttons, underlined text links, one oversized name with ten small app icons scattered around it that fall and land on the components below as you scroll, and color that comes only from the works themselves. OS-native typography throughout (`SF Pro` + `Hiragino Sans`, no web fonts)."*
+- *"The rain-slicked Tokyo scene appears once, as the full-bleed closing scene under the contact bar."*
 
 ### Guardrails for Future Changes
 1. 新しい色・余白・動きを足す前に必ず [src/app/globals.css](src/app/globals.css) と [src/app/design-tokens.css](src/app/design-tokens.css) の既存トークンを再利用すること．

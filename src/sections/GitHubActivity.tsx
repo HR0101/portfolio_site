@@ -2,21 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-} from 'lucide-react';
-import { GitHubIcon } from '../components/icons/GitHubIcon';
+import { ArrowUpRight } from 'lucide-react';
 import { RollingNumber } from '../components/RollingNumber';
 import { ContributionTooltip } from '../components/ContributionTooltip';
 import { useInView } from '../hooks/useInView';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { clamp, subscribeToScroll } from '../lib/scrollObserver';
 import { contributionCellDelay } from '../lib/worksGithubMotion';
-import { SectionHeading } from '../components/SectionHeading';
-import { SurfaceCard } from '../components/SurfaceCard';
 import { siteConfig } from '../config/site';
 import { allocateLanguageDots, countRepositoryLanguages, type LanguageAmount } from '../lib/languageDots';
 import githubSnapshot from '../data/github-snapshot.json';
+import { IconLanding } from '../components/FallingIcons';
 import { devLog } from '../data/devLog';
 import { FEATURES } from '../config/features';
 import devLogStyles from './DevLog.module.css';
@@ -100,8 +96,8 @@ function LanguageShares({ amounts, basis, asOf }: { amounts: LanguageAmount[]; b
   );
 }
 
-// 制作記録のアイコンの元の大きさ（px）．見せる大きさは CSS で決める
-const ENTRY_ICON_SIZE = 512;
+// 制作記録の画像の元の大きさ（px）．見せる大きさは CSS で決める
+const ENTRY_IMAGE_SIZE = { icon: [512, 512], phone: [840, 1827], sheet: [800, 440] } as const;
 
 export function GitHubActivity() {
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
@@ -147,10 +143,6 @@ export function GitHubActivity() {
   // マスに重ねたときの吹き出しを置く枠
   const contributionTileRef = useRef<HTMLDivElement | null>(null);
 
-  const latest = apiStatus === 'success'
-    ? repos.filter(repo => repo.htmlUrl.startsWith(siteConfig.githubUrl + '/') && Number.isFinite(Date.parse(repo.updatedAt)))
-      .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0]
-    : undefined;
   const isLoading = apiStatus === 'loading';
   const [noticeStatus, setNoticeStatus] = useState<ApiStatus | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(false);
@@ -195,55 +187,36 @@ export function GitHubActivity() {
       ref={githubRef}
       id="github"
       data-testid="github-section"
-      className="tinted"
+      data-scroll-actor
+      className="home-section"
     >
-      <div className="max-w-[1120px] mx-auto px-6">
-        <SurfaceCard variant="float">
-          <SectionHeading title={FEATURES.devLog ? '最近の制作記録' : 'GitHub'} align="start" />
-        </SurfaceCard>
+      <div className="home-inner">
+        <h2 className="home-heading">{FEATURES.devLog ? '最近の制作記録' : 'GitHub'}</h2>
 
         {/* 手動の制作記録は API の取得状態にかかわらず表示する． */}
         {FEATURES.devLog && (
-          <SurfaceCard variant="float">
-            <ol className={devLogStyles.list} data-testid="dev-log">
-              {devLog.map((entry) => (
-                <li key={entry.id} className={devLogStyles.entry}>
-                  <img
-                    src={entry.imageSrc}
-                    alt=""
-                    width={ENTRY_ICON_SIZE}
-                    height={ENTRY_ICON_SIZE}
-                    loading="lazy"
-                    decoding="async"
-                    className={devLogStyles.entryIcon}
-                  />
+          <ol className={devLogStyles.list} data-testid="dev-log">
+            {devLog.map((entry, index) => {
+              const [width, height] = ENTRY_IMAGE_SIZE[entry.image];
+              return (
+                <li key={entry.id}>
+                  {/* 記録を入れ替えても着地先が残るように，作品ではなく最後の 1 件に置く */}
+                  {index === devLog.length - 1 && <IconLanding name="BusTimeApp" />}
+                  <span className={devLogStyles.cover} data-image={entry.image} style={{ background: entry.ground }}>
+                    <img src={entry.imageSrc} alt="" width={width} height={height} loading="lazy" decoding="async" />
+                  </span>
+                  <h3>{entry.link ? <Link href={entry.link.href}>{entry.title}</Link> : entry.title}</h3>
+                  <p>{entry.change}{entry.benefit}</p>
                   <time dateTime={entry.date}>{entry.date}</time>
-                  <div>
-                    <h3>{entry.title}</h3>
-                    <p>{entry.change}</p>
-                    <p className={devLogStyles.benefit}>{entry.benefit}</p>
-                    {entry.link && (
-                      <Link href={entry.link.href} className={`${devLogStyles.link} quiet-link`}>
-                        {entry.link.label}
-                      </Link>
-                    )}
-                  </div>
                 </li>
-              ))}
-            </ol>
-          </SurfaceCard>
+              );
+            })}
+          </ol>
         )}
 
-        <SurfaceCard variant="float" className={devLogStyles.activityHead}>
-          {FEATURES.devLog && <h3>GitHub</h3>}
-          {latest && (
-            <p className={devLogStyles.latest}>
-              最近更新されたリポジトリ
-              <a href={latest.htmlUrl} target="_blank" rel="noopener noreferrer">{latest.name} ↗</a>
-              <time dateTime={latest.updatedAt}>{new Date(latest.updatedAt).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' })}</time>
-            </p>
-          )}
-          <div className={devLogStyles.languageColumn}>
+        <div className={devLogStyles.activity}>
+          <div>
+            {FEATURES.devLog && <h3 className="home-subheading">GitHub</h3>}
             <LanguageShares
               amounts={languageAmounts}
               basis={codeLanguages ? 'bytes' : 'repos'}
@@ -259,8 +232,12 @@ export function GitHubActivity() {
                 )}
               </div>
             </div>
+            <a className="home-link" href={`${siteConfig.githubUrl}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+              GitHub でリポジトリを見る
+              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="sr-only">（新しいタブで開きます）</span>
+            </a>
           </div>
-        </SurfaceCard>
 
         {/* Contribution Graph（草） */}
         <div
@@ -421,20 +398,7 @@ export function GitHubActivity() {
             </div>
           </div>
         </div>
-
-        <SurfaceCard variant="float" className={devLogStyles.repositoryLink}>
-          <a
-            className="portfolio-text-link"
-            href={`${siteConfig.githubUrl}?tab=repositories`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GitHubIcon className="h-[18px] w-[18px]" />
-            GitHub でリポジトリを見る
-            <ArrowUpRight size={15} aria-hidden="true" />
-            <span className="sr-only">（新しいタブで開きます）</span>
-          </a>
-        </SurfaceCard>
+        </div>
       </div>
     </section>
   );

@@ -1,71 +1,28 @@
-.section { color: var(--site-ink); }
-
-.section :global(.portfolio-section-heading) { margin-bottom: clamp(24px, 3vw, 36px); }
-
-.chunk { color: var(--site-ink); }
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.intro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 64px;
+  margin-top: 27px;
 }
+.text p { margin: 0; font-size: 16px; line-height: 1.75; }
+.text p + p { margin-top: 16px; }
+.text .statement { font-size: 20px; font-weight: 500; line-height: 1.65; word-break: auto-phrase; }
 
-.item {
-  padding-block: 16px 4px;
-  border-top: 1px solid var(--site-line);
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+/* 一覧の小見出しと項目（プロフィールの表も同じ組み方にそろえる） */
+.lists h3, .lists dt { margin: 0; color: var(--site-muted); font-size: 14px; font-weight: 400; line-height: 1.75; }
+.lists ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.lists li, .lists dd { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; text-wrap: pretty; word-break: auto-phrase; }
+.lists li { padding-block: 4px; }
+.lists li span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 1023px) {
+  .intro { grid-template-columns: minmax(0, 1fr); }
 }
-
-.title {
-  margin: 0 0 4px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.4;
+@media (max-width: 767px) {
+  .intro { margin-top: 18px; }
+  .text .statement { font-size: 18px; }
 }
-
-.description {
-  margin: 0;
-  max-width: 46em;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.75;
-  text-wrap: pretty;
+@media (max-width: 479px) {
+  .lists { grid-template-columns: minmax(0, 1fr); }
 }
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--site-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.link:focus-visible {
-  outline: 2px solid var(--site-focus);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-@media (min-width: 1024px) {
-  /* プロフィールがすぐ右に並ぶ幅では，そこへの移動リンクは要らない */
-  .link[href='#profile'] { display: none; }
-
-  /* 中身が画面より長いときは，最後まで読めたところで下端に留まる（bottom の sticky）．
-     短いときは画面いっぱいの高さを持たせ，見出しを上にそろえる */
-  .inner {
-    position: sticky;
-    bottom: 0;
-    width: 100%;
-    min-height: 100svh;
-    padding-block: var(--site-section-space) 24px;
-  }
-}
-
-/* 「自」の字の左の余白ぶん寄せて，下の文章に左端をそろえる */
-.section :global(.portfolio-section-heading) h2 { margin-inline-start: -.1em; }

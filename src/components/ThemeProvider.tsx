@@ -68,30 +68,23 @@ function revealThemeChange(commit: () => void, origin?: ThemeRevealOrigin): void
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // デフォルトは dark（2026-12-01．ユーザー指定．layout.tsx のちらつき防止スクリプトと同じ判定）
-  const [theme, setTheme] = useState<Theme>('dark');
+  // デフォルトは light（2027-01-02．ユーザー指定．layout.tsx のちらつき防止スクリプトと同じ判定）
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
-    // 明示的に light が保存されている場合のみライトモードで初期化する
-    let initialTheme: Theme = 'dark';
+    // 明示的に dark が保存されている場合のみダークモードで初期化する
+    let initialTheme: Theme = 'light';
     try {
       const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light') {
-        initialTheme = 'light';
+      if (savedTheme === 'dark') {
+        initialTheme = 'dark';
       }
     } catch {
-      // localStorage が使えない環境ではデフォルト（ダーク）のまま
+      // localStorage が使えない環境ではデフォルト（ライト）のまま
     }
+    applyThemeClass(initialTheme);
     setTheme(initialTheme);
   }, []);
-
-  // 表示テーマを <html> のクラスへ反映する（保存はここでは行わない）．
-  // 初期状態の 'dark' で localStorage を上書きしてしまい，
-  // 保存済みの 'light' 設定がリロードのたびに失われるのを防ぐため，
-  // 保存はユーザーが切り替えたときだけ行う．
-  useEffect(() => {
-    applyThemeClass(theme);
-  }, [theme]);
 
   const toggleTheme = (origin?: ThemeRevealOrigin) => {
     const nextTheme: Theme = theme === 'light' ? 'dark' : 'light';
@@ -102,6 +95,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (!canRevealThemeChange()) {
+      applyThemeClass(nextTheme);
       setTheme(nextTheme);
       return;
     }

@@ -25,7 +25,7 @@ export default function GamesPage() {
           href="/#works"
           className="inline-flex min-h-11 items-center gap-1.5 text-sm text-subtle dark:text-night-subtle hover:text-ink dark:hover:text-night-ink transition-colors"
         >
-          <ArrowLeft size={15} aria-hidden="true" /> Web サービスへ戻る
+          <ArrowLeft size={15} aria-hidden="true" /> 作品一覧へ戻る
         </Link>
         <div className="mt-6">
           <SectionHeading
@@ -39,7 +39,7 @@ export default function GamesPage() {
 
       <div className="max-w-6xl mx-auto px-6 mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-soft dark:border-night-border pt-6 text-sm">
         <Link href="/#works" className="inline-flex min-h-11 items-center font-bold text-ink dark:text-night-ink">
-          トップの Web サービスへ戻る
+          トップの作品一覧へ戻る
         </Link>
         <a
           href={`${siteConfig.githubUrl}?tab=repositories`}

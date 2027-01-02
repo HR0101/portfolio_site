@@ -1,81 +1,49 @@
-import Link from 'next/link';
-import { SectionHeading } from '../components/SectionHeading';
-import { SurfaceCard } from '../components/SurfaceCard';
+import type { ReactNode } from 'react';
+import { IconLanding } from '../components/FallingIcons';
 import { SWIFT_APPS } from '../data/apps';
 import { GAME_WORKS, WEB_WORKS } from '../data/works';
+import { ProfileSpecs } from './Profile';
 import styles from './About.module.css';
 
-interface DomainSpec {
-  id: 'apps' | 'hardware' | 'trust';
-  title: string;
-  description: string;
-  href: string;
-  linkLabel: string;
-}
+const MAKING = [
+  { label: 'iPhone・iPad・Mac アプリ', count: SWIFT_APPS.length },
+  { label: 'Web サービス', count: WEB_WORKS.length },
+  { label: 'ブラウザゲーム', count: GAME_WORKS.length },
+] as const;
 
-const DOMAINS: readonly DomainSpec[] = [
-  {
-    id: 'apps',
-    title: 'iOS / macOSアプリ開発',
-    description: `2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに${SWIFT_APPS.length}本のプロダクトを制作．企画から設計・実装・公開まで一貫して1人で手がけ，すべてのソースコードを GitHub に公開しています．`,
-    href: '#projects',
-    linkLabel: 'つくったアプリへ',
-  },
-  {
-    id: 'hardware',
-    title: '組込み・電子工作',
-    description: 'C / Arduino を使ったハードウェア寄りの開発も好きです．',
-    href: '#skills',
-    linkLabel: '使っている技術へ',
-  },
-  {
-    id: 'trust',
-    title: 'Web とゲーム',
-    description: `アプリのほかに，集合場所を決める Web サービス${WEB_WORKS.length}本と，ブラウザで遊べるゲーム${GAME_WORKS.length}本もつくっています．`,
-    href: '#works',
-    linkLabel: 'Web サービス・ゲームへ',
-  },
-];
-
-// 見出しの下の一文．句ごとに分けて，読点で自然に折り返す
-const ABOUT_STATEMENT: string[][] = [
-  ['ソフトウェアから'],
-  ['ハードウェアまで', '幅広い開発に', '取り組んでいます．'],
-];
-
-function AboutStatement() {
+// 左に文章，右に小さな一覧を 2 つ．使っている技術と開発の軌跡は，同じ章の続きとして children で受け取る
+export function About({ children }: { children: ReactNode }) {
   return (
-    <>
-      {ABOUT_STATEMENT.map((chunks, segment) =>
-        chunks.map((text, index) => (
-          <span key={`${segment}-${index}`} className={styles.chunk}>
-            {text}
-          </span>
-        )),
-      )}
-    </>
-  );
-}
-
-// 広い画面では，この章は左の列に留まり，右でプロフィールが流れる（並べ方は home.css の .about-columns）
-export function About() {
-  return (
-    <section id="about" data-testid="about-section" className={styles.section}>
-      <div className={`max-w-[1120px] mx-auto px-6 ${styles.inner}`}>
-        <SurfaceCard variant="float">
-          <SectionHeading title="自己紹介" align="start" descriptionContent={<AboutStatement />} />
-          <ul className={styles.list}>
-            {DOMAINS.map((domain) => (
-              <li key={domain.id} className={styles.item}>
-                <h3 className={`${styles.title} ink-tier-100`}>{domain.title}</h3>
-                <p className={`${styles.description} ink-tier-78`}>{domain.description}</p>
-                <Link href={domain.href} className={`${styles.link} quiet-link press-effect`}>
-                  {domain.linkLabel}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </SurfaceCard>
+    <section id="about" data-testid="about-section" data-scroll-actor className="home-section">
+      <div className="home-inner">
+        <div className="home-heading-floor">
+          <h2 className="home-heading">自己紹介</h2>
+          <IconLanding name="ピッとマート" />
+        </div>
+        <div className={styles.intro}>
+          <div className={styles.text}>
+            <p className={styles.statement}>ソフトウェアからハードウェアまで，幅広い開発に取り組んでいます．</p>
+            <p>
+              2025年6月から Swift / SwiftUI での個人開発を本格化し，iPhone・Mac 向けに{SWIFT_APPS.length}本のプロダクトを制作．
+              企画から設計・実装・公開まで一貫して1人で手がけ，すべてのソースコードを GitHub に公開しています．
+              C / Arduino を使ったハードウェア寄りの開発も好きです．
+            </p>
+            <p>
+              アプリを開くひと手間も，できるだけ減らしたい．
+              次のバスはホーム画面に，作業の終わりは Mac のノッチに表示しています．
+            </p>
+          </div>
+          <div className={styles.lists}>
+            <div>
+              <h3>つくっているもの</h3>
+              <ul>
+                {MAKING.map(item => <li key={item.label}>{item.label} <span>{item.count}本</span></li>)}
+              </ul>
+            </div>
+            <ProfileSpecs />
+          </div>
+        </div>
+        {children}
       </div>
     </section>
   );

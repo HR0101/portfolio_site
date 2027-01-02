@@ -1,0 +1,17 @@
+/* 締めの場面．路面は枠いっぱいに描き，最初の画面の名前と対になる大きさで時刻を置く */
+.scene { position: relative; display: grid; align-items: center; isolation: isolate; min-height: 848px; overflow: hidden; background: #0b0f16; color: #fff; }
+.inner { position: relative; z-index: 1; }
+.clock { margin: 0; font-size: clamp(56px, 12.5vw, 180px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; text-shadow: 0 2px 24px rgb(0 0 0 / .5); }
+.clock time { font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.scene .segments { background: rgb(28 30 36 / .82); }
+.scene .segments button { color: #fff; }
+.scene .segments button[aria-pressed='true'] { background-color: #fff; color: #1d1d1f; }
+.segments button:has(svg) { display: inline-flex; align-items: center; gap: 6px; }
+.scene button:focus-visible { outline-color: #fff; }
+
+@media (max-width: 767px) {
+  .scene { min-height: 560px; }
+  .controls { margin-top: 20px; gap: 8px; }
+  .scene .segments button { padding-inline: 11px; font-size: 14px; }
+}

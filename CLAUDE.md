@@ -2,31 +2,28 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 現在のホーム（2027-01-02 時点．このあとの節と食い違うときは，ここと `DESIGN.md` を優先する）
+## 現在のホーム（2027-01-02 の作り替え後．このあとの節と食い違うときは，ここと `DESIGN.md` を優先する）
 
-テーマは「雨の東京，ある開発者の日常．」．色・書体・質感・動きの正本は `DESIGN.md`．**このあとの節には，外した演出や以前の見た目の説明が残っている**（記録として読み，元に戻さない）．
-- **章の順番**：Hero → Apps → Web Services → About → Profile → Skills → GitHub → Contact．**章番号と英語の章ラベル（「01 Apps」など）は 2026-12-31 に外した**（ユーザー承認）．`SectionHeading` に `label` はなく，E2E は `h2` の並びで順番を確かめる．GitHub の章の大見出しは「最近の制作記録」で，上のメニューの名前は「GitHub」のまま（2027-01-02．ユーザー承認）．
-- **AI らしさを取る仕上げ**（2026-12-31．ユーザー承認．範囲はホームと紹介ページ．元に戻さない）：
-  - **ホームの矢印は外部サイトへのリンク（↗）と左右に送るボタンだけ**（紹介ページの矢印は残してある）．サイトの中の移動は，矢印の代わりに淡い下線（`.quiet-link`．`home.css`）で示す．
-  - **Hero の下の数字の行**（公開アプリ数など）は外した．Hero はサーバーコンポーネント．プロフィールの表は氏名の行がなく，項目名は日本語（学業・主な分野・連絡先）．
-  - **字間を詰めるのは `h1`・`h2` と大きな文字だけ**．`body` と `h3`・`h4` は `normal`（`globals.css`）．可読文字は 11px 以上で，縮む SVG の図は狭い画面用に文字を大きくする（Tsumugi の鮮度のグラフは広い画面用と狭い画面用の 2 つ．`half-life-chart.tsx`）．
-  - **「上へ」ボタン**（`BackToTopButton`）は，600px を超えて上へ戻り始めたときだけ出る．進捗の輪はない．スマホの幅のホームでは，以前から出さない（`home.css`）．
-  - **紹介ページ**は配色と構成を残し，見出しの上の英語ラベル（「01 / READ」など）と，動き続ける飾り（EkiHub の見出しの波と端末の浮遊，`KineticText` の `wave`）を外した．EkiHub のシールは残し，中は日本語．末尾の案内は「次のプロダクト」．
-  - **Ark Server の「動きを減らす」設定**の停止の規則は `overview.module.css` の `.page` に置く（`product.module.css` の `.page` は今のページに付いていないので，書いても当たらない）．
-  - **ホームの見直し**（同じ日の 2 回目．ユーザー承認）：仕組みの説明文（「スクロールに合わせて…」「技術名を選ぶと…」「手動で更新しています」「GitHub API から…」）を外した．学業はプロフィールの表だけに置く．**開発の軌跡の文章は最初から見せる**（2027-01-01 から，線と点をやめて，左に大きな時期・右に内容の日程表の形．スクロールでは動かさない）．GitHub の値を取れなかったときは，大きな警告の帯ではなく，言語の一覧の下の 1 行で保存日を伝える．**最近の制作記録（`devLog.ts`）はサイトではなく作品の変更**を書き（右端に作品のアイコン `imageSrc`），日付と内容は公開リポジトリの履歴と App Store で確かめる．
-- **Hero**：左に名前（`RyutoWordmark` の SVG）と導入，右に代表作品の画面（`HeroShowcase`．下線の選択で切り替える．BusTimeApp の中央は，上端から写っている `morning.webp`．`next-bus.webp` は途中までスクロールした画面なので使わない）．下の時計（`TokyoWeather`）で背景の時間帯と雨の強さを変えられる．以前の黒い空・惑星・ターミナルは Hero にない（`TypingTerminal` は 404 だけで使う）．BusTimeApp には「App Store で公開中」と App Store への入口を出す（URL は `apps.ts` の `appStoreUrl`）．
-- **雨の東京は Hero だけ，その下は無地の面**（2027-01-02．ユーザー承認．「AI らしく見える」への対応．2026-12-24 の「章ごとに場面を変える」から変更）：Apps から Contact までは `page.tsx` の `.plain-flow`（`home.css`．ライト `#f4f5f6`／ダーク `#0b0d10`）の中に置き，色と動きは作品に任せる．路面は上端 180px（`--plain-edge`）で溶かす．`PuddleBackdrop` は `[data-puddle-end]` より下を描かず，Hero が画面から出たら描画も止まる．章ごとの場面（`data-puddle-scene`・`PUDDLE_SCENES`），文字の後ろの印（`data-puddle-text`），ガラスに当たる雨粒（`GlassRainSplash`）は削除した．背景の時刻と雨は，今までどおり Hero の時計で変えられる．
-- **見出しは章ごとにそろえ方を変える**：`SectionHeading` の `align="start"`（左寄せ．Web Services だけ中央）．
-- **Apps**（2027-01-02．ユーザー承認）：左寄せの大見出しの下で，**18 本を 1 本ずつ，1 か所だけで紹介する**．(1) 動きで伝わる Subghost → Fomura → QuickMemo は，画面の幅いっぱいの帯に動く場面をそのまま置く（`Projects.tsx` の `WorkStage`．説明は `apps.ts` の `tagline` と `summary` だけ）．(2) BusTimeApp・Ark Server・Tsumugi・TeleDeck は**正方形の一覧** 4 枚（`APP_COVERS`．4 列，767px 以下は 2 列．角は丸めず，線も影も付けない．並びは `apps.ts` の `WALL_ORDER`）で，押すと「画面を見る」のダイアログが開く．(3) そのほかの 11 本は文字の目録．画像の置き方は 3 通り（`fit`：`stand`・`desk`・`fill`），地の色は `Projects.module.css` の `[data-cover]`．Hero と同じ画面は使わない．タブで切り替える紹介，「できることから探す」の索引（`CapabilityIndex`・`capabilities`），対応 OS・開発年・技術の表はホームから外した．
-- **作品の場面は，アプリごとに作り分ける**（2026-12-25．ユーザー指定「ミニ紹介ページが単調」→「アプリごとに別の場面」）：場面の名前は `apps.ts` の `scene`，色は `home.css` の `[data-scene]`（サイトのテーマが変わっても同じ色．帯とダイアログの両方がここを読む），並べ方は `src/sections/appScenes/`．Subghost・Fomura・QuickMemo はホームの帯に，ほかの 4 つはダイアログ（`AppVisualPanel`）に置く．Subghost と Fomura は，画面に出ている間だけ動く（`useOnScreen`）．BusTimeApp＝朝・夕方・夜の空の帯，Subghost＝帯の上端のメニューバーとノッチ，3 つのターミナル（再現．注記つき），QuickMemo＝帯全体のターミナルと，タブで入れ替わる付箋のメモ（メモは実画面，ターミナルは再現），Fomura＝左端いっぱいの判定の録画と統計の図，Ark Server＝夜の海と Mac・iPhone（一緒に切り替わる），TeleDeck＝大きな iPad とパネル型のボタン，Tsumugi＝点数から根拠の紙片へ渡る糸．**ダイアログの高さ・閉じるボタン・下のリンクの位置は全部で共通**．Subghost の通知は帯（`.stage`）の右上を基準に置くので，途中の要素に `position` や `transform` を付けない．Fomura と TeleDeck の画面は，アプリの複製をシミュレータで動かして撮ったもの（Fomura はカメラの代わりに見本の骨格を流し，記録も見本．TeleDeck は Mac と未接続で，ボタンの並びは撮影用）で，画面の注記にも書いてある．新しいアプリに `imageSrc` を足したら `scene` も作る（E2E が確かめる）．
-- **Web Services**：EkiHub の実画面 3 枚（入力 → 提案 → 比較）を画面の幅いっぱいに並べる（`EKIHUB_FLOW`）．
-- **About と Profile**：`page.tsx` の `.about-columns`（`home.css`）の中．1024px 以上は左に About，右に Profile で，About は最後まで読めたところで画面に留まり右だけが流れる．About は枠のない 3 項目の一覧（3D の脳・立体は置かない）．
-- **Skills**：言語を小さな表で並べる（左に 24px の名前，中央に説明，右に作品への入口．絵・図・バッジは置かない．2027-01-02 に，画面の幅いっぱいの大きな文字から変更．ユーザー承認）．技術の選択欄（`SkillExamples`）は文字と下線だけにする（ユーザー指定「やっぱりもっとシンプルでいいや」）．表に出ている SwiftUI・Next.js・Python・Arduino は，選択欄に重ねて並べない（2026-12-31）．
-- **GitHub の章**（2027-01-02．ユーザー承認）：「最近の制作記録」（`devLog.ts` の 3 件）を大見出しにして先に置き，その下に「GitHub」の小見出し，言語の割合（文字の 1 行），枠のない草のグラフ，リポジトリへのリンクを小さくまとめる．コマンドを打ち込むターミナルは外した（`fetchActivity` と `/api/github/activity` は残してあるが，今の画面では使っていない）．草の外部画像は `filter` で明るさを寄せ，貢献 0 のマスが無地の面に溶けないようにする（`mix-blend-mode` は親の切り抜きで効かない）．
-- **ホームだけの見た目**は `src/app/home.css`（`.puddle-content-flow`）：東京の時刻で変わる `--city-light` / `--signal`（Hero だけ），無地の面 `.plain-flow`，作品の場面の色．**書体は，ホームも San Francisco とヒラギノ角ゴシック**（2027-01-01．ユーザー指定．同梱していた Space Grotesk・Geist Mono・Zen Kaku Gothic New は外した．下の「フォント」の節）．
-- **外したもの**（ユーザー指定）：線の三角錐（`TetraGlyph`・`tetraStroke`・`SkillTetraField` は削除．紹介ページの末尾のしるしは `RippleGlyph`），文字の後ろの色帯（マーカー），背景の高架と電車・横断歩道などの路面の模様，GitHub の横長ガラスボタン，問い合わせの便箋．
-- **開閉と下線**（2026-12-25）：ダイアログは `isPreviewOpen` と `previewApp` を分けて持ち，閉じる動きが終わってから `onExited` で中身を外す（先に外すと空の窓が薄れ，外し忘れると録画が裏で動き続ける）．Hero のタブの下線は `TabUnderline`．新しい動きの曲線は `--ease-out` などのトークンから選ぶ（以前からの直書きも一部に残る．`var()` を読めない TS の定数は値を直接書く）．E2E が確かめるのは，`--ease-out` とほぼ同じ曲線の直書きと，弾む曲線がないこと（`PageLoader.css`・BusTimeApp の Web 版・404 のリールは対象外）．
-- 「動きを止める」（`html[data-motion-paused='true']`．`lib/motionPreference.ts`）は `prefers-reduced-motion` と同じ扱いにする．新しい動きは両方に対応させる．
+ユーザー指定「https://holyfox-portfolio.pages.dev/ を忠実に再現して，もっとシンプルなレイアウト構成にしたい」で，ホームを白と灰色の面が交互に並ぶ 1 列の構成へ組み替えた．**合わせるのは並べ方・寸法・余白・文字の大きさだけ**（キャラクター・題字・絵・文章・コードは写さない）．色・書体・質感・動きの正本は `DESIGN.md`．**このあとの節には，外した演出や以前の見た目の説明が残っている**（記録として読み，元に戻さない）．
+- **章の順番**：最初の画面（`#hero`）→ 自己紹介（`#about`．中に `#profile`・`#skills`，開発の軌跡，最近聴いた曲）→ 代表作（`#featured`）→ 最近の制作記録（`#github`）→ 作品一覧（`#works`．一覧の箱が `#projects`）→ お問い合わせ（`#contact`）→ 雨の東京の締めの場面（`TokyoScene`）．**章番号と英語の章ラベルは置かない**．`#projects` と `#works` は，紹介ページなどから戻る先なので消さない（E2E が確かめる）．
+- **共通の寸法は `src/app/home.css`**（`.home-section`・`data-tone="soft"`・`.home-inner`・`.home-heading`・`.home-link`・`.home-button`・`.home-segments`）．章の部品はこれを使い，余白や見出しの大きさを個別に決めない．止まる位置は `globals.css` の `scroll-padding-top` だけで決める．
+- **既定はライト**（`layout.tsx` の起動スクリプトと `ThemeProvider.tsx` の 2 か所．`dark` が保存されているときだけダーク）．
+- **最初の画面**（`Hero`）：`RyutoWordmark` を名（`part="first"`）と姓（`part="last"`）に分けて大きく置き，周りに作品のアイコン 10 個を小さく散らす（ユーザー指定．以前は BusTimeApp の iPhone を 1 台立てていた）．読み進めると，アイコンが**まっすぐ下へ自由落下して，真下にある部品の上に着地する**（ユーザー指定．横へは動かさない．着地する場所にはこだわらない．`components/FallingIcons.tsx`・`lib/iconFall.ts`．テスト `tests/icon-fall.test.mjs`）．絵は名前の周り（`ScatteredIcons`）と着地先（`IconLanding`）の 2 か所に置き，いつも片方だけを見せる．着地先は `position: relative` の部品の中に置く．横の位置は `SCATTER` の `x`（狭い画面は `sp`）だけで決まるので，位置や部品の配置を変えたら，320・390・768・1024・1440px で，部品の端からはみ出さないことと，文字やボタンに重ならないことを確かめる．動きを止める設定では，全部が名前の周りに残る．下の 6 つのリンクは，公開している場所（GitHub・App Store・EkiHub・2 つのゲーム・メール）．
+- **自己紹介**（`About` が `Skills` と `Profile` を子に持つ）：`Profile.tsx` は，基本の表 `ProfileSpecs` と，軌跡・曲の `Profile` の 2 つを書き出す．開発の軌跡は時期・題名・作品名だけで，説明文（`timeline.ts` の `description`）は出さない．曲は 7 件の小さな一覧．
+- **代表作**（`Projects.tsx`）：EkiHub の大きな 1 枚（実画面 3 枚をタブで切り替える `appScenes/EkiHubScreens.tsx`）と，Subghost・Fomura・QuickMemo の 3 枚．Subghost と Fomura は画面に出ている間だけ動き，止めるボタンを付ける．Subghost は再現，Fomura の骨格と QuickMemo の文章は見本なので，カードの中に注記する．場面の色は `home.css` の `[data-scene]`．
+- **最近の制作記録**（`GitHubActivity.tsx`・`devLog.ts`）：3 件に作品の画像（`imageSrc`）と地の色（`ground`）を付ける．**サイトではなく作品の変更**を書き，日付と内容は公開リポジトリの履歴と App Store で確かめる．下に GitHub の言語の割合（文字の 1 行）と草．値を取れなかったときは，1 行で保存日を伝える．
+- **作品一覧**（`Works.tsx`）：21 本（`WALL_APPS` → `ALL_WORKS` → `OTHER_APPS` の順）．最初は 10 本で，残りは「ほかの 11 本も表示」．行は `#work-row-<id>`，詳細は `#work-panel-<id>`．広い画面（1024px 以上）では右に 1 つ，狭い画面では行の下に開く．ソースコードへのリンクは `publicRepos.ts` にあるリポジトリだけに付ける．「画面をもっと見る」は，ダイアログに場面があるアプリ（BusTimeApp・Ark Server・Tsumugi・TeleDeck）だけ．新しいアプリに `imageSrc` を足したら `scene` も作る（E2E が確かめる）．
+- **ダイアログ**（`WorkPreviewDialog`・`AppVisualPanel`）は今までどおり：`isPreviewOpen` と `previewApp` を分けて持ち，閉じる動きが終わってから `onExited` で中身を外す．高さ・閉じるボタン・下のリンクの位置は全部で共通．
+- **お問い合わせ**：メールを書くボタン 1 つの横長の面．**入力フォームは外した**（ユーザー承認）．
+- **雨の東京はページの最後だけ**（`TokyoScene`）：`PuddleBackdrop` の `variant="band"`・`tone="dark"`．枠の中では路面の構図を固定する（`getSceneScroll`）．時刻を大きく置き，時間帯と雨の強さを変えるボタンを添える．ほかの章に背景の演出を足さない．
+- **上のメニュー**（全ページ共通）：名前・About・Featured・Works・Contact・GitHub・テーマ．大きなメニューは外した．ほかの入口はフッターと ⌘K（`CommandPalette.tsx`）にある．
+- **言葉**：抽象的な標語を作らない．仕組みの説明（「スクロールに合わせて…」など）を添えない．本人の情報は，確認した事実だけを `PROFILE_FACTS` に入れる．
+- **矢印は外部サイトへのリンク（↗）だけ**．サイトの中への移動は，淡い下線（`.home-link`）で示す．
+- **字間を詰めるのは `h1`・`h2` と大きな文字だけ**．可読文字は 11px 以上．書体は San Francisco とヒラギノ角ゴシックで，Web フォントは読み込まない（2027-01-01．ユーザー指定）．
+- **外したもの**（この作り替えで削除．元に戻さない）：代表作のショーケース（`HeroShowcase`．今の `TokyoScene` の元のファイル），画面の幅いっぱいの帯と正方形の一覧，`SurfaceCard`，`SkillExamples`（技術と，使った場面），「相談できること」，問い合わせフォームと `CopyEmailButton`，`TabUnderline`，無地の面 `.plain-flow`．以前から外してあるもの：線の三角錐，文字の後ろの色帯，高架と電車などの路面の模様，ターミナルの演出（404 には残す），章の英語ラベル．
+- **紹介ページ**（`/apps/<app>/`）は，それぞれの配色と構成のまま．EkiHub はいつも明るい配色なので，ダークモードでも上のメニューを明るい配色にそろえてある（`ekihub/product.module.css`）．路線図の見た目は `sections/HubConvergence.module.css`．Ark Server の「動きを減らす」設定の規則は `overview.module.css` の `.page` に置く．
+- **動き**：曲線は `--ease-out` などのトークンから選び，弾む曲線と `ease-in` は使わない（例外は，落ちて着地するアイコンの小さな弾み `lib/iconFall.ts` と，404 の数字のリールだけ）．「動きを止める」（`html[data-motion-paused='true']`．`lib/motionPreference.ts`）は `prefers-reduced-motion` と同じ扱いにし，新しい動きは両方に対応させる．
+- **「上へ」ボタン**（`BackToTopButton`）は，600px を超えて上へ戻り始めたときだけ出す．スマホの幅のホームでは出さない．
 
 ## ページの構成（2026-11-30．ユーザー指定の「案 A：王道・スッキリ再構成」）
 
@@ -69,7 +66,7 @@ npm run check        # typecheck → lint → build → E2E をまとめて実�
 
 ### テスト
 
-`tests/e2e.test.mjs`（`node:test`・90ケース．単体テストを含めた全体は 555 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
+`tests/e2e.test.mjs`（`node:test`・89ケース．単体テストを含めた全体は 560 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
 
 ```bash
 npm run build && npm test
@@ -165,7 +162,7 @@ Contribution Graph は2段構え: `GITHUB_TOKEN` 設定時は GraphQL で取得�
 
 ### テーマとデザインシステム（正本：`DESIGN.md`）
 
-**デフォルトはダーク**（2026-12-01．ユーザー指定）．`<html>` に最初から `.dark` を付けて配信し（JS が無効でもダーク），localStorage に明示的に `light` が保存されている場合のみライト表示（`layout.tsx` のフラッシュ防止スクリプトと `ThemeProvider.tsx` の両方に同じロジックがあり，変更時は両方を同期させること．E2E が html の `dark` クラスを確かめる）．ブラウザの UI 色（`viewport.themeColor`）とマニフェストの色もダークの背景 `#000000`．共有カード（OGP 画像）は白のまま．Tailwind v4 の `@variant dark` + `.dark` クラス方式．
+**デフォルトはライト**（2027-01-02．ユーザー指定．以前はダーク）．`<html>` に `.dark` を付けずに配信し（JS が無効でもライト），localStorage に明示的に `dark` が保存されている場合のみダーク表示（`layout.tsx` のフラッシュ防止スクリプトと `ThemeProvider.tsx` の両方に同じロジックがあり，変更時は両方を同期させること．E2E が html の `dark` クラスを確かめる）．ブラウザの UI 色（`viewport.themeColor`）・マニフェストの色・共有カード（OGP 画像）も白．Tailwind v4 の `@variant dark` + `.dark` クラス方式．
 
 デザイン規約・カラー役割・タイポグラフィ・Wet Glass・動きの正本はリポジトリ直下の **`DESIGN.md`** に集約している．プリミティブは `src/app/globals.css`（`@theme`），役割別変数は `src/app/design-tokens.css`（`@theme` を参照して一本化），Canvas/WebGL 用世界色は `src/lib/world/palette.ts` で同期する．
 

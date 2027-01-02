@@ -69,10 +69,10 @@ export const metadata: Metadata = {
   },
 };
 
-// ブラウザの UI 色．既定はダークなので，ダークのページ背景（--color-night）にそろえる
+// ブラウザの UI 色．既定はライトなので，ライトのページ背景（--color-cream）にそろえる
 export const viewport: Viewport = {
-  themeColor: '#000000',
-  colorScheme: 'dark light',
+  themeColor: '#ffffff',
+  colorScheme: 'light dark',
   viewportFit: 'cover',
 };
 
@@ -82,11 +82,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ja" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="ja" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* 初期表示時のテーマちらつき（フラッシュ）防止スクリプト．
-            デフォルトはダークモード（html に最初から .dark を付けて配信する．JS が無効でもダーク）で，
-            明示的に light が保存されている場合のみライト表示にする（2026-12-01．ユーザー指定）．
+            デフォルトはライトモード（html に .dark を付けずに配信する．JS が無効でもライト）で，
+            明示的に dark が保存されている場合のみダーク表示にする（2027-01-02．ユーザー指定）．
             同じ判定が ThemeProvider にもあるため，変更時は両方を合わせること */}
         <script
           dangerouslySetInnerHTML={{
@@ -94,9 +94,7 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('theme');
-                  if (saved === 'light') {
-                    document.documentElement.classList.remove('dark');
-                  } else {
+                  if (saved === 'dark') {
                     document.documentElement.classList.add('dark');
                   }
                 } catch (e) {}

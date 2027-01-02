@@ -1,0 +1,16 @@
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding: 40px;
+  border-radius: var(--home-radius-inner);
+  background: var(--site-surface-soft);
+}
+.bar p { margin: 6px 0 0; font-size: 18px; line-height: 1.65; word-break: auto-phrase; }
+.bar > a { flex: none; }
+@media (max-width: 767px) {
+  .bar { flex-direction: column; align-items: start; padding: 24px 20px; }
+  .bar p { font-size: 16px; }
+}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTimeExhibit } from '../hooks/useTimeExhibit';
 import { getHubFrame, getHubInterruptedProgress, getHubMotionFrames, getHubPoint, getHubStationLabel, hubDestination, hubManualMoveMs, hubManualTimes, hubRepresentativePhase, hubResultLabels, hubRoutes } from '../lib/hubRoutes';
-import styles from './Works.module.css';
+import styles from './HubConvergence.module.css';
 
 // EkiHub の「3 つの駅から集合駅へ」路線図（2026-11-30 にホームの Works から EkiHub の紹介ページへ移した．見た目と動きは同じ）
 // 固定の検索例を説明する図．移動時間や現在位置は表現しない．

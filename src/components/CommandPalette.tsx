@@ -44,10 +44,10 @@ interface PaletteAction {
 const SECTION_ITEMS = [
   { id: 'about', label: '自己紹介へ移動', keywords: 'about jikoshoukai プロフィール' },
   { id: 'profile', label: 'プロフィールへ移動', keywords: 'profile 経歴 about プロフィール' },
-  { id: 'projects', label: 'つくったアプリへ移動', keywords: 'apps projects アプリ 作品' },
-  { id: 'works', label: 'Web サービスへ移動', keywords: 'works web ウェブ ekihub' },
-  { id: 'skills', label: '技術スタックへ移動', keywords: 'skills gijutsu スキル' },
-  { id: 'github', label: 'GitHub へ移動', keywords: 'github activity 活動 草' },
+  { id: 'skills', label: '使っている技術へ移動', keywords: 'skills gijutsu スキル' },
+  { id: 'featured', label: '代表作へ移動', keywords: 'featured daihyou 作品 ekihub' },
+  { id: 'github', label: '最近の制作記録へ移動', keywords: 'github activity 活動 草' },
+  { id: 'works', label: '作品一覧へ移動', keywords: 'works apps projects web アプリ ウェブ ゲーム 作品' },
   { id: 'contact', label: 'お問い合わせへ移動', keywords: 'contact mail 連絡' },
 ];
 

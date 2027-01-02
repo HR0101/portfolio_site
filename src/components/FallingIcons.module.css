@@ -1,0 +1,24 @@
+/* 名前の周りに散らすアイコンと，その着地先．大きさは 2 か所で同じ */
+.home, .landing {
+  --icon-size: clamp(32px, 3.4vw, 44px);
+  position: absolute;
+  z-index: 3;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  pointer-events: none;
+}
+.icon { display: block; width: 100%; height: 100%; border-radius: 22.5%; object-fit: cover; }
+/* 黒いアイコンが，黒い地に沈まないようにする細い縁 */
+:global(.dark) .icon { outline: 1px solid rgb(255 255 255 / .18); outline-offset: -1px; }
+
+.scatter { position: absolute; inset: 0; pointer-events: none; }
+.home { top: var(--y); left: var(--x); margin: calc(var(--icon-size) / -2) 0 0 calc(var(--icon-size) / -2); }
+.home[data-away] { visibility: hidden; }
+
+/* 部品の上端に，底をそろえて載せる．left は FallingIcons.tsx が名前の周りの位置に合わせる．--sink は，文字の上に載せるときに行の余白ぶん沈める量 */
+.landing { bottom: calc(100% - var(--sink, 0px)); visibility: hidden; }
+.landing[data-landed] { visibility: visible; }
+
+@media (max-width: 767px) {
+  .home { top: var(--y-sp); left: var(--x-sp); }
+}

@@ -96,9 +96,6 @@
   .footer-wordmark { margin-bottom:20px; }
   .footer-clock { margin-right:4px; }
 }
-@media (max-width:480px) {
-  .site-footer-directory { grid-template-columns:minmax(0, 1fr); gap:20px; }
-}
 @media (prefers-reduced-motion:reduce) {
   .site-footer-directory a { transition:none; }
   .site-footer-directory a:is(:hover, :focus-visible) { translate:none; }
