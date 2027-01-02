@@ -27,6 +27,14 @@
   overflow: clip;
 }
 
+/* このページはサイトのダークモードでも明るいままなので，上のメニューも同じ配色にそろえて読めるようにする */
+:global(body):has(.page) :global(.site-navbar) {
+  --nav-bg: 237 233 245;
+  --site-ink: #29223a;
+  --site-muted: #60526f;
+  --site-focus: #7350b5;
+}
+
 .page h2 {
   /* 対応ブラウザでは，日本語を文節の切れ目で折り返す */
   word-break: auto-phrase;

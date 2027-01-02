@@ -29,11 +29,8 @@ const NOTCH_STEPS: readonly NotchStep[] = [
 const STILL_STEP = NOTCH_STEPS.length - 1;
 const STATE_LABELS: Record<NotchState, string> = { idle: '待機中', working: 'Working', done: 'Done' };
 
-// 隣で動いている別のセッション（ノッチを見れば，どの窓も開かずに済むことを示す例）
-const OTHER_SESSIONS = [
-  { id: 'codex', title: 'subghost — codex', command: '$ codex', request: '> README の手順を直して', event: 'Stop' },
-  { id: 'handout', title: 'handout — claude', command: '$ claude', request: '> 図の番号をそろえて', event: 'Stop' },
-] as const;
+// 小さな窓に出す，いちばん新しいやり取りの数
+const VISIBLE_EVENT_COUNT = 2;
 
 function WindowBar({ title }: { title: string }) {
   return (
@@ -44,7 +41,7 @@ function WindowBar({ title }: { title: string }) {
   );
 }
 
-// 帯の上端を Mac のメニューバーとノッチに見立て，フックの受信から完了の通知までを再現する（画面に出ている間だけ進む）
+// Mac のメニューバーとノッチの小さな再現．フックの受信から完了までを見せる（画面に出ている間だけ進む）
 export function SubghostScene({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(rootRef);
@@ -52,7 +49,7 @@ export function SubghostScene({ children }: { children: ReactNode }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const step = NOTCH_STEPS[stepIndex];
-  const events = NOTCH_STEPS.slice(0, stepIndex + 1).filter(item => item.event);
+  const events = NOTCH_STEPS.slice(0, stepIndex + 1).filter(item => item.event).slice(-VISIBLE_EVENT_COUNT);
 
   useEffect(() => {
     if (!reduced) return;
@@ -73,53 +70,34 @@ export function SubghostScene({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div ref={rootRef} className={styles.subghost} data-testid="app-scene-subghost">
-      <div className={styles.menuBar} aria-hidden="true">
-        <div className={styles.notch} data-state={step.state}>
-          <PixelGhost size={26} idPrefix="scene-notch" />
-          <span className={styles.notchText}>
-            <span>claude · ~/portfolio_site</span>
+    <>
+      <div ref={rootRef} className={styles.demo} data-scene="subghost" data-testid="app-scene-subghost" aria-hidden="true">
+        <div className={styles.menuBar}>
+          <div className={styles.notch} data-state={step.state}>
+            <PixelGhost size={20} idPrefix="scene-notch" />
+            <span>portfolio_site</span>
             <strong>{STATE_LABELS[step.state]}</strong>
-          </span>
-        </div>
-      </div>
-      <div className={styles.banner} data-visible={step.state === 'done'} aria-hidden="true">
-        <PixelGhost size={26} idPrefix="scene-banner" />
-        <span><strong>Subghost</strong>claude のタスクが完了しました</span>
-      </div>
-
-      <div className={styles.desktop} aria-hidden="true">
-        {OTHER_SESSIONS.map(session => (
-          <div key={session.id} className={styles.terminal} data-window={session.id}>
-            <WindowBar title={session.title} />
-            <p>{session.command}</p>
-            <p>{session.request}</p>
-            <p>› hook <b>{session.event}</b> → <em>Done</em></p>
           </div>
-        ))}
-        <div className={styles.terminal} data-window="main">
+        </div>
+        <div className={styles.terminal}>
           <WindowBar title="portfolio_site — claude" />
-          <p>$ claude</p>
+          {events.length === 0 && <p>$ claude</p>}
           {events.map(item => (
             <Fragment key={item.event}>
-              <p className={styles.logLine}>{item.line}</p>
+              <p className={styles.logLine}>{item.line?.trim()}</p>
               <p>› hook <b>{item.event}</b> → {item.state === 'done' ? <em>Done</em> : 'Working'}</p>
             </Fragment>
           ))}
-          {step.state === 'idle' && <p className={styles.logLine}>&gt;</p>}
         </div>
       </div>
-
-      <div className={styles.subghostText}>
+      <p className={`home-note ${styles.note}`}>ノッチとターミナルは，この画面での再現です．</p>
+      <div className={styles.controls}>
+        <button type="button" className={styles.playToggle} aria-label={`Subghost の再現を${playing ? '一時停止' : '再生'}`} onClick={togglePlaying}>
+          {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+          {playing ? '一時停止' : '再生'}
+        </button>
         {children}
-        <div className={styles.sceneNote}>
-          <button type="button" className={`${styles.playToggle} press-effect`} aria-label={`Subghost の再現を${playing ? '一時停止' : '再生'}`} onClick={togglePlaying}>
-            {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-            {playing ? '一時停止' : '再生'}
-          </button>
-          <p>ノッチ・通知・ターミナルは，すべてこの画面での再現です．</p>
-        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -164,8 +164,9 @@ function renderProfile(facts) {
     new Function('require', 'module', 'exports', compiled)(localRequire, module, module.exports);
     return module.exports;
   }
-  const { Profile } = loadModule(new URL('../src/sections/Profile.tsx', import.meta.url));
-  return renderToStaticMarkup(createElement(Profile));
+  // 表（ProfileSpecs）は自己紹介の右に，年表（Profile）はその続きに置く．ページと同じ順につなげて確かめる
+  const { Profile, ProfileSpecs } = loadModule(new URL('../src/sections/Profile.tsx', import.meta.url));
+  return [ProfileSpecs, Profile].map((part) => renderToStaticMarkup(createElement(part))).join('');
 }
 
 test('原点・これからは未設定なら正規化後も DOM にも出ない', () => {

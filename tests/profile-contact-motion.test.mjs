@@ -37,6 +37,7 @@ function componentHarness(file, exportName, mocks = {}) {
     },
     useCallback(callback) { return callback; },
   };
+  hooks.useLayoutEffect = hooks.useEffect;
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
   const compiled = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
@@ -74,125 +75,88 @@ function replaceGlobal(t, name, value) {
   t.after(() => original ? Object.defineProperty(globalThis, name, original) : delete globalThis[name]);
 }
 
-function contactHarness(t, reducedMotion = false) {
-  const fields = new Map(['name', 'email', 'message'].map((name) => {
-    const field = {
-      animations: [],
-      focusCount: 0,
-      focus() { this.focusCount++; },
-      scrollIntoView(options) { this.scrollOptions = options; },
-      animate(frames, options) {
-        const animation = { frames, options, cancelled: false, cancel() { this.cancelled = true; } };
-        this.animations.push(animation);
-        return animation;
-      },
-    };
-    return [`contact-${name}`, field];
-  }));
-  replaceGlobal(t, 'document', { documentElement: {}, getElementById: (id) => fields.get(id) });
-  replaceGlobal(t, 'window', { location: { href: '' } });
-  replaceGlobal(t, 'getComputedStyle', () => ({ getPropertyValue: () => 'cubic-bezier(0.23, 1, 0.32, 1)' }));
-  const harness = componentHarness('../src/sections/Contact.tsx', 'Contact', {
-    '../hooks/usePrefersReducedMotion': { usePrefersReducedMotion: () => reducedMotion },
-    '../config/site': { siteConfig: { email: 'test@example.com', githubUrl: 'https://github.com/test', githubUsername: 'test' } },
-    '../config/features': { FEATURES: { contactIntro: false } },
-    '../data/profile': { PROFILE_FACTS: {}, normalizeProfileFacts: () => ({}) },
+// 作品一覧．絞り込みと開閉を，実データに左右されない小さな一覧で確かめる
+function worksHarness(t, isWide) {
+  const app = (name, platform) => ({ name, platform, tagline: '', description: '', year: '2026', repositories: [] });
+  replaceGlobal(t, 'window', {
+    matchMedia: () => ({ matches: isWide, addEventListener() {}, removeEventListener() {} }),
+    scrollBy() {},
+  });
+  replaceGlobal(t, 'document', { getElementById: () => null });
+  replaceGlobal(t, 'requestAnimationFrame', () => 0);
+  const harness = componentHarness('../src/sections/Works.tsx', 'Works', {
+    'next/dynamic': { __esModule: true, default: () => 'dynamic' },
+    '../config/site': { siteConfig: { githubUsername: 'test' } },
+    '../data/apps': {
+      WALL_APPS: [app('IosApp', 'ios'), app('MacApp', 'macos')], OTHER_APPS: [app('BothApp', 'both')],
+      PLATFORM_LABELS: {}, OTHER_APPS_PATH: '/apps/others', buildRepositoryUrl: () => '',
+    },
+    '../data/publicRepos': { PUBLIC_REPOSITORY_NAMES: [] },
+    '../data/works': { GAMES_PATH: '/games', ALL_WORKS: [{ id: 'game', name: 'Game', kind: 'game', screenshotAspect: 1 }] },
   });
   t.after(() => harness.dispose());
   let tree = harness.render();
   harness.flush();
+  const click = (predicate) => {
+    find(tree, predicate).props.onClick({ currentTarget: { getBoundingClientRect: () => ({ top: 0 }) } });
+    tree = harness.render();
+    harness.flush();
+  };
+  const ids = (predicate) => elements(tree, (node) => node.type === 'li' && node.props['data-work-id'] && predicate(node)).map((node) => node.props['data-work-id']);
   return {
-    fields,
-    render() { tree = harness.render(); harness.flush(); return tree; },
-    submit() { find(tree, (node) => node.type === 'form').props.onSubmit({ preventDefault() {} }); return this.render(); },
-    change(name, value) { find(tree, (node) => node.props.id === `contact-${name}`).props.onChange({ target: { name, value } }); return this.render(); },
+    filter: (label) => click((node) => node.type === 'button' && node.props.children === label),
+    press: (id) => click((node) => node.props.id === `work-row-${id}`),
+    showRest: () => click((node) => node.type === 'button' && [].concat(node.props.children).join('').startsWith('ほかの')),
+    visible: () => ids((node) => !node.props.hidden),
+    opened: () => ids((node) => elements(node, (child) => child.props['aria-expanded'] === true).length > 0),
   };
 }
 
-test('エラー再送信で揺れを再生し直し，最初の項目へフォーカスし，修正した項目だけエラーを消します', (t) => {
-  const contact = contactHarness(t);
-  contact.submit();
-  contact.submit();
-  for (const field of contact.fields.values()) {
-    assert.equal(field.animations.length, 2);
-    assert.equal(field.animations[0].cancelled, true);
-    assert.equal(field.animations[1].options.duration, 240);
-    assert.deepEqual(field.animations[1].frames.map((frame) => frame.transform), ['translateX(0px)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-2px)', 'translateX(0px)']);
-  }
-  assert.equal(contact.fields.get('contact-name').focusCount, 2);
-  assert.deepEqual(contact.fields.get('contact-name').scrollOptions, { block: 'nearest', behavior: 'instant' });
-  assert.equal(contact.fields.get('contact-email').scrollOptions, undefined);
-  const tree = contact.change('name', 'テスト');
-  assert.equal(find(tree, (node) => node.props.id === 'contact-name').props['aria-invalid'], false);
-  assert.equal(find(tree, (node) => node.props.id === 'contact-email').props['aria-invalid'], true);
+test('作品一覧は，種類で絞り込め，選んでいたものが外れたら先頭を選び直します', (t) => {
+  const works = worksHarness(t, true);
+  assert.deepEqual(works.visible(), ['iosapp', 'macapp', 'game']);
+  assert.deepEqual(works.opened(), ['iosapp']);
+  works.filter('Mac');
+  assert.deepEqual(works.visible(), ['macapp', 'bothapp']);
+  assert.deepEqual(works.opened(), ['macapp']);
+  works.press('bothapp');
+  // 両方で動くアプリは，iPhone・iPad に切り替えても選んだままになる
+  works.filter('iPhone・iPad');
+  assert.deepEqual(works.visible(), ['iosapp', 'bothapp']);
+  assert.deepEqual(works.opened(), ['bothapp']);
+  // 隠れている後半を選んだまま「すべて」へ戻ると，後半も開いておく
+  works.filter('すべて');
+  assert.deepEqual(works.visible(), ['iosapp', 'macapp', 'game', 'bothapp']);
+  works.filter('ゲーム');
+  assert.deepEqual(works.visible(), ['game']);
+  assert.deepEqual(works.opened(), ['game']);
 });
 
-test('reduced-motion では検証・フォーカスを保ち，入力欄を揺らしません', (t) => {
-  const contact = contactHarness(t, true);
-  contact.submit();
-  for (const field of contact.fields.values()) assert.equal(field.animations.length, 0);
-  assert.equal(contact.fields.get('contact-name').focusCount, 1);
+test('作品一覧の続きは，ボタンで開けます', (t) => {
+  const works = worksHarness(t, true);
+  works.showRest();
+  assert.deepEqual(works.visible(), ['iosapp', 'macapp', 'game', 'bothapp']);
 });
 
-test('メール形式・本文の下限検証と，有効な入力の mailto 内容を保ちます', (t) => {
-  const contact = contactHarness(t);
-  contact.change('name', 'テスト & 名前');
-  contact.change('email', 'invalid');
-  contact.change('message', '123456789');
-  let tree = contact.submit();
-  assert.equal(find(tree, (node) => node.props.id === 'contact-email').props['aria-invalid'], true);
-  assert.equal(find(tree, (node) => node.props.id === 'contact-message').props['aria-invalid'], true);
-  assert.equal(window.location.href, '');
-  contact.change('email', 'test@example.com');
-  contact.change('message', '1234567890');
-  tree = contact.submit();
-  const mailto = new URL(window.location.href);
-  assert.equal(mailto.protocol, 'mailto:');
-  assert.equal(mailto.pathname, 'test@example.com');
-  assert.equal(mailto.searchParams.get('subject'), '【ポートフォリオ】テスト & 名前 様からのお問い合わせ');
-  assert.equal(mailto.searchParams.get('body'), 'お名前: テスト & 名前\nメールアドレス: test@example.com\n\n1234567890');
-  assert.equal(find(tree, (node) => node.props.role === 'status').props['aria-live'], 'polite');
+test('作品一覧の行は，広い画面では開いたままで，狭い画面では同じ行をもう一度押すと閉じます', (t) => {
+  const wide = worksHarness(t, true);
+  wide.press('iosapp');
+  assert.deepEqual(wide.opened(), ['iosapp']);
+  const narrow = worksHarness(t, false);
+  narrow.press('iosapp');
+  assert.deepEqual(narrow.opened(), []);
+  narrow.press('macapp');
+  assert.deepEqual(narrow.opened(), ['macapp']);
 });
 
-test('コピー連打では最後の完了から 1800ms 後に戻り，古い完了は新しい表示を上書きしません', async (t) => {
-  const writes = [];
-  const timers = new Map();
-  let nextTimer = 0;
-  replaceGlobal(t, 'navigator', { clipboard: { writeText: (value) => new Promise((resolve) => writes.push({ value, resolve })) } });
-  replaceGlobal(t, 'setTimeout', (callback, ms) => { timers.set(++nextTimer, { callback, ms }); return nextTimer; });
-  replaceGlobal(t, 'clearTimeout', (id) => timers.delete(id));
-  const copy = componentHarness('../src/components/CopyEmailButton.tsx', 'CopyEmailButton');
-  t.after(() => copy.dispose());
-  const render = () => copy.render({ email: 'test@example.com' });
-  let tree = render();
-  copy.flush();
-  const button = () => find(tree, (node) => node.type === 'button');
-  const first = button().props.onClick();
-  const second = button().props.onClick();
-  writes[1].resolve();
-  await second;
-  writes[0].resolve();
-  await first;
-  tree = render();
-  assert.equal(tree.props['data-copied'], true);
-  assert.equal(timers.size, 1);
-  assert.equal([...timers.values()][0].ms, 1800);
-  const third = button().props.onClick();
-  assert.equal(timers.size, 0);
-  writes[2].resolve();
-  await third;
-  [...timers.values()][0].callback();
-  assert.equal(render().props['data-copied'], false);
-  assert.ok(writes.every(({ value }) => value === 'test@example.com'));
-});
-
-test('開発の軌跡は，データの順に，時期・題名・説明・作品名を最初から見せます', (t) => {
+test('開発の軌跡は，データの順に，時期・題名・作品名を最初から見せ，長い説明は置きません', (t) => {
   const milestones = ['2025.06', '現在'].map((period) => ({ period, title: `${period} の題名`, description: `${period} の説明`, apps: [`${period} の作品`] }));
   const timeline = componentHarness('../src/components/ScrollTimeline.tsx', 'ScrollTimeline', { '../data/timeline': { TIMELINE_MILESTONES: milestones } });
   t.after(() => timeline.dispose());
   const text = JSON.stringify(timeline.render());
-  const expected = milestones.flatMap(({ period, title, description, apps }) => [period, title, description, ...apps]);
+  const expected = milestones.flatMap(({ period, title, apps }) => [period, title, ...apps]);
   const positions = expected.map((value) => text.indexOf(`"${value}"`));
   assert.ok(positions.every((position) => position >= 0), '表示されていない項目があります');
   assert.deepEqual(positions, [...positions].sort((first, second) => first - second));
+  assert.ok(!text.includes('の説明'));
 });

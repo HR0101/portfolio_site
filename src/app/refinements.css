@@ -32,29 +32,6 @@
 /* 題名は Apple のギャラリー見出しと同じく中央揃え・600 ウェイト・負の字間でまとめる */
 .portfolio-section-heading h2 { margin-top:0; font-size:clamp(32px, 4vw, 48px); letter-spacing:-.025em; line-height:1.1; font-weight:600; }
 .portfolio-section-description { margin:16px auto 0; max-width:640px; font-size:clamp(17px, 1.7vw, 21px); font-weight:400; line-height:1.55; color:var(--site-muted); }
-:is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
-/* 水溜まりの背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
-/* ホームでは面の輪郭を抑え，章の境目は余白で示す． */
-.puddle-content-flow {
-  position: relative;
-  z-index: 2;
-  --site-section-space: clamp(52px, 6.5vw, 88px);
-}
-.puddle-content-flow :is(.plain-flow, .about-columns) > section {
-  padding-block: var(--site-section-space);
-  scroll-margin-block-start: var(--apple-nav-height, 44px);
-}
-.puddle-content-flow .portfolio-section-description {
-  text-wrap: balance;
-  line-height: 1.7;
-  font-size: clamp(15px, 1.5vw, 18px);
-}
-@media (max-width: 600px) {
-  .puddle-content-flow section[data-testid] > .mx-auto { padding-inline: 20px; }
-  .puddle-content-flow .portfolio-section-heading {
-    --heading-display-size: clamp(28px, 8.4vw, 38px);
-  }
-}
 .principle-section { position:relative; isolation:isolate; overflow:hidden; padding:clamp(90px, 11vw, 160px) 24px; background:transparent; }
 /* 上の罫線は背景の線として引き，見出しが現れたところで左から伸ばす */
 .principle-inner { position:relative; z-index:1; isolation:isolate; max-width:1120px; margin:auto; padding:32px 0 0;  }
@@ -81,10 +58,6 @@
 .principle-footer > span:nth-child(5), .principle-footer > span:nth-child(6) { --flow-step:2; }
 .principle-footer > span:nth-child(7) { --flow-step:3; }
 .principle-footer.reveal-visible > span:last-child, .principle-footer span:nth-child(even) { color:var(--site-accent); }
-[data-testid='navbar'] { background: rgb(255 255 255 / .86); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid #86868b1f; }
-.dark [data-testid='navbar'] { background: rgb(18 18 20 / .86); border-bottom-color: #ffffff1a; }
-[data-testid='navbar'] nav a { font-size: 12px; }
-[data-testid='navbar'] nav a > span[aria-hidden] { height: 1px; bottom: 5px; background: var(--site-ink); }
 #mobile-navigation a { font-size: 19px; padding-block: 12px; }
 .tile { border: 1px solid color-mix(in srgb, var(--site-line) 65%, transparent); box-shadow: var(--site-shadow-card); }
 .portfolio-technologies { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }

@@ -1,63 +1,8 @@
-/* 01. Apps：アプリ紹介 */
+/* 代表作：大きな 1 枚と，3 枚の白いカード．影も罫線も付けず，面の色の差だけで分ける */
 
-.section {
-  position: relative;
-  scroll-margin-top: var(--apple-nav-height, 44px);
-  padding-block: var(--site-section-space);
-}
-
-.headerCard :global(.portfolio-section-heading) {
-  --heading-display-size: clamp(36px, 8.4vw, 116px);
-  margin-bottom: 0;
-}
-@media (max-width: 600px) {
-  .headerCard :global(.portfolio-section-heading) { --heading-display-size: clamp(34px, 11vw, 48px); }
-}
-
-/* 「つ」の字の左の余白ぶん寄せて，下の説明文と一覧に左端をそろえる */
-.headerCard :global(.portfolio-section-heading) h2 { margin-inline-start: -.03em; }
-
-/* ===== 作品の場面 =====
-   角丸の箱にせず，作品の色の帯を画面の幅いっぱいに敷く．帯の間はあけない．
-   Subghost の通知は，この帯の右上を基準に置かれる（AppScenes.module.css の .banner） */
-.stages { margin-top: clamp(32px, 4vw, 56px); }
-.stage {
-  position: relative;
-  background: var(--scene-surface);
-  color: var(--scene-ink);
-}
-.stageInner {
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-inline: 24px;
-}
-.story { display: grid; gap: 8px; min-width: 0; }
-.story h3 {
-  margin: 0;
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.02em;
-}
-.storyTagline {
-  margin: 0;
-  font-size: clamp(16px, 1.3vw, 17px);
-  font-weight: 600;
-  line-height: 1.6;
-  text-wrap: balance;
-  word-break: auto-phrase;
-}
-.storySummary {
-  margin: 0;
-  max-width: 40em;
-  color: var(--scene-muted);
-  font-size: 15px;
-  line-height: 1.8;
-  text-wrap: pretty;
-}
-.storyLinks { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.storyLinks a {
+.external {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   min-height: 44px;
@@ -65,222 +10,77 @@
   font-weight: 600;
 }
 @media (hover: hover) and (pointer: fine) {
-  .storyLinks a:not(:global(.quiet-link)):hover { text-decoration: underline; text-underline-offset: 5px; }
+  .external:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 
-/* ===== 正方形の一覧 =====
-   枠には線も影も付けず，色は作品の画像と地の色だけに任せる．角は丸めない（レコードのジャケットのように並べる）．
-   4 枚なので，4 列か 2 列だけにする（3 列だと最後の段が欠ける）． */
-.covers {
+/* 大きな 1 枚は中身を角丸で切るので，アイコンの載る上端だけを外に置く */
+.leadShelf { position: relative; margin-top: 27px; }
+/* ── 大きな 1 枚．色は EkiHub の輪郭線の濃い紫 ── */
+.lead {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 16px;
-  margin: clamp(48px, 6vw, 88px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 768px) {
-  .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
-}
-
-.cover {
-  display: block;
-  width: 100%;
-  color: var(--site-ink);
-  text-align: start;
-  cursor: pointer;
-}
-
-.coverArt {
-  position: relative;
-  display: block;
-  aspect-ratio: 1;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 40px;
   overflow: hidden;
-  background: var(--cover-ground);
+  padding: 26px 0 0 32px;
+  border-radius: var(--home-radius);
+  background: #29223a;
+  color: #fff;
 }
-/* 地の色．サイトの明暗を切り替えても変えない */
-.coverArt[data-cover='bustimeapp'] { --cover-ground: #f2c6a0; }
-.coverArt[data-cover='arkserver'] { --cover-ground: #0a131c; }
-.coverArt[data-cover='tsumugi'] { --cover-ground: #e9dfcc; }
-.coverArt[data-cover='teledeck'] { --cover-ground: #b7a5ea; }
-
-.coverArt img {
-  position: absolute;
-  max-width: none;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-.coverArt[data-fit='stand'] img {
-  top: 14%;
-  left: 21%;
-  width: 58%;
-  height: auto;
-  border-radius: clamp(8px, 1vw, 14px);
-  box-shadow: var(--site-shadow-product);
-}
-.coverArt[data-fit='desk'] img {
-  top: 16%;
-  left: 12%;
-  width: 128%;
-  height: auto;
-  border-radius: clamp(6px, .8vw, 10px);
-  box-shadow: var(--site-shadow-product);
-}
-.coverArt[data-fit='fill'] img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* 横長の画面は，見せたい所へ寄せる．Ark Server は，見出しと左の一覧を枠の外へ出して動画の並びだけを見せる（元の画面は 840×525） */
-.coverArt[data-cover='arkserver'] img {
-  inset: -21% auto auto -50%;
-  width: 204.8%;
-  height: 128%;
-}
-
-.coverName {
-  display: block;
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.coverCaption {
-  display: block;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-/* 断りは，途中で折り返さない */
-.coverNote { display: inline-block; }
-
-.cover:focus-visible {
-  outline: 2px solid var(--site-focus);
-  outline-offset: 6px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .cover:hover .coverArt img { transform: scale(1.04); }
-  .cover:hover .coverName { text-decoration: underline; text-underline-offset: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .coverArt img { transition: none; }
-  .cover:hover .coverArt img { transform: none; }
-}
-:global(html[data-motion-paused='true']) .coverArt img { transition: none; }
-:global(html[data-motion-paused='true']) .cover:hover .coverArt img { transform: none; }
-
-/* そのほかの 11 本：極細罫線のテキスト目録 */
-.others {
-  margin-top: clamp(36px, 5vw, 56px);
-}
-
-.othersHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--site-card-line);
-}
-
-.othersTitle {
-  margin: 0;
-  color: var(--site-ink);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.othersMore {
+.leadText { display: flex; flex-direction: column; padding-bottom: 24px; }
+.leadHead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.leadHead img { width: 32px; height: 32px; border-radius: 8px; }
+.leadHead p { margin: 0 auto 0 0; font-size: 20px; font-weight: 700; }
+.lead h3 { margin: 14px 0 0; font-size: 28px; font-weight: 700; line-height: 1.38; word-break: auto-phrase; }
+.leadText > p { margin: 12px 0 0; color: rgb(255 255 255 / .84); font-size: 15px; line-height: 1.7; }
+.leadText > .leadNote { margin-top: 10px; color: rgb(255 255 255 / .7); font-size: 13px; }
+.leadButton {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  align-self: start;
   min-height: 44px;
-  color: var(--site-ink);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #7350b5;
+  font-size: 15px;
+  font-weight: 500;
+}
+.lead a:focus-visible { outline-color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .leadButton:hover { background: #8463c6; }
 }
 
-.othersList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.othersItem {
-  display: grid;
-  grid-template-columns: minmax(150px, 1.1fr) 92px 84px minmax(0, 2.2fr) auto;
-  align-items: baseline;
-  gap: 8px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--site-card-line);
-}
-
-.othersName {
-  color: var(--site-ink);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.othersPlatform,
-.othersYear {
-  color: var(--site-card-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.othersTagline {
-  color: var(--site-card-ink);
-  font-size: 14px;
-  line-height: 1.55;
+/* ── 3 枚のカード ── */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  padding: 12px 24px 10px;
+  border-radius: var(--home-radius);
+  background: var(--home-card);
 }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cardHead p { margin: 0; color: var(--site-muted); font-size: 15px; font-weight: 600; }
+.card h3 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; word-break: auto-phrase; }
+.cardText { margin: 6px 0 20px; font-size: 15px; line-height: 1.65; }
 
-/* 行の文字と下端がそろうよう，印は文字の行の中に置く（flex にすると，印の下端が行の基準になる） */
-.othersLink {
-  display: inline-block;
-  min-width: 44px;
-  color: var(--site-ink);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  white-space: nowrap;
+@media (max-width: 1099px) {
+  .lead { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .leadText { padding: 0 32px 0 0; }
 }
-
-.othersIcon {
-  display: inline;
-  width: 13px;
-  height: 13px;
-  margin-inline-end: 4px;
-  vertical-align: -2px;
+/* 3 枚目だけが余らないよう，下の段の幅いっぱいに置く */
+@media (max-width: 959px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card:last-child { grid-column: 1 / -1; }
 }
-
-@media (max-width: 768px) {
-  .companion { display: none; }
-
-  /* 名前の下に OS と年を 1 行で並べ，GitHub への入口は 2 行分の右に置く（1 本ごとの高さを抑える） */
-  .othersItem {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0 12px;
-  }
-
-  .othersName { grid-column: 1 / 3; }
-  .othersPlatform { grid-column: 1; }
-  .othersYear { grid-column: 2; }
-
-  .othersTagline {
-    grid-column: 1 / -1;
-    margin-top: 4px;
-  }
-
-  .othersLink {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    align-self: center;
-  }
+@media (max-width: 767px) {
+  .leadShelf { margin-top: 18px; }
+  .lead { padding: 14px 0 0 20px; }
+  .leadText { padding-right: 20px; }
+  .lead h3 { margin-top: 10px; font-size: 20px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .card { padding: 8px 16px; }
+  .card h3 { font-size: 18px; }
 }

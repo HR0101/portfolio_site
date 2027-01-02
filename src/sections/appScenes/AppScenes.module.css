@@ -1,5 +1,6 @@
-/* ホームで作品を見せる場面の並べ方．色は home.css の [data-scene] が持つ．
-   Subghost・Fomura・QuickMemo は「つくったアプリ」に帯のまま置き，ほかの 4 つは「画面を見る」のダイアログに入れる．
+/* 作品を見せる場面の並べ方．色は home.css の [data-scene] が持つ．
+   EkiHub・Subghost・Fomura・QuickMemo は「代表作」のカードの中に置き，
+   BusTimeApp・Ark Server・TeleDeck・Tsumugi は「画面を見る」のダイアログに入れる．
    ダイアログの場面は，上のヘッダーと下のリンクの間を埋める高さにする（--scene-height）． */
 .bus,
 .ark,
@@ -8,36 +9,115 @@
   --scene-height: calc(var(--dialog-height) - 152px);
   min-height: 100%;
 }
+.captureNote { margin: 0; color: var(--scene-muted); font-size: 12px; line-height: 1.65; }
 
-/* ── 共通の小さな部品 ── */
-.sceneNote {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
+/* ── 代表作のカードの中 ── */
+.demo {
+  position: relative;
+  height: 232px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: var(--home-radius-inner);
 }
-.sceneNote p,
-.captureNote {
-  margin: 0;
-  color: var(--scene-muted);
-  font-size: 12px;
-  line-height: 1.65;
-}
-.sceneNote p:empty { display: none; }
-.playToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.note { margin-top: 10px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 44px; margin-top: 2px; }
+.playToggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.playToggle svg { fill: currentColor; }
+
+/* EkiHub：上のタブで，下の実画面が替わる */
+.ekihub { display: flex; flex-direction: column; min-width: 0; }
+.ekihubTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-right: 32px; }
+.ekihubTabs button {
+  display: grid;
+  align-content: start;
   min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--scene-line);
-  border-radius: 9999px;
-  background: var(--scene-raised);
-  color: var(--scene-ink);
-  font-size: 12px;
-  font-weight: 600;
+  padding: 8px 0 12px;
+  border-top: 2px solid rgb(255 255 255 / .24);
+  text-align: start;
   cursor: pointer;
 }
+.ekihubTabs strong { font-size: 16px; font-weight: 700; line-height: 1.4; word-break: auto-phrase; }
+.ekihubTabs span { color: rgb(255 255 255 / .76); font-size: 14px; line-height: 1.5; }
+.ekihubTabs button[aria-selected='true'] { border-top-color: #c3a8f5; }
+.ekihubTabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ekihubPanel { position: relative; flex: 1; min-height: 300px; overflow: hidden; border-radius: 12px 0 0 0; background: #ede9f5; }
+.ekihubPanel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 縦長の画面は，文字が大きくなりすぎない幅で中央に置く（地は EkiHub の薄紫） */
+.ekihubPanel img[data-portrait='true'] { width: min(100%, 480px); margin-inline: auto; }
+
+/* 重ねた実画面は，選んだ 1 枚だけを見せる */
+.ekihubPanel img,
+.memoSheets img { opacity: 0; transition: opacity var(--dur-base) ease; }
+:is(.ekihubPanel, .memoSheets) img[data-active='true'] { opacity: 1; }
+
+/* Subghost：上端のメニューバーとノッチ，下にターミナルの窓 */
+.demo[data-scene='subghost'] { background: var(--scene-surface); }
+.menuBar { height: 26px; background: var(--scene-header); }
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 246px;
+  height: 46px;
+  translate: -50% 0;
+  padding: 0 18px;
+  background: #000;
+  color: #d8dcec;
+  font-size: 12px;
+  clip-path: inset(0 0 0 0 round 0 0 18px 18px);
+  transition: clip-path var(--dur-slow) var(--ease-out);
+}
+.notch[data-state='idle'] { clip-path: inset(0 64px 22px 64px round 0 0 10px 10px); }
+.notch > * { transition: opacity var(--dur-fast) ease; }
+.notch[data-state='idle'] > * { opacity: 0; }
+.notch strong { margin-left: auto; color: #7ee8f5; font-size: 13px; font-weight: 700; }
+.notch[data-state='done'] strong { color: #b9a3fb; }
+.terminal {
+  position: absolute;
+  inset: 66px 16px -12px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  border: 1px solid rgb(236 238 248 / 0.2);
+  border-radius: 10px;
+  background: #12131d;
+  color: #a6acc3;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+.terminal p { margin: 0; padding-inline: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal b { color: #eceef8; font-weight: 500; }
+.terminal em { color: #b9a3fb; font-style: normal; }
+.terminal .logLine { color: #eceef8; }
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding: 8px 12px;
+  background: rgb(236 238 248 / 0.07);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.windowBar i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+.windowBar i:nth-child(2) { background: #febc2e; }
+.windowBar i:nth-child(3) { background: #28c840; }
+.windowBar span { margin-left: 6px; }
+
+/* Fomura：黒い画面の録画．下の操作の部分を切り，体と回数だけを見せる */
+.judge { background: #000; }
+.judge video { position: absolute; top: -12px; left: 50%; width: 176px; height: auto; aspect-ratio: 600 / 1304; translate: -50% 0; }
+
+/* QuickMemo：ターミナルの黒い面の上に，タブに付いたメモを重ねる */
+.demo[data-scene='quickmemo'] { background: var(--scene-surface); }
+.memoSheets { display: grid; place-items: center; }
+.memoSheets img { grid-area: 1 / 1; width: calc(100% - 32px); max-width: 340px; height: auto; border-radius: 10px; }
 
 /* ── BusTimeApp：朝・夕方・夜の空 ── */
 .bus { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -64,171 +144,6 @@
   padding: 20px 28px;
 }
 
-/* ── Subghost：帯の上端のメニューバーとノッチ ──
-   通知は，帯（Projects.module.css の .stage）の右上を基準に置くので，
-   .subghost と，その外側の .stageInner に position や transform を付けないこと． */
-.menuBar { position: relative; height: 72px; }
-/* タブやメニューバーは，中身の幅を保ったまま，色だけを画面の端まで伸ばす */
-.menuBar,
-.memoTabs {
-  background: var(--scene-header);
-  box-shadow: 0 0 0 100vmax var(--scene-header);
-  clip-path: inset(0 -100vmax);
-}
-.notch {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 340px;
-  max-width: 100%;
-  height: 66px;
-  translate: -50% 0;
-  padding: 0 28px;
-  background: #000;
-  color: #d8dcec;
-  clip-path: inset(0 0 0 0 round 0 0 24px 24px);
-  transition: clip-path var(--dur-slow) var(--ease-out);
-}
-.notch[data-state='idle'] { clip-path: inset(0 88px 34px 88px round 0 0 14px 14px); }
-.notch > * { transition: opacity var(--dur-fast) ease; }
-.notch[data-state='idle'] > * { opacity: 0; }
-.notchText { display: grid; gap: 3px; min-width: 0; font-size: 12px; line-height: 1.3; }
-.notchText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.notchText strong { color: #7ee8f5; font-size: 13px; font-weight: 700; }
-.notch[data-state='done'] strong { color: #b9a3fb; }
-.banner {
-  position: absolute;
-  top: 88px;
-  right: 20px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 290px;
-  padding: 12px 16px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 16px;
-  background: #32344a;
-  color: #d3d7e6;
-  font-size: 12px;
-  line-height: 1.5;
-  opacity: 0;
-  transform: translateX(16px);
-  transition: opacity var(--dur-base) ease, transform var(--dur-slow) var(--ease-out);
-}
-.banner[data-visible='true'] { opacity: 1; transform: none; }
-.banner strong { display: block; color: #f4f5fb; font-size: 13px; }
-.desktop {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: 28px minmax(0, 1.3fr) minmax(0, 1fr) 28px;
-  /* 行が増えても下の文章が動かないよう，高さは決めておく */
-  height: 440px;
-}
-.terminal {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-bottom: 16px;
-  border: 1px solid rgb(236 238 248 / 0.2);
-  border-radius: 12px;
-  background: #12131d;
-  color: #a6acc3;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  overflow: hidden;
-}
-.terminal p { margin: 0; padding-inline: 18px; white-space: pre-wrap; }
-.terminal b { color: #eceef8; font-weight: 500; }
-.terminal em { color: #b9a3fb; font-style: normal; }
-.terminal[data-window='main'] {
-  z-index: 1;
-  grid-area: 2 / 1 / 4 / 8;
-  background: #0d0e16;
-  font-size: 14px;
-  box-shadow: 0 18px 44px rgb(0 0 0 / 0.6);
-}
-.terminal[data-window='codex'] { grid-area: 2 / 8 / 3 / 13; margin: 48px 64px 10px -18px; padding-left: 18px; }
-.terminal[data-window='handout'] { grid-area: 3 / 8 / 4 / 13; margin: 10px 0 0 28px; }
-.terminal[data-window='codex'] .windowBar { margin-left: -18px; padding-left: 32px; }
-.windowBar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 6px;
-  padding: 10px 14px;
-  background: rgb(236 238 248 / 0.07);
-  color: #a6acc3;
-  font-size: 11px;
-}
-.windowBar i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
-.windowBar i:nth-child(2) { background: #febc2e; }
-.windowBar i:nth-child(3) { background: #28c840; }
-.windowBar span { margin-left: 8px; }
-.terminal .logLine { margin-top: 6px; color: #eceef8; }
-.subghostText {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 16px 40px;
-  padding: 24px 0 32px;
-  border-top: 1px solid var(--scene-line);
-}
-.subghostText .sceneNote { max-width: 200px; }
-
-/* ── QuickMemo：帯全体がターミナルで，タブを押すとメモが替わる ── */
-.quickmemo {
-  display: grid;
-  grid-template: 48px minmax(0, 1fr) auto / minmax(0, 1fr) min(56%, 600px);
-  column-gap: 48px;
-  min-height: 620px;
-}
-.memoTabs { display: flex; grid-column: 1 / -1; gap: 4px; }
-.memoTabs button {
-  min-height: 48px;
-  padding: 0 28px;
-  border-radius: 10px 10px 0 0;
-  color: var(--scene-muted);
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.memoTabs button[aria-pressed='true'] { background: var(--scene-surface); color: var(--scene-ink); font-weight: 700; }
-.memoTabs button:focus-visible { outline: 2px solid var(--scene-ink); outline-offset: -4px; }
-.memoDesk { display: contents; }
-.memoLog { grid-area: 2 / 1; padding-top: 32px; font-family: var(--font-mono); font-size: 15px; line-height: 1.7; }
-.memoLog p { position: relative; margin: 0 0 10px; padding-left: 24px; color: var(--scene-ink); }
-.memoLog p::before { content: '●'; position: absolute; left: 0; }
-.memoLog p:first-child { color: var(--scene-muted); }
-.memoLog p:first-child::before { content: '>'; }
-.memoSheets { grid-area: 2 / 2 / 4 / 3; align-self: center; }
-.memoSheets img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); }
-.memoText { grid-area: 3 / 1; display: grid; gap: 10px; padding: 24px 0 40px; }
-
-/* ── Fomura：左に判定の録画，中央に統計，右に説明 ── */
-.fomura { --judge-height: 628px; display: grid; grid-template-columns: auto minmax(0, 1fr); }
-.judge { background: #000; }
-.judge video {
-  display: block;
-  width: auto;
-  height: var(--judge-height);
-  aspect-ratio: 600 / 1304;
-}
-.fomuraBoard {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  align-items: center;
-  gap: 16px clamp(24px, 4vw, 48px);
-  padding: 32px 0 32px clamp(24px, 4vw, 48px);
-}
-.fomuraBoard img { display: block; grid-column: 1; width: 100%; height: auto; }
-.fomuraText { display: grid; grid-area: 1 / 2 / 3 / 3; gap: 14px; }
-
 /* ── Ark Server：Mac の大画面と手前の iPhone ── */
 .ark {
   /* Mac の画面の幅．低い画面では，下の文章が入る大きさまで縮める */
@@ -242,18 +157,16 @@
 }
 .arkMac,
 .arkPhone,
-.ipad,
-.memoSheets { display: grid; }
+.ipad { display: grid; }
 .arkMac img,
 .arkPhone img,
-.ipad img,
-.memoSheets img {
+.ipad img {
   grid-area: 1 / 1;
   display: block;
   opacity: 0;
   transition: opacity var(--dur-base) ease;
 }
-:is(.arkMac, .arkPhone, .ipad, .memoSheets) img[data-active='true'] { opacity: 1; }
+:is(.arkMac, .arkPhone, .ipad) img[data-active='true'] { opacity: 1; }
 .arkMac {
   grid-area: 1 / 1;
   width: var(--ark-mac-width);
@@ -365,6 +278,13 @@
 @keyframes threadPin { from { opacity: 0; } to { opacity: 1; } }
 .tsumugiText { display: grid; align-content: end; gap: 14px; padding: 18px 20px 20px 28px; }
 
+@media (max-width: 767px) {
+  .ekihubTabs { gap: 10px; padding-right: 20px; }
+  .ekihubTabs strong { font-size: 14px; }
+  .ekihubTabs span { font-size: 12px; }
+  /* 横長の画面の左右が切れない高さ */
+  .ekihubPanel { min-height: 0; aspect-ratio: 1400 / 1057; }
+}
 @media (max-width: 860px) {
   .skies { grid-template-columns: 1.7fr 1fr; }
   .sky { grid-column: 2; }
@@ -372,27 +292,6 @@
   .sky img { width: calc(100% - 20px); height: auto; margin-top: 20px; align-self: start; object-fit: cover; border-radius: 14px; }
   .sky { height: 230px; }
   .busText { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-
-  /* 1 つの場面が 1 画面に収まるよう，脇の窓や図は省く */
-  .desktop { display: block; height: auto; padding: 16px 0; }
-  .banner { position: relative; top: auto; right: auto; max-width: 100%; margin: 4px 0 0 auto; }
-  .terminal[data-window='main'] { height: 344px; font-size: 12px; }
-  .terminal:not([data-window='main']) { display: none; }
-  .subghostText { grid-template-columns: minmax(0, 1fr); padding: 20px 0 24px; }
-  .subghostText .sceneNote { max-width: none; }
-
-  .quickmemo { grid-template: 48px auto auto auto / minmax(0, 1fr); min-height: 0; }
-  .memoTabs button { flex: 1; padding: 0 8px; }
-  .memoTabs span { display: none; }
-  .memoLog { padding-top: 20px; }
-  .memoSheets { grid-area: 3 / 1; margin-top: 8px; }
-  .memoText { grid-area: 4 / 1; padding: 20px 0 28px; }
-
-  .fomura { grid-template-columns: minmax(0, 1fr); }
-  .judge { margin-inline: -24px; }
-  .judge video { width: 100%; height: 360px; object-fit: contain; }
-  .fomuraBoard { display: block; padding: 20px 0 28px; }
-  .fomuraBoard > img { display: none; }
 
   .ark { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; background-size: 100% 520px, auto 420px; background-repeat: no-repeat; }
   .arkMac { width: auto; max-width: none; margin: 20px 20px 0; }

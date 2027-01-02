@@ -27,6 +27,7 @@ const { TIMELINE_MILESTONES } = await loadDataModule('../src/data/timeline.ts');
 const { devLog: devLogEntries } = await loadDataModule('../src/data/devLog.ts');
 const { FEATURES } = await loadDataModule('../src/config/features.ts');
 const { NOTES, NOTES_PATH } = await loadDataModule('../src/data/notes.ts');
+const { PUBLIC_REPOSITORY_NAMES } = await loadDataModule('../src/data/publicRepos.ts');
 const { LAB_EXPERIMENTS, LAB_PATH } = await loadDataModule('../src/data/lab.ts');
 const profile = normalizeProfileFacts(PROFILE_FACTS);
 const BASE_PROFILE_LABELS = ['学業', '主な分野', '連絡先'];
@@ -75,32 +76,40 @@ after(() => {
   serverProcess?.kill('SIGTERM');
 });
 
-// トップの「正方形の一覧」の HTML と，そこに並ぶアプリの名前
-function getCoversHtml() {
-  return homePageHtml.match(/<ul[^>]+data-testid="apps-covers"[\s\S]*?<\/ul>/)?.[0] ?? '';
+// ホームの章（section）の HTML
+function getSection(id) {
+  return homePageHtml.match(new RegExp(`<section[^>]+id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
 }
-function getCoverNames() {
-  // ボタンの中は「名前」「一言」の順．名前だけを取り出す（「Ark Server × VideoPlayer」は途中にタグが入る）
-  return [...getCoversHtml().matchAll(/<button[\s\S]*?<\/button>/g)].map(([button]) => {
-    const text = button.replace(/<[^>]+>/g, '');
-    return ['BusTimeApp', 'Ark Server × VideoPlayer', 'Tsumugi', 'QuickMemo', 'Fomura', 'TeleDeck', 'Subghost'].find((name) => text.startsWith(name));
-  });
+// 「作品一覧」の 1 本ずつの HTML．hidden は，最初は隠してある行かどうか
+function getCatalogItems() {
+  const list = homePageHtml.match(/<ul[^>]+data-testid="works-list"[\s\S]*?<\/ul>/)?.[0] ?? '';
+  return [...list.matchAll(/<li([^>]*) data-work-id="[^"]+"[^>]*>[\s\S]*?<\/li>/g)].map(([html]) => ({
+    html,
+    name: html.match(/<h3[^>]*>([^<]+)<\/h3>/)?.[1],
+    hidden: /^<li[^>]*\shidden(?:=""|[\s>])/.test(html),
+  }));
 }
 
 describe('トップページの基本構造', () => {
-  it('最初の代表作品の画像を初期 HTML から高優先度で取得できる', () => {
-    const tags = homePageHtml.match(/<(?:img|link)\b[^>]*morning\.webp[^>]*>/gi) ?? [];
-    const preload = tags.find(tag => /^<link\b/i.test(tag) && /rel="preload"/i.test(tag));
-    const image = tags.find(tag => /^<img\b/i.test(tag));
-    assert.match(preload ?? '', /fetchpriority="high"/i);
-    assert.match(image ?? '', /fetchpriority="high"/i);
-    assert.doesNotMatch(image, /loading="lazy"/i);
+  it('名前の周りのアイコンには，同じ作品の着地先が 1 か所ずつあり，どちらも読み上げと操作の対象にしない', () => {
+    const find = attribute => [...homePageHtml.matchAll(new RegExp(`<span\\b[^>]*\\b${attribute}="([^"]+)"[^>]*>(<img\\b[^>]*>)`, 'g'))];
+    const homes = find('data-icon-home');
+    const landings = find('data-icon-landing');
+    assert.equal(homes.length, 10);
+    assert.deepEqual(landings.map(([, name]) => name).sort(), homes.map(([, name]) => name).sort());
+    for (const [, name, image] of [...homes, ...landings]) {
+      assert.match(image, /alt=""/, name);
+      assert.match(image, /aria-hidden="true"/, name);
+      assert.match(image, /src="\/projects\//, `${name} のアイコンがありません`);
+    }
+    // 最初の画面に見えるほうは，すぐに読み込む
+    for (const [, name, image] of homes) assert.doesNotMatch(image, /loading="lazy"/, name);
   });
 
   it('BusTimeApp・Tsumugi の見どころ各4項目が定義され，初期 HTML には比較展示を出さずダイアログから開ける', async () => {
-    // 初期 HTML には一覧のボタンだけを出し，詳細プレビューはダイアログ押下時に読み込む
+    // 初期 HTML には入口のボタンだけを出し，詳細プレビューはダイアログ押下時に読み込む
     assert.ok(!homePageHtml.includes('data-testid="app-focus-BusTimeApp"'));
-    assert.ok(getCoversHtml().includes('の画面を見る'));
+    assert.ok(getSection('works').includes('の画面をもっと見る'));
     const [appsSource, panelSource] = await Promise.all([
       readFile(new URL('../src/data/apps.ts', import.meta.url), 'utf8'),
       readFile(new URL('../src/sections/AppVisualPanel.tsx', import.meta.url), 'utf8'),
@@ -116,80 +125,74 @@ describe('トップページの基本構造', () => {
     assert.ok(!homePageHtml.includes('data-testid="bus-comparison"'));
   });
 
-  it('技術欄は技術名から選択でき，選択中の技術と使用例がひとつずつ対応する', () => {
-    const section = homePageHtml.match(/id="skill-examples"[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.doesNotMatch(section, /<canvas\b/);
-    const buttons = section.match(/<button\b[^>]*data-skill-technology="[^"]+"[^>]*>/g) ?? [];
-    assert.equal(buttons.length, 11);
-    // 上の大きな一覧に出ている技術は，選択欄に重ねて出さない
-    assert.doesNotMatch(section, /data-skill-technology="(?:SwiftUI|React \/ Next\.js|Python|C \/ Arduino)"/);
-    const selected = buttons.filter(button => button.includes('aria-pressed="true"'));
-    assert.equal(selected.length, 1);
-    assert.match(selected[0], /data-skill-technology="WidgetKit"/);
-    assert.deepEqual(section.match(/data-skill-example="[^"]+"/g), ['data-skill-example="WidgetKit"']);
-    const panelId = section.match(/<div id="([^"]+)"[^>]*data-skill-example=/)?.[1];
-    assert.ok(panelId && buttons.every(button => button.includes(`aria-controls="${panelId}"`)));
+  it('使っている技術は 4 つの言語の一覧だけにし，選択欄と相談の案内をホームに置かない', () => {
+    const skills = homePageHtml.match(/data-testid="skills-section"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    const names = [...skills.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
+    assert.deepEqual(names, ['Swift', 'TypeScript', 'Python', 'C']);
+    // 見本の並びで撮った画面には，そう書く
+    assert.ok(skills.includes('TeleDeck のボタンの並びは見本です'));
+    for (const removed of ['id="skill-examples"', 'data-testid="contact-entry"']) assert.ok(!homePageHtml.includes(removed), removed);
   });
 
-  it('相談できること（FEATURES.contactIntro）は，スイッチに合わせて出る・出ない', () => {
-    if (!FEATURES.contactIntro) {
-      assert.ok(!homePageHtml.includes('data-testid="contact-entry"'));
-      return;
-    }
-    const contactEntry = homePageHtml.match(/data-testid="contact-entry"[\s\S]*?<\/div>/)?.[0] ?? '';
-    for (const text of ['相談できること', 'Swift / SwiftUI', 'TypeScript / Next.js', 'Python', 'C / Arduino', 'ゲームづくり', 'メール・GitHub・フォーム']) {
-      assert.ok(contactEntry.includes(text));
-    }
-  });
-
-  it('Profile に基本プロフィールがあり，Contact には定義リストを置かない', () => {
-    const contact = homePageHtml.match(/<section[^>]+id="contact"[\s\S]*?<\/section>/)?.[0] ?? '';
-    const profileSection = homePageHtml.match(/<section[^>]+data-testid="profile-section"[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.ok(profileSection, 'Profile セクションがありません');
+  it('自己紹介の中に基本プロフィールがあり，Contact には定義リストを置かない', () => {
+    const contact = getSection('contact');
+    const about = getSection('about');
+    assert.match(about, /id="profile"/);
     assert.doesNotMatch(contact, /data-testid="profile-specs"/);
-    const specs = profileSection.match(/<dl[^>]+data-testid="profile-specs"[\s\S]*?<\/dl>/)?.[0] ?? '';
+    const specs = about.match(/<dl[^>]+data-testid="profile-specs"[\s\S]*?<\/dl>/)?.[0] ?? '';
     assert.ok(specs, 'プロフィールの定義リストがありません');
     for (const label of BASE_PROFILE_LABELS) {
       assert.match(specs, new RegExp(`<dt>${label}</dt>`));
     }
-    assert.equal((specs.match(/<dt>/g) ?? []).length, BASE_PROFILE_LABELS.length + Number(Boolean(profile.location)));
-    assert.doesNotMatch(profileSection + contact, /〇|202X|TODO/);
+    const extraCount = Number(Boolean(profile.location)) + Number(profile.credentials.length > 0) + Number(profile.socialLinks.length > 0);
+    assert.equal((specs.match(/<dt>/g) ?? []).length, BASE_PROFILE_LABELS.length + extraCount);
+    assert.doesNotMatch(about + contact, /〇|202X|TODO/);
     assert.equal(contact.includes('data-testid="profile-availability"'), Boolean(profile.availability));
-    assert.equal(profileSection.includes('data-testid="profile-availability"'), Boolean(profile.availability));
-    assert.equal(profileSection.includes('data-testid="profile-origin"'), Boolean(profile.origin));
-    assert.equal(profileSection.includes('data-testid="profile-next-step"'), Boolean(profile.nextStep));
-    if (!profile.origin) assert.doesNotMatch(profileSection, /<h3[^>]*>原点<\/h3>/);
-    if (!profile.nextStep) assert.doesNotMatch(profileSection, /<h3[^>]*>これから<\/h3>/);
+    assert.equal(about.includes('data-testid="profile-availability"'), Boolean(profile.availability));
+    assert.equal(about.includes('data-testid="profile-origin"'), Boolean(profile.origin));
+    assert.equal(about.includes('data-testid="profile-next-step"'), Boolean(profile.nextStep));
+    if (!profile.origin) assert.doesNotMatch(about, /<h3[^>]*>原点<\/h3>/);
+    if (!profile.nextStep) assert.doesNotMatch(about, /<h3[^>]*>これから<\/h3>/);
   });
 
-  it('ホームは代表作品に続いて Apps から Contact まで順に並び，章番号と英語ラベルを置かない', () => {
-    const chapters = [
-      ['projects', 'つくったアプリ'], ['works', 'Web サービス'],
-      ['about', '自己紹介'], ['profile', 'プロフィール'],
-      ['skills', '使っている技術'], ['github', FEATURES.devLog ? '最近の制作記録' : 'GitHub'], ['contact', 'お問い合わせ'],
-    ];
-    let previous = homePageHtml.indexOf('id="hero"');
-    assert.ok(previous >= 0);
-    for (const [id, title] of chapters) {
-      const position = homePageHtml.indexOf(`id="${id}"`);
-      assert.ok(position > previous, id);
-      previous = position;
-      const section = homePageHtml.match(new RegExp(`<section[^>]+id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
-      const heading = section.match(/<h2[\s\S]*?<\/h2>/)?.[0] ?? '';
-      assert.ok(heading.includes(title), `${id} の見出しがありません`);
-      assert.doesNotMatch(section, /portfolio-eyebrow|portfolio-section-number/);
-    }
+  it('ホームは名前の画面から，決めた順に見出しが並び，章番号と英語ラベルを置かない', () => {
+    const main = homePageHtml.slice(homePageHtml.indexOf('id="hero"'), homePageHtml.indexOf('id="footer"'));
+    const headings = [...main.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((match) => match[1].replace(/<[^>]+>/g, ''));
+    assert.deepEqual(headings, [
+      '自己紹介', '使っている技術', '開発の軌跡', '代表作', FEATURES.devLog ? '最近の制作記録' : 'GitHub', '作品一覧', 'お問い合わせ', '東京 --:--',
+    ]);
+    assert.doesNotMatch(main, /portfolio-eyebrow|portfolio-section-number/);
   });
 
-  it('Navbar・フッターに Profile の入口があり，⌘K にもプロフィールへの移動を定義している', async () => {
+  it('白い面と灰色の面が交互に並び，章の登場の動きで隙間が出ないようにする', () => {
+    const tones = ['about', 'featured', 'github', 'works', 'contact'].map((id) => {
+      const tag = homePageHtml.match(new RegExp(`<section[^>]+id="${id}"[^>]*>`))?.[0] ?? '';
+      assert.ok(tag.includes('data-scroll-actor'), `${id} に data-scroll-actor がありません`);
+      return tag.includes('data-tone="soft"') ? 'soft' : 'plain';
+    });
+    assert.deepEqual(tones, ['plain', 'soft', 'plain', 'soft', 'plain']);
+  });
+
+  it('上のメニューは章への 4 つの文字だけで，プロフィールへはフッターと ⌘K から行ける', async () => {
     const header = homePageHtml.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
-    assert.match(header, /href="(?:\/)?#profile"/);
-    assert.ok(header.includes('プロフィール'));
+    const menu = header.match(/<nav[^>]+aria-label="メインナビゲーション"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const links = [...menu.matchAll(/<a[^>]+href="(#[a-z]+)"[^>]*>([^<]+)<\/a>/g)].map((match) => [match[1], match[2]]);
+    assert.deepEqual(links, [['#about', 'About'], ['#featured', 'Featured'], ['#works', 'Works'], ['#contact', 'Contact']]);
+    for (const [href] of links) assert.ok(homePageHtml.includes(`id="${href.slice(1)}"`), `${href} の行き先がありません`);
     const footer = homePageHtml.match(/<footer[^>]+id="footer"[\s\S]*?<\/footer>/)?.[0] ?? '';
     assert.match(footer, /href="\/#profile"/);
     // このスモークテストは初期 HTML を読むため，閉じている ⌘K は登録データを確認する．
     const palette = await readFile(new URL('../src/components/CommandPalette.tsx', import.meta.url), 'utf8');
     assert.match(palette, /id: 'profile', label: 'プロフィールへ移動', keywords: 'profile 経歴 about プロフィール'/);
+    for (const [, id] of palette.matchAll(/\{ id: '([a-z]+)', label: '[^']+へ移動'/g)) {
+      assert.ok(homePageHtml.includes(`id="${id}"`), `⌘K の行き先 #${id} がありません`);
+    }
+  });
+
+  it('紹介ページなどから戻る先（#projects など）が，すべてホームに残っている', () => {
+    for (const id of ['hero', 'about', 'profile', 'skills', 'featured', 'github', 'works', 'projects', 'contact']) {
+      assert.equal(homePageHtml.split(`id="${id}"`).length - 1, 1, `#${id}`);
+    }
   });
 
   it('手動の制作記録（FEATURES.devLog）は，スイッチに合わせて出る・出ない', () => {
@@ -200,11 +203,11 @@ describe('トップページの基本構造', () => {
     const devLog = homePageHtml.match(/<ol[^>]+data-testid="dev-log"[\s\S]*?<\/ol>/)?.[0] ?? '';
     assert.ok(devLog, '制作記録がありません');
     // 制作記録を先に，GitHub の小見出しと言語の割合をその下に置く
-    assert.ok(homePageHtml.indexOf('data-testid="dev-log"') < homePageHtml.indexOf('<h3>GitHub</h3>'));
+    assert.ok(homePageHtml.indexOf('data-testid="dev-log"') < homePageHtml.search(/<h3[^>]*>GitHub<\/h3>/));
     assert.equal((devLog.match(/<time\b/g) ?? []).length, 3);
     for (const { title, imageSrc } of devLogEntries) {
       assert.ok(devLog.includes(title));
-      assert.ok(devLog.includes(`src="${imageSrc}"`), `${title} に作品のアイコンがありません`);
+      assert.ok(devLog.includes(`src="${imageSrc}"`), `${title} に作品の画像がありません`);
     }
   });
 
@@ -230,15 +233,6 @@ describe('トップページの基本構造', () => {
     assert.match(homePageHtml, /<html[^>]+lang="ja"/);
   });
 
-  it('7つのセクションがすべて存在する', () => {
-    for (const sectionId of ['hero', 'about', 'skills', 'projects', 'github', 'profile', 'contact']) {
-      assert.ok(
-        homePageHtml.includes(`id="${sectionId}"`),
-        `セクション #${sectionId} が見つかりません`,
-      );
-    }
-  });
-
   it('キーボード利用者向けのスキップリンクがある', () => {
     assert.ok(homePageHtml.includes('本文へスキップ'));
     assert.ok(homePageHtml.includes('id="main-content"'));
@@ -249,38 +243,41 @@ describe('トップページの基本構造', () => {
     assert.equal(h1Count, 1);
   });
 
-  it('Hero の作品ショーケース・東京天気/時間帯コントロールと，自己紹介の 3 項目が初期の HTML に含まれる', () => {
-    assert.ok(homePageHtml.includes('data-testid="hero-live-showcase"'), 'Hero に代表作品ショーケースがありません');
-    assert.ok(homePageHtml.includes('data-testid="world-atmosphere-controls"'), 'Hero に時間帯・雨量コントロールがありません');
+  it('最初の画面は名前と，その周りの小さなアイコンと，公開している場所へのリンクだけを並べる', () => {
+    const hero = getSection('hero');
+    assert.match(hero, /<h1>[\s\S]*Ryuto Hara[\s\S]*<\/h1>/);
+    // 特定のアプリの画面は置かない
+    assert.doesNotMatch(hero, /-screens(?:\/|%2F)/);
+    const links = [...hero.matchAll(/<a\b[^>]*href="(https:[^"]+|mailto:[^"]+)"[^>]*>/g)];
+    assert.equal(links.length, 6);
+    for (const [tag, href] of links) {
+      if (href.startsWith('https:')) assert.match(tag, /target="_blank"[^>]*rel="noopener noreferrer"/);
+    }
+    for (const host of ['github.com', 'apps.apple.com', 'ekihub.jp', 'games.hr0101.dev', 'horror.hr0101.dev']) {
+      assert.ok(links.some(([, href]) => new URL(href).hostname === host), `${host} へのリンクがありません`);
+    }
+    // 背景の演出は最初の画面に置かない
+    assert.doesNotMatch(hero, /<canvas\b/);
     assert.doesNotMatch(homePageHtml, /id="rail-(?:windows|car)"/);
     assert.doesNotMatch(homePageHtml, /<mark\b|cobalt-highlight/);
-    for (const title of ['iOS / macOSアプリ開発', '組込み・電子工作', 'Web とゲーム']) {
-      assert.ok(homePageHtml.includes(title), `自己紹介のカード「${title}」が初期のHTMLにありません`);
-    }
   });
 
-  it('Hero の BusTimeApp に App Store での公開と入口があり，GitHub の章にターミナルの演出を置かない', async () => {
-    const showcase = homePageHtml.match(/data-testid="hero-live-showcase"[\s\S]*?<\/aside>/)?.[0] ?? '';
-    assert.ok(showcase.includes('App Store で公開中'));
-    assert.match(showcase, /<a\b[^>]*href="https:\/\/apps\.apple\.com\/[^"]+"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+  it('GitHub の章にターミナルの演出を置かない', async () => {
     // ターミナルは画面に入ってから現れるので，HTML ではなくソースで確かめる
     const github = await readFile(new URL('../src/sections/GitHubActivity.tsx', import.meta.url), 'utf8');
     assert.doesNotMatch(github, /TypingTerminal/);
   });
 
-  it('GitHub 欄からはリポジトリ一覧へ，問い合わせ欄からはプロフィールへ移動する', () => {
-    const github = homePageHtml.slice(homePageHtml.indexOf('id="github"'), homePageHtml.indexOf('id="contact"'));
-    const contact = homePageHtml.match(/<section[^>]+id="contact"[\s\S]*?<\/section>/)?.[0] ?? '';
-    const profileUrl = contact.match(/href="(https:\/\/github\.com\/[^"/?]+)"/)?.[1];
-    assert.ok(profileUrl);
-    assert.ok(github.includes(`href="${profileUrl}?tab=repositories"`));
+  it('GitHub 欄からはリポジトリ一覧へ移動でき，問い合わせはメールを書くボタン 1 つにする', () => {
+    assert.match(getSection('github'), /href="https:\/\/github\.com\/HR0101\?tab=repositories"/);
+    const contact = getSection('contact');
+    const links = [...contact.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(links.length, 1);
+    assert.match(links[0], /^mailto:[^@\s]+@[^@\s]+$/);
+    assert.ok(contact.includes('メールを書く'));
+    assert.doesNotMatch(homePageHtml, /<form\b|<textarea\b/);
   });
 
-  it('問い合わせフォームがメーラーを開くことを明示している', () => {
-    assert.ok(homePageHtml.includes('メールソフトで確認する'));
-    // React は textarea では maxLength をそのままの表記で出力するため，大文字小文字を無視して照合する
-    assert.match(homePageHtml, /maxlength="2000"/i);
-  });
 });
 
 describe('アプリカタログ', () => {
@@ -303,13 +300,13 @@ describe('アプリカタログ', () => {
   });
 
   it('アイコンのあるアプリはすべて別々の場面を持ち，場面の色と実画面が用意されている', async () => {
-    const [appsSource, homeStyles, panelSource, projectsSource] = await Promise.all([
+    const [appsSource, homeStyles, panelSource, featuredSource] = await Promise.all([
       readFile(new URL('../src/data/apps.ts', import.meta.url), 'utf8'),
       readFile(new URL('../src/app/home.css', import.meta.url), 'utf8'),
       readFile(new URL('../src/sections/AppVisualPanel.tsx', import.meta.url), 'utf8'),
       readFile(new URL('../src/sections/Projects.tsx', import.meta.url), 'utf8'),
     ]);
-    // ページにそのまま置く場面．ほかは「画面を見る」のダイアログ（AppVisualPanel）に入る
+    // 代表作のカードにそのまま置く場面．ほかは「画面をもっと見る」のダイアログ（AppVisualPanel）に入る
     const stageComponents = { subghost: 'SubghostScene', fomura: 'FomuraScene', quickmemo: 'QuickMemoScene' };
     const iconCount = [...appsSource.matchAll(/^    imageSrc: '/gm)].length;
     const scenes = [...appsSource.matchAll(/^    scene: '([a-z]+)'/gm)].map(match => match[1]);
@@ -318,10 +315,11 @@ describe('アプリカタログ', () => {
     for (const scene of scenes) {
       assert.ok(homeStyles.includes(`.puddle-content-flow [data-scene='${scene}'] {`), `${scene} の色がありません`);
       const component = stageComponents[scene];
-      assert.ok(component ? projectsSource.includes(`<${component}`) : panelSource.includes(`case '${scene}':`), `${scene} の並べ方がありません`);
+      assert.ok(component ? featuredSource.includes(`<${component}`) : panelSource.includes(`case '${scene}':`), `${scene} の並べ方がありません`);
     }
     const assets = [
-      '/projects/fomura-screens/live.mp4', '/projects/fomura-screens/live.webp', '/projects/fomura-screens/week.webp', '/projects/fomura-screens/score-trend.webp',
+      '/projects/fomura-screens/live.mp4', '/projects/fomura-screens/live.webp',
+      '/projects/quickmemo-screens/tab-api.webp', '/projects/quickmemo-screens/tab-docs.webp', '/projects/quickmemo-screens/tab-release.webp',
       '/projects/teledeck-screens/panel.webp', '/projects/teledeck-screens/keyboard.webp', '/projects/teledeck-screens/clock.webp',
       '/projects/tsumugi-screens/radar-chart.webp', '/projects/tsumugi-screens/half-life-chart.webp',
     ];
@@ -342,18 +340,18 @@ describe('アプリカタログ', () => {
       assert.doesNotMatch(css, /cubic-bezier\(\s*0?\.\d+\s*,\s*1\.\d+/, `${file} に弾む曲線があります`);
     }
 
-    const [dialogSource, dialogStyles, projectsSource] = await Promise.all([
+    const [dialogSource, dialogStyles, worksSource] = await Promise.all([
       readFile(new URL('components/WorkPreviewDialog.tsx', srcUrl), 'utf8'),
       readFile(new URL('components/WorkPreviewDialog.module.css', srcUrl), 'utf8'),
-      readFile(new URL('sections/Projects.tsx', srcUrl), 'utf8'),
+      readFile(new URL('sections/Works.tsx', srcUrl), 'utf8'),
     ]);
     assert.ok(dialogSource.includes('data-motion-dialog'));
     assert.match(dialogSource, /allSettled\([\s\S]*onExited\(\)/);
-    assert.match(projectsSource, /onExited=\{clearPreview\}/);
+    assert.match(worksSource, /onExited=\{clearPreview\}/);
     assert.doesNotMatch(dialogStyles, /backdrop-filter/);
   });
 
-  // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（トップで 1 本ずつ見せる．apps.ts の WALL_ORDER の順）
+  // src/data/apps.ts に載せている全プロダクトのうち，アイコンの素材があるもの（作品一覧の先頭に並ぶ．apps.ts の WALL_ORDER の順）
   const WALL_APP_NAMES = [
     'BusTimeApp',
     'Ark Server × VideoPlayer',
@@ -363,7 +361,7 @@ describe('アプリカタログ', () => {
     'TeleDeck',
     'Subghost',
   ];
-  // アイコンの素材がないもの（トップには並べず，/apps/others でまとめて紹介する）
+  // アイコンの素材がないもの（作品一覧の後ろに並び，/apps/others でもまとめて紹介する）
   const OTHER_APP_NAMES = [
     'MenuDock',
     'MyDock',
@@ -400,56 +398,78 @@ describe('アプリカタログ', () => {
     othersHtml = await (await fetch(`${BASE_URL}/apps/others`)).text();
   });
 
-  it('18プロダクトが，トップ（7本）とその他のアプリのページ（11本）に分かれて掲載されている', () => {
-    for (const appName of WALL_APP_NAMES) {
-      assert.ok(homePageHtml.includes(appName), `${appName} がトップに見つかりません`);
-    }
+  it('作品一覧に 21 本が掲載順に並び，最初は画面のある 10 本だけを見せる', () => {
+    const items = getCatalogItems();
+    const mainNames = [...WALL_APP_NAMES, 'EkiHub', 'ピッとマート', 'ふしぎなどうぶつえん'];
+    assert.deepEqual(items.map((item) => item.name), [...mainNames, ...OTHER_APP_NAMES]);
+    assert.deepEqual(items.filter((item) => !item.hidden).map((item) => item.name), mainNames);
+    assert.ok(getSection('works').includes(`ほかの ${OTHER_APP_NAMES.length} 本も表示`) || getSection('works').includes(`ほかの <!-- -->${OTHER_APP_NAMES.length}<!-- --> 本も表示`));
     for (const appName of OTHER_APP_NAMES) {
       assert.ok(othersHtml.includes(appName), `${appName} がその他のアプリのページに見つかりません`);
     }
     assert.equal(WALL_APP_NAMES.length + OTHER_APP_NAMES.length, 18);
   });
 
+  it('作品一覧の行は，開く説明と結び付き，開いているのは 1 本だけで，画面はすべて配信される', async () => {
+    const items = getCatalogItems();
+    for (const { html, name } of items) {
+      const panelId = html.match(/<button[^>]+aria-controls="([^"]+)"/)?.[1];
+      assert.ok(panelId && html.includes(`id="${panelId}"`), `${name} の行と説明が結び付いていません`);
+    }
+    assert.deepEqual(items.filter(({ html }) => html.includes('aria-expanded="true"')).map((item) => item.name), ['BusTimeApp']);
+    // 「画面をもっと見る」は，ダイアログに場面があるアプリだけに付ける
+    assert.deepEqual(items.filter(({ html }) => html.includes('aria-haspopup="dialog"')).map((item) => item.name), ['BusTimeApp', 'Ark Server × VideoPlayer', 'Tsumugi', 'TeleDeck']);
+    // 見本や合成の映像で撮った画面は，説明でも分かるようにする
+    const notes = { TeleDeck: '並びは見本', Fomura: '骨格は見本', QuickMemo: '文章は見本', 'Ark Server × VideoPlayer': '撮影用の合成' };
+    for (const [name, note] of Object.entries(notes)) assert.ok(items.find((item) => item.name === name).html.includes(note), `${name} に「${note}」がありません`);
+    assert.ok(items.find((item) => item.name === 'ふしぎなどうぶつえん').html.includes('15歳以上推奨'));
+    const sources = [...new Set(items.flatMap(({ html }) => [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((match) => match[1])))];
+    assert.ok(sources.every((src) => /\.(webp|svg)$/.test(src)), 'PNG を直接使っています');
+    const statuses = await Promise.all(sources.map(async (src) => (await fetch(`${BASE_URL}${src}`, { method: 'HEAD' })).status));
+    assert.deepEqual(statuses, sources.map(() => 200));
+  });
+
   it('GitHub リポジトリへのリンクが実在の URL になっている（トップとその他のアプリのページ）', () => {
     for (const repositoryName of WALL_REPOSITORIES) {
       assert.ok(homePageHtml.includes(`https://github.com/HR0101/${repositoryName}`), `${repositoryName} へのリンクがトップにありません`);
     }
+    // 一覧のソースコードへのリンクは，公開しているリポジトリだけに付ける
+    const linked = getCatalogItems().flatMap(({ html }) => [...html.matchAll(/href="https:\/\/github\.com\/HR0101\/([^"]+)"/g)].map((match) => match[1]));
+    assert.ok(linked.length > WALL_REPOSITORIES.length);
+    for (const name of linked) assert.ok(PUBLIC_REPOSITORY_NAMES.includes(name), `${name} は公開リポジトリの一覧にありません`);
     for (const repositoryName of OTHER_REPOSITORIES) {
       assert.ok(othersHtml.includes(`https://github.com/HR0101/${repositoryName}`), `${repositoryName} へのリンクがありません`);
     }
   });
 
-  it('主な 7 本を，動く場面 3 つと正方形の一覧 4 枚で 1 回ずつ見せ，そのあとに残りの 11 本を並べる', () => {
-    assert.match(homePageHtml, /id="projects"[^>]*data-testid="projects-section"|data-testid="projects-section"[^>]*id="projects"/);
-    const stagesStart = homePageHtml.indexOf('data-testid="work-stages"');
-    const coversStart = homePageHtml.indexOf('data-testid="apps-covers"');
-    const othersStart = homePageHtml.indexOf('data-testid="other-apps-list"');
-    assert.ok(stagesStart >= 0 && coversStart > stagesStart && othersStart > coversStart);
-
-    const stageNames = [...homePageHtml.slice(stagesStart, coversStart).matchAll(/data-work="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(stageNames, ['Subghost', 'Fomura', 'QuickMemo']);
-    const coverNames = getCoverNames();
-    assert.equal(coverNames.length, 4);
-    assert.deepEqual([...stageNames, ...coverNames].sort(), [...WALL_APP_NAMES].sort());
-    // 一覧は apps.ts の WALL_ORDER と同じ順に並ぶ
-    assert.deepEqual(coverNames, WALL_APP_NAMES.filter((name) => !stageNames.includes(name)));
+  it('代表作は EkiHub の大きな 1 枚と，Subghost・Fomura・QuickMemo の 3 枚にする', () => {
+    const featured = getSection('featured');
+    assert.deepEqual([...featured.matchAll(/data-work="([^"]+)"/g)].map((match) => match[1]), ['EkiHub', 'Subghost', 'Fomura', 'QuickMemo']);
+    // EkiHub の実画面は，WAI-ARIA のタブで切り替える
+    const tabs = [...featured.matchAll(/<button[^>]+role="tab"[^>]*>/g)].map((match) => match[0]);
+    assert.equal(tabs.length, 3);
+    assert.equal(tabs.filter((tab) => tab.includes('aria-selected="true"')).length, 1);
+    assert.match(featured, /role="tabpanel"/);
+    for (const shot of ['result', 'compare', 'input']) assert.ok(featured.includes(`/projects/ekihub-screens/${shot}.webp`), `${shot} がありません`);
+    assert.ok(featured.includes('東京・川崎・船橋で検索した，実際の画面です．'));
   });
 
-  it('動く場面には，名前・説明・リンク・止めるボタンと，再現や見本であることの注記がある', () => {
-    const notes = { Subghost: 'この画面での再現です', Fomura: '見本の骨格', QuickMemo: 'このページ上での再現です' };
+  it('代表作のカードには，説明・リンク・止めるボタンと，再現や見本であることの注記がある', () => {
+    const notes = { Subghost: 'この画面での再現です', Fomura: '骨格の動きは見本です', QuickMemo: '文章は見本です' };
     for (const [name, note] of Object.entries(notes)) {
-      const stage = homePageHtml.match(new RegExp(`<article[^>]+data-work="${name}"[\\s\\S]*?</article>`))?.[0] ?? '';
-      const headingId = stage.match(/aria-labelledby="([^"]+)"/)?.[1];
-      assert.ok(headingId, `${name} の場面がありません`);
-      assert.match(stage, new RegExp(`<h3[^>]+id="${headingId}"[^>]*>${name}</h3>`));
-      assert.ok(stage.includes(`${name}の GitHub を新しいタブで開く`), `${name} の GitHub がありません`);
-      assert.ok(stage.includes(note), `${name} に「${note}」の注記がありません`);
+      const card = homePageHtml.match(new RegExp(`<article[^>]+data-work="${name}"[\\s\\S]*?</article>`))?.[0] ?? '';
+      const headingId = card.match(/aria-labelledby="([^"]+)"/)?.[1];
+      assert.ok(headingId, `${name} のカードがありません`);
+      assert.match(card, new RegExp(`<h3[^>]+id="${headingId}"[^>]*>[^<]+</h3>`));
+      assert.ok(card.includes(`${name}の GitHub を新しいタブで開く`), `${name} の GitHub がありません`);
+      assert.ok(card.includes(note), `${name} に「${note}」の注記がありません`);
     }
     // 自動で動くもの（ターミナルの再現と判定の録画）は，名前で見分けられるボタンで止められる
     assert.match(homePageHtml, /aria-label="Subghost の再現を一時停止"/);
     assert.match(homePageHtml, /aria-label="Fomura の判定画面の録画を(再生|一時停止)"/);
-    // 紹介ページのあるアプリは，場面からも進める
-    for (const href of ['/apps/subghost', '/apps/quickmemo']) assert.ok(homePageHtml.includes(`href="${href}"`), `${href} への入口がありません`);
+    // 紹介ページのある作品は，カードからも進める
+    const featured = getSection('featured');
+    for (const href of ['/apps/ekihub', '/apps/subghost', '/apps/quickmemo']) assert.ok(featured.includes(`href="${href}"`), `${href} への入口がありません`);
   });
 
   it('トップから，その他のアプリのページへ行ける', () => {
@@ -465,13 +485,11 @@ describe('アプリカタログ', () => {
     assert.ok(!othersHtml.includes('aria-label="次のプロダクト"'));
   });
 
-  it('開発の軌跡（年表）が描画されている', () => {
-    const profileSection = homePageHtml.match(/<section[^>]+data-testid="profile-section"[\s\S]*?<\/section>/)?.[0] ?? '';
-    const projects = homePageHtml.match(/<section[^>]+id="projects"[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.ok(profileSection.includes('開発の軌跡'));
-    assert.ok(profileSection.includes('data-testid="scroll-timeline"'));
-    assert.doesNotMatch(projects, /data-testid="scroll-timeline"/);
-    const timeline = profileSection.match(/data-testid="scroll-timeline"[\s\S]*?<\/ol>/)?.[0] ?? '';
+  it('開発の軌跡（年表）が，自己紹介の続きに描画されている', () => {
+    const about = getSection('about');
+    assert.ok(about.includes('開発の軌跡'));
+    assert.equal(homePageHtml.split('data-testid="scroll-timeline"').length - 1, 1);
+    const timeline = about.match(/data-testid="scroll-timeline"[\s\S]*?<\/ol>/)?.[0] ?? '';
     assert.ok(TIMELINE_MILESTONES.length >= MIN_EXPANDED_TIMELINE_COUNT);
     assert.equal((timeline.match(/<li\b/g) ?? []).length, TIMELINE_MILESTONES.length);
     const current = TIMELINE_MILESTONES.at(-1);
@@ -762,20 +780,14 @@ describe('Web サービスとゲーム', () => {
   });
 
 
-  it('トップページには Web サービス（EkiHub）のセクションがあり，ゲームは別ページへ案内している', () => {
-    assert.ok(homePageHtml.includes('id="works"'));
-    assert.ok(homePageHtml.includes('EkiHub'));
-    assert.ok(homePageHtml.includes('https://ekihub.jp/'));
-    assert.ok(homePageHtml.includes('href="/games"'));
-    // 実画面は，ボタンを押さなくても 入力 → 提案 → 比較 の順に並んでいる
-    const flow = homePageHtml.match(/<ol[^>]+data-testid="ekihub-flow"[\s\S]*?<\/ol>/)?.[0] ?? '';
-    assert.deepEqual(
-      [...flow.matchAll(/<img[^>]+src="\/projects\/ekihub-screens\/([\w-]+)\.webp"/g)].map((match) => match[1]),
-      ['input', 'result', 'compare'],
-    );
+  it('作品一覧から，EkiHub とゲームの公開中の URL，ゲームのページへ行ける', () => {
+    const works = getSection('works');
+    for (const url of ['https://ekihub.jp/', 'https://games.hr0101.dev/', 'https://horror.hr0101.dev/']) {
+      assert.ok(works.includes(`href="${url}"`), `${url} へのリンクがありません`);
+    }
+    assert.ok(works.includes('href="/games"'));
     // ゲームのパネル（横に流れるギャラリー）はトップには置かない
     assert.ok(!homePageHtml.includes('works-game-panel'));
-    assert.ok(!homePageHtml.includes('/projects/works/pittomart-softcream.webp'));
   });
 
   it('ゲームのページに，2 つのゲームのパネルと公開中の URL がある', () => {
@@ -958,31 +970,18 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
     assert.ok(homePageHtml.includes('再現です'));
   });
 
-  it('正方形の一覧は画面を見るボタンで，画像ファイルがすべて配信される', async () => {
-    const covers = getCoversHtml();
-    const sources = [...covers.matchAll(/<img[^>]+src="([^"]+)"/g)].map((match) => match[1]);
-    assert.equal(sources.length, 4);
-    assert.equal((covers.match(/aria-haspopup="dialog"/g) ?? []).length, 4);
-    // 見本の並びで撮った TeleDeck は，説明でも分かるようにする
-    assert.ok(sources.includes('/projects/teledeck-screens/panel.webp'));
-    assert.ok(covers.includes('（並びは見本）'));
-    // 表示が重くなる PNG は使わない
-    assert.ok(sources.every((src) => src.endsWith('.webp')));
-    const statuses = await Promise.all(sources.map(async (src) => (await fetch(`${BASE_URL}${src}`)).status));
-    assert.deepEqual(statuses, sources.map(() => 200));
-  });
-
-  it('雨の背景は Hero だけに敷き，そのあとの章は 1 枚の無地の面に置く', () => {
-    const plainStart = homePageHtml.indexOf('class="plain-flow"');
-    assert.ok(plainStart > homePageHtml.indexOf('id="hero"'));
-    // 水面を描くのをやめる所の印（PuddleBackdrop が読む）は，最初の章より前にある
-    const endMark = homePageHtml.indexOf('data-puddle-end');
-    assert.ok(endMark > plainStart && endMark < homePageHtml.indexOf('id="projects"'));
-    for (const id of ['projects', 'works', 'about', 'profile', 'skills', 'github', 'contact']) {
-      assert.ok(homePageHtml.indexOf(`<section id="${id}"`) > plainStart, `${id} が無地の面の外にあります`);
-    }
-    // 章ごとの背景の場面は，もう付けない
-    assert.ok(!homePageHtml.includes('data-puddle-scene'));
+  it('雨の東京は，お問い合わせの後ろの締めの場面だけに敷き，時刻と雨を変えるボタンを添える', () => {
+    const scene = homePageHtml.match(/<section[^>]+data-testid="tokyo-scene"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.ok(scene, '締めの場面がありません');
+    assert.ok(homePageHtml.indexOf('data-testid="tokyo-scene"') > homePageHtml.indexOf('id="contact"'));
+    assert.equal((homePageHtml.match(/data-testid="puddle-backdrop-/g) ?? []).length, 1);
+    assert.match(scene, /data-testid="puddle-backdrop-band"/);
+    // サイトの明暗にかかわらず，夜の見え方で描く
+    assert.match(scene, /^<section[^>]+class="dark /);
+    const labels = [...(scene.split('data-testid="world-atmosphere-controls"')[1] ?? '').matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((match) => match[1].replace(/<[^>]+>/g, ''));
+    assert.deepEqual(labels, ['今', '明け方', '昼', '夕暮れ', '夜', '雨上がり', '小雨', '本降り']);
+    // 章ごとの背景の場面と，固定の背景の印は，もう付けない
+    assert.ok(!homePageHtml.includes('data-puddle-scene') && !homePageHtml.includes('data-puddle-end'));
   });
 
   it('実験室・制作ノート（FEATURES.lab / notes）は，スイッチが切れていればホーム・sitemap・ナビに出ず，ページも 404 になる', async () => {
@@ -1041,11 +1040,25 @@ describe('章の間の演出・実験室・制作ノート・実装の展示室'
 });
 
 describe('テーマとマニフェスト', () => {
-  it('既定はダーク（html に最初から dark クラスが付いている）', () => {
-    // 初期表示のちらつき防止スクリプトは，light が保存されているときだけ .dark を外す
-    assert.ok(/<html[^>]*class="[^"]*\bdark\b/.test(homePageHtml));
-    assert.ok(homePageHtml.includes("localStorage.getItem('theme')"));
-    assert.ok(homePageHtml.includes("saved === 'light'"));
+  it('既定はライトで，ダークは前に選んだ人にだけ最初の描画から付ける', () => {
+    assert.ok(!/<html[^>]*class="[^"]*\bdark\b/.test(homePageHtml));
+    // 初期表示のちらつき防止スクリプトを取り出し，保存された値ごとに実行する
+    const themeScript = homePageHtml
+      .match(/<script>([\s\S]*?)<\/script>/g)
+      ?.map((tag) => tag.replace(/^<script>|<\/script>$/g, ''))
+      .find((body) => body.includes("localStorage.getItem('theme')"));
+    assert.ok(themeScript, 'テーマの起動スクリプトが見つかりません');
+    const isDarkWith = (saved) => {
+      const classes = new Set();
+      const classList = { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) };
+      const localStorage = { getItem: () => saved };
+      const document = { documentElement: { classList, style: {}, dataset: {} } };
+      runInNewContext(themeScript, { document, localStorage, window: { localStorage, document } });
+      return classes.has('dark');
+    };
+    assert.equal(isDarkWith(null), false);
+    assert.equal(isDarkWith('light'), false);
+    assert.equal(isDarkWith('dark'), true);
   });
 
   it('Web アプリマニフェストが配信される', async () => {

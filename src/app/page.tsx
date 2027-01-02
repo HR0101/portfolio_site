@@ -9,7 +9,7 @@ import { Contact } from '../sections/Contact';
 import { Profile } from '../sections/Profile';
 import { NotesTeaser } from '../sections/NotesTeaser';
 import { LabTeaser } from '../sections/LabTeaser';
-import { PuddleBackdrop } from '../components/animations/puddle/PuddleBackdrop';
+import { TokyoScene } from '../sections/TokyoScene';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { buildRepositoryUrl, PLATFORM_LABELS, SWIFT_APPS } from '../data/apps';
@@ -73,7 +73,7 @@ function buildStructuredData() {
   };
 }
 
-// ランディングページ：全セクションを順に描画する
+// ランディングページ：全セクションを順に描画する（並べ方の共通の寸法は home.css）
 export default function HomePage() {
   return (
     <>
@@ -81,24 +81,19 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildStructuredData()) }}
       />
-      {/* 雨の東京は Hero だけに敷く．下の面に溶けきった所（data-puddle-end）で描くのをやめる */}
-      <PuddleBackdrop variant="page" />
       <div className="puddle-content-flow">
         <Hero />
-        <div className="plain-flow">
-          <span className="puddle-end" data-puddle-end aria-hidden="true" />
-          <Projects />
-          <Works />
-          <div className="about-columns">
-            <About />
-            <Profile />
-          </div>
-          {FEATURES.lab && <LabTeaser />}
+        <About>
           <Skills />
-          <GitHubActivity />
-          {FEATURES.notes && <NotesTeaser />}
-          <Contact />
-        </div>
+          <Profile />
+        </About>
+        <Projects />
+        <GitHubActivity />
+        {FEATURES.lab && <LabTeaser />}
+        <Works />
+        {FEATURES.notes && <NotesTeaser />}
+        <Contact />
+        <TokyoScene />
       </div>
     </>
   );

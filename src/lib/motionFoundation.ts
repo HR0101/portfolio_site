@@ -1,4 +1,4 @@
-// 見出し・メニューの遅れを，部品ごとにずれないよう一か所で決めます．
+// 見出しなどの遅れを，部品ごとにずれないよう一か所で決めます．
 export const HEADING_MOTION = {
   titleMs: 60,
   characterMs: 420,
@@ -7,13 +7,6 @@ export const HEADING_MOTION = {
   staggerCharacters: 32,
   descriptionOverlap: 0.6,
   descriptionMs: 160,
-} as const;
-
-export const NAV_MOTION = {
-  openIntentMs: 80,
-  closeIntentMs: 120,
-  linkStepMs: 25,
-  staggerItems: 8,
 } as const;
 
 function nonNegative(value: number): number {
@@ -30,10 +23,6 @@ export function headingTiming(characterCount: number) {
     descriptionDelayMs: HEADING_MOTION.titleMs + titleDurationMs * HEADING_MOTION.descriptionOverlap,
     lastCharacterIndex: intervals,
   };
-}
-
-export function navLinkDelay(index: number): number {
-  return Math.min(Math.floor(nonNegative(index)), NAV_MOTION.staggerItems - 1) * NAV_MOTION.linkStepMs;
 }
 
 export function revealDelay(delayMs: number, isCard: boolean): number {

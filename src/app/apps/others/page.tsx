@@ -24,7 +24,7 @@ import {
 import styles from './others.module.css';
 
 const title = 'その他のアプリ';
-const description = `トップのアプリ紹介に載せていない${OTHER_APPS.length}本のアプリを紹介します．Swift / SwiftUI で個人開発した iPhone・Mac アプリで，ソースコードはすべて GitHub で公開しています．`;
+const description = `トップの作品一覧で画面を載せていない${OTHER_APPS.length}本のアプリを紹介します．Swift / SwiftUI で個人開発した iPhone・Mac アプリで，ソースコードはすべて GitHub で公開しています．`;
 
 export const metadata: Metadata = {
   title,
@@ -125,17 +125,17 @@ function OtherAppCard({ app, index }: { app: SwiftApp; index: number }) {
   );
 }
 
-// トップの Apps セクションに載せていない（アイコンの素材がない）アプリを，まとめて紹介するページ
+// アイコンの素材がないアプリ（トップの作品一覧では名前と説明だけを出す）を，まとめて紹介するページ
 export default function OtherAppsPage() {
   return (
     <div className={styles.page} lang="ja">
       <Link href="/#projects" className={styles.back}>
-        <ArrowLeft size={15} aria-hidden="true" /> トップのアプリへ戻る
+        <ArrowLeft size={15} aria-hidden="true" /> トップの作品一覧へ戻る
       </Link>
       <header className={styles.header}>
         <h1>その他のアプリ</h1>
         <p className={styles.lead}>
-          トップで紹介している主な{WALL_APPS.length}本のほかに，つくったアプリが{OTHER_APPS.length}本あります．
+          トップの作品一覧に画面を載せている{WALL_APPS.length}本のほかに，つくったアプリが{OTHER_APPS.length}本あります．
           アイコンはこれから整えるところですが，どれも自分が使いたくて始めたもので，ソースコードはすべて GitHub で公開しています．
           全部で{SWIFT_APPS.length}プロダクトです．
         </p>
@@ -150,7 +150,7 @@ export default function OtherAppsPage() {
       </div>
 
       <footer className={styles.footer}>
-        <Link href="/#projects">トップのアプリ紹介へ戻る</Link>
+        <Link href="/#projects">トップの作品一覧へ戻る</Link>
         <a href={`${siteConfig.githubUrl}?tab=repositories`} target="_blank" rel="noopener noreferrer">
           GitHub のリポジトリ一覧 <ArrowUpRight size={14} aria-hidden="true" />
         </a>

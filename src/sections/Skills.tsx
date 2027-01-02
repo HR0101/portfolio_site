@@ -3,11 +3,8 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowUpRight } from 'lucide-react';
-import { Reveal } from '../components/Reveal';
-import { SectionHeading } from '../components/SectionHeading';
-import { SurfaceCard } from '../components/SurfaceCard';
+import { IconLanding } from '../components/FallingIcons';
 import { siteConfig } from '../config/site';
-import { SkillExamples } from './SkillExamples';
 import type { SkillLabId } from './skillLab/SkillLab';
 import { FEATURES } from '../config/features';
 import styles from './Skills.module.css';
@@ -16,46 +13,30 @@ const SkillLab = dynamic(() => import('./skillLab/SkillLab').then(module => modu
 
 interface SkillSpec {
   name: string;
-  sub?: string;
   description: string;
-  evidence: string;
+  // 公開しているコードへの入口（アプリと Web サービスは，すぐ下の章で見せるので付けない）
   link?: { label: string; href: string };
   lab?: SkillLabId;
 }
 
-// 作品で使った言語を小さな表で並べる（絵や図は置かない）
 const SKILLS: readonly SkillSpec[] = [
-  {
-    name: 'Swift',
-    sub: 'SwiftUI',
-    description: 'iPhone と Mac のアプリを，企画から公開まで 1 人でつくっています．',
-    evidence: 'SwiftUI / UIKit',
-    link: { label: 'つくったアプリへ', href: '#projects' },
-  },
-  {
-    name: 'TypeScript',
-    sub: 'Next.js',
-    description: '集合駅を移動時間の公平さで選ぶ Web サービスと，このサイトをつくっています．',
-    evidence: 'EkiHub・このポートフォリオサイト',
-    link: { label: 'Web サービスへ', href: '#works' },
-  },
+  { name: 'Swift', description: 'iPhone と Mac のアプリを，企画から公開まで 1 人でつくっています（SwiftUI / UIKit）．' },
+  { name: 'TypeScript', description: '集合駅を移動時間の公平さで選ぶ Web サービスと，このサイトをつくっています（Next.js）．' },
   {
     name: 'Python',
     description: '動画をターミナルの文字で再生する CLI などをつくっています．',
-    evidence: 'データ処理・自動化・機械学習',
     link: { label: 'AeroPath / FraTerm など', href: `${siteConfig.githubUrl}?tab=repositories&language=python` },
     lab: 'python',
   },
   {
     name: 'C',
-    sub: 'Arduino',
-    description: '赤外線の同期信号で，最大 5 台が輪唱する合奏システムをつくりました．',
-    evidence: '組込み開発・低レイヤプログラミング・電子工作',
+    description: '赤外線の同期信号で，最大 5 台が輪唱する合奏システムをつくりました（Arduino）．',
     link: { label: 'hackathon_42', href: `${siteConfig.githubUrl}/hackathon_42` },
     lab: 'hardware',
   },
 ];
 
+// 左に，Swift でつくったアプリの実画面．右に，言語の名前と説明の行を並べる
 export function Skills() {
   const [selectedLab, setSelectedLab] = useState<SkillLabId>('hardware');
   const openLab = (id: SkillLabId) => {
@@ -63,47 +44,41 @@ export function Skills() {
     document.getElementById(`skill-lab-tab-${id}`)?.focus({ preventScroll: true });
   };
   return (
-    <section id="skills" data-testid="skills-section" className={styles.section}>
-      <div className="max-w-[1120px] mx-auto px-6">
-        <SurfaceCard variant="float">
-          <SectionHeading
-            title="使っている技術"
-            align="start"
-            description="作品で使った言語とフレームワークです．一覧から，その技術でつくった作品へ進めます．"
-          />
-        </SurfaceCard>
+    <div id="skills" data-testid="skills-section" className={styles.section}>
+      <div className="home-heading-floor">
+        <h2 className="home-heading">使っている技術</h2>
+        <IconLanding name="ふしぎなどうぶつえん" />
+      </div>
+      <div className={styles.layout}>
+        <figure className={styles.figure}>
+          <IconLanding name="Tsumugi" />
+          <div className={styles.devices}>
+            <img src="/projects/teledeck-screens/panel.webp" alt="iPad で動く TeleDeck．Mac を操作するボタンが並ぶ画面" width={1280} height={883} loading="lazy" decoding="async" />
+            <img src="/projects/tsumugi-screens/item-summary.webp" alt="iPhone で動く Tsumugi．保存した記事の信頼度・鮮度と要約の画面" width={840} height={1827} loading="lazy" decoding="async" />
+          </div>
+          <figcaption className="home-note">Swift でつくった TeleDeck と Tsumugi．TeleDeck のボタンの並びは見本です．</figcaption>
+        </figure>
         <ul className={styles.rows}>
-          {SKILLS.map((skill) => (
-            <li key={skill.name} className={styles.row}>
-              <SurfaceCard variant="float" className={styles.rowInner}>
-                <h3 className={styles.name}>
-                  {skill.name}{' '}
-                  {skill.sub && <span className={styles.sub}>{skill.sub}</span>}
-                </h3>
-                <Reveal className={styles.body}>
-                  <p className={styles.description}>{skill.description}</p>
-                  <p className={styles.evidence}>{skill.evidence}</p>
-                  {skill.link && (
-                    <a className={`${styles.link} ${skill.link.href.startsWith('#') ? 'quiet-link' : ''} press-effect`} href={skill.link.href}>
-                      {skill.link.label}
-                      {!skill.link.href.startsWith('#') && <ArrowUpRight size={15} aria-hidden="true" />}
-                    </a>
-                  )}
-                  {FEATURES.skillLab && skill.lab && (
-                    <a className={`${styles.link} press-effect`} href="#skill-lab" onClick={() => openLab(skill.lab!)}>
-                      展示を見る
-                    </a>
-                  )}
-                </Reveal>
-              </SurfaceCard>
+          {SKILLS.map(skill => (
+            <li key={skill.name}>
+              <h3>{skill.name}</h3>
+              <p>
+                {skill.description}
+                {skill.link && (
+                  <a className="home-link" href={skill.link.href} target="_blank" rel="noopener noreferrer">
+                    {skill.link.label}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                )}
+                {FEATURES.skillLab && skill.lab && (
+                  <a className="home-link" href="#skill-lab" onClick={() => openLab(skill.lab!)}>展示を見る</a>
+                )}
+              </p>
             </li>
           ))}
         </ul>
-        {FEATURES.skillLab && <SkillLab selected={selectedLab} onSelect={setSelectedLab} />}
-        <Reveal delayMs={100}>
-          <SkillExamples />
-        </Reveal>
       </div>
-    </section>
+      {FEATURES.skillLab && <SkillLab selected={selectedLab} onSelect={setSelectedLab} />}
+    </div>
   );
 }

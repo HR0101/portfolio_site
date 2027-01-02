@@ -6,7 +6,7 @@ import { useOnScreen } from '../../hooks/useInView';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import styles from './AppScenes.module.css';
 
-// 判定画面の録画を左に流し，中央に統計の画面から切り出した図，右に説明を置く．録画は，画面に出ている間だけ流す
+// 判定画面の録画．見切れない上半分を大きく見せ，画面に出ている間だけ流す
 export function FomuraScene({ poster, posterAlt, children }: { poster: string; posterAlt: string; children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -45,8 +45,8 @@ export function FomuraScene({ poster, posterAlt, children }: { poster: string; p
   };
 
   return (
-    <div ref={rootRef} className={styles.fomura} data-testid="app-scene-fomura">
-      <div className={styles.judge}>
+    <>
+      <div ref={rootRef} className={`${styles.demo} ${styles.judge}`} data-testid="app-scene-fomura">
         <video
           ref={videoRef}
           src="/projects/fomura-screens/live.mp4"
@@ -63,24 +63,16 @@ export function FomuraScene({ poster, posterAlt, children }: { poster: string; p
           onError={() => setFailed(true)}
         />
       </div>
-
-      <div className={styles.fomuraBoard}>
-        <img src="/projects/fomura-screens/week.webp" alt="今週の記録．2セッション，合計22レップ，平均スコア87.7" width={1110} height={233} loading="lazy" decoding="async" className={styles.weekStats} />
-        <img src="/projects/fomura-screens/score-trend.webp" alt="スコアの推移．スクワットの点数が80点台で少しずつ上がる折れ線グラフ" width={1110} height={895} loading="lazy" decoding="async" className={styles.scoreTrend} />
-        <div className={styles.fomuraText}>
-          {children}
-          <div className={styles.sceneNote}>
-            <button type="button" className={`${styles.playToggle} press-effect`} aria-label={`Fomura の判定画面の録画を${playing ? '一時停止' : '再生'}`} onClick={toggle}>
-              {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-              {playing ? '一時停止' : '再生'}
-            </button>
-            <p role="status">{failed ? '録画を再生できませんでした．' : ''}</p>
-          </div>
-          <p className={styles.captureNote}>
-            カメラの代わりに見本の骨格の動きを読み込ませ，シミュレータで撮影しました．回数とスコアはアプリが計算した値で，統計の記録も見本です．
-          </p>
-        </div>
+      <p className={`home-note ${styles.note}`} role="status">
+        {failed ? '録画を再生できませんでした．' : 'シミュレータで撮影しました．骨格の動きは見本です．'}
+      </p>
+      <div className={styles.controls}>
+        <button type="button" className={styles.playToggle} aria-label={`Fomura の判定画面の録画を${playing ? '一時停止' : '再生'}`} onClick={toggle}>
+          {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+          {playing ? '一時停止' : '再生'}
+        </button>
+        {children}
       </div>
-    </div>
+    </>
   );
 }
