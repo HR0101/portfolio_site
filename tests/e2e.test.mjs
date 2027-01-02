@@ -173,14 +173,19 @@ describe('トップページの基本構造', () => {
     assert.deepEqual(tones, ['plain', 'soft', 'plain', 'soft', 'plain']);
   });
 
-  it('上のメニューは章への 4 つの文字だけで，プロフィールへはフッターと ⌘K から行ける', async () => {
+  it('上のメニューは章への 4 つ，フッターはそれに 2 ページを足した 6 つだけで，プロフィールへは ⌘K から行ける', async () => {
     const header = homePageHtml.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
     const menu = header.match(/<nav[^>]+aria-label="メインナビゲーション"[\s\S]*?<\/nav>/)?.[0] ?? '';
     const links = [...menu.matchAll(/<a[^>]+href="(#[a-z]+)"[^>]*>([^<]+)<\/a>/g)].map((match) => [match[1], match[2]]);
     assert.deepEqual(links, [['#about', 'About'], ['#featured', 'Featured'], ['#works', 'Works'], ['#contact', 'Contact']]);
     for (const [href] of links) assert.ok(homePageHtml.includes(`id="${href.slice(1)}"`), `${href} の行き先がありません`);
     const footer = homePageHtml.match(/<footer[^>]+id="footer"[\s\S]*?<\/footer>/)?.[0] ?? '';
-    assert.match(footer, /href="\/#profile"/);
+    const directory = footer.match(/<nav[^>]+aria-label="フッターナビゲーション"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const destinations = [...directory.matchAll(/<a[^>]+href="([^"]+)"/g)].map((match) => match[1].replace(/(.)\/$/, '$1'));
+    assert.deepEqual(destinations, ['/#about', '/#featured', '/#works', '/games', '/apps/others', '/#contact']);
+    // 文字のリンクに入れない GitHub とメールは，下の段のアイコンから行ける
+    assert.match(footer, /aria-label="GitHub プロフィールを開く"/);
+    assert.match(footer, /href="mailto:[^"]+"[^>]*aria-label="メールを送る"/);
     // このスモークテストは初期 HTML を読むため，閉じている ⌘K は登録データを確認する．
     const palette = await readFile(new URL('../src/components/CommandPalette.tsx', import.meta.url), 'utf8');
     assert.match(palette, /id: 'profile', label: 'プロフィールへ移動', keywords: 'profile 経歴 about プロフィール'/);
@@ -189,11 +194,6 @@ describe('トップページの基本構造', () => {
     }
   });
 
-  it('紹介ページなどから戻る先（#projects など）が，すべてホームに残っている', () => {
-    for (const id of ['hero', 'about', 'profile', 'skills', 'featured', 'github', 'works', 'projects', 'contact']) {
-      assert.equal(homePageHtml.split(`id="${id}"`).length - 1, 1, `#${id}`);
-    }
-  });
   it('URL の # で開いた章へ，途中を送らずに一瞬で移る（送っている間に高さが変わると，ずれて止まる）', async () => {
     const css = await readFile(new URL('../src/app/globals.css', import.meta.url), 'utf8');
     const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -202,6 +202,11 @@ describe('トップページの基本構造', () => {
     assert.doesNotMatch(homePageHtml, /<html[^>]*data-scroll-behavior/);
   });
 
+  it('紹介ページなどから戻る先（#projects など）が，すべてホームに残っている', () => {
+    for (const id of ['hero', 'about', 'profile', 'skills', 'featured', 'github', 'works', 'projects', 'contact']) {
+      assert.equal(homePageHtml.split(`id="${id}"`).length - 1, 1, `#${id}`);
+    }
+  });
 
   it('手動の制作記録（FEATURES.devLog）は，スイッチに合わせて出る・出ない', () => {
     if (!FEATURES.devLog) {
