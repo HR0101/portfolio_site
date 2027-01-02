@@ -19,7 +19,7 @@ const MEMO_TABS = [
 ] as const;
 
 // 重ねた画像は，押した瞬間に空の紙が見えないよう，描画と同時に復号する（decoding="sync"）．
-// 窓全体をターミナルに見立て，上のタブを押すと，タブに付いたメモの実画面が入れ替わる
+// 帯全体をターミナルの窓に見立て，上のタブを押すと，タブに付いたメモの実画面が入れ替わる
 export function QuickMemoScene({ children }: { children: ReactNode }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeTab = MEMO_TABS[activeIndex];
@@ -39,7 +39,7 @@ export function QuickMemoScene({ children }: { children: ReactNode }) {
         </div>
         <div className={styles.memoSheets}>
           {MEMO_TABS.map((tab, index) => (
-            <img key={tab.id} src={`/projects/quickmemo-screens/tab-${tab.id}.webp`} alt={tab.alt} width={800} height={440} decoding="sync" data-active={index === activeIndex} aria-hidden={index !== activeIndex} />
+            <img key={tab.id} src={`/projects/quickmemo-screens/tab-${tab.id}.webp`} alt={tab.alt} width={800} height={440} loading="lazy" decoding="sync" data-active={index === activeIndex} aria-hidden={index !== activeIndex} />
           ))}
         </div>
       </div>

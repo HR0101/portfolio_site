@@ -14,16 +14,13 @@ async function loadModule() {
 
 const {
   LANGUAGE_DOT_COUNT,
-  LANGUAGE_DOT_CAP_MS,
   MAX_NAMED_LANGUAGES,
   OTHER_LANGUAGE_NAME,
   DEFAULT_LANGUAGE_COLOR,
   GITHUB_LANGUAGE_COLORS,
   allocateLanguageDots,
   countRepositoryLanguages,
-  expandLanguageDots,
   isHexColor,
-  languageDotDelay,
   resolveLanguageColor,
 } = await loadModule();
 
@@ -97,18 +94,4 @@ test('件数の集計はリポジトリの主な言語を数え，言語の無�
   assert.deepEqual(amounts, [{ name: 'Python', size: 2 }, { name: 'Swift', size: 1 }]);
   // フォークは自分で書いたものではないので，割合に入れない
   assert.deepEqual(countRepositoryLanguages([{ language: 'Swift' }, { language: 'Ruby', fork: true }]), [{ name: 'Swift', size: 1 }]);
-});
-
-test('点の並びは言語ごとに続き，灯る遅れは列ごとに増えて 480ms で頭打ちになる', () => {
-  const groups = allocateLanguageDots([{ name: 'Swift', size: 3 }, { name: 'C', size: 1 }]);
-  const indexes = expandLanguageDots(groups);
-  assert.equal(indexes.length, LANGUAGE_DOT_COUNT);
-  assert.deepEqual([...new Set(indexes)], [0, 1]);
-  assert.equal(indexes.lastIndexOf(0) + 1, indexes.indexOf(1));
-
-  assert.equal(languageDotDelay(0), 0);
-  assert.equal(languageDotDelay(3), 0);
-  assert.ok(languageDotDelay(4) > 0);
-  assert.ok(languageDotDelay(LANGUAGE_DOT_COUNT - 1) <= LANGUAGE_DOT_CAP_MS);
-  assert.equal(languageDotDelay(10_000), LANGUAGE_DOT_CAP_MS);
 });

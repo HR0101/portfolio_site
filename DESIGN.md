@@ -102,21 +102,24 @@ spacing:
 
 - **既定テーマ**: **Dark Mode**（`<html class="dark">` で SSR 配信，localStorage に `light` が保存されているときのみ Light Mode へ切替）．
 - 純黒と純白を基準面に，ホームでは [home.css](src/app/home.css) の `--city-light` と `--signal` をガラス面・時計・選択中の下線に使います．
-- **章ごとに場面を変えます**（同じ背景・同じ並べ方を続けない）．背景は 1 本の濡れた路面のまま，空の色・明るさ・ネオンの色を章ごとに変え，見出しの位置と並べ方も変えます．
+- **雨の東京は Hero だけに敷きます**．その下は静かな無地の面（`home.css` の `.plain-flow`．ライト `#f4f5f6`／ダーク `#0b0d10`）にして，色と動きは作品に任せます．路面は，無地の面の上端 180px（`--plain-edge`）で溶かします．`PuddleBackdrop` は溶けきった所（`[data-puddle-end]`）より下を描かず，Hero が画面から出たら描画も止めます．
+- **場面を変えるのは，背景ではなく作品です**．Apps の 3 つの帯が，作品ごとの色（`[data-scene]`）で暗い面 → 明るい面 → 暗い面と替わります．見出しの位置と並べ方も章ごとに変えます．
 
-  | 章 | 背景の場面 | 並べ方 |
+  | 章 | 面 | 並べ方 |
   | --- | --- | --- |
-  | Hero | 東京の今の時刻 | 左に名前，右に代表作品 |
-  | Apps | 夜（ネオン 4 色） | 左寄せの大見出し，正方形の一覧 |
-  | Web Services | 明け方（薄紫） | 中央の見出し，全幅の実画面 3 枚 |
+  | Hero | 雨の路面（東京の今の時刻） | 左に名前，右に代表作品 |
+  | Apps | 作品の色の帯 3 つ，そのあと無地 | 左寄せの大見出し，動く場面 3 つ，正方形の一覧 4 枚，文字の目録 |
+  | Web Services | 無地 | 中央の見出し，全幅の実画面 3 枚 |
   | About / Profile | 無地 | 左に留まる自己紹介，右に流れるプロフィール |
-  | Skills | 夕方（赤と橙） | 画面幅いっぱいの大きな文字の一覧 |
-  | GitHub | 深夜（青緑） | 左に大見出し，右に言語の割合 |
-  | Contact | 玄関灯（暖かい灰） | 左に見出しと連絡先，右にフォーム |
+  | Skills | 無地 | 言語の小さな表（左に名前，中央に説明，右に作品への入口） |
+  | GitHub | 無地 | 大見出しは「最近の制作記録」．3 件の記録の下に，GitHub の言語の割合と草を小さくまとめる |
+  | Contact | 無地 | 左に見出しと連絡先，右にフォーム |
 
-  値は `src/lib/animations/puddle.ts` の `PUDDLE_SCENES`．変えたら，背景の上の文字が 4.5:1 以上あるかを画面の画素で測り直します．
+  Hero の時間帯や無地の面の色を変えたら，文字が 4.5:1 以上あるかを画面の画素で測り直します．
 - ホームでは作品の画面と名前を主役にします．作品の切り替えや技術名の選択には下線を使い，本文に色帯を敷きません．
-- Apps の一覧は，枠に線も影も付けず，角も丸めません．色は，作品の画像と，作品ごとの地の色だけに任せます．寄りの画面と，余白を取って置いた画面を混ぜて，単調にしません．
+- **Apps では，18 本のアプリをそれぞれ 1 か所だけで紹介します**．動きで伝わる Subghost・Fomura・QuickMemo は，画面の幅いっぱいの帯に動く場面をそのまま置きます（角丸の箱に入れず，帯の間もあけない）．BusTimeApp・Ark Server・Tsumugi・TeleDeck は正方形の一覧で並べ，押すと実際の画面のダイアログを開きます．残りの 11 本は文字の目録です．
+- **後半の章は，道具の名前ではなく，つくったものの話を大きくします**．言語名や草のグラフは小さく置き，演出のターミナルは置きません．App Store で公開している作品は，Hero でそのことと入口を示します（URL は `apps.ts` の `appStoreUrl`）．
+- 正方形の一覧は，枠に線も影も付けず，角も丸めません．色は，作品の画像と，作品ごとの地の色だけに任せます．寄りの画面と，余白を取って置いた画面を混ぜて，単調にしません．
 - 開発の軌跡は，公演の日程表のように，左に大きな時期（24px），右に内容を置き，細い線で区切ります．スクロールでは動かしません．「スクロールに合わせて…たどれます」のような仕組みの説明は添えません．横に送れることを伝える案内など，操作に必要なものは残します．
 - **言葉の原則**: 抽象的なキャッチコピーは置かず，GitHub の実績・公開作品・実画面・検証済みの技術事実のみで語ります．日本語 UI の句読点は全角の **`，` と `．`** に統一します（各アプリ固有ページで既存の表記方針がある箇所を除く）．
 
@@ -136,13 +139,13 @@ spacing:
 
 ### Accent & Interactive（ガラスサーフェスと差し色）
 
-共通トークン（[design-tokens.css](src/app/design-tokens.css)）ではコバルトのガラス面（`--site-card`・`--site-card-line`・`--site-cobalt-accent: #0094ff`）を基準としつつ，[refinements.css](src/app/refinements.css) で背面 WebGL2（`PuddleBackdrop`）の描画負荷を抑えるため `.glass-dense::after` の SVG フィルムグレインを無効化しています．ホームの `.puddle-content-flow`（[home.css](src/app/home.css)）では東京の時刻に応じた `--city-light`（夜間 `#b4dbfa` / 明け方 `#dec7ed` / 昼 `#c3e9e9` / 夕方 `#ffbd86`）と `--lamp`（`#ffd699`）を `--glass-floor` へ混ぜたガラス面（`:is(.glass-dense, .glass-flat)` に `backdrop-filter: blur(14px)`）と白黒反転＋`--signal` の選択面を用います．
+共通トークン（[design-tokens.css](src/app/design-tokens.css)）ではコバルトのガラス面（`--site-card`・`--site-card-line`・`--site-cobalt-accent: #0094ff`）を基準としつつ，[refinements.css](src/app/refinements.css) で背面 WebGL2（`PuddleBackdrop`）の描画負荷を抑えるため `.glass-dense::after` の SVG フィルムグレインを無効化しています．ホームの `.puddle-content-flow`（[home.css](src/app/home.css)）では東京の時刻に応じた `--city-light`（夜間 `#b4dbfa` / 明け方 `#dec7ed` / 昼 `#c3e9e9` / 夕方 `#ffbd86`）と `--lamp`（`#ffd699`）を `--glass-floor` へ混ぜた面（背景のぼかしは使わない）と白黒反転＋`--signal` の選択面を用います．
 
 | Role | Dark | Light | CSS Token | 役割 |
 |---|---|---|---|---|
 | **Home Signal / Base Cobalt** | `color-mix(in srgb, var(--city-light) 82%, white)` / `#0094ff` | `color-mix(in srgb, var(--city-light) 23%, #142838)` / `#0094ff` | `--signal` / `--site-cobalt-accent` | ホームの強調色（`home.css` で `--site-cobalt-accent` へも割当）／基底差し色 |
 | **Focus Ring** | `#f5f5f7` | `#1d1d1f` | `--site-focus` | キーボードの輪郭（2px）．部品の角丸は変えない（丸めるのは角丸のない文字のリンクだけ `4px`） |
-| **Glass Surface / Border** | `home.css`：`rgb(10 19 29 / 0.66)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `white 62%`） | `home.css`：`rgb(244 249 250 / 0.75)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `white 92%`） | `--site-card` / `--site-card-line` | 落ち影なしの 1px 枠ガラス（ホーム `:is(.glass-dense, .glass-flat)` は `blur(14px)`・グレインなし・`28px` 角丸） |
+| **Glass Surface / Border** | `home.css`：`rgb(10 19 29 / 0.66)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(4 10 28 / 0.56) → rgb(24 64 164 / 0.38)` / `white 62%`） | `home.css`：`rgb(244 249 250 / 0.75)` 基準 `150deg` グラデ / `ink 14%`（基底は `rgb(248 252 255 / 0.74) → rgb(212 232 255 / 0.62)` / `white 92%`） | `--site-card` / `--site-card-line` | 落ち影なしの 1px 枠の面（背景のぼかし・グレインなし・`28px` 角丸．無地の面の上では平らな白／`#14171b`） |
 | **Card Text Hierarchy** | `rgb(255 255 255 / 0.98)` / `0.78` / `rgb(235 244 255 / 0.62)`（ホーム `--site-card-muted` は `ink 80%`） | `rgb(10 22 54 / 0.96)` / `0.78` / `0.62`（ホーム `--site-card-muted` は `ink 80%`） | `--site-card-ink` / `-secondary` / `-muted` | 透明度だけで作る情報階層（`.ink-tier-100` / `.ink-tier-78` / `.ink-tier-60`） |
 
 製品の紹介ページ（`[data-product-page]`）では `--site-accent` などを以前の青へ戻している（`globals.css`）．
@@ -193,19 +196,19 @@ spacing:
 ### Surfaces（ガラス面＋透明層）
 1. **Glass Surfaces (`.glass` / `.glass-dense` / `.glass-flat`)** — [src/app/refinements.css](src/app/refinements.css) & [src/app/home.css](src/app/home.css):
    - **コンポジタ最適化（`refinements.css`）**: 背面 WebGL2 `PuddleBackdrop` の連続描画と競合しないよう，基底の `.glass` / `.glass-dense` / `.glass-flat` は `backdrop-filter: none`・`.glass-dense::after { content: none; display: none; }`（SVG フィルムグレイン無効）とし，極細 `1px` 境界（`--site-card-line`）と上辺ハイライト（`--site-card-highlight`）で輪郭を立てます．
-   - **ホーム水溜まり層（`home.css` `.puddle-content-flow`）**: `--glass-floor`（ライト `rgb(244 249 250 / .75)` / ダーク `rgb(10 19 29 / .66)`）へ `--city-light` と `--lamp` を混ぜた `150deg` グラデーションを `--site-card` に設定し，`:is(.glass-dense, .glass-flat)` にのみ `backdrop-filter: blur(14px)` と `inset 0 1px var(--site-card-highlight)` を適用します．落ち影は付けません．枠（`color-mix(in srgb, var(--site-ink) 14%, transparent)`）・上辺ハイライト・外側の輪は，`home.css` の 1 か所だけで決めます．
+   - **ホーム水溜まり層（`home.css` `.puddle-content-flow`）**: `--glass-floor`（ライト `rgb(244 249 250 / .75)` / ダーク `rgb(10 19 29 / .66)`）へ `--city-light` と `--lamp` を混ぜた `150deg` グラデーションを `--site-card` に設定し，背景のぼかし（`backdrop-filter`）も落ち影も付けません．Hero の下の無地の面（`.plain-flow`）では，混ぜる色とハイライトもなくし，`--site-card`（ライト白／ダーク `#14171b`）の平らな面にします．枠（`color-mix(in srgb, var(--site-ink) 14%, transparent)`）・上辺ハイライト・外側の輪は，`home.css` の 1 か所だけで決めます．
    - **入れ子の角丸階層（`design-tokens.css`）**: 外枠カード（`.glass-dense`）**`28px`**（`--site-radius-card`）→ 内側パネル（`.glass`，操作枠・ステージ枠）**`16px`**（`--site-radius-panel`）→ カプセルバッジ・選択ピル **`9999px`**（`--site-radius-tag`）．
    - **余白と階層**: 内側余白は `32px`（1024px 未満 `28px`，スマホ `24px`）．文字色は不透明度 **`100%`（`.ink-tier-100`）→ `78%`（`.ink-tier-78`）→ `60%`（`.ink-tier-60`）** の 3 段階で主従を表す．本文の一部に背景色を付けない．
 2. **象徴的な背景オーナメント**:
    - **`CardAtmosphere`** — [src/components/CardAtmosphere.tsx](src/components/CardAtmosphere.tsx): 各カードの背後に配置する専用の透明層．画面高さに映える巨大なぼかし文字ウォーターマーク（上から下へ消える縦グラデーション）だけで静かな奥行きを作る．
 3. **Primary Button & Selected Pill (`.glass-tinted` / `[aria-pressed="true"]`)**: 基底は `--site-cobalt-accent`（`#0094ff`）に白文字．ホーム `.puddle-content-flow`（`home.css`）では白黒反転（`color: var(--site-surface); background: var(--site-ink);`，ホバー時は `background: var(--signal)`）に上書きします．見出しの上に補助ラベルは置かない．
 4. **Frameless Float (`SurfaceCard variant="float"`)**:
-   - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．`SurfaceCard` を使わない文字を水溜まりの上に置くときは，文字の場所に `data-puddle-text` を付けると同じように和らげる（ホームのアプリの一覧で使用）．
-5. **作品のダイアログ（ホームの「画面を表示」）** — [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css) & `src/sections/appScenes/`:
-   - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
-   - 共通にするのは，窓の大きさ（幅 `1040px`・高さ `min(90dvh, 800px)`）と，閉じるボタン・下のリンクの位置です．
+   - 枠・背景板を持たず水溜まり上に直接文字を配置．`puddleShaders` の `textMask` が文字ブロック裏の反射ハイライトを自動で和らげ，CSS の `--float-halo` と合わせて視認性を担保する．水溜まりの上に文字を置くのは Hero だけで，その下の無地の面では，にじみも落ち影も付けない（`SurfaceCard.module.css`）．
+5. **作品の場面（Apps の帯と，正方形の一覧から開くダイアログ）** — `src/sections/appScenes/` & [src/components/WorkPreviewDialog.module.css](src/components/WorkPreviewDialog.module.css):
+   - 色・画面の置き方・動きは，アプリごとに作り分けます（`data-scene`．色は `home.css` の `[data-scene]` だけに書き，帯とダイアログの両方で使う）．色は実際のアプリの画面から取り，サイトのテーマが変わっても同じ色で見せます．文字は 4.5:1 以上です．
+   - ダイアログで共通にするのは，窓の大きさ（幅 `1040px`・高さ `min(90dvh, 800px)`）と，閉じるボタン・下のリンクの位置です．
    - 開くのは `--dur-base`，閉じるのは `--dur-fast`．閉じる動きが終わるまで中身を残し，終わったら外します（`onExited`）．`overlay` に対応しないブラウザでは，すぐに閉じます．面と背景にぼかしは使いません．
-   - 動き続けるもの（Subghost のノッチ，Fomura の録画）には一時停止ボタンを付け，動きを止める設定では，内容の分かる 1 コマで静止します．再現・見本・シミュレータの画面は，画面の中に注記します．
+   - 動き続けるもの（Subghost のノッチ，Fomura の録画）には一時停止ボタンを付け，画面の外では止めます．動きを止める設定では，内容の分かる 1 コマで静止します．再現・見本・シミュレータの画面は，画面の中に注記します．
 
 ### Buttons & Controls
 - ホームでは主要な操作に文字色と背景色を反転したボタンを使う．ホームで矢印を付けるのは，外部サイトへのリンク（↗）と，左右に送るボタンだけ（紹介ページは各ページの矢印を残す）．ホームからサイトの中への移動は，矢印の代わりに淡い下線（`.quiet-link`．`home.css`）で示す．操作領域の高さは `44px` 以上にする．
@@ -239,7 +242,7 @@ spacing:
 ## 6. Design System Notes for Stitch & AI Agents
 
 ### Language to Use
-- *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), layered under lightweight translucent glass surfaces (`--glass-floor`, `backdrop-filter: blur(14px)` on home `.glass-dense` / `.glass-flat`, `1px` hairline borders, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), and OS-native typography throughout (`SF Pro` + `Hiragino Sans`, no web fonts)."*
+- *"Pure cosmos black (`#000000`) and crisp pure white (`#ffffff`) foundations over rain-slicked Tokyo puddle reflections (`--city-light` / `--lamp`), limited to the Hero and dissolving into a quiet plain surface (`.plain-flow`) where the works carry the color, with flat card surfaces (`1px` hairline borders, no backdrop blur, `28px` / `16px` / `9999px` nested radii, no SVG film grain), paired with Apple-aligned gallery rhythm (`44px` nav, `980px/1120px` containers), and OS-native typography throughout (`SF Pro` + `Hiragino Sans`, no web fonts)."*
 - *"Card craft discipline: monochrome ink-inverted primary/selected pills (`--site-ink` / `--signal` on home), no eyebrow labels above headings, `100% / 78% / 60%` opacity hierarchy (`.ink-tier-*`), and vertically-fading architectural character watermarks (`CardAtmosphere`)."*
 
 ### Guardrails for Future Changes

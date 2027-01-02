@@ -29,22 +29,142 @@
   --glass-floor: rgb(10 19 29 / .66);
   --site-card-highlight: color-mix(in srgb, var(--city-light) 23%, transparent);
 }
-/* 無地の章（自己紹介・プロフィール）：背景の路面を隠し，上下の縁だけ前後の場面へ溶かす */
-.plain-scene {
-  --plain-surface: #eef1f3;
-  --plain-edge: clamp(72px, 9vw, 128px);
+/* Hero の下は，静かな無地の面．雨の東京は Hero だけに残し，上の端で路面から溶かす．
+   PuddleBackdrop は，溶けきった所（.puddle-end の [data-puddle-end]）までしか描かない */
+.plain-flow {
+  --plain-surface: #f4f5f6;
+  --plain-edge: 180px;
+  --signal: var(--site-ink);
+  --site-card: #ffffff;
+  --site-card-line: color-mix(in srgb, var(--site-ink) 14%, transparent);
+  --site-card-line-hover: color-mix(in srgb, var(--site-ink) 48%, transparent);
+  --site-card-highlight: transparent;
+  --site-card-atmosphere-wash: none;
   position: relative;
-  background: linear-gradient(180deg, transparent, var(--plain-surface) var(--plain-edge), var(--plain-surface) calc(100% - var(--plain-edge)), transparent);
+  isolation: isolate;
+  background: linear-gradient(180deg, transparent, var(--plain-surface) var(--plain-edge));
 }
-.dark .plain-scene { --plain-surface: #0b0d10; }
+.dark .plain-flow { --plain-surface: #0b0d10; --site-card: #14171b; }
+.puddle-end { position: absolute; top: var(--plain-edge); left: 0; }
+
+/* 作品の場面の色（Apps の帯と「画面を見る」のダイアログで使う）．アプリの画面の色に合わせるので，
+   サイトのテーマが変わっても同じ色で見せる．サイト共通のトークンは :root で計算済みのため，
+   中の部品が読むものをここで並べて差し替える． */
+.puddle-content-flow [data-scene] {
+  --site-surface: var(--scene-surface);
+  --site-surface-soft: var(--scene-raised);
+  --site-surface-raised: var(--scene-raised);
+  --site-ink: var(--scene-ink);
+  --site-muted: var(--scene-muted);
+  --site-line: var(--scene-line);
+  --site-accent: var(--scene-ink);
+  --site-focus: var(--scene-ink);
+  --site-card: var(--scene-raised);
+  --site-card-ink: var(--scene-ink);
+  --site-card-muted: var(--scene-muted);
+  --site-card-line: var(--scene-line);
+  --site-card-line-hover: var(--scene-ink);
+  --site-card-outer-ring: transparent;
+  --site-card-highlight: transparent;
+  --site-badge-bg: transparent;
+  --site-badge-border: var(--scene-line);
+  --site-badge-ink: var(--scene-ink);
+}
+
+/* 昼の空と，アプリの青いボタン */
+.puddle-content-flow [data-scene='bustimeapp'] {
+  --scene-surface: #f3f8fd;
+  --scene-raised: #ffffff;
+  --scene-ink: #0e1d33;
+  --scene-muted: #485a72;
+  --scene-line: rgb(14 29 51 / 0.2);
+  --scene-accent: #1759c4;
+  --scene-on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* ノッチのある黒い画面．上の帯はメニューバーで，ノッチの黒が見える明るさにする */
+.puddle-content-flow [data-scene='subghost'] {
+  --scene-surface: #08080f;
+  --scene-header: #1e2032;
+  --scene-raised: #14151f;
+  --scene-ink: #eceef8;
+  --scene-muted: #a6acc3;
+  --scene-line: rgb(236 238 248 / 0.18);
+  --scene-accent: #7ee8f5;
+  --scene-on-accent: #06181c;
+  color-scheme: dark;
+}
+
+/* 黒いターミナルと，付箋の黄色 */
+.puddle-content-flow [data-scene='quickmemo'] {
+  --scene-surface: #0d1117;
+  --scene-header: #1f2630;
+  --scene-raised: #1f2630;
+  --scene-ink: #edf1f5;
+  --scene-muted: #adb8c6;
+  --scene-line: rgb(237 241 245 / 0.18);
+  --scene-accent: #fff3a8;
+  --scene-on-accent: #3a3320;
+  color-scheme: dark;
+}
+
+/* 判定の緑を，明るい床に落とした色 */
+.puddle-content-flow [data-scene='fomura'] {
+  --scene-surface: #e6f2e9;
+  --scene-raised: #f7fcf8;
+  --scene-ink: #0f2417;
+  --scene-muted: #40584a;
+  --scene-line: rgb(15 36 23 / 0.2);
+  --scene-accent: #17663a;
+  --scene-on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* 紹介ページと同じ，夜の海 */
+.puddle-content-flow [data-scene='arkserver'] {
+  --scene-surface: #0a131c;
+  --scene-raised: #14212d;
+  --scene-ink: #eaf1f6;
+  --scene-muted: #a7b7c3;
+  --scene-line: rgb(234 241 246 / 0.18);
+  --scene-accent: #a5cbe0;
+  --scene-on-accent: #0a131c;
+  color-scheme: dark;
+}
+
+/* iPad のボタンの紫 */
+.puddle-content-flow [data-scene='teledeck'] {
+  --scene-surface: #130c24;
+  --scene-raised: #221938;
+  --scene-ink: #f3efff;
+  --scene-muted: #b6adcf;
+  --scene-line: rgb(208 190 255 / 0.22);
+  --scene-accent: #b795ff;
+  --scene-on-accent: #160b2e;
+  color-scheme: dark;
+}
+
+/* 生成りの紙と，経糸の藍 */
+.puddle-content-flow [data-scene='tsumugi'] {
+  --scene-surface: #f6f2ea;
+  --scene-raised: #fffdf9;
+  --scene-ink: #322e27;
+  --scene-muted: #645d51;
+  --scene-line: #d6ccba;
+  --scene-accent: #3f5c78;
+  --scene-on-accent: #ffffff;
+  color-scheme: light;
+}
+
 /* 広い画面では左に自己紹介，右にプロフィール．左は最後まで読めたところで画面に留まり，右だけが流れる */
 @media (min-width: 1024px) {
-  .plain-scene {
+  .about-columns {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     padding-inline: max(0px, calc((100% - 1120px) / 2));
   }
-  .plain-scene > #about {
+  .about-columns > #about {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -70,11 +190,6 @@
 @media (max-width: 768px) {
   body:has(.puddle-content-flow) .back-to-top { display: none; }
 }
-:root .puddle-content-flow :is(.glass-dense, .glass-flat) {
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px var(--site-card-highlight);
-}
 :root .puddle-content-flow :is(.glass-tinted, .glass[aria-pressed=true], .glass[aria-checked=true]) {
   color: var(--site-surface);
   background: var(--site-ink);
@@ -88,8 +203,6 @@
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
   :root .puddle-content-flow :is(.glass, .glass-dense, .glass-flat) {
     background: var(--site-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

@@ -10,7 +10,6 @@ import { Profile } from '../sections/Profile';
 import { NotesTeaser } from '../sections/NotesTeaser';
 import { LabTeaser } from '../sections/LabTeaser';
 import { PuddleBackdrop } from '../components/animations/puddle/PuddleBackdrop';
-import { GlassRainSplash } from '../components/animations/puddle/GlassRainSplash';
 import { siteConfig } from '../config/site';
 import { FEATURES } from '../config/features';
 import { buildRepositoryUrl, PLATFORM_LABELS, SWIFT_APPS } from '../data/apps';
@@ -82,28 +81,24 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildStructuredData()) }}
       />
-      {/* ページ先頭〜Contact まで 1 本の連続した WebGL2 水溜まり背景を描く */}
+      {/* 雨の東京は Hero だけに敷く．下の面に溶けきった所（data-puddle-end）で描くのをやめる */}
       <PuddleBackdrop variant="page" />
-      {/* 濡れたガラスの部品に，ときどき雨粒が当たって弾ける */}
-      <GlassRainSplash />
       <div className="puddle-content-flow">
         <Hero />
-        <div className="post-about-prism-band">
-          <div className="post-about-prism-content">
-            <Projects />
-            <Works />
-            {/* 自己紹介とプロフィールは背景のない無地の面に置く */}
-            <div className="plain-scene" data-puddle-scene="plain">
-              <About />
-              <Profile />
-            </div>
-            {FEATURES.lab && <LabTeaser />}
-            <Skills />
-            <GitHubActivity />
-            {FEATURES.notes && <NotesTeaser />}
+        <div className="plain-flow">
+          <span className="puddle-end" data-puddle-end aria-hidden="true" />
+          <Projects />
+          <Works />
+          <div className="about-columns">
+            <About />
+            <Profile />
           </div>
+          {FEATURES.lab && <LabTeaser />}
+          <Skills />
+          <GitHubActivity />
+          {FEATURES.notes && <NotesTeaser />}
+          <Contact />
         </div>
-        <Contact />
       </div>
     </>
   );

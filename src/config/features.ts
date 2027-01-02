@@ -31,6 +31,6 @@ export const FEATURES = {
   cornerMarks: true,
   // BusTimeApp の紹介ページで，録画の枠がスクロールで画面いっぱいに育つ
   growingReel: true,
-  // 自己紹介より後のセクション帯（post-about-prism-band）と Contact の背景に敷く水溜まり（WebGL2）
+  // Hero の背景に敷く水溜まり（WebGL2．その下の章は無地の面）
   puddle: true,
 } as const;

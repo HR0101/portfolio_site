@@ -896,7 +896,8 @@ html.is-theme-switching::view-transition-old(site-navbar) {
   overflow: hidden;
   height: 1em;
   line-height: 1;
-  vertical-align: bottom;
+  /* 中身を切り抜くと下端が基準になるので，前後の文字と数字の足もとがそろう分だけ下げる */
+  vertical-align: -.14em;
 }
 
 .digit-roll-track {

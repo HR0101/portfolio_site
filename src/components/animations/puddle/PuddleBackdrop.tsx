@@ -36,7 +36,6 @@ import {
   getPuddleHorizon,
   getPuddleNeonFlicker,
   getPuddleNeonPlacements,
-  getPuddleSceneAtScroll,
   getPuddleTimeLook,
   getPuddleSimSize,
   getPuddleTheme,
@@ -46,8 +45,6 @@ import {
   type PuddleDrop,
   type PuddleHorizon,
   type PuddleScene,
-  type PuddleSceneName,
-  type PuddleSceneStop,
   type PuddleStroke,
   type PuddleTextRect,
 } from '../../../lib/animations/puddle';
@@ -65,17 +62,18 @@ const INITIAL_RAIN_SEED_CONTACT = 904217;
 const POINTER_MIN_REVEAL_PROGRESS = 0.35;
 const POINTER_TOUCH_SELECTOR = 'a, button, summary, [role="button"]';
 const STROKE_ACCENT_DISTANCE_PX = 180;
-// 浮かぶ文字のかたまり（SurfaceCard の float と，文字の場所を示す data-puddle-text）．その後ろでは地面のネオンの映り込みを弱める
-const TEXT_RECT_SELECTOR = '[data-surface="float"], [data-puddle-text]';
-// 章ごとの場面を持つ要素（page.tsx と各章．名前は puddle.ts の PUDDLE_SCENES）
-const SCENE_SELECTOR = '[data-puddle-scene]';
+// 浮かぶ文字のかたまり（SurfaceCard の float）．その後ろでは地面のネオンの映り込みを弱める
+const TEXT_RECT_SELECTOR = '[data-surface="float"]';
+// 水面を描くのをやめる所（page.tsx の，無地の面に溶けきった位置）
+const END_SELECTOR = '[data-puddle-end]';
 // 文字の位置（ページの中での位置）を測り直す間隔．スクロールの分は毎フレーム計算で足すので，測るのは登場の動き・開閉・固定表示への追従だけ
 const RESIZE_DEBOUNCE_MS = 150;
 // 空の弧の円が見つからないとき（Hero のないページ）の水面
 const HORIZON_FALLBACK: PuddleHorizon = { state: 'full', centerU: 0.5, centerV: 1, radius: 0 };
 
 // 写真のようにリアルな水溜まりの背景（素の WebGL2・非対応時は Canvas 2D の静止 1 枚）．
-// variant="page" では Hero 直下〜Contact まで 1 本の固定 WebGL2 として動作し，
+// variant="page" では Hero に敷く 1 枚の固定 WebGL2 として動作し（[data-puddle-end] より下は描かず，
+// Hero が画面から出たら描画も止まる），
 // Hero の空の弧と同じ中心の円の外側として，スクロールに合わせて画面の下から水面が満ちてくる．
 // useCanvasLoop.ts の約束（画面内かつタブ表示中だけ描画・DPR と fps に上限・休止後の時間を消化しない・
 // prefers-reduced-motion は静止 1 枚）に従い，スクロールは subscribeToScroll のみで監視する．
@@ -106,14 +104,12 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     // ページ共通水溜まり用のアンカー・波紋展開状態
     let heroBottomPx = 1440;
     let aboutTopPx = 4600;
-    // 章ごとの場面（夜・明け方・夕方など）の始まり．章の要素の data-puddle-scene から読む
-    let sceneStops: PuddleSceneStop[] = [];
     let targetReveal = isPage ? 0 : 1;
     let displayReveal = isPage ? 0 : 1;
     // 空の弧の円（文書の座標）．Hero の .skyBridge から測る（data-sky-bridge）
     let skyCircle: { centerX: number; centerTopDoc: number; radius: number } | null = null;
     let horizon: PuddleHorizon = HORIZON_FALLBACK;
-    let footerClipPx = 0;
+    let bottomClipPx = 0;
 
     const startup = new AbortController();
     let engine: PuddleWebGLEngine | null = null;
@@ -164,20 +160,6 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     // 文字のかたまりの，ページの中での位置（スクロールしても変わらない座標）
     let textPageRects: PuddleTextRect[] = [];
 
-    // いまの場面：Hero は時計の時刻，そのあとは章の場面．時計で時間帯を選んでいる間は，空と明かりを全章で時計に合わせる
-    const getScene = (): PuddleScene => {
-      const clockScene = createPuddleClockScene(timeLook, isDark);
-      const scene = getPuddleSceneAtScroll(sceneStops, scrollY, cssHeight, clockScene, isDark);
-      if (getWorldTime().trialBand === null) return scene;
-      return {
-        ...scene,
-        skyTint: clockScene.skyTint,
-        horizonTint: clockScene.horizonTint,
-        groundTint: clockScene.groundTint,
-        lights: clockScene.lights,
-      };
-    };
-
     const fillNeonSigns = (staticFrame: boolean, scene: PuddleScene) => {
       const placements = getPuddleNeonPlacements(scrollY, cssWidth, cssHeight);
       placements.forEach((placement, index) => {
@@ -222,7 +204,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
     };
 
     const buildRenderExtras = (forStatic: boolean): PuddleRenderExtras => {
-      const scene = getScene();
+      const scene = createPuddleClockScene(timeLook, isDark);
       fillNeonSigns(forStatic, scene);
       updateTextRects();
       const targetWind = weather === 'clear' ? .12 : weather === 'rain' ? 1.65 : 1;
@@ -249,11 +231,11 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
 
     const syncHostPresentation = () => {
       if (!isPage) return;
-      host.style.clipPath = footerClipPx > 0 ? `inset(0 0 ${footerClipPx}px 0)` : '';
+      host.style.clipPath = bottomClipPx > 0 ? `inset(0 0 ${bottomClipPx}px 0)` : '';
       if (reduced || fallback2D) {
-        host.style.opacity = footerClipPx >= cssHeight && cssHeight > 0 ? '0' : targetReveal.toFixed(3);
+        host.style.opacity = bottomClipPx >= cssHeight && cssHeight > 0 ? '0' : targetReveal.toFixed(3);
       } else {
-        const active = horizon.state !== 'none' && (cssHeight <= 0 || footerClipPx < cssHeight);
+        const active = horizon.state !== 'none' && (cssHeight <= 0 || bottomClipPx < cssHeight);
         host.style.opacity = active ? '1' : '0';
       }
     };
@@ -279,19 +261,15 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
       if (heroEl) heroBottomPx = heroEl.getBoundingClientRect().bottom + sy;
       skyCircle = measureSkyCircle(sy);
       if (aboutEl) aboutTopPx = aboutEl.getBoundingClientRect().top + sy;
-      sceneStops = [...document.querySelectorAll<HTMLElement>(SCENE_SELECTOR)].map((element) => ({
-        name: element.dataset.puddleScene as PuddleSceneName,
-        top: element.getBoundingClientRect().top + sy,
-      }));
     };
 
     const updatePageScrollState = () => {
       scrollY = window.scrollY;
       if (!isPage) return;
 
-      const footerEl = document.getElementById('footer');
-      const footerTop = footerEl ? footerEl.getBoundingClientRect().top : null;
-      footerClipPx = getFooterBottomClipPx(footerTop, cssHeight || window.innerHeight);
+      const endEl = document.querySelector(END_SELECTOR) ?? document.getElementById('footer');
+      const endTop = endEl ? endEl.getBoundingClientRect().top : null;
+      bottomClipPx = getFooterBottomClipPx(endTop, cssHeight || window.innerHeight);
 
       const nextReveal = skyCircle
         ? getPuddleRevealProgress(
@@ -318,7 +296,7 @@ export function PuddleBackdrop({ variant }: PuddleBackdropProps) {
           )
         : HORIZON_FALLBACK;
 
-      inView = horizon.state !== 'none' && (cssHeight <= 0 || footerClipPx < cssHeight);
+      inView = horizon.state !== 'none' && (cssHeight <= 0 || bottomClipPx < cssHeight);
       syncHostPresentation();
     };
 

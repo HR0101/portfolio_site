@@ -33,15 +33,14 @@
 .portfolio-section-heading h2 { margin-top:0; font-size:clamp(32px, 4vw, 48px); letter-spacing:-.025em; line-height:1.1; font-weight:600; }
 .portfolio-section-description { margin:16px auto 0; max-width:640px; font-size:clamp(17px, 1.7vw, 21px); font-weight:400; line-height:1.55; color:var(--site-muted); }
 :is(#about, #skills, #projects, #github, #contact) { padding-block: var(--site-section-space); }
-/* 連続水溜まり背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
+/* 水溜まりの背景（z-index: 1）の上を流れる本文の層（PlanetCarrier の z-index: 3 より下） */
 /* ホームでは面の輪郭を抑え，章の境目は余白で示す． */
 .puddle-content-flow {
   position: relative;
   z-index: 2;
   --site-section-space: clamp(52px, 6.5vw, 88px);
 }
-.puddle-content-flow :is(.post-about-prism-content, .plain-scene) > section,
-.puddle-content-flow > #contact {
+.puddle-content-flow :is(.plain-flow, .about-columns) > section {
   padding-block: var(--site-section-space);
   scroll-margin-block-start: var(--apple-nav-height, 44px);
 }
@@ -56,10 +55,6 @@
     --heading-display-size: clamp(28px, 8.4vw, 38px);
   }
 }
-.post-about-prism-band { position:relative; isolation:isolate; background:transparent; }
-.post-about-prism-stage { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:clip; }
-.post-about-prism-sticky { position:sticky; top:0; height:100svh; overflow:hidden; }
-.post-about-prism-content { position:relative; z-index:1; }
 .principle-section { position:relative; isolation:isolate; overflow:hidden; padding:clamp(90px, 11vw, 160px) 24px; background:transparent; }
 /* 上の罫線は背景の線として引き，見出しが現れたところで左から伸ばす */
 .principle-inner { position:relative; z-index:1; isolation:isolate; max-width:1120px; margin:auto; padding:32px 0 0;  }

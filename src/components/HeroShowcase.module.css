@@ -211,7 +211,8 @@
   text-decoration: underline var(--signal, var(--site-ink)) 2px;
   text-underline-offset: 7px;
 }
-@container (max-width: 455px) {
+/* 幅の広い書体の端末でも，作品名とリンク 3 つが触れない幅で折り返す */
+@container (max-width: 480px) {
   .panelInfo { grid-template-columns: 1fr; gap: 4px; margin-block-start: 20px; }
   .panelActions { grid-area: auto; gap: 24px; margin-block-start: 4px; }
   .productTagline { font-size: 14px; min-block-size: 2lh; }

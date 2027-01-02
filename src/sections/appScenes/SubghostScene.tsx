@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { PixelGhost } from '../../app/apps/subghost/pixel-ghost';
+import { useOnScreen } from '../../hooks/useInView';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import styles from './AppScenes.module.css';
 
@@ -43,8 +44,10 @@ function WindowBar({ title }: { title: string }) {
   );
 }
 
-// 窓の上端をノッチに見立て，フックの受信から完了の通知までを再現する
+// 帯の上端を Mac のメニューバーとノッチに見立て，フックの受信から完了の通知までを再現する（画面に出ている間だけ進む）
 export function SubghostScene({ children }: { children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(rootRef);
   const reduced = usePrefersReducedMotion();
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -58,19 +61,27 @@ export function SubghostScene({ children }: { children: ReactNode }) {
   }, [reduced]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !onScreen) return;
     const timer = window.setTimeout(() => setStepIndex(index => (index + 1) % NOTCH_STEPS.length), step.hold);
     return () => window.clearTimeout(timer);
-  }, [playing, step]);
+  }, [playing, onScreen, step]);
+
+  // 完了の段から再生し直すときは，押してすぐ動きが見えるように最初の段から始める
+  const togglePlaying = () => {
+    if (!playing && stepIndex === STILL_STEP) setStepIndex(0);
+    setPlaying(!playing);
+  };
 
   return (
-    <div className={styles.subghost} data-testid="app-scene-subghost">
-      <div className={styles.notch} data-state={step.state} aria-hidden="true">
-        <PixelGhost size={26} idPrefix="scene-notch" />
-        <span className={styles.notchText}>
-          <span>claude · ~/portfolio_site</span>
-          <strong>{STATE_LABELS[step.state]}</strong>
-        </span>
+    <div ref={rootRef} className={styles.subghost} data-testid="app-scene-subghost">
+      <div className={styles.menuBar} aria-hidden="true">
+        <div className={styles.notch} data-state={step.state}>
+          <PixelGhost size={26} idPrefix="scene-notch" />
+          <span className={styles.notchText}>
+            <span>claude · ~/portfolio_site</span>
+            <strong>{STATE_LABELS[step.state]}</strong>
+          </span>
+        </div>
       </div>
       <div className={styles.banner} data-visible={step.state === 'done'} aria-hidden="true">
         <PixelGhost size={26} idPrefix="scene-banner" />
@@ -102,7 +113,7 @@ export function SubghostScene({ children }: { children: ReactNode }) {
       <div className={styles.subghostText}>
         {children}
         <div className={styles.sceneNote}>
-          <button type="button" className={`${styles.playToggle} press-effect`} onClick={() => setPlaying(current => !current)}>
+          <button type="button" className={`${styles.playToggle} press-effect`} aria-label={`Subghost の再現を${playing ? '一時停止' : '再生'}`} onClick={togglePlaying}>
             {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
             {playing ? '一時停止' : '再生'}
           </button>
