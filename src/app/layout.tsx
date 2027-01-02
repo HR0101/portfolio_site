@@ -82,7 +82,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ja" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="ja" suppressHydrationWarning>
       <head>
         {/* 初期表示時のテーマちらつき（フラッシュ）防止スクリプト．
             デフォルトはライトモード（html に .dark を付けずに配信する．JS が無効でもライト）で，

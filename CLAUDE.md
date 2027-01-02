@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ユーザー指定「https://holyfox-portfolio.pages.dev/ を忠実に再現して，もっとシンプルなレイアウト構成にしたい」で，ホームを白と灰色の面が交互に並ぶ 1 列の構成へ組み替えた．**合わせるのは並べ方・寸法・余白・文字の大きさだけ**（キャラクター・題字・絵・文章・コードは写さない）．色・書体・質感・動きの正本は `DESIGN.md`．**このあとの節には，外した演出や以前の見た目の説明が残っている**（記録として読み，元に戻さない）．
 - **章の順番**：最初の画面（`#hero`）→ 自己紹介（`#about`．中に `#profile`・`#skills`，開発の軌跡，最近聴いた曲）→ 代表作（`#featured`）→ 最近の制作記録（`#github`）→ 作品一覧（`#works`．一覧の箱が `#projects`）→ お問い合わせ（`#contact`）→ 雨の東京の締めの場面（`TokyoScene`）．**章番号と英語の章ラベルは置かない**．`#projects` と `#works` は，紹介ページなどから戻る先なので消さない（E2E が確かめる）．
-- **共通の寸法は `src/app/home.css`**（`.home-section`・`data-tone="soft"`・`.home-inner`・`.home-heading`・`.home-link`・`.home-button`・`.home-segments`）．章の部品はこれを使い，余白や見出しの大きさを個別に決めない．止まる位置は `globals.css` の `scroll-padding-top` だけで決める．
+- **共通の寸法は `src/app/home.css`**（`.home-section`・`data-tone="soft"`・`.home-inner`・`.home-heading`・`.home-link`・`.home-button`・`.home-segments`）．章の部品はこれを使い，余白や見出しの大きさを個別に決めない．止まる位置は `globals.css` の `scroll-padding-top` だけで決める．`html` に `scroll-behavior: smooth` は付けない（URL の `#` で開いたとき，途中で高さが変わってずれて止まる）．
 - **既定はライト**（`layout.tsx` の起動スクリプトと `ThemeProvider.tsx` の 2 か所．`dark` が保存されているときだけダーク）．
 - **最初の画面**（`Hero`）：`RyutoWordmark` を名（`part="first"`）と姓（`part="last"`）に分けて大きく置き，周りに作品のアイコン 10 個を小さく散らす（ユーザー指定．以前は BusTimeApp の iPhone を 1 台立てていた）．読み進めると，アイコンが**まっすぐ下へ自由落下して，真下にある部品の上に着地する**（ユーザー指定．横へは動かさない．着地する場所にはこだわらない．`components/FallingIcons.tsx`・`lib/iconFall.ts`．テスト `tests/icon-fall.test.mjs`）．絵は名前の周り（`ScatteredIcons`）と着地先（`IconLanding`）の 2 か所に置き，いつも片方だけを見せる．着地先は `position: relative` の部品の中に置く．横の位置は `SCATTER` の `x`（狭い画面は `sp`）だけで決まるので，位置や部品の配置を変えたら，320・390・768・1024・1440px で，部品の端からはみ出さないことと，文字やボタンに重ならないことを確かめる．動きを止める設定では，全部が名前の周りに残る．下の 6 つのリンクは，公開している場所（GitHub・App Store・EkiHub・2 つのゲーム・メール）．
 - **自己紹介**（`About` が `Skills` と `Profile` を子に持つ）：`Profile.tsx` は，基本の表 `ProfileSpecs` と，軌跡・曲の `Profile` の 2 つを書き出す．開発の軌跡は時期・題名・作品名だけで，説明文（`timeline.ts` の `description`）は出さない．曲は 7 件の小さな一覧．
@@ -66,7 +66,7 @@ npm run check        # typecheck → lint → build → E2E をまとめて実�
 
 ### テスト
 
-`tests/e2e.test.mjs`（`node:test`・89ケース．単体テストを含めた全体は 560 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
+`tests/e2e.test.mjs`（`node:test`・90ケース．単体テストを含めた全体は 561 件）が**本番ビルドを実際に起動して**検証する．検証範囲は，読み込み画面の土台と起動スクリプト／6セクションの存在／17プロダクトの掲載／公式WebPアイコン／GitHub リンクの実 URL／問い合わせ導線／アイコンの壁の構造（6 タイルの掲載順・選択ボタン）と，その他のアプリのページ（11 本）／メタデータと構造化データ／robots・sitemap・OGP 画像／API ルートが必ず 200 と `apiStatus` を返すこと／紹介ページ末尾の「次のプロダクト」／404 ページ／セキュリティヘッダー．
 
 ```bash
 npm run build && npm test

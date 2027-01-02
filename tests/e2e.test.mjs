@@ -194,6 +194,14 @@ describe('トップページの基本構造', () => {
       assert.equal(homePageHtml.split(`id="${id}"`).length - 1, 1, `#${id}`);
     }
   });
+  it('URL の # で開いた章へ，途中を送らずに一瞬で移る（送っている間に高さが変わると，ずれて止まる）', async () => {
+    const css = await readFile(new URL('../src/app/globals.css', import.meta.url), 'utf8');
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(rules, /scroll-behavior:\s*smooth/);
+    assert.match(rules, /scroll-padding-top:\s*3\.5rem/);
+    assert.doesNotMatch(homePageHtml, /<html[^>]*data-scroll-behavior/);
+  });
+
 
   it('手動の制作記録（FEATURES.devLog）は，スイッチに合わせて出る・出ない', () => {
     if (!FEATURES.devLog) {
